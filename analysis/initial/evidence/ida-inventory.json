@@ -1,0 +1,106 @@
+{
+  "database": "cb60d360",
+  "types": [
+    [
+      "0x401020",
+      "void *(__fastcall *)(void *scratch, void *source)"
+    ],
+    [
+      "0x4011a0",
+      "void *(__stdcall *)(void *out, void *right, void *left)"
+    ],
+    [
+      "0x401270",
+      "void *(__stdcall *)(void *out, void *right, void *left)"
+    ],
+    [
+      "0x401004",
+      "void *(__stdcall *)(void *out, void *right, void *left)"
+    ],
+    [
+      "0x4011c0",
+      "void *(__stdcall *)(void *out, void *right, void *left)"
+    ],
+    [
+      "0x401018",
+      "void *(__fastcall *)(void *out, void *source)"
+    ],
+    [
+      "0x4012c0",
+      "void *(__stdcall *)(void *out, void *source)"
+    ],
+    [
+      "0x40124c",
+      "double (__stdcall *)(void *source)"
+    ]
+  ],
+  "functions": {
+    "result": [
+      {
+        "data": [
+          {
+            "addr": "0x401550",
+            "name": "sub_401550",
+            "size": "0x6",
+            "has_type": false
+          },
+          {
+            "addr": "0x401694",
+            "name": "nullsub_2",
+            "size": "0x1",
+            "has_type": false
+          },
+          {
+            "addr": "0x4017c4",
+            "name": "nullsub_3",
+            "size": "0x1",
+            "has_type": false
+          },
+          {
+            "addr": "0x401d9c",
+            "name": "nullsub_4",
+            "size": "0x1",
+            "has_type": false
+          },
+          {
+            "addr": "0x40238c",
+            "name": "nullsub_5",
+            "size": "0x1",
+            "has_type": false
+          },
+          {
+            "addr": "0x4026ec",
+            "name": "nullsub_6",
+            "size": "0x1",
+            "has_type": false
+          },
+          {
+            "addr": "0x4027b0",
+            "name": "nullsub_7",
+            "size": "0x1",
+            "has_type": false
+          },
+          {
+            "addr": "0x402bf8",
+            "name": "sub_402BF8",
+            "size": "0x6",
+            "has_type": false
+          },
+          {
+            "addr": "0x403200",
+            "name": "sub_403200",
+            "size": "0x6",
+            "has_type": false
+          },
+          {
+            "addr": "0x403558",
+            "name": "sub_403558",
+            "size": "0xc",
+            "has_type": false
+          }
+        ],
+        "next_offset": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,271 @@
+
+analysis/initial/extracted/Hornresp.exe:     file format pei-i386
+
+Characteristics 0x10f
+	relocations stripped
+	executable
+	line numbers stripped
+	symbols stripped
+	32 bit words
+
+Time/Date		Sat Oct 10 04:14:02 2026
+Magic			010b	(PE32)
+MajorLinkerVersion	6
+MinorLinkerVersion	0
+SizeOfCode		00d86000
+SizeOfInitializedData	0001b000
+SizeOfUninitializedData	00000000
+AddressOfEntryPoint	000175f0
+BaseOfCode		00001000
+BaseOfData		00d87000
+ImageBase		00400000
+SectionAlignment	00001000
+FileAlignment		00001000
+MajorOSystemVersion	4
+MinorOSystemVersion	0
+MajorImageVersion	60
+MinorImageVersion	0
+MajorSubsystemVersion	4
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		00da2000
+SizeOfHeaders		00001000
+CheckSum		00d8a614
+Subsystem		00000002	(Windows GUI)
+DllCharacteristics	00000000
+SizeOfStackReserve	00100000
+SizeOfStackCommit	00001000
+SizeOfHeapReserve	00100000
+SizeOfHeapCommit	00001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 00000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 00d85874 00000028 Import Directory [parts of .idata]
+Entry 2 00da1000 000005f4 Resource Directory [.rsrc]
+Entry 3 00000000 00000000 Exception Directory [.pdata]
+Entry 4 00000000 00000000 Security Directory
+Entry 5 00000000 00000000 Base Relocation Directory [.reloc]
+Entry 6 00000000 00000000 Debug Directory
+Entry 7 00000000 00000000 Description Directory
+Entry 8 00000000 00000000 Special Directory
+Entry 9 00000000 00000000 Thread Storage Directory [.tls]
+Entry a 00000000 00000000 Load Configuration Directory
+Entry b 00000238 00000020 Bound Import Directory
+Entry c 00001000 000002f8 Import Address Table Directory
+Entry d 00000000 00000000 Delay Import Directory
+Entry e 00000000 00000000 CLR Runtime Header
+Entry f 00000000 00000000 Reserved
+
+There is an import table in .text at 0x1185874
+
+The Import Tables (interpreted .text section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 00d85874	00d8589c ffffffff ffffffff 00d85b94 00001000
+
+	DLL Name: MSVBVM60.DLL
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	00001000  <none>  0000  __vbaVarTstGt	72a49841
+	00001004  <none>  0000  __vbaVarSub	72a477ea
+	00001008  <none>  0000  __vbaStrI2	72a20507
+	0000100c  <none>  0000  _CIcos	72a39386
+	00001010  <none>  0000  _adj_fptan	72a309f9
+	00001014  <none>  0000  __vbaStrI4	72a20537
+	00001018  <none>  0000  __vbaVarMove	72a46aee
+	0000101c  <none>  0000  __vbaRedimPreserveVar	72a1c38a
+	00001020  <none>  0000  __vbaVarVargNofree	72a4728d
+	00001024  <none>  0000  __vbaFreeVar	72a46831
+	00001028  <none>  0000  __vbaLateIdCall	72a48b74
+	0000102c    588  <none> <none>	72a1cc8d
+	00001030  <none>  0000  __vbaLineInputStr	72a12ec9
+	00001034  <none>  0000  __vbaLenBstr	72a26a9b
+	00001038  <none>  0000  __vbaStrVarMove	72a21929
+	0000103c    589  <none> <none>	72a1cce6
+	00001040  <none>  0000  __vbaPut3	72a256fa
+	00001044  <none>  0000  __vbaEnd	72a0be88
+	00001048  <none>  0000  __vbaFreeVarList	72a47262
+	0000104c  <none>  0000  _adj_fdiv_m64	72a302ba
+	00001050  <none>  0000  __vbaFpCDblR8	72a4761b
+	00001054  <none>  0000  __vbaVarIndexStore	72a1c4b2
+	00001058    621  <none> <none>	72a130ea
+	0000105c  <none>  0000  __vbaLineInputVar	72a12fa3
+	00001060  <none>  0000  __vbaFreeObjList	72a19fc3
+	00001064  <none>  0000  __vbaR8Sgn	72a24d90
+	00001068    516  <none> <none>	72a270b7
+	0000106c  <none>  0000  __vbaVarFix	72a47777
+	00001070  <none>  0000  _adj_fprem1	72a30941
+	00001074    518  <none> <none>	72a275a0
+	00001078  <none>  0000  __vbaResume	72a249e1
+	0000107c  <none>  0000  __vbaCopyBytes	72a1a0f3
+	00001080  <none>  0000  __vbaVarCmpNe	72a49957
+	00001084  <none>  0000  __vbaStrCat	72a26a76
+	00001088  <none>  0000  __vbaError	72a0e84e
+	0000108c  <none>  0000  __vbaLsetFixstr	72a276e5
+	00001090    660  <none> <none>	72a3642b
+	00001094  <none>  0000  __vbaSetSystemError	72a0c33a
+	00001098  <none>  0000  __vbaRecDestruct	72a1b704
+	0000109c  <none>  0000  __vbaNameFile	72a16402
+	000010a0  <none>  0000  __vbaHresultCheckObj	72a1a274
+	000010a4    558  <none> <none>	72a1c988
+	000010a8  <none>  0000  __vbaVargVarCopy	72a47340
+	000010ac  <none>  0000  __vbaLenVar	72a26aab
+	000010b0  <none>  0000  _adj_fdiv_m32	72a3026e
+	000010b4  <none>  0000  __vbaVarTstLe	72a4985a
+	000010b8  <none>  0000  __vbaVarCmpGe	72a4998c
+	000010bc  <none>  0000  __vbaAryDestruct	72a1c1fe
+	000010c0  <none>  0000  __vbaVarIndexLoadRefLock	72a1c484
+	000010c4  <none>  0000  __vbaStrBool	72a20493
+	000010c8  <none>  0000  __vbaBoolStr	72a20fed
+	000010cc  <none>  0000  __vbaVarForInit	72a493cc
+	000010d0  <none>  0000  __vbaVarPow	72a47704
+	000010d4  <none>  0000  __vbaExitProc	72a24a48
+	000010d8  <none>  0000  __vbaFileCloseAll	72a14191
+	000010dc    595  <none> <none>	72a1d132
+	000010e0  <none>  0000  __vbaOnError	72a2499d
+	000010e4  <none>  0000  __vbaObjSet	72a19ff1
+	000010e8  <none>  0000  _adj_fdiv_m16i	72a30306
+	000010ec  <none>  0000  __vbaObjSetAddref	72a1a008
+	000010f0  <none>  0000  _adj_fdivr_m16i	72a30406
+	000010f4  <none>  0000  __vbaVarIndexLoad	72a1c43b
+	000010f8    598  <none> <none>	72a0e0f7
+	000010fc  <none>  0000  __vbaBoolVar	72a20d73
+	00001100  <none>  0000  __vbaStrFixstr	72a29652
+	00001104    520  <none> <none>	72a27621
+	00001108  <none>  0000  __vbaBoolVarNull	72a47185
+	0000110c  <none>  0000  __vbaVarTstLt	72a49873
+	00001110  <none>  0000  _CIsin	72a394ee
+	00001114    524  <none> <none>	72a27a67
+	00001118  <none>  0000  __vbaErase	72a1c0fd
+	0000111c  <none>  0000  __vbaVarCmpGt	72a499c1
+	00001120  <none>  0000  __vbaVargVarMove	72a47330
+	00001124    632  <none> <none>	72a2702f
+	00001128  <none>  0000  __vbaChkstk	72a362ea
+	0000112c  <none>  0000  __vbaFileClose	72a1417d
+	00001130    526  <none> <none>	72a27dfb
+	00001134  <none>  0000  EVENT_SINK_AddRef	72a09b74
+	00001138    528  <none> <none>	72a27faa
+	0000113c  <none>  0000  __vbaVarAbs	72a47752
+	00001140    529  <none> <none>	72a15d41
+	00001144  <none>  0000  __vbaStrCmp	72a29596
+	00001148  <none>  0000  __vbaPutOwner3	72a2576c
+	0000114c  <none>  0000  __vbaAryConstruct2	72a1c6ae
+	00001150  <none>  0000  __vbaVarTstEq	72a497f6
+	00001154    560  <none> <none>	72a1c9b4
+	00001158  <none>  0000  __vbaPutOwner4	72a257a5
+	0000115c  <none>  0000  __vbaObjVar	72a1a1a9
+	00001160    561  <none> <none>	72a1c9ca
+	00001164  <none>  0000  __vbaPrintObj	72a15041
+	00001168  <none>  0000  DllFunctionCall	7294a0fd
+	0000116c  <none>  0000  __vbaVarOr	72a495b2
+	00001170  <none>  0000  __vbaRedimPreserve	72a1c339
+	00001174  <none>  0000  _adj_fpatan	72a309f6
+	00001178  <none>  0000  __vbaR4Var	72a24e52
+	0000117c  <none>  0000  __vbaFixstrConstruct	72a29618
+	00001180  <none>  0000  __vbaLateIdCallLd	72a48b25
+	00001184  <none>  0000  __vbaRedim	72a1c30a
+	00001188  <none>  0000  __vbaStrR8	72a2059b
+	0000118c  <none>  0000  EVENT_SINK_Release	72a09b87
+	00001190  <none>  0000  _CIsqrt	72a39593
+	00001194  <none>  0000  __vbaRedimVar	72a1c368
+	00001198  <none>  0000  __vbaVarAnd	72a49589
+	0000119c  <none>  0000  EVENT_SINK_QueryInterface	72a09a85
+	000011a0  <none>  0000  __vbaVarMul	72a47660
+	000011a4  <none>  0000  __vbaExceptHandler	72a247df
+	000011a8  <none>  0000  __vbaStrToUnicode	72a0bf1d
+	000011ac  <none>  0000  __vbaPrintFile	72a150a3
+	000011b0  <none>  0000  __vbaR4ErrVar	72a24e44
+	000011b4  <none>  0000  _adj_fprem	72a30689
+	000011b8  <none>  0000  _adj_fdivr_m64	72a303ba
+	000011bc  <none>  0000  __vbaI2Str	72a2102d
+	000011c0  <none>  0000  __vbaVarDiv	72a47689
+	000011c4  <none>  0000  __vbaR8ErrVar	72a24e4b
+	000011c8    714  <none> <none>	72a1e16c
+	000011cc    607  <none> <none>	72a27f4d
+	000011d0    608  <none> <none>	72a20f56
+	000011d4    531  <none> <none>	72a15c89
+	000011d8  <none>  0000  __vbaVarCmpLe	72a499f6
+	000011dc  <none>  0000  __vbaFPException	72a47513
+	000011e0  <none>  0000  __vbaInStrVar	72a2738d
+	000011e4  <none>  0000  __vbaGetOwner3	72a25750
+	000011e8  <none>  0000  __vbaStrVarVal	72a21948
+	000011ec  <none>  0000  __vbaGetOwner4	72a25787
+	000011f0  <none>  0000  __vbaVarCat	72a2697d
+	000011f4  <none>  0000  __vbaLsetFixstrFree	72a277f3
+	000011f8  <none>  0000  __vbaI2Var	72a24e21
+	000011fc    645  <none> <none>	72a153f7
+	00001200  <none>  0000  _CIlog	72a3942b
+	00001204  <none>  0000  __vbaFileOpen	72a13d10
+	00001208    570  <none> <none>	72a25618
+	0000120c    648  <none> <none>	72a14275
+	00001210  <none>  0000  __vbaInStr	7294a296
+	00001214  <none>  0000  __vbaR8Str	72a210ea
+	00001218  <none>  0000  __vbaNew2	72a1a237
+	0000121c    571  <none> <none>	72a14332
+	00001220  <none>  0000  __vbaVarInt	72a4779c
+	00001224  <none>  0000  _adj_fdiv_m32i	72a3033a
+	00001228  <none>  0000  _adj_fdivr_m32i	72a3043a
+	0000122c  <none>  0000  __vbaStrCopy	72a26c4a
+	00001230  <none>  0000  __vbaI4Str	72a2105e
+	00001234  <none>  0000  __vbaVarNot	72a49564
+	00001238  <none>  0000  __vbaFreeStrList	72a26c01
+	0000123c  <none>  0000  __vbaVarCmpLt	72a49a2b
+	00001240    576  <none> <none>	72a15f0d
+	00001244  <none>  0000  _adj_fdivr_m32	72a3036e
+	00001248  <none>  0000  __vbaPowerR8	72a211ca
+	0000124c  <none>  0000  __vbaR8Var	72a24e59
+	00001250  <none>  0000  _adj_fdiv_r	72a2fda9
+	00001254    685  <none> <none>	72a1ef7d
+	00001258    100  <none> <none>	729435a4
+	0000125c  <none>  0000  __vbaVarTstNe	72a4980f
+	00001260  <none>  0000  __vbaI4Var	72a24e2f
+	00001264  <none>  0000  __vbaVarCmpEq	72a49922
+	00001268  <none>  0000  __vbaLateMemCall	72a48cb8
+	0000126c  <none>  0000  __vbaAryLock	72a1c6d9
+	00001270  <none>  0000  __vbaVarAdd	72a477c1
+	00001274  <none>  0000  __vbaStrToAnsi	7294a3d7
+	00001278  <none>  0000  __vbaVarDup	72a46df6
+	0000127c    613  <none> <none>	72a20944
+	00001280  <none>  0000  __vbaFpI2	72a47559
+	00001284  <none>  0000  __vbaVarMod	72a476db
+	00001288  <none>  0000  __vbaFpI4	72a47570
+	0000128c  <none>  0000  __vbaVarCopy	72a46bb8
+	00001290  <none>  0000  __vbaVarTstGe	72a49828
+	00001294  <none>  0000  __vbaR8IntI2	72a297f3
+	00001298  <none>  0000  __vbaLateMemCallLd	72a48c4d
+	0000129c    617  <none> <none>	72a26dad
+	000012a0  <none>  0000  _CIatan	72a392c0
+	000012a4  <none>  0000  __vbaI2ErrVar	72a24e1a
+	000012a8  <none>  0000  __vbaStrMove	72a26c30
+	000012ac  <none>  0000  __vbaPutFxStr3	72a257dc
+	000012b0  <none>  0000  __vbaR8IntI4	72a2980a
+	000012b4  <none>  0000  __vbaStrVarCopy	72a20646
+	000012b8  <none>  0000  __vbaMidStmtVar	72a27c4c
+	000012bc    619  <none> <none>	72a26eb1
+	000012c0  <none>  0000  __vbaVarNeg	72a4772d
+	000012c4  <none>  0000  _allmul	72a2eeed
+	000012c8  <none>  0000  __vbaLateIdSt	72a48b44
+	000012cc  <none>  0000  _CItan	72a39644
+	000012d0  <none>  0000  __vbaAryUnlock	72a1c6fc
+	000012d4  <none>  0000  __vbaFPInt	72a29821
+	000012d8  <none>  0000  __vbaVarForNext	72a493fa
+	000012dc  <none>  0000  _CIexp	72a2dd11
+	000012e0  <none>  0000  __vbaMidStmtBstr	72a27c22
+	000012e4  <none>  0000  __vbaI4ErrVar	72a24e28
+	000012e8  <none>  0000  __vbaFreeObj	72a19faf
+	000012ec  <none>  0000  __vbaFreeStr	72a26bec
+	000012f0    581  <none> <none>	72a1325a
+
+ 00d85888	00000000 00000000 00000000 00000000 00000000
+
+The .rsrc Resource Directory section:
+000  Type Table: Char: 0, Time: 6ac99f69, Ver: 0/0, Num Names: 0, IDs: 3
+010   Entry: ID: 0x000003, Value: 0x80000058
+058    Name Table: Char: 0, Time: 6ac99f69, Ver: 0/0, Num Names: 0, IDs: 1
+068     Entry: ID: 0x007531, Value: 0x800000a0
+0a0      Language Table: Char: 0, Time: 6ac99f69, Ver: 0/0, Num Names: 0, IDs: 1
+0b0       Entry: ID: 00000000, Value: 0x0000d8
+0d8        Leaf: Addr: 0xda130c, Size: 0x0002e8, Codepage: 1200
+ Resources start at offset: 0x30c
+

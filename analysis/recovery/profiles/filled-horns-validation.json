@@ -1,0 +1,357 @@
+{
+  "scope": "Finite normal Con/Exp horn_load filling composition using qualified1165810/11667F0 pair; 13 original integer entry/preparation/load/forward op110 chains. No full driver/UI or other topology filling qualification.",
+  "success": true,
+  "tests": 4,
+  "skipped": 0,
+  "native_calls": 13,
+  "failures": [],
+  "tolerance": {
+    "relative": 3e-11,
+    "absolute": 2e-13
+  },
+  "sha256": {
+    "hornresp_topologies.py": "2ba398b64d56840f296fbf5772335e4ccb484a629b68b43a01c708226ade0ea3",
+    "hornresp_profile_losses.py": "72970f0709e2c32fa6264608d039a112397af559f89de2880cd98844428f02f8",
+    "hornresp_losses.py": "5176d241b37400500ae6261403f3cd9ef22410aab6fafde6580887bfa320ea7b",
+    "hornresp_segments.py": "931d93fff489575028cd5d9fde8ea8534d09e6feeb3193ba40e0f021d53da063",
+    "hornresp_math.py": "dae1ce3bd04af3e01ece3ddbb7d5e3d11e1f6d0b9a60aae1e7b892cf7e0ac0b1",
+    "hornresp_radiation.py": "70ba840837bb97c21d0602cb3cdabf87ca66aaf77c0f8e36dfa59246f5c9daaf",
+    "tests/test_filled_horns.py": "46f096a6b5c3ffa1446a880e262028c4b136c106c7b4a1e99fd37bd4cb1f4c07",
+    "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+    "analysis/recovery/profiles/native/oracle": "ab5995a886b9a2b4f07bc24d6cfe38f1d4b8dc0c26e0db193fe8b89341e6ab48",
+    "analysis/recovery/profiles/native/image.bin": "d0ba06920ac9ec57493b5d98561dc245f46e32c8e59c79997c1922f7ad08649c",
+    "analysis/recovery/profiles/native/helpers.bin": "05d8da8b1afdb385d6e27cc6328b144b5cc462367380d9540c29f17b3c39b40f",
+    "analysis/recovery/profiles/fixture.inc": "295eb30c43fb427c5c29c16e34661cc61d7ca1335e868a627a37b08f6ea6eef7",
+    "analysis/recovery/profiles/native_oracle.c": "f5cc5ed5f568ec34cad100ba77da1b3881cbe3a5841b017d3030b5581e83a515",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-3/010d8070.c": "3adeea0ab642ff743e5c6defd812c0afebac24f8bcf0390934db0a98612af2c4",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-2/010b3460.c": "e7de02ed9298e998526f9bd2c54039c295a1b12c626caa59b6d605cb3a466da2",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-2/00dd5830.c": "2f83c3dd78746c591f2f062b46fe43d18b27c9d9da9ecea2ab9ea7ba89b519b7"
+  },
+  "calls": [
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        100,
+        1000,
+        100,
+        -100,
+        100,
+        10000
+      ],
+      "outputs": [
+        0.0,
+        99.99999999999999,
+        0.0,
+        100.0,
+        0.8885890328826799,
+        -0.5296010562123723,
+        0.022820800674622888,
+        0.019950159445585314,
+        -0.00017300225320049378,
+        0.0002974810502536229
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        100,
+        1000,
+        100,
+        -40,
+        100,
+        10000
+      ],
+      "outputs": [
+        -60.0,
+        347.7893276880822,
+        40.0,
+        60.0,
+        0.8562941926747805,
+        -0.5583813993978446,
+        -0.8792629592265144,
+        -0.6336567971913661,
+        0.005160969852732945,
+        -0.011169730194062925
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        100,
+        1000,
+        100,
+        0,
+        100,
+        10000
+      ],
+      "outputs": [
+        100.0,
+        1000.0,
+        100.0,
+        0.0,
+        0.09812348058115214,
+        0.7020097028850573,
+        6.628899738436982,
+        -1.198443412482406,
+        0.02769075395775722,
+        0.07128893212369489
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        100,
+        1000,
+        100,
+        40,
+        100,
+        10000
+      ],
+      "outputs": [
+        60.0,
+        527.7893276880823,
+        60.0,
+        40.0,
+        0.050999501352554016,
+        0.07084748987502813,
+        -0.1752535969665544,
+        -0.04369081584962009,
+        0.00010798636271983075,
+        -0.002047709031823275
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        100,
+        1000,
+        100,
+        100,
+        100,
+        10000
+      ],
+      "outputs": [
+        0.0,
+        99.99999999999999,
+        0.0,
+        100.0,
+        0.8885890328826799,
+        -0.5296010562123723,
+        0.022820800674622888,
+        0.019950159445585314,
+        -0.00017300225320049378,
+        0.0002974810502536229
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1,
+        500,
+        1000,
+        70,
+        -30,
+        250,
+        5000
+      ],
+      "outputs": [
+        -70.0,
+        615.5722066724582,
+        21.0,
+        49.0,
+        0.12888519089579378,
+        -0.053259842334169444,
+        -0.29160304160113376,
+        0.7524941828325361,
+        -0.021621526703231274,
+        0.0022804812218479346
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1,
+        500,
+        1000,
+        70,
+        30,
+        250,
+        5000
+      ],
+      "outputs": [
+        70.0,
+        812.2523963562355,
+        49.0,
+        21.0,
+        0.08571100550457876,
+        0.09240378243154039,
+        -0.82368463566368,
+        0.184197010608389,
+        -0.014557710869943175,
+        -0.017467495500533954
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1,
+        500,
+        1000,
+        70,
+        100,
+        250,
+        5000
+      ],
+      "outputs": [
+        0.0,
+        500.0,
+        0.0,
+        70.0,
+        0.1105808867946359,
+        -0.05096260369732704,
+        0.06354338657220104,
+        0.04976797335594085,
+        -0.0004098924048551167,
+        0.002135466116440332
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        1000,
+        100,
+        60,
+        -25,
+        75,
+        2000
+      ],
+      "outputs": [
+        -75.0,
+        687.3354122563143,
+        15.0,
+        45.0,
+        0.2911643560544969,
+        -0.5396337825555336,
+        -4.318911961515327,
+        -2.689098720205635,
+        0.06766916004040976,
+        -0.12058714088801209
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        1000,
+        100,
+        60,
+        25,
+        75,
+        2000
+      ],
+      "outputs": [
+        75.0,
+        237.33541225631424,
+        45.0,
+        15.0,
+        0.0727164482570086,
+        -0.11123520287847331,
+        -0.10976609319548077,
+        -0.6167433059655926,
+        0.01660922362375509,
+        -0.0037430074990993656
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1,
+        200,
+        200,
+        50,
+        -30,
+        150,
+        5000
+      ],
+      "outputs": [
+        -70.0,
+        200.0,
+        15.0,
+        35.0,
+        0.6792083596098929,
+        -0.8024239680213451,
+        -2.69108434749668,
+        -3.2963303389448897,
+        0.1119428908030404,
+        -0.11837649331962877
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1,
+        200,
+        200,
+        50,
+        30,
+        150,
+        5000
+      ],
+      "outputs": [
+        70.0,
+        200.0,
+        35.0,
+        15.0,
+        0.13626196135225574,
+        -0.10245292082915228,
+        -0.17315341810112256,
+        -0.6200643852186896,
+        0.022693561691340153,
+        -0.009621017862816078
+      ]
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0,
+        100,
+        1000,
+        100,
+        40,
+        100,
+        0
+      ],
+      "outputs": [
+        60.0,
+        527.7893276880823,
+        60.0,
+        40.0,
+        0.09812348058115214,
+        0.7020097028850573,
+        6.628899738436982,
+        -1.198443412482406,
+        0.02769075395775722,
+        0.07128893212369489
+      ]
+    }
+  ],
+  "power_reporting_static_evidence": {
+    "main_source": "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-3/010d8070.c",
+    "front_input_power_write_lines": "4909-4916",
+    "forward_call_line": 5004,
+    "later_input_power_consumers_lines": [
+      5050,
+      5086,
+      5385,
+      5483
+    ],
+    "forward_source_no_11877A4_write": "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-2/010b3460.c",
+    "scope": "Static saved-source evidence only; no full filled driver/UI native qualification. Main front input-power reference differs from finite-mouth transmitted RMS power Re(P*conj(Q))."
+  }
+}

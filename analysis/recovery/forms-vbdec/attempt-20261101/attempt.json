@@ -1,0 +1,39 @@
+{
+  "status": "blocked_before_installation",
+  "requested_tool": "VBDec",
+  "installed": false,
+  "executed": false,
+  "forms_recovered_by_vbdec": 0,
+  "original_exe_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "wine_smoke": {
+    "command": [
+      "wine",
+      "cmd",
+      "/c",
+      "ver"
+    ],
+    "WINEPREFIX": "/tmp/hornresp-vbdec-999u056h/wine-prefix",
+    "WINEDEBUG": "-all",
+    "exit_code": 1,
+    "log": "wine-smoke.txt"
+  },
+  "escalation": "Rejected by session approval policy: sandbox_approval=false; require_escalated not permitted.",
+  "download": {
+    "url": "https://sandsprite.com/vbdec/VBDEC_Setup.exe",
+    "status": "failed",
+    "curl_exit": 6,
+    "error": "Could not resolve host: sandsprite.com"
+  },
+  "retoolkit": {
+    "source": "https://github.com/mentebinaria/retoolkit/blob/main/src/installer/retoolkit.iss",
+    "source_version": "2026.04",
+    "installer": "Inno Setup",
+    "vbdec_in_top_level_component_includes": false
+  },
+  "sources": [
+    "https://sandsprite.com/vbdec/",
+    "https://sandsprite.com/vbdec/VB6_FileFormat_Spec.html",
+    "https://jrsoftware.org/ishelp/topic_setupcmdline.htm"
+  ],
+  "next": "Use a permitted Windows/Wine environment with download access; obtain VBDec directly, inspect supplied automation scripts/help, operate on a copied Hornresp.exe, retain raw form-property blobs and parse-coverage diagnostics."
+}

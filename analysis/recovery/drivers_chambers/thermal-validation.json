@@ -1,0 +1,319 @@
+{
+  "time_utc": "2026-11-01T12:07:46.667323+00:00",
+  "complete": true,
+  "tests": 3,
+  "native_calls": 10,
+  "skipped": [],
+  "failures": [],
+  "scope": "Thermal multiplier, mode flags, and original main Re/R0 product before rtcRound",
+  "limitations": "Supplied empty-input comparison; numeric runtime stubs; no VB rounding or UI parity",
+  "rel_tol": 2e-12,
+  "abs_tol": 2e-14,
+  "hashes": {
+    "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+    "hornresp_drivers.py": "bbda22c0893de14c311f5e148987e4e79830d827cf624a1b0684d5a00e15af61",
+    "tests/test_drivers_native.py": "e78bfc9831e0b9b1f9fe1f201cb4cb84449802661b4452c5e3cee91522dae611",
+    "tools/native_oracle_host.c": "30b522ebb03764f13cee24dc9d9ed11497daa8243010d66516933a9a572aacae",
+    "analysis/recovery/drivers_chambers/validate_thermal.py": "c655dd8131e06e8176b9f12c2a428424154a7900bf111a4b36491561b3f547fc",
+    "analysis/recovery/drivers_chambers/thermal-preparation.asm": "2c3dcd89520c71c68979cb148548819d2f29b5a87f5bbbab93b9424eac4b0abe",
+    "analysis/recovery/drivers_chambers/10d8070.asm": "c72f4672d63ed5aa6188920e0853cfcc64a6dba7a7220f4efd92e2162e04fb2f",
+    "analysis/recovery/drivers_chambers/prepare_oracle.py": "0cb689f8b726bc2a9cb484d99aefd8ffa9a96b133ce0f427e833db3aec8b270d",
+    "analysis/recovery/drivers_chambers/build_native_oracle.py": "9f446886c880ae7e757859d442351baeb8f96abab8e4e4da77773279de3c101a",
+    "analysis/recovery/drivers_chambers/native_oracle.c": "f45e88441a2177ca60d3648c7a5e941aed8fe19c1000b22a9d839ee5cd9e6e14",
+    "analysis/recovery/drivers_chambers/native/image.bin": "8cdedd32d71e8b8ca9525f3fdea184b4d0bb842e547a2a2ead6cdedc84114169",
+    "analysis/recovery/drivers_chambers/native/helpers.bin": "24c6ff1a2ddc326ec1a9acf690faee8bb8b503d6fc33fe6986952c16caf6fa8b",
+    "analysis/recovery/drivers_chambers/native/oracle": "a2885e9491b53aa8ae83f137e91e18a63b1d282a0d6e350106aaa3f38f159929"
+  },
+  "calls": [
+    {
+      "operation": 570,
+      "input": [
+        0,
+        false,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.0,
+        6.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 570,
+      "input": [
+        20,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.0,
+        6.0,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 570,
+      "input": [
+        0,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        0.92164,
+        5.52984,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 570,
+      "input": [
+        120,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.399,
+        8.394,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 571,
+      "input": [
+        0,
+        false,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.0,
+        4.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 571,
+      "input": [
+        20,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.0,
+        4.5,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 571,
+      "input": [
+        0,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        0.92164,
+        4.14738,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 571,
+      "input": [
+        120,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.399,
+        6.2955000000000005,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 570,
+      "input": [
+        19,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        0.9960706,
+        5.9764236,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "operation": 570,
+      "input": [
+        21,
+        true,
+        6,
+        4.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "output": [
+        1.0039306,
+        6.023583599999999,
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

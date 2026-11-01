@@ -1,0 +1,34 @@
+{
+  "operation": 103,
+  "inputs": [
+    9,
+    100,
+    10000,
+    91.06555088469524,
+    2,
+    100,
+    34400,
+    40,
+    0,
+    0,
+    0,
+    0
+  ],
+  "native": [
+    5.641895835477563,
+    11.089462143860132,
+    18.769206753420463,
+    30.89906316768306,
+    52.158096816064266,
+    91.06555088469523,
+    52.158096816064266,
+    41.0,
+    10000.0,
+    91.06555088469524
+  ],
+  "python_point": [
+    91.06555088469523,
+    56.55749630940059
+  ],
+  "limitation": "An unrounded internal curve endpoint differs by a few ulps between Python libm and x87. The strict native point lookup may retain the previous radius when it finds no next point. The radius discrepancy is material; it is not covered by tolerance. Export qualification passes the same two-decimal length into both implementations."
+}

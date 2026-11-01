@@ -1,0 +1,33 @@
+[
+  {
+    "function": "0x10b0bb0",
+    "declaration": "double __stdcall sub_10B0BB0(const double *degrees);",
+    "proof": "x87 ST(0) result; RET 4; atan(1)/45 times the referenced Double",
+    "body_sha256": "b8c1de9a89cbf5758a302d38a49afd776d6e23e1fa671aa43a7d490323382271",
+    "native_cleanup": 4,
+    "evidence": "geometry-primitives.asm"
+  },
+  {
+    "function": "0x10b0970",
+    "declaration": "double *__stdcall sub_10B0970(double *out, const double *vector, const double *matrix);",
+    "proof": "four row dot products; EAX returns out; RET 12",
+    "body_sha256": "6bf09a9d3537c071199e4f983ab041d6d3601f44968fb99e8d0b6680d72dfa4a",
+    "native_cleanup": 12,
+    "evidence": "geometry-primitives.asm"
+  },
+  {
+    "function": "0x10b0a30",
+    "declaration": "double *__stdcall sub_10B0A30(double *out, const double *first_angle, const double *second_angle);",
+    "proof": "16 Double matrix entries; EAX returns out; RET 12",
+    "body_sha256": "16be3a01db04d77c8a234765f3e1c4b3a590fa8228ea56fad584a3c780874233",
+    "native_cleanup": 12,
+    "evidence": "geometry-primitives.asm"
+  },
+  {
+    "function": "0xff4660",
+    "declaration": "unsigned int __stdcall sub_FF4660(void *this_object, double x, double y, double z);",
+    "body_sha256": "77fbbf3efb64f1d6675933e079fa346b235923c0b947ac5f3abbfed0a0beedeb",
+    "evidence": "geometry-point-append.asm",
+    "note": "Three consecutive double arguments read at ebp+0x0c, +0x14, +0x1c. The existing opaque EAX return type is retained; its meaning is not asserted."
+  }
+]

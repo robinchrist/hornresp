@@ -1,0 +1,62 @@
+subsystem,scope,status
+numerical_primitives,Complex sine/cosine; real sinh/cosh; complex sqrt; magnitude; log; real powers; multiplication; zero-adjusted division,isolated_native_grid_passed_application_pending
+inverse_trigonometry,0x10b0c00 and 0x10b0dd0; asymmetric sine clamp and cosine branch,isolated_native_grid_passed_caller_domains_pending
+real_log10,0x10b25e0; ln(x)/ln(10),isolated_native_grid_passed
+recurrence_log_estimate,0x112c490; rounded constants and nonpositive-order mutation,isolated_native_grid_passed
+recurrence_start_order,0x112b9b0; integer secant search; 20-iteration limit,isolated_native_grid_passed
+recurrence_start_for_order,0x112beb0; requested-order seed and output adjustment; input-order mutation,isolated_native_grid_passed
+geometry_primitives,0x10b0bb0 degrees/radians; 0x10b0a30 orientation matrix; 0x10b0970 matrix/vector application,isolated_native_grid_passed_caller_axes_pending
+cylinder_transfer,0x1110ea0; internal arguments; globals supplied by fixtures,isolated_native_grid_and_invariants_passed
+exponential_transfer,0x11116a0; native sqrt branch preserved; caller guards unresolved,isolated_native_grid_passed
+conical_transfer,0x110f950; native radius equality dispatch,isolated_native_grid_passed
+parabolic_transfer,0x1112b30; special-function dependency 0x1117470; native fallbacks,isolated_native_grid_passed
+scaled_struve_h1,0x10b18d0; series/asymptotic x*H1(x) approximation,isolated_native_grid_passed
+real_bessel_j0_j1_y0_y1,0x10b0fa0/0x10f7570/0x10f7e30/0x10f8760; separate real rational/asymptotic approximations,isolated_native_grid_passed
+complex_bessel,0x1117470; J0 J1 Y0 Y1 series and asymptotics; native branches,isolated_native_grid_passed
+segment_propagation,0x1114a80 through 0x1116420; load update and row-vector propagation,isolated_native_grid_passed_caller_meaning_pending
+driver_parameters,0x5cfda0/0x5d1130 complete rounded E-M/T-S numeric arrays with original scientific Cms and Qts ordering,original_methods_and_supplied_runtime_fields_passed
+air_constants,Initialization; overrides; unit conversions,pending
+horn_profiles,Conical; exponential; parabolic; hyperbolic-exponential; Bessel; tractrix; radius; spherical; Le Cleac'h; oblate spheroidal,pending
+horn_propagation,Segment transfer; stepped boundaries; finite and infinite horns; throat and mouth loads,pending
+piston_radiation_impedance,0x10d78c0; series and J1/Struve branches; rho*c/area scaling,isolated_native_grid_passed_caller_units_pending
+radiation,Piston impedance; radiation angle; mouth termination; directivity,pending
+chambers_ports,Front and rear chambers; ports; end corrections; passive radiators,pending
+losses,Lining; absorbent fill; leakage QL; lossy inductance; semi-inductance,pending
+propagation_array_prefix,0xaee890 through 0xaefa66; enabled/disabled k and Z preparation; material units unresolved,native_comparison_with_documented_rounding_bound
+direct_radiators,Infinite baffle; unbaffled; flat/H/U open baffles; Ripole,pending
+enclosures,Inline and offset; bandpass orders/types; DBR; ABC; APR; transmission lines,pending
+horn_topologies,Front/back loaded; vented; mass-loaded; offset; multiple-entry; tapped; paraflex; stubbed; compound,pending
+electromechanical,Electrical/acoustic impedance; power; displacement; pressure; velocity; acceleration,pending
+arrays,Driver counts and wiring; multiple speakers; spacing and interference,pending
+stored_biquad_response,0x1121850; six stored coefficients; native 480000 divisor,isolated_native_grid_passed_frequency_scaling_pending
+filters,Active/passive filters; equalization; Linkwitz; delay; combined system impedance,pending
+derived_outputs,SPL; efficiency; loudness; driver power; maximum SPL; thermal compression,pending
+phase_time,Impulse response; spectrogram; complete time-domain UI workflows,excluded_missing_subsystems_pending
+cosine_piston_directivity,0x111b4a0 and 0x111b8f0; patterns and correction; L12 driverSd/rearAp and angular defaults,native_kernels_passed_caller_binding_traced_explicit_helper_only
+directionality,Response; pattern; index; beam width; polar map; wavefront simulator,pending
+geometry_tools,Volume; path; throat adaptor; tube length; profile exports,pending
+design_tools,Alignments; sizing; parameter calculators; Hypex approximation; optimization,pending
+sampling_exports,Frequency grid; interpolation; room gain; output scaling and rounding,pending
+infinite_horn_loads,0x10c6a50/0x10c6e10/0x10f58d0; cone exponential parabolic impedances,isolated_native_grid_passed_caller_modes_pending
+lossless_transfer,0x10ca1e0/0x10c9c40/0x10ca3b0/0x10f67f0; real matrices and finite load wrappers,isolated_native_grid_passed_caller_modes_pending
+complex_phase,0x10ee450; quadrant and axis handling; signed-zero branch,isolated_native_grid_passed
+real_gamma,"0x112af00; reciprocal polynomial, factorial, reflection and pole sentinel",isolated_native_grid_passed
+real_bessel_sequence,"0x1128100; fractional orders, series/asymptotic branches, forward/downward recurrence and truncation",isolated_native_grid_passed_with_documented_rounding_boundary
+infinite_power_law_load,0x112c740; fractional-order impedance and exponent branches,isolated_native_grid_passed_Bes_dispatch_statically_traced
+finite_power_law_transfer,0x112d3c0 matrix; 0x112d0d0 load; 0x112e6b0 propagation; Bes dispatch,isolated_native_grid_and_invariants_passed
+linkwitz_circuit_response,0x11846f0; six SI component globals; amplitude and native atan phase,isolated_native_grid_and_identity_passed
+equalizer_cascade,"0x111c020; six band bypass rules, complex product and Linkwitz amplitude/phase",isolated_native_grid_passed_coefficient_design_pending
+linkwitz_component_design,"0x6ed610; default C2, resistor/capacitor calculation, gain and k",isolated_native_grid_passed_decimal_rounding_pending
+calculator_th_chambers,TH/TH1 front/rear chambers ducts and original guarded front expansion; native Par residual preserved,original_setup_coupling_and_forward_composition_passed
+calculator_normal_vented_output,Normal lumped/distributed rear port load and mouth Q/P; leakage and combined output,native_composed_nominal_boundary_passed
+calculator_normal_filling,Finite normal Con/Exp/Par per-segment signed integer Tal; actual1165810/11667F0 pair; native input-power reference,native_composed_nominal_boundary_passed_retained_Par_failures_resolved
+thermal_resistance_preparation,Native literal0 numeric temperature formatting thermal product and two-decimal Re/R0 rounding,original_formatter_rounding_and_driver_composition_passed
+calculator_driver_modes,Main counts forced velocity/acceleration five maxconstraints both passive networks,native_composed_nominal_boundary_passed
+calculator_ch_sh_options,CH chambers/necks both branch fractions and SH four-profile stub necks,native_composed_nominal_boundary_passed
+calculator_rear_chambers_pr,Normal distributed sealed/vented lined sealed and passive radiator; PR totalface pressure vs radiatedpower fraction,native_composed_nominal_boundary_passed
+calculator_sweep,Native545grid all supporteddrive references front/rear/combined phase groupdelay cleanup fixed/extrapolated/excess phase andtimeoffset,native_composed_passed_final_221_test_gate
+runtime_r8_rounding,Six supplied KB924053 builds plus actual VB rtcRound; exactscaled ties signedzero controlwords digits0..22,native_444_calls_passed_nearest53_domain
+calculator_port_extra,Optional extra cylinder length after actualR8 rounding; no double radiation correction,native_composed_passed
+special_source_options,PH updatedmouth vs OD3 earlymouth/laterdriver planes; counts forced maximum passive and corrected flowcorrelation,original_source_and_final_phase_passed
+runtime_scientific_formatting,SuppliedVB and OLEAUT2.40.4531.0 originalformatter/tokenizer/coercion; prepared enUS/deDE; BCDandHALF_UP boundaries,original_runtime_and_complete_conversion_composition_passed
+runtime_phase_processing,Original10fa3b0 plus suppliedVB/OLEAUT rounding; frequency extrapolation SPLwindows timeoffset clamp andphase sums,original_144_calls_passed_degenerate_windows_rejected

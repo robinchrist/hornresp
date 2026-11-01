@@ -1,0 +1,10 @@
+test_actual_vb_wrapper_and_all_supplied_versions (test_runtime_rounding.RuntimeRoundingTests.test_actual_vb_wrapper_and_all_supplied_versions) ... ok
+test_invalid_digits_native_hresult (test_runtime_rounding.RuntimeRoundingTests.test_invalid_digits_native_hresult) ... ok
+test_scale_threshold_zero_and_nonfinite_values (test_runtime_rounding.RuntimeRoundingTests.test_scale_threshold_zero_and_nonfinite_values) ... ok
+test_scaled_tie_neighbors_digits_0_2_3 (test_runtime_rounding.RuntimeRoundingTests.test_scaled_tie_neighbors_digits_0_2_3) ... ok
+test_x87_rounding_mode_and_precision_are_inherited (test_runtime_rounding.RuntimeRoundingTests.test_x87_rounding_mode_and_precision_are_inherited) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.762s
+
+OK

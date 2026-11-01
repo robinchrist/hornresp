@@ -1,0 +1,8 @@
+test_excess_phase_band_selection_clamps_and_sums (test_runtime_phase.RuntimePhaseTests.test_excess_phase_band_selection_clamps_and_sums) ... ok
+test_extrapolated_and_fixed_series_with_actual_runtime (test_runtime_phase.RuntimePhaseTests.test_extrapolated_and_fixed_series_with_actual_runtime) ... ok
+test_prepared_input_restrictions (test_runtime_phase.RuntimePhaseTests.test_prepared_input_restrictions) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.483s
+
+OK

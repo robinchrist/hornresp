@@ -1,0 +1,65 @@
+[Version]
+Signature="$CHICAGO$"
+AdvancedINF=2.5,%BadAdvpackVer%
+
+[SourceDisksNames]
+1=%InstallTitle%,,0
+
+[SourceDisksFiles]
+eula.txt=1					; 1 is the disk number
+oa2k.dll=1
+oant4.dll=1
+oant4ts.dll=1
+oas03rtm.dll=1
+oas03sp1.dll=1
+oaxpsp2.dll=1
+
+[DefaultInstall]
+CheckAdminRights=1
+CustomDestination=CustomDestinationSection
+CopyFiles=CopyEulaFile,CopyBinaryFileNT4,CopyBinaryFileNT4TS,CopyBinaryFile2K,CopyBinaryFileS03RTM,CopyBinaryFileS03SP1,CopyBinaryFileXPSP2
+DelFiles=DeleteOldFile
+
+[CustomDestinationSection]
+49001=CustDist,5
+
+[CustDist]
+HKLM,"SOFTWARE\Microsoft\VisualStudio\6.0\Setup\Microsoft Visual Basic","ProductDir","","C:\Program Files\Microsoft Visual Studio\VB98"
+
+[DestinationDirs]
+CopyBinaryFileNT4=49001,Wizards\PDWizard\Redist\NT4
+CopyBinaryFileNT4TS=49001,Wizards\PDWizard\Redist\NT4TS
+CopyBinaryFile2K=49001,Wizards\PDWizard\Redist\Win2000
+CopyBinaryFileS03RTM=49001,Wizards\PDWizard\Redist\WinServer2003
+CopyBinaryFileS03SP1=49001,Wizards\PDWizard\Redist\WinServer2003SP1
+CopyBinaryFileXPSP2=49001,Wizards\PDWizard\Redist\WinXPSP2
+CopyEulaFile=49001,Wizards\PDWizard\Redist
+DeleteOldFile=49001,Wizards\PDWizard\Redist
+
+[CopyEulaFile]
+eula.txt,eula.txt,,96              ; Ignore version check and always copy file. This will overwrite a newer file.
+
+[CopyBinaryFile2K]
+oleaut32.dll,oa2k.dll,,96
+
+[CopyBinaryFileNT4]
+oleaut32.dll,oant4.dll,,96
+
+[CopyBinaryFileNT4TS]
+oleaut32.dll,oant4ts.dll,,96
+
+[CopyBinaryFileS03RTM]
+oleaut32.dll,oas03rtm.dll,,96
+
+[CopyBinaryFileS03SP1]
+oleaut32.dll,oas03sp1.dll,,96
+
+[CopyBinaryFileXPSP2]
+oleaut32.dll,oaxpsp2.dll,,96
+
+[DeleteOldFile]
+oleaut32.dll,,,1
+
+[Strings]
+InstallTitle="Security Update - KB924053 : Microsoft Visual Basic 6.0 SP6"
+BadAdvpackVer="This setup requires a newer version of the Setup API."

@@ -1,0 +1,219 @@
+[
+  {
+    "function": "0x754960",
+    "end": "0x754d98",
+    "instructions": 262,
+    "returns": [
+      {
+        "address": "0x754d95",
+        "purged": 4
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 4,
+    "body_sha256": "e87e79c9558defdb3fe763a45fe49a0a3b4050b882d7e616bc600ab52d909653"
+  },
+  {
+    "function": "0xaee770",
+    "end": "0xaee88f",
+    "instructions": 110,
+    "returns": [
+      {
+        "address": "0xaee7e8",
+        "purged": 36
+      },
+      {
+        "address": "0xaee83a",
+        "purged": 36
+      },
+      {
+        "address": "0xaee88c",
+        "purged": 36
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 36,
+    "body_sha256": "7540b9a0193c5188befef722a9d00f543fbfe9bdb4cb1123e3de7561f7b8ae4f"
+  },
+  {
+    "function": "0xb10e70",
+    "end": "0xb10e75",
+    "instructions": 2,
+    "returns": [
+      {
+        "address": "0xb10e72",
+        "purged": 4
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 4,
+    "body_sha256": "5fed5afb29946811bf02359627a94bc01d08d31b779528feaadde3866af9c855"
+  },
+  {
+    "function": "0xff45d0",
+    "end": "0xff4654",
+    "instructions": 55,
+    "returns": [
+      {
+        "address": "0xff4649",
+        "purged": 12
+      },
+      {
+        "address": "0xff4651",
+        "purged": 12
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 12,
+    "body_sha256": "a20242f68176566dc4db2bfd3069ce482803c7dcf262d91aa1d2e6f8bbec88e7"
+  },
+  {
+    "function": "0x1011a70",
+    "end": "0x1011af0",
+    "instructions": 44,
+    "returns": [
+      {
+        "address": "0x1011aed",
+        "purged": 4
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 4,
+    "body_sha256": "8d7bc01a45cbc4eb2ab4ceaae27026d9995f4696adf1df88cd6073e638fb2898"
+  },
+  {
+    "function": "0x1011af0",
+    "end": "0x1011b88",
+    "instructions": 50,
+    "returns": [
+      {
+        "address": "0x1011b7c",
+        "purged": 4
+      },
+      {
+        "address": "0x1011b85",
+        "purged": 4
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 4,
+    "body_sha256": "7a067fc9a19e700c630b08cda47955f2367a389745c4310ac3f01db76c2619f8"
+  },
+  {
+    "function": "0x1011b90",
+    "end": "0x1011e71",
+    "instructions": 218,
+    "returns": [
+      {
+        "address": "0x1011e6e",
+        "purged": 4
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 4,
+    "body_sha256": "aa1695ac0a837e751f5fc6352f484ab1285228d7dabe097de8f5dc8648fec61d"
+  },
+  {
+    "function": "0x10b0970",
+    "end": "0x10b0a29",
+    "instructions": 70,
+    "returns": [
+      {
+        "address": "0x10b0a26",
+        "purged": 12
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 12,
+    "body_sha256": "6bf09a9d3537c071199e4f983ab041d6d3601f44968fb99e8d0b6680d72dfa4a"
+  },
+  {
+    "function": "0x10b0a30",
+    "end": "0x10b0ba5",
+    "instructions": 94,
+    "returns": [
+      {
+        "address": "0x10b0ba2",
+        "purged": 12
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 12,
+    "body_sha256": "16be3a01db04d77c8a234765f3e1c4b3a590fa8228ea56fad584a3c780874233"
+  },
+  {
+    "function": "0x10f2fc0",
+    "end": "0x10f55d1",
+    "instructions": 2572,
+    "returns": [
+      {
+        "address": "0x10f55d0",
+        "purged": 0
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 0,
+    "body_sha256": "43a236184a606817af899196efaae12c8879d64b3bb63d21d022c8ff6be9e9ab"
+  },
+  {
+    "function": "0x116e580",
+    "end": "0x116e60d",
+    "instructions": 31,
+    "returns": [
+      {
+        "address": "0x116e60c",
+        "purged": 0
+      }
+    ],
+    "tail_calls": [
+      {
+        "target": "0x1167630",
+        "purged": 0
+      },
+      {
+        "target": "0x115ac70",
+        "purged": 0
+      },
+      {
+        "target": "0x10d8070",
+        "purged": 0
+      },
+      {
+        "target": "0x10e4180",
+        "purged": 0
+      },
+      {
+        "target": "0x1135b80",
+        "purged": 0
+      }
+    ],
+    "unsupported": [],
+    "purged": 0,
+    "body_sha256": "08b59b79e03d0dfd55d2e3420e73884698263aa06195172b83e9e4bf0e815c1a"
+  },
+  {
+    "function": "0x10b0bb0",
+    "end": "0x10b0bf5",
+    "instructions": 17,
+    "returns": [
+      {
+        "address": "0x10b0bf2",
+        "purged": 4
+      }
+    ],
+    "tail_calls": [],
+    "unsupported": [],
+    "purged": 4,
+    "body_sha256": "b8c1de9a89cbf5758a302d38a49afd776d6e23e1fa671aa43a7d490323382271"
+  }
+]

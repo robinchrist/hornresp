@@ -1,0 +1,30 @@
+{
+  "addr": "0x1134390",
+  "code": "// bad sp value at call has been detected, the output may be wrong!\n_DWORD *__stdcall sub_1134390(_DWORD *a1, void *a2, void *a3, void *a4, void *a5)\n{\n  void *v5; // eax\n  void *v6; // eax\n  void *v7; // eax\n  void *v8; // eax\n  int v10; // [esp-14h] [ebp-A8h] BYREF\n  _DWORD v11[4]; // [esp+0h] [ebp-94h] BYREF\n  _DWORD v12[4]; // [esp+10h] [ebp-84h] BYREF\n  _DWORD v13[4]; // [esp+20h] [ebp-74h] BYREF\n  _DWORD v14[4]; // [esp+30h] [ebp-64h] BYREF\n  _DWORD v15[4]; // [esp+40h] [ebp-54h] BYREF\n  _DWORD v16[4]; // [esp+50h] [ebp-44h] BYREF\n  _DWORD v17[4]; // [esp+60h] [ebp-34h] BYREF\n  int v18; // [esp+70h] [ebp-24h] BYREF\n  void *v19; // [esp+74h] [ebp-20h]\n  void *v20; // [esp+78h] [ebp-1Ch]\n  int v21; // [esp+7Ch] [ebp-18h]\n  int *v22; // [esp+88h] [ebp-Ch]\n  int *v23; // [esp+8Ch] [ebp-8h]\n\n  v22 = &v10; /*0x11343b2*/\n  v23 = dword_416F00; /*0x11343b5*/\n  v18 = 0; /*0x11343ca*/\n  v17[0] = 0; /*0x11343cd*/\n  v16[0] = 0; /*0x11343d0*/\n  v15[0] = 0; /*0x11343d3*/\n  v14[0] = 0; /*0x11343d6*/\n  v13[0] = 0; /*0x11343d9*/\n  v12[0] = 0; /*0x11343dc*/\n  v11[0] = 0; /*0x11343e2*/\n  v19 = __vbaVarVargNofree(scratch: v14, source: a3); /*0x11343ed*/\n  v5 = __vbaVarVargNofree(scratch: v13, source: a4); /*0x11343f1*/\n  v19 = __vbaVarMul(out: v17, right: v5, left: v20); /*0x1134403*/\n  v19 = __vbaVarVargNofree(scratch: v12, source: a2); /*0x113440f*/\n  v6 = __vbaVarVargNofree(scratch: v11, source: a5); /*0x1134416*/\n  v7 = __vbaVarMul(out: v16, right: v6, left: v20); /*0x113441d*/\n  v8 = __vbaVarAdd(out: v15, right: v7, left: v20); /*0x1134424*/\n  __vbaVarMove(out: &v18, source: v8); /*0x113442f*/\n  v19 = &loc_1134464; /*0x1134435*/\n  *a1 = v18; /*0x113446f*/\n  a1[1] = v19; /*0x1134474*/\n  a1[2] = v20; /*0x113447a*/\n  a1[3] = v21; /*0x1134480*/\n  return a1; /*0x113446c*/\n}",
+  "refs": [
+    {
+      "addr": "0x416f00",
+      "name": "dword_416F00"
+    },
+    {
+      "addr": "0x401020",
+      "name": "__imp___vbaVarVargNofree"
+    },
+    {
+      "addr": "0x4011a0",
+      "name": "__imp___vbaVarMul"
+    },
+    {
+      "addr": "0x401270",
+      "name": "__imp___vbaVarAdd"
+    },
+    {
+      "addr": "0x401018",
+      "name": "__imp___vbaVarMove"
+    },
+    {
+      "addr": "0x1134464",
+      "name": "loc_1134464"
+    }
+  ]
+}

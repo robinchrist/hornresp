@@ -1,0 +1,9 @@
+test_invalid_preparation (test_drivers_native.ThermalPreparationTests.test_invalid_preparation) ... ok
+test_unrounded_resistance (test_drivers_native.ThermalPreparationTests.test_unrounded_resistance) ... ok
+test_thermal_preparation_boundary (test_drivers_native.ThermalNativeTests.test_thermal_preparation_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.118s
+
+OK
+10 focused original-x86 calls; complete=True

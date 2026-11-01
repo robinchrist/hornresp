@@ -1,0 +1,611 @@
+[
+  {
+    "function": "0x4cb200",
+    "old_end": "0x4cb4dc",
+    "new_end": "0x4cb4fb",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x4f28a0",
+    "old_end": "0x4f36c2",
+    "new_end": "0x4f36e1",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x4f7bd0",
+    "old_end": "0x4f8482",
+    "new_end": "0x4f84a1",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x4f98d0",
+    "old_end": "0x4fa03a",
+    "new_end": "0x4fa059",
+    "purged": 8,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x4fae60",
+    "old_end": "0x4fbc72",
+    "new_end": "0x4fbc91",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x4fd7a0",
+    "old_end": "0x4fe27a",
+    "new_end": "0x4fe299",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x5030a0",
+    "old_end": "0x503776",
+    "new_end": "0x503795",
+    "purged": 8,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x503ee0",
+    "old_end": "0x5045ec",
+    "new_end": "0x50460b",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x504d90",
+    "old_end": "0x505466",
+    "new_end": "0x505485",
+    "purged": 8,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x505bd0",
+    "old_end": "0x5062dc",
+    "new_end": "0x5062fb",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x5066b0",
+    "old_end": "0x507127",
+    "new_end": "0x507146",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0x5d6620",
+    "old_end": "0x5db119",
+    "new_end": "0x5db138",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x5e2f20",
+    "old_end": "0x5e688f",
+    "new_end": "0x5e68ae",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x6533a0",
+    "old_end": "0x653c8e",
+    "new_end": "0x653cad",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x6544a0",
+    "old_end": "0x654d6c",
+    "new_end": "0x654d8b",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x655bf0",
+    "old_end": "0x6564bc",
+    "new_end": "0x6564db",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x656ed0",
+    "old_end": "0x657781",
+    "new_end": "0x6577a0",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x658040",
+    "old_end": "0x658962",
+    "new_end": "0x658981",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x659360",
+    "old_end": "0x659c82",
+    "new_end": "0x659ca1",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x65ad30",
+    "old_end": "0x65b95c",
+    "new_end": "0x65b97b",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x66a6c0",
+    "old_end": "0x66b238",
+    "new_end": "0x66b257",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x66b990",
+    "old_end": "0x66c241",
+    "new_end": "0x66c260",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x66d1b0",
+    "old_end": "0x66dddc",
+    "new_end": "0x66ddfb",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0x79a390",
+    "old_end": "0x7b496f",
+    "new_end": "0x7b4991",
+    "purged": 4,
+    "tail_bytes": "8b45088b088b550852ff51088b45f08b4de064890d000000005f5e5b8be55dc20400"
+  },
+  {
+    "function": "0x817ef0",
+    "old_end": "0x81f629",
+    "new_end": "0x81f648",
+    "purged": 4,
+    "tail_bytes": "8b45088b0850ff51088b45f48b4de464890d000000005f5e5b8be55dc20400"
+  },
+  {
+    "function": "0xa66210",
+    "old_end": "0xa66e5a",
+    "new_end": "0xa66e79",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa682e0",
+    "old_end": "0xa68f2a",
+    "new_end": "0xa68f49",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa6a3b0",
+    "old_end": "0xa6affa",
+    "new_end": "0xa6b019",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa6c100",
+    "old_end": "0xa6d158",
+    "new_end": "0xa6d177",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa6fcc0",
+    "old_end": "0xa70838",
+    "new_end": "0xa70857",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa71d70",
+    "old_end": "0xa7265e",
+    "new_end": "0xa7267d",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa733f0",
+    "old_end": "0xa73cbc",
+    "new_end": "0xa73cdb",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa74c40",
+    "old_end": "0xa7588a",
+    "new_end": "0xa758a9",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa76ad0",
+    "old_end": "0xa77651",
+    "new_end": "0xa77670",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa784f0",
+    "old_end": "0xa79071",
+    "new_end": "0xa79090",
+    "purged": 12,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa7e180",
+    "old_end": "0xa7ee70",
+    "new_end": "0xa7ee8f",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa7f870",
+    "old_end": "0xa805ac",
+    "new_end": "0xa805cb",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa810d0",
+    "old_end": "0xa81d1a",
+    "new_end": "0xa81d39",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa82c90",
+    "old_end": "0xa8355f",
+    "new_end": "0xa8357e",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa83f80",
+    "old_end": "0xa84851",
+    "new_end": "0xa84870",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa852a0",
+    "old_end": "0xa85b6f",
+    "new_end": "0xa85b8e",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa86590",
+    "old_end": "0xa86e61",
+    "new_end": "0xa86e80",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa87940",
+    "old_end": "0xa881f2",
+    "new_end": "0xa88211",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xa88710",
+    "old_end": "0xa89444",
+    "new_end": "0xa89463",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa9d660",
+    "old_end": "0xa9e2a1",
+    "new_end": "0xa9e2c0",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xa9f720",
+    "old_end": "0xaa036a",
+    "new_end": "0xaa0389",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xaa1a60",
+    "old_end": "0xaa285f",
+    "new_end": "0xaa287e",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xb57b70",
+    "old_end": "0xb586ff",
+    "new_end": "0xb5871e",
+    "purged": 8,
+    "tail_bytes": "8b4508508b10ff52088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb644b0",
+    "old_end": "0xb64f9a",
+    "new_end": "0xb64fb9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb65d70",
+    "old_end": "0xb66a5d",
+    "new_end": "0xb66a7c",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb69840",
+    "old_end": "0xb6a4e3",
+    "new_end": "0xb6a502",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xb70760",
+    "old_end": "0xb7124a",
+    "new_end": "0xb71269",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb74d40",
+    "old_end": "0xb7545a",
+    "new_end": "0xb75479",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb75a90",
+    "old_end": "0xb761aa",
+    "new_end": "0xb761c9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb77e30",
+    "old_end": "0xb7891a",
+    "new_end": "0xb78939",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb7b160",
+    "old_end": "0xb7bc4a",
+    "new_end": "0xb7bc69",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb87510",
+    "old_end": "0xb88003",
+    "new_end": "0xb88022",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xb88cd0",
+    "old_end": "0xb8985f",
+    "new_end": "0xb8987e",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xd2a620",
+    "old_end": "0xd2b10a",
+    "new_end": "0xd2b129",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd2b1b0",
+    "old_end": "0xd2be9d",
+    "new_end": "0xd2bebc",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd2c420",
+    "old_end": "0xd2d10d",
+    "new_end": "0xd2d12c",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd30a70",
+    "old_end": "0xd31713",
+    "new_end": "0xd31732",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xd39a30",
+    "old_end": "0xd3ab2e",
+    "new_end": "0xd3ab4d",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd3f540",
+    "old_end": "0xd4002a",
+    "new_end": "0xd40049",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd40640",
+    "old_end": "0xd41133",
+    "new_end": "0xd41152",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd41a70",
+    "old_end": "0xd4218a",
+    "new_end": "0xd421a9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd42230",
+    "old_end": "0xd4294a",
+    "new_end": "0xd42969",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd43060",
+    "old_end": "0xd43912",
+    "new_end": "0xd43931",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd45720",
+    "old_end": "0xd45f58",
+    "new_end": "0xd45f77",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd464e0",
+    "old_end": "0xd46fca",
+    "new_end": "0xd46fe9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd47ba0",
+    "old_end": "0xd4868a",
+    "new_end": "0xd486a9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd48ca0",
+    "old_end": "0xd4978a",
+    "new_end": "0xd497a9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd57e10",
+    "old_end": "0xd5b463",
+    "new_end": "0xd5b482",
+    "purged": 4,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20400"
+  },
+  {
+    "function": "0xd73690",
+    "old_end": "0xd741e4",
+    "new_end": "0xd74203",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd74a60",
+    "old_end": "0xd76d7e",
+    "new_end": "0xd76d9d",
+    "purged": 4,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20400"
+  },
+  {
+    "function": "0xd77ff0",
+    "old_end": "0xd78ae3",
+    "new_end": "0xd78b02",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xd7b130",
+    "old_end": "0xd7c2ea",
+    "new_end": "0xd7c309",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xee5ba0",
+    "old_end": "0xee668a",
+    "new_end": "0xee66a9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xee7460",
+    "old_end": "0xee814d",
+    "new_end": "0xee816c",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xeeade0",
+    "old_end": "0xeeba83",
+    "new_end": "0xeebaa2",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  },
+  {
+    "function": "0xef71d0",
+    "old_end": "0xef7cba",
+    "new_end": "0xef7cd9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xefc6a0",
+    "old_end": "0xefcdba",
+    "new_end": "0xefcdd9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xefd3f0",
+    "old_end": "0xefdb0a",
+    "new_end": "0xefdb29",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xeff790",
+    "old_end": "0xf0027a",
+    "new_end": "0xf00299",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xf02ac0",
+    "old_end": "0xf035aa",
+    "new_end": "0xf035c9",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xf0aad0",
+    "old_end": "0xf0b5c3",
+    "new_end": "0xf0b5e2",
+    "purged": 8,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20800"
+  },
+  {
+    "function": "0xf0c290",
+    "old_end": "0xf0ce1f",
+    "new_end": "0xf0ce3e",
+    "purged": 12,
+    "tail_bytes": "8b4508508b08ff51088b45fc8b4dec5f5e64890d000000005b8be55dc20c00"
+  }
+]

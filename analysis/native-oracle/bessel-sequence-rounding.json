@@ -1,0 +1,28 @@
+{
+  "order": 0.3,
+  "x": 11.999999999999998,
+  "python_square": 143.99999999999997,
+  "native_square": 143.99999999999994,
+  "python_outputs": [
+    -0.058942057108441935,
+    -0.22664372405140248,
+    -0.22259453945687002,
+    0.044144918731217335
+  ],
+  "native_outputs": [
+    -0.05894205710882991,
+    -0.22664372405160538,
+    -0.22259453945772806,
+    0.04414491873094905
+  ],
+  "outputs_with_native_square": [
+    -0.05894205710882991,
+    -0.22664372405160538,
+    -0.22259453945772806,
+    0.04414491873094905
+  ],
+  "maximum_relative_error": 6.5823012273360875e-12,
+  "explanation": "x=12-2^-49; its exact square lies just above a binary64 midpoint. x87 first rounds the product to 64 significant bits, losing the 2^-98 term; the subsequent binary64 store then rounds to the lower neighbor. Python rounds the exact product directly to binary64. Replacing only square=x*x in an in-memory AST copy reproduces all four native outputs exactly.",
+  "scope": "One explicit x=nextafter(12,0), order=.3 test uses relative 1e-11; every other sequence case retains relative 2e-12. Absolute tolerance stays 2e-14.",
+  "source_sha256": "414462fb2cdf550ed6301bdaede6cb3f1b7b8dd9d2cfb864c3c1281d0b9be1dd"
+}

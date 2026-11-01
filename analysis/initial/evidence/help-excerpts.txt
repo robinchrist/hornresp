@@ -1,0 +1,75 @@
+161: AIR CONSTANTS
+162: 
+163: Hornresp assumes that the velocity of sound in air is 344 metres per second, and that the density of air is 1.205 kilograms per cubic metre.
+164: 
+165: The sound velocity and air density values can be changed by either clicking on the Input Parameters window Calculate / Wizard / Activate / Deactivate button while the Ctrl key is pressed, or by pressing the Ctrl+F5 shortcut.  Only applicable if the default Hornresp.dat data file is being used.
+166: 
+167: Changes apply for the duration of the Hornresp session.
+168: *
+169: DATA FILE STRUCTURE
+170: 
+171: A loudspeaker design in Hornresp is saved as a record in a random-access data file.  The default file is Hornresp.dat but other files can be created if required using the File > New menu commands and subsequently manipulated using the File > Open and File > Editor menu commands.  The input parameter values and status flags for a design are saved in fixed-length fields in the relevant record.
+172: 
+173: A Hornresp data file can contain up to 9999 records of identical length.
+174: 
+175: Each record has 124 fields and a total size of 734 characters or bytes.
+285: EXPORT HORNRESP RECORD
+286: 
+287: Exports the current record as a text file to the Export folder.  The record must be valid.  Select from the input parameters window.
+288: 
+289: Currently saved filter settings are exported.
+323: EXPORT ALL CHART DATA
+324: 
+325: Saves data values for all calculated charts to a tab-delimited text (.txt) or comma separated values (.csv) file.  Frequency values increase logarithmically from 10 to 20000 hertz, or from 1 to 2000 hertz.  Select from any chart window.  WPhase is wrapped phase, UPhase is unwrapped phase and CPhase is offset delay corrected phase.  In a multiple speaker and/or multiple driver system, Pin is the total electrical input true power delivered to all drivers.  Ein is the magnitude of the voltage across the loudspeaker system and Iin is the magnitude of the current into the system.
+326: *
+327: EXPORT ZA + PHASE
+328: 
+329: Saves horn throat acoustical impedance magnitude and phase values to a tab-delimited text (.txt) or comma separated values (.csv) file for use with other loudspeaker design software tools.  Frequency values increase logarithmically from 10 to 20000 hertz, or from 1 to 2000 hertz.  Select from the acoustical impedance window.
+330: *
+331: EXPORT SPL + PHASE
+332: 
+333: Saves SPL magnitude and phase values to a tab-delimited text (.txt) or frequency response data (.frd) file for use with other loudspeaker design software tools.  Frequency values increase logarithmically from 10 to 20000 hertz, or from 1 to 2000 hertz.  Select from the acoustical power or acoustical pressure window.
+334: *
+335: EXPORT ZE + PHASE
+336: 
+337: Saves electrical impedance magnitude and phase values to a tab-delimited text (.txt) or impedance response data (.zma) file for use with other loudspeaker design software tools.  Frequency values increase logarithmically from 10 to 20000 hertz, or from 1 to 2000 hertz.  Select from the electrical impedance window.
+1394: Traditional Driver Parameters
+1395: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1396: 
+1397: (Per coil parameter values required for dual voice coil driver).
+1398: 
+1399: Sd    Driver diaphragm piston area (sq cm).
+1400: 
+1401: Bl    Driver magnetic flux density x voice coil conductor length (tesla.m).
+1402: 
+1403: Cms   Driver diaphragm suspension mechanical compliance (m/newton).
+1404: 
+1405: Rms   Driver diaphragm suspension mechanical resistance (newton.sec/m).
+1406: 
+1407: Mmd   Driver diaphragm and voice coil dynamic mechanical mass (gm).
+1408:       Mmd equals Mms (total moving mass) minus air load.
+1409: 
+1410: Le    Driver voice coil inductance (millihenrys).
+1411: 
+1412: Re    Driver voice coil dc resistance (ohms).
+1413: 
+1414: Nd    Loudspeaker system configuration and driver arrangement.
+1415:       Specify using the Loudspeaker Configuration tool.
+1416: 
+1417: fs    Driver free-air resonance frequency (hertz).
+1418: 
+1419: Vas   Volume of air that provides a restoring force equal to that of the
+1420:       driver's mechanical compliance (litres).
+1421: 
+1422: Qes   Driver resonant electrical Q at the driver resonance frequency, due
+1423:       solely to inherent electromagnetic damping.
+1424: 
+1425: Qms   Driver resonant mechanical Q at the driver resonance frequency, due
+1426:       solely to internal mechanical damping.
+1427: 
+1428: Qts   Driver total Q.
+1429: 
+1430: Pmax  Driver rated thermal limited electrical input power (watts).
+1431: 
+1432: Xmax  Driver diaphragm linear mean-to-peak displacement limit (mm).
+1433: 

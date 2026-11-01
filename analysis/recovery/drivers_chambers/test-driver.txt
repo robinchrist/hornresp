@@ -1,0 +1,9 @@
+test_forced_motion (test_drivers_native.DriverNativeTests.test_forced_motion) ... ok
+test_injected_acoustic_loads (test_drivers_native.DriverNativeTests.test_injected_acoustic_loads) ... ok
+test_native_configuration_scaling (test_drivers_native.DriverNativeTests.test_native_configuration_scaling) ... ok
+test_original_driver_path (test_drivers_native.DriverNativeTests.test_original_driver_path) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.804s
+
+OK

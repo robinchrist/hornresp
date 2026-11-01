@@ -1,0 +1,96 @@
+{
+  "divisor": {
+    "address": "0x401450",
+    "value": 2.0
+  },
+  "direct_callers": {
+    "0x1116af0": [
+      {
+        "site": "0x1119de7",
+        "candidate_caller": "0x1117470"
+      },
+      {
+        "site": "0x111a0b6",
+        "candidate_caller": "0x1117470"
+      },
+      {
+        "site": "0x111a5f1",
+        "candidate_caller": "0x1117470"
+      },
+      {
+        "site": "0x111a8a1",
+        "candidate_caller": "0x1117470"
+      }
+    ],
+    "0x1117010": [
+      {
+        "site": "0x1119e93",
+        "candidate_caller": "0x1117470"
+      },
+      {
+        "site": "0x111a00a",
+        "candidate_caller": "0x1117470"
+      },
+      {
+        "site": "0x111a696",
+        "candidate_caller": "0x1117470"
+      },
+      {
+        "site": "0x111a7fc",
+        "candidate_caller": "0x1117470"
+      }
+    ],
+    "0x111b240": [
+      {
+        "site": "0x1111aae",
+        "candidate_caller": "0x11116a0"
+      },
+      {
+        "site": "0x1111b6c",
+        "candidate_caller": "0x11116a0"
+      },
+      {
+        "site": "0x1110ff0",
+        "candidate_caller": "0x1110ea0"
+      },
+      {
+        "site": "0x11110b2",
+        "candidate_caller": "0x1110ea0"
+      },
+      {
+        "site": "0x110fd19",
+        "candidate_caller": "0x110f950"
+      },
+      {
+        "site": "0x110fdd2",
+        "candidate_caller": "0x110f950"
+      }
+    ],
+    "0x111b370": [
+      {
+        "site": "0x1111b0d",
+        "candidate_caller": "0x11116a0"
+      },
+      {
+        "site": "0x1111bcd",
+        "candidate_caller": "0x11116a0"
+      },
+      {
+        "site": "0x1111052",
+        "candidate_caller": "0x1110ea0"
+      },
+      {
+        "site": "0x1111112",
+        "candidate_caller": "0x1110ea0"
+      },
+      {
+        "site": "0x110fd77",
+        "candidate_caller": "0x110f950"
+      },
+      {
+        "site": "0x110fe2f",
+        "candidate_caller": "0x110f950"
+      }
+    ]
+  }
+}

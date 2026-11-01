@@ -1,0 +1,70 @@
+# Local agent state and credentials
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+
+# Python caches, environments and build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+/build/
+/dist/
+.coverage
+htmlcov/
+
+# IDA databases and working files
+*.i64
+*.idb
+*.id0
+*.id1
+*.id2
+*.nam
+*.til
+
+# Bulk IDA exports, intermediate repair passes and worker journals.
+# Keep explanatory notes plus the small final pass-6 validation summaries.
+/analysis/ida-batch/
+/analysis/ida-export/
+/analysis/ida-user/
+/analysis/vb6-*/**
+!/analysis/vb6-*/**/
+!/analysis/vb6-*/**/*.md
+!/analysis/vb6-current/pass-6/validation.json
+!/analysis/vb6-current/pass-6/metadata-validation.json
+!/analysis/vb6-current/pass-6/fresh-decompilation.json
+!/analysis/vb6-current/pass-6/export-SHA256.json
+
+# Superseded numerical receipts and manifests remain local archives.
+# Keep validation.json, test-report.txt and the final named checkpoint.
+/analysis/native-oracle/validation-checkpoint-*.json
+/analysis/native-oracle/test-report-checkpoint-*.txt
+!/analysis/native-oracle/validation-checkpoint-c36e14186872.json
+!/analysis/native-oracle/test-report-checkpoint-c80f95c95e39.txt
+/analysis/SHA256-checkpoint-*.json
+/analysis/recovery/ROOT-HANDOFF-pre-final-*.md
+
+# Rebuildable native-oracle executables and memory images
+/analysis/native-oracle/oracle
+/analysis/native-oracle/*.bin
+/analysis/recovery/**/native/oracle
+/analysis/recovery/**/native/*.bin
+*.o
+*.elf
+
+# Local Wine environment and application working copy
+/analysis/runtime/wine-prefix/
+/analysis/runtime/app/
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store

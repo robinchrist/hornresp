@@ -1,0 +1,4166 @@
+   59ca z9{|{
+  176c1 1&'(
+  18420 *\AC:\User\Hornresp\Horncode.vbp
+  2da62 C%C2C?CLCYCfCsC
+  4f8dc 10/10/26
+  507e4 0000
+  51ff4 ExportAdaptorData
+  5218c Courier New
+  521b0 MS Sans Serif
+  521e0 D1  mm
+  521f4 D2  mm
+  52208 L12  mm
+  5221c A1  deg
+  52230 A2  deg
+  52260 Schematic Diagram
+  52290 Rad1
+  522ac Rad2
+  522bc 0.00
+  522cc Throat Adaptor Volume is 
+  52304 0.00 Cubic Centimetre 
+  52338 0.00 Cubic Centimetres
+  5237c D1 cannot be greater than D2
+  523bc L12 indeterminate when D1 equal to D2
+  5240c A1 and A2 cannot both be zero
+  5244c 0.000
+  531f0 FDD Model
+  532f0 0.00E+00
+  53308 Semi-Inductance Model
+  53374 ohms
+  5339c @@@@@@@@
+  53748 N.s/m
+  53790  cannot be greater than 
+  537c8  must be a number between 
+  53804  and 
+  53814 Error
+  53ad8 0.0 x Pi Steradians
+  53b04 Infinite case
+  53b24 Loudspeaker in corner - eighth space radiation
+  53b88 Loudspeaker on floor against wall - quarter space radiation
+  53c04 Loudspeaker in centre of floor - half space radiation
+  53c88 Loudspeaker suspended in open field - free space radiation
+  53d14 Hemisphere
+  53d30 Spherical Sector
+  53d58 0 deg radiation
+  53d7c Sphere
+  53d90 360 deg radiation
+  541c8 Chambers
+  541e0 Chamber 1
+  54200 Chamber 2
+  54220 Chamber 3
+  54240 Port 3
+  54254 Other
+  54264 Auto Off
+  54b24 Band Pass Filter
+  54b4c Memory
+  54b60 Temporarily stores all current settings
+  54bb4 Recalls temporarily stored settings
+  54c00 F7 includes imported room gain
+  54c44 F7 excludes imported room gain
+  54c88 F6 imports data exported from BOXPLAN workbook
+  54cec Power
+  54cfc Phase
+  54d0c Delay
+  54d28 Schematic
+  54d40 System Model
+  54d70  Wizard
+  54d84 Combined 1
+  54da0 Does the driver have high Le and Xmax?
+  54df4 Confirm Lossy Inductance
+  54e2c  x Pi
+  54e48 Include Gain
+  54e68 Exclude Gain
+  54e88 Total Power
+  54ea4 0.0000 dB
+  54ebc Form Caption
+  54edc &Comment:
+  54f80     
+  54f90 Reset
+  54fac Port Power
+  54fc8 Current results captured
+  55010     Freq is 
+  55030 0.00 Hz
+  55044     Power is 
+  55068 Impedance
+  55080     Impedance is 
+  550a8 0.0000 ohm
+  550c4 0.0000 ohms
+  550e0 Displacement
+  55100     Displacement is 
+  55130 0.0000 mm
+  55148 Displacement 1
+  5516c     Phase is 
+  5518c 0.0000 deg
+  551a8     Delay is 
+  551c8 0.0000 msec
+  551e4     Delay Per Period is 
+  55228 0.0000 cycle
+  55248 0.0000 cycles
+  55268 Driver Power
+  55288     Driver Power is 
+  552b8 0.0000 watt
+  552d4 0.0000 watts
+  552f4 Port Velocity 1
+  55318 Port Velocity 2
+  5533c Port Velocity 3
+  55360     Port Velocity is 
+  55390 0.0000 m/sec
+  553f8 Fourth Order Band Pass Enclosure
+  55440 Series
+  55454 Sixth Order Series Band Pass Enclosure
+  554a8 Parallel
+  554c0 Sixth Order Parallel Band Pass Enclosure
+  55518 Eighth Order Series Band Pass Enclosure
+  55578   litres 
+  5559c   cm 
+  555b0 Eighth Order Parallel Band Pass Enclosure
+  55608 Type A Band Pass Enclosure
+  55644 Type B Band Pass Enclosure
+  55680 Type C Band Pass Enclosure
+  556bc Double Bass Reflex Enclosure
+  556fc Aperiodic Bi-Chamber Enclosure
+  55740 Augmented Passive Radiator Loudspeaker
+  557a0   sq cm 
+  557d0   cm  Manual 
+  55820 Import Data
+  5583c Ctrl + F1
+  55854 Ctrl + F2
+  5586c Ctrl + F3
+  55884 Ctrl + F4
+  5589c Export Data
+  558b8 BOXPLAN
+  558cc Lossy Le
+  558e4 Path  D - P1P2
+  55908 Path  P1 - DP2
+  5592c Xd (mm)
+  55944 Path  P2 - DP1
+  55968 Path  cm
+  55980 FormLoad
+  55998 Driver
+  559ac Port 1
+  559c0 Port 2
+  559d4 Direct Radiator
+  559f8 Passive Radiator
+  55a20 Combined
+  55a38 Sp2  sq cm 
+  55a54 Mma  gm 
+  55a6c Schematic 1
+  55a88 Fundamental freq is 
+  55ab8 0.0 Hz
+  55ad4 Lo1  cm  Manual 
+  55afc Lo2  cm  Manual 
+  55b24 Lo1  cm  Auto 
+  55b48 Lo2  cm  Auto 
+  55b78 Lossless
+  55b90 0 Hz
+  55ba0 Slope is -
+  55bbc  dB per octave
+  55be0  dB per decade
+  55c04 F9 exports SPL magnitude and phase data
+  55c58 Acoustical Power (dB)
+  55c88    Path 
+  55ca0 0.0 cm
+  55cc4    Room Gain Included
+  55cfc @@@@
+  55d0c F9 exports Ze magnitude and phase data
+  55d60 Electrical Impedance (ohms)
+  55d9c F9 exports diaphragm displacement data
+  55df0 Diaphragm Displacement (mm)
+  55e2c    Divide by 
+  55e4c 0E+00
+  55e5c Driver Qts must be less than 
+  55e9c Passive Radiator Diaphragm Displacement (mm)
+  55efc  Litre
+  55f10  Litres
+  55f24 Lp1  With 
+  55f40  cm EC
+  55f54 Lp2  With 
+  55f70 Lp3  With 
+  55f8c Lp1  With No EC
+  55fb0 Lp2  With No EC
+  55fd4 Lp3  With No EC
+  55ff8 No port 2
+  56010 Port area is greater than 
+  5604c 0.00 sq cm
+  56068 Driver not suitable for use with this alignment
+  560cc Invalid input
+  560ec  Off
+  560fc Butterworth Alignment
+  5612c Linkwitz-Riley Alignment
+  56188 Ripple 
+  5619c 0.00 dB
+  561b0 decade
+  561fc Band Pass
+  56214 Port Power 1
+  56234 Port Power 2
+  56254 Port Power 3
+  56274    Multiply by 
+  56298 Peak Particle Velocity (m/sec)
+  562dc Schematic Diagram   System Volume 
+  56378 ))))
+  563c8 System Model Acoustic Circuit Diagram
+  56418 WizardExportSPL
+  5643c \Export\
+  56454 Freq (hertz)
+  56474 SPL (dB)
+  5648c WPhase (deg)
+  564b8 0.000000
+  564d0 @@@@@@@@!
+  564f4 WizardExportZe
+  56518 Ze (ohms)
+  56530 ZePhase (deg)
+  56550 WizardExportDd
+  56594 Phase Response (degrees)
+  565cc    Positive Polarity
+  565fc    Negative Polarity
+  5662c Group Delay (msec)
+  56658 Group Delay Per Period (cycles)
+  5669c \Import\
+  566bc BOXPLAN design must be 
+  566f0  not 
+  56700 BP6S
+  56720 Sixth Order Series Band Pass Enclosure Loudspeaker Wizard
+  56798 BP6P
+  567a8 Sixth Order Parallel Band Pass Enclosure Loudspeaker Wizard
+  56824 BP8S
+  56834 Eighth Order Series Band Pass Enclosure Loudspeaker Wizard
+  568b0 BP8P
+  568cc Eighth Order Parallel Band Pass Enclosure Loudspeaker Wizard
+  56954 ' is not a valid record.
+  569a8 Driver Electrical Input Power (watts)
+  569f8  litre
+  56a0c  litres
+  56a20  is 
+  56cc0 Pmax
+  56ebc Xmax
+  56f48 litres
+  56f5c Mms is 
+  56f70  gram
+  56f80  grams
+  56f94 Motor efficiency is 
+  56fc4  N.s/m
+  56fd8 Invalid data.  Check Sd
+  5700c Invalid data.  Check Re
+  57064 Invalid data.  Check fs
+  57098 Invalid data.  Check Vas
+  570d0 Invalid data.  Check Qes
+  57108 Invalid data.  Check Qms
+  57140  and other T-S parameter values.
+  57188 Thiele-Small Parameter Error
+  571c4 TabIndex
+  571dc Invalid data.  Check Bl
+  57210  >>>>>>>>>>>>>>> 
+  57238 Invalid data.  Check Cms
+  57270 Invalid data.  Check Rms
+  572a8 Invalid data.  Check Mmd
+  572e0 Invalid data.  Check Le
+  57314 Invalid data.  Check Pmax
+  5734c Invalid data.  Check Xmax
+  57384  and other E-M parameter values.
+  573cc Electro-Mechanical Parameter Error
+  57418 litre
+  57428  <<<<<<<<<<<<<<< 
+  57524 Vas cannot be less than 
+  57568 Vas cannot be greater than 
+  575a4 Vas must be a number between 
+  575e4  cannot be less than 
+  57614 Invalid data.  Check values of 
+  57658  and Vas.
+  57670 , fs and Vas.
+  57690 , fs, Vas and Qms.
+  57730 &Clear
+  57744 ExportDI
+  5775c Frequency (hertz)
+  57784 Freq : 
+  57798  Hz     Efficiency : 
+  577c8 0.0000
+  577e8  Hz     Power : 
+  5781c  Hz     Displacement : 
+  5785c  Hz     Pressure : 
+  57894  Hz     Velocity : 
+  578c0  m/s
+  578d0 Horn Mouth
+  578f0  m/s     Strouhal number : 
+  5792c  Hz     Phase : 
+  57954  deg
+  57964  Pa     Force : 
+  5798c  kgf
+  5799c  Hz     Acceleration : 
+  579d0  Hz     Directivity Index : 
+  57a10  Hz     Beam Width : > 
+  57a44  Hz     Beam Width : 
+  57a74  Hz     Unwrapped Phase : 
+  57abc  Hz     SPL : 
+  57ae0  dB     Loudness : 
+  57b0c  phon
+  57b1c  sone
+  57b2c &Captured
+  57b44 Captured results released
+  57b7c &Compare
+  57b94 Efficiency
+  57bb0 Power Conversion Efficiency (percent)
+  57c00 Passive Radiator Displacement
+  57c40 Passive Radiator Displacement (mm)
+  57c90 Offset Front Throat
+  57cbc Radiator Side 1
+  57ce0 Horn 1 Throat
+  57d0c Throat Adaptor Entry
+  57d3c Port Inlet
+  57d58 Offset Horn 1 Throat
+  57d88 Offset Throat
+  57da8 Throat Chamber Exit
+  57dd4 Throat Port Exit
+  57dfc Tapped Throat
+  57e1c Horn Throat
+  57e38 Horn 1 Mouth
+  57e5c Offset Rear Throat
+  57e88 Radiator Side 2
+  57eac Offset Horn 2 Throat
+  57edc Horn 2 Throat
+  57efc None
+  57f0c Sound Pressure
+  57f30  Peak Sound Pressure (pascals)
+  57f74 Particle Velocity
+  57f9c  Peak Particle Velocity (m/sec)
+  57fe0 Front Mouth
+  57ffc Port Outlet
+  5802c Rear Mouth
+  58048 Horn 2 Mouth
+  58068 Electrical Impedance Phase
+  580a4 Electrical Impedance Phase (degrees)
+  580f4 Diaphragm Sound Pressure
+  5812c Front Side
+  58148 Horn 1
+  5815c Direct Radiator 1
+  58184 Horn
+  58194  Diaphragm Peak Pressure (pascals)
+  581e0 Rear Side
+  581f8 Offset Rear Side
+  58220 Horn 2
+  58234 Tapped Mouth
+  58254 Direct Radiator 2
+  5827c Rear Chamber
+  5829c Total Diaphragm Peak Pressure (pascals)
+  582f0 Diaphragm Velocity
+  5831c Diaphragm Peak Velocity (m/sec)
+  58360 Diaphragm Acceleration
+  583c4 Diaphragm Peak Acceleration (m/sec
+  58418 Directivity Index
+  58440 Directivity Index (dB)   
+  58478  Degree Off-Axis
+  584a0  Degrees Off-Axis
+  584c8 Directivity Beam Width
+  584fc Directivity Beam Width (degrees)
+  58544 Unwrapped Phase Response
+  58598 Unwrapped Phase Response (degrees)
+  585e4 Loudness
+  585fc Loudness (phon)
+  58620 Loudness (sone)
+  5869c Horn Segment 
+  586bc  Flare
+  58718  &Bessel 
+  58730  &Conical 
+  5874c  &Exponential 
+  58770  &Hyperbolic-exponential 
+  587a8  &Le Cl
+  587b8 ac'h 
+  587c8  &Oblate Spheroidal 
+  587f8  &Parabolic 
+  58818  &Radius 
+  58830  &Spherical Wave 
+  58858  &Tractrix 
+  58900  msec
+  58910 &Standard Wrapped Phase
+  58944 &Offset Delay Correction
+  58988    Combined
+  589a4    Delay 
+  589bc    Tmax 
+  589e4  Series Speakers
+  58a0c  Parallel Speakers
+  58a38  S x 
+  58a48  P Speakers
+  58a64    Masked
+  58a7c *.dat
+  58a90    Unmasked
+  58aac Phase Response [degrees]
+  58bb4 \Data\
+  58bc8 .bkp
+  58bd8 &Copy  >>
+  58c00 &Move  >>
+  58c18 \Data
+  58c30 Cannot have more than 9999 records in data file.
+  58c98 Copy Error
+  58d3c <<  &Copy
+  58d54 &Move
+  58d64 &Copy
+  58d74 &Delete
+  58d88 <<  &Delete
+  58da4 &Delete  >>
+  58dc0 0000 - 
+  58dd4  record
+  58de8  records
+  58e00 Are you sure you want to delete the selected record?
+  58e70 Are you sure you want to delete the selected records?
+  58ee0 Confirm Record Delete
+  58f30 .tmp
+  58f40 Move Error
+  58f5c Editor
+  58f70 Update
+  58f84 <<  &Move
+  58fb4 000 - 
+  58fc8 .dat
+  58fd8  record selected
+  59000  records selected
+  594c0 Passive
+  594d4 Bands 1 - 2
+  594f0 Linkwitz Transform
+  5951c Low Pass
+  59534 High Pass
+  5954c Bands 3 - 4
+  59568 Bands 5 - 6
+  59584 R1 - L2
+  59598 R3 - L4
+  595ac R1 - C3
+  595c0 R3 - L3
+  595d4 Active
+  59f28 Equaliser
+  59f40 F8 permanently saves current Active and Equaliser filter settings
+  59fc8 F8 permanently saves current Active, Passive and Le Cl
+  5a036 ac'h filter settings
+  5a064 Ctrl+F8 resets all current filter settings back to default record settings
+  5a110 Active Filter
+  5a130 Pressure
+  5a148 Displacement 2
+  5a16c Driver Power 1
+  5a190 Driver Power 2
+  5a1b4 Impulse
+  5a1c8 Outlet Velocity
+  5a1ec Port Velocity
+  5a20c Mouth Velocity
+  5a230 Filter Gain
+  5a24c Filter Phase
+  5a26c Filter Delay
+  5a28c Equaliser Filter
+  5a2b4 Passive Filter
+  5a2d8 Le Cl
+  5a2e4 ac'h
+  5a2f4 Le Cl
+  5a300 ac'h Filter
+  5a31c     Time
+  5a334 Cancel
+  5a354 &Export
+  5a368 ExportImpulse
+  5a9d0 Peak EQ
+  5a9e4 Cannot save default record filter settings.
+  5aa40 Save
+  5aa50     Time is 
+  5bb00 0.00 msec
+  5bb18     Amplitude is 
+  5bb40     Pressure is 
+  5bb68     Outlet Velocity is 
+  5bb9c     Mouth Velocity is 
+  5bbd0     Gain is 
+  5bbf0 High Frequency Uplift
+  5bc20 Impedance Equalisation 1
+  5bc58 Impedance Equalisation 2
+  5bc90 R1  ohms
+  5bca8 C1  
+  5bccc L1  mH
+  5bce0 R2  ohms
+  5bcf8 C2  
+  5bd08 L2  mH
+  5bd1c R3  ohms
+  5bd34 C3  
+  5bd44 L3  mH
+  5bd58 R4  ohms
+  5bd70 C4  
+  5bd80 L4  mH
+  5bd94 C5  
+  5bda4 Cutoff
+  5bdb8 Order
+  5bdc8 Q Factor
+  5bde0 &Save
+  5bdf0 &Reset
+  5be04 Capture
+  5be18 Temporarily stores all current filter settings
+  5be7c Recalls temporarily stored filter settings
+  5bef0 Ctrl+F8 resets all current Active and Equaliser filter settings back to permanently saved settings
+  5bfbc Slope is -80 dB per decade
+  5bff8 F9 exports pressure magnitude and phase data
+  5c064 Ctrl+F8 resets all current Active, Passive and Le Cl
+  5c0ce ac'h filter settings back to permanently saved settings
+  5c144 Low Shelf
+  5c15c High Shelf
+  5c178 Slope is -12 dB per octave
+  5c1b4 Slope is -40 dB per decade
+  5c1f0 Slope is -24 dB per octave
+  5c244 Acoustical Pressure (dB)
+  5c27c Acoustical Power (dB)   Room Gain Included
+  5c2d8 Equaliser Filter    fo = 
+  5c310  Hz    Qo = 
+  5c330 k = 
+  5c340     (k > 0 required)
+  5c370 The current record has invalid filter data.
+  5c410 Restart the application and press the F8 function key in edit mode to reset the filter parameters to their default values.
+  5c50c Bessel Alignment
+  5c534 Second Order
+  5c554 Fourth Order
+  5c5e4 F8 permanently saves current Passive, Active and Le Cl
+  5c652 ac'h filter settings
+  5c680 <  Amplifier
+  5c6a0 Driver  >
+  5c724 Filter Phase Response (degrees)
+  5c768 Time (msec)
+  5c790 @@@@@
+  5c7a4 Active and Equaliser Filter Phase Response (degrees)
+  5c814 Filter Group Delay (msec)
+  5c84c Active and Equaliser Filter Group Delay (msec)
+  5c8b0 Filter Gain (dB)
+  5c8d8 Active and Equaliser Filter Gain (dB)
+  5c944 Impulse Response
+  5c984 Active and Equaliser settings have been saved.
+  5c9e8 @@@@@@@
+  5c9fc Active, Passive and Le Cl
+  5ca30 ac'h settings have been saved.
+  5ca74 Equaliser off
+  5ca94 Equaliser on
+  5cab4 All bands off
+  5cad4 Band 
+  5caf0 Bands 
+  5cb10 All bands on
+  5cb4c System Phase Response (degrees)
+  5cb9c Vented
+  5cbb0 Port Outlet Peak Particle Velocity (m/sec)
+  5cc0c Horn Mouth Peak Particle Velocity (m/sec)
+  5cc64 Outlet Peak Particle Velocity (m/sec)
+  5cdb4 (All)
+  5ce6c 1 record found
+  5ce90  records found
+  5ceb4 Search record not found.
+  5d02c &Calculate
+  5d048 &Deactivate
+  5d064 &Activate
+  5d07c &Wizard
+  5d0f8 Record 
+  5d10c  of 
+  5d254 NOTE:
+  5d264 Series band pass
+  5d28c Parallel band pass
+  5d3f0 v  Tools Menu
+  5d41c 99.9
+  5d4c0 Overview
+  5d4d8 File Menu
+  5d4f0 Tools Menu
+  5d50c Window Menu
+  5d528 Help Menu
+  5d540 Loudspeaker Models
+  5d57c \Hornresp.hlp
+  5d5b4 v  Overview
+  5d5d0 v  File Menu
+  5d5f0 v  Window Menu
+  5d614 v  Help Menu
+  5d634 v  Loudspeaker Models
+  5d664 1.205
+  5d674 1,205
+  5d69c 99999.99
+  5d6b4 99999,99
+  5d6cc 999999.9
+  5d6e4 999999,9
+  5d6fc 1.1606
+  5d710 1,1606
+  5d724 5.6413
+  5d738 5,6413
+  5d74c 0.81511
+  5d760 0,81511
+  5d774 0.047
+  5d784 0,047
+  5d7a0 99,9
+  5d7b0 0.01
+  5d7c0 0,01
+  5d800 0.78
+  5d810 0,78
+  5d820 0.10
+  5d830 0,10
+  5d840 0.20
+  5d850 0,20
+  5d860 0.25
+  5d870 0,25
+  5d880 0.39
+  5d890 0,39
+  5d8a0 0.47
+  5d8b0 0,47
+  5d8c0 0.56
+  5d8d0 0,56
+  5d8e0 0.70
+  5d8f0 0,70
+  5d908  Hornresp Help
+  5d938     Click on item or press O, F, T, W, H or L key to select
+  5d9b4     Click on < or press Esc key to unselect
+  5da24     Click
+  5da3c  CONTENTS
+  5da54 ExportHelp
+  5daf0 Page 
+  5db10 Page 1 of 1
+  5db34 Hornresp Help   
+  5db64 Hornresp Help
+  5dbdc &Find
+  5dbec &Find Next
+  5dccc Auto
+  5dcdc 1 Segment
+  5dcf4 2 Segments
+  5dd10 3 Segments
+  5dd2c 4 Segments
+  5dd48 S4  
+  5dd68 Schematic Diagram   Volume Difference is 
+  5ddc0 +0.00%;-0.00%;0.00%
+  5ddec +0.00;-0.00;0.00
+  5de14 L12  
+  5de24 L23  
+  5de34 L34  
+  5de44 L45  
+  5de54 Manual
+  5de68 S2  Manual
+  5de84 S2  Auto
+  5de9c S3  Manual
+  5deb8 S3  Auto
+  5ded0 S4  Manual
+  5deec S4  Auto
+  5df04 S2  
+  5df14 S3  
+  5dfa8 -1.2
+  5dfb8    Path
+  5dfcc Path : 
+  5dfe0      
+  5dff0 1 Degree Off-Axis     
+  5e024  &Inches 
+  5e03c  Degrees Off-Axis     
+  5e070 Maximum SPL     
+  5e098 Tmax : 
+  5e0ac C     
+  5e0c0  Series Speakers     
+  5e0f0  Parallel Speakers     
+  5e124  P Speakers     
+  5e14c Masked
+  5e160 Unmasked
+  5e178 Time : 
+  5e18c      Amplitude : 
+  5e1b4 Imperial
+  5e1cc Length
+  5e1e0 Area
+  5e200  &Feet 
+  5e214  Square &inches 
+  5e23c  Square &feet 
+  5e260  Cubic &inches 
+  5e284  Cubic &feet 
+  5e2a4 Power Compression
+  5e2cc Enter a blank for normal acoustical power.
+  5e328 Combined Acoustical Power
+  5e360 Enter path length difference value.
+  5e3ac Enter a blank
+  5e3cc Maximum SPL
+  5e3e8 Air Constants
+  5e408 Enter a blank for default value.
+  5e450 &Resize factor:
+  5e474 New &Sd:
+  5e48c &Upper rolloff corner frequency:
+  5e4d4 &Horn flare parameter T:
+  5e50c &Length in inches:
+  5e538 &Length in feet:
+  5e560 &Area in square inches:
+  5e5a0 &Area in square feet:
+  5e5d0 &Volume in cubic inches:
+  5e608 &Volume in cubic feet:
+  5e63c Press F9 to permanently save new data.
+  5e708 Two records will be created.
+  5e748 Rear chamber:
+  5e864 &Next
+  5e874 &Finish
+  5e888 Transmission line
+  5e8b0 Select the Dual Offset Driver TL Wizard from the Tools menu
+  5e92c  Eighth space 
+  5e950 to add absorbent filling material to the transmission line.
+  5e9cc Dual Offset Driver Transmission Line Loudspeaker
+  5ea34 Select the Loudspeaker Wizard from the Tools menu
+  5ea9c Transmission Line Loudspeaker
+  5eadc Multiple entry
+  5eb00  Quarter space 
+  5eb34 1.  Activate the ME1 first record.
+  5eb80 2.  Set the Nd second record to Edit mode.
+  5ebdc 3.  Select the Multiple Entry Horn Wizard from the Tools menu.
+  5ec60 Two-Way Multiple Entry Horn Loudspeaker
+  5ecb4 Three records will be created.
+  5ecf8  Half space 
+  5ed1c 2.  Activate the ME2 second record.
+  5ed68 3.  Set the Nd third record to Edit mode.
+  5edc0 4.  Select the Multiple Entry Horn Wizard from the Tools menu.
+  5ee44 Three-Way Multiple Entry Horn Loudspeaker
+  5ee9c Loudspeaker location:
+  5eecc  Free space 
+  5ef00 Loudspeaker type:
+  5ef28  Direct radiator 
+  5ef50  Horn loaded 
+  5ef70 Direct radiator loudspeaker type:
+  5efb8  Infinite baffle 
+  5efe0  Open baffle 
+  5f000  Closed box 
+  5f020  Passive radiator 
+  5f04c  Bass reflex 
+  5f06c  Transmission line 
+  5f098  Band pass 
+  5f0b4 ' L12 Label
+  5f0d0  Double bass reflex 
+  5f100  Aperiodic bi-chamber 
+  5f134 Horn loaded loudspeaker type:
+  5f174  Front loaded 
+  5f198  Back loaded 
+  5f1b8  Offset driver 
+  5f1dc  Tapped 
+  5f1f4  Paraflex 
+  5f210  Stubbed 
+  5f228  Compound 
+  5f244  Multiple entry 
+  5f26c Closed box loudspeaker:
+  5f2a0 Passive radiator loudspeaker:
+  5f2e0  Acoustical lining 
+  5f30c  No acoustical lining 
+  5f340  Added mass 
+  5f360  No added mass 
+  5f384 Transmission line loudspeaker:
+  5f3c8  Dual offset drivers 
+  5f3f8 Band pass loudspeaker:
+  5f42c  Fourth order 
+  5f450  Le Cl
+  5f45e ac'h 
+  5f470  Sixth order series 
+  5f4a0  Sixth order parallel 
+  5f4d4  Eighth order series 
+  5f504  Eighth order parallel 
+  5f538  Type A 
+  5f550  Type B 
+  5f568  Type C 
+  5f580 Number of horn segments:
+  5f5b8  1 segment 
+  5f5d4  2 segments 
+  5f5f4  3 segments 
+  5f614  4 segments 
+  5f634 Number of offset driver horn segments:
+  5f688 Number of transmission line segments:
+  5f6d8 Number of tapped horn segments:
+  5f71c Compound horn loudspeaker:
+  5f758  Normal 
+  5f770  Offset driver and stub 
+  5f7a8  Offset driver CH1 
+  5f7d4  Offset driver CH2 
+  5f810  Offset driver CH3 
+  5f83c Number of multiple entry horn segments:
+  5f890 Number of horn 1 segments:
+  5f8cc Single segment front loaded horn loudspeaker flare profile:
+  5f948  Bessel 
+  5f960  Conical 
+  5f978  Exponential 
+  5f998  Hyperbolic-exponential 
+  5f9d0 LossyLe = 0
+  5f9ec  Oblate spheroidal 
+  5fa18  Parabolic 
+  5fa34  Radius 
+  5fa4c  Spherical wave 
+  5fa74  Tractrix 
+  5fa90 Single segment back loaded horn loudspeaker flare profile:
+  5fb0c Stubbed horn loudspeaker:
+  5fb44  Normal stub 
+  5fb64  Absorber chamber 
+  5fb90 Horn 2 flare profile:
+  5fbc4 Segment 1 flare profile:
+  5fbfc Segment 2 flare profile:
+  5fc34 Segment 3 flare profile:
+  5fc6c Segment 4 flare profile:
+  5fca4 Second tap point:
+  5fccc  Tap point at S3 
+  5fcf4  Tap point at S4 
+  5fd1c Horn stub flare profile:
+  5fd54 Absorber chamber flare profile:
+  5fd98 Offset entry points for 3 segment horn:
+  5fdec  Entry point at S2 
+  5fe18  Entry point at S3 
+  5fe44  Entry points at S2 and S3 
+  5fe80 Offset entry points for 4 segment horn:
+  5fed4  Entry point at S4 
+  5ff00  Entry points at S2 and S4 
+  5ff3c  Entry points at S3 and S4 
+  5ff78 Offset driver entry point:
+  5ffb4 Horn stub position:
+  5ffe0  Stub at S1 
+  60000  Stub at S2 
+  60020  Stub at S3 
+  60040  Stub at S4 
+  60060 Absorber chamber position:
+  6009c  Chamber at S1 
+  600c0  Chamber at S2 
+  600e4  Chamber at S3 
+  60108  Chamber at S4 
+  6012c Bessel
+  60140  Rear chamber 
+  60164  No rear chamber 
+  6018c  Vented 
+  601a4 Throat chamber:
+  601c8  Throat chamber 
+  601f0  No throat chamber 
+  6021c Rear chamber port:
+  60248  Rear chamber port 
+  60274  No rear chamber port 
+  602a8 Throat chamber port:
+  602d8  Throat chamber port 
+  60308  No throat chamber port 
+  60340 Chamber port:
+  60360  Both chamber ports 
+  60390  No chamber port 
+  603b8 Throat chamber adaptor:
+  603ec  Throat adaptor 
+  60414  No throat adaptor 
+  60440 Throat adaptor flare profile:
+  60480  Cylindrical 
+  604ac Exponential
+  604d8 Specified loudspeaker system  -  Nd record:
+  60534 Specified loudspeaker system:
+  60574 Infinite baffle
+  60598 Half space
+  605b4 Compound normal
+  605d8 Compound offset driver CH1
+  60614 Compound offset driver CH2
+  60650 Compound offset driver CH3
+  6068c Conical
+  606b0 Rear chamber
+  606d0 Throat chamber
+  606f4 Throat chamber port
+  60720 Stubbed
+  60734 Stubbed horn
+  60754 Normal stub
+  60770 Absorber chamber
+  60798 Stub at
+  607ac Chamber at
+  607c8 Compound
+  607e0  horn stub
+  607fc  absorber chamber
+  60824 2 segments
+  60840 Offset entry point at S2
+  60878 Hyperbolic-exponential
+  608ac Oblate spheroidal
+  608d4 Parabolic
+  608ec Radius
+  60900 Spherical wave
+  60924 Tractrix
+  6093c Offset driver
+  6095c Acoustical lining
+  60984 No acoustical lining
+  609b4 Front loaded
+  609d4 Rear chamber lined
+  60a00 Rear chamber not lined
+  60a44 Rear chamber vented
+  60a70 Throat adaptor
+  60a94 Conical throat adaptor
+  60ac8 Cylindrical
+  60ae4 Cylindrical throat adaptor
+  60b20 Exponential throat adaptor
+  60b5c Parabolic throat adaptor
+  60b94 Entry
+  60ba4 Offset entry
+  60bc4  offset driver assembly  -  ME1 record:
+  60c1c Front chamber
+  60c3c Front chamber port
+  60c68  offset driver assembly  -  ME2 record:
+  60cbc Dual offset drivers
+  60ce8 Free space  -  Loudspeaker suspended in open field    4 x Pi radiation
+  60d7c Half space  -  Loudspeaker in centre of floor    2 x Pi radiation
+  60e04 Quarter space  -  Loudspeaker on floor against wall    1 x Pi radiation
+  60e98 Eighth space  -  Loudspeaker in corner    Pi / 2 radiation
+  60f14 Infinite baffle  -  Half space radiation
+  60f6c  Ported box 
+  60f8c Ported box  -  Bass-reflex enclosure
+  60fec Normal  -  Enclosure with inline driver
+  61040 Normal  -  Enclosure with inline driver and passive radiator
+  610c0  Offset 
+  610d8 Offset  -  Enclosure with offset driver and passive radiator
+  61158  Augmented 
+  61174 Offset driver transmission line loudspeaker:
+  611d4 Augmented  -  Enclosure with driver and augmented passive radiator
+  61260 Bass reflex loudspeaker:
+  61298 Normal  -  Enclosure with inline driver and port
+  61300 Offset  -  Enclosure with offset driver and port
+  61368 | Aperiodic bi-chamber loudspeaker
+  613b4 Normal  -  Transmission line enclosure with open end
+  61424  Mass loaded 
+  61444 Mass loaded  -  Transmission line enclosure with inline mass load
+  614cc  Offset port 
+  614ec Offset port  -  Transmission line enclosure with offset port
+  6156c C3 = 
+  61594 Dual offset driver transmission line loudspeaker:
+  615fc 2 segments  -  Transmission line has 2 segments connected in series
+  61688 3 segments  -  Transmission line has 3 segments connected in series
+  61714 | Closed box loudspeaker
+  6174c Entry point at S2
+  61774 4 segments  -  Transmission line has 4 segments connected in series
+  61800 Front loaded  -  Has rear chamber
+  61848 Back loaded  -  No rear chamber
+  6188c Offset driver  -  Driver positioned between segments 1 and 2
+  6190c | Ripole folded open baffle loudspeaker
+  61960 Tapped  -  Tap entry point 1 positioned between segments 1 and 2
+  619e8 Compound  -  Separate horns on each side of the driver diaphragm
+  61a70 Multiple entry  -  Two way or three way system
+  61ad4 1 segment  -  Horn has 1 segment
+  61b1c 0.000  uF
+  61b34 C2 = 
+  61b48 2 segments  -  Horn has 2 segments connected in series
+  61bbc 3 segments  -  Horn has 3 segments connected in series
+  61c30 4 segments  -  Horn has 4 segments connected in series
+  61ca4 2 segments  -  Offset driver horn has 2 segments connected in series
+  61d38 3 segments  -  Offset driver horn has 3 segments connected in series
+  61dc8 4 segments  -  Offset driver horn has 4 segments connected in series
+  61e58 3 segments  -  Tapped horn has 3 segments connected in series
+  61ed8 | U-frame open baffle loudspeaker
+  61f20 4 segments  -  Tapped horn has 4 segments connected in series
+  61fa0 Offset driver CH1  -  Driver positioned between segments 1 and 2
+  62028 Offset driver CH2  -  Horn 2 has 2 segments
+  62084 Offset driver CH3  -  Horn 2 has 2 segments with offset entry point
+  62110 Tap point at S3  -  Tap entry point 2 positioned between segments 2 and 3
+  621a8 Tap point at S4  -  Tap entry point 2 positioned between segments 3 and 4
+  62240 1 segment  -  Horn 1 has 1 segment
+  6228c | H-frame open baffle loudspeaker
+  622d4 | Type 
+  622e8 R3 = 
+  622f8 2 segments  -  Horn 1 has 2 segments connected in series
+  62370 3 segments  -  Horn 1 has 3 segments connected in series
+  623e8 Quarter space
+  62408 Eighth space
+  62428 | Infinite baffle loudspeaker
+  62468 | Flat open baffle loudspeaker
+  624ac System model:
+  624d8 | Closed box loudspeaker with offset driver
+  62534 | Closed box loudspeaker with offset driver and stub
+  625b0 Added mass
+  625cc | Loudspeaker with passive radiator - added mass 500 gm
+  62640 | Loudspeaker with passive radiator - no added mass
+  626ac C1 = 
+  626bc | Loudspeaker with offset passive radiator - added mass 500 gm
+  62740 | Loudspeaker with offset passive radiator - no added mass
+  627c8 | Loudspeaker with augmented passive radiator - added 500 gm
+  62848 | 4 segment transmission line loudspeaker
+  628a0 | Loudspeaker with augmented passive radiator - no added mass
+  62920 | Bass reflex loudspeaker
+  62958 | Bass reflex loudspeaker with offset driver and port
+  629c8 | Dual offset driver transmission line system with open end
+  62a44 4 segments
+  62a60 1 segment
+  62a84 | Dual offset driver transmission line system with mass loading
+  62b08 | Dual offset driver transmission line system with offset port
+  62b8c | 2 segment transmission line loudspeaker
+  62be4 3 segments
+  62c00 | 3 segment transmission line loudspeaker
+  62c58 1400
+  62c6c | Transmission line loudspeaker with mass loading
+  62cd4 | Transmission line loudspeaker with offset port
+  62d3c | Fourth order band pass loudspeaker
+  62d8c | Sixth order series band pass loudspeaker
+  62de8 | Sixth order parallel band pass loudspeaker
+  62e54 | Eighth order series band pass loudspeaker
+  62eb0 | Eighth order parallel band pass loudspeaker
+  62f10 | Type A band pass loudspeaker
+  62f54 | Type B band pass loudspeaker
+  62f98 | Type C band pass loudspeaker
+  62fdc | Double bass reflex loudspeaker
+  63030  Bessel horn loudspeaker
+  63068  conical horn loudspeaker
+  630a0  exponential horn loudspeaker
+  630e0  hyperbolic-exponential horn loudspeaker
+  63138  Le Cl
+  63146 ac'h horn loudspeaker
+  63178  oblate spheroidal waveguide loudspeaker
+  631d0  parabolic horn loudspeaker
+  6320c  radius horn loudspeaker
+  63244  spherical wave horn loudspeaker
+  6328c  tractrix horn loudspeaker
+  632c8  2 segment horn loudspeaker
+  63304  3 segment horn loudspeaker
+  63340  4 segment horn loudspeaker
+  6337c | 2 segment offset driver horn loudspeaker
+  633e4 | 3 segment offset driver horn loudspeaker
+  63440 Entry point at S3
+  63468 Entry point at S4
+  63490 | 4 segment offset driver horn loudspeaker
+  634ec Tap point at S4
+  63510 | 3 segment tapped horn loudspeaker
+  6355c | 4 segment tapped horn loudspeaker - tap point at 
+  635c8  paraflex horn loudspeaker
+  63604 | 1 segment stubbed horn loudspeaker - stub at 
+  63668 | 1 segment stubbed horn loudspeaker - absorber at 
+  636d4 | 2 segment stubbed horn loudspeaker - stub at 
+  63738 | 2 segment stubbed horn loudspeaker - absorber at 
+  637b0 | 3 segment stubbed horn loudspeaker - stub at 
+  63814 | 3 segment stubbed horn loudspeaker - absorber at 
+  63880 | 1 segment normal driver compound horn loudspeaker
+  638ec | 2 segment normal driver compound horn loudspeaker
+  63988 | 2 segment offset driver compound horn loudspeaker
+  639f4 | 3 segment normal driver compound horn loudspeaker
+  63a60 | 3 segment offset driver compound horn loudspeaker
+  63acc | Offset driver CH2 compound horn loudspeaker
+  63b2c  Type 3 
+  63b44  Type 4 
+  63b6c | Offset driver CH3 compound horn loudspeaker
+  63bcc | Two-way multiple entry horn loudspeaker  -  2 of 2
+  63c3c | Three-way multiple entry horn loudspeaker  -  3 of 3
+  63cb0 | Two-way multiple entry horn loudspeaker  -  1 of 2
+  63d20  Type 1 
+  63d38  Type 2 
+  63d54 | Three-way multiple entry horn loudspeaker  -  1 of 3
+  63dc8 | Three-way multiple entry horn loudspeaker  -  2 of 3
+  63e3c Rear chamber port
+  63e64 Both chamber ports
+  63eb4 Schematic diagram:
+  63ee0 Paraflex horn loudspeaker:
+  63f2c Open baffle loudspeaker:
+  63f64  Flat open baffle 
+  63f90  H-frame open baffle 
+  63fc0  U-frame open baffle 
+  63ff0  Ripole folded open baffle 
+  640a0 R1 = 
+  640b0 0.00  kohms
+  640d4 R2 = 
+  640e4 Method MJK 2021 A
+  6410c ImportRecord
+  6412c NEW RECORD - 
+  6414c \Data\UndoRedo.tmp
+  64178 Can't &Undo
+  64194 Can't &Redo
+  641b0 Hornresp.dat
+  641d0 Velocity of sound in metres per second:
+  64224 Density of air in kilograms per cubic metre:
+  64284 &Undo
+  642b8 Density of air must be a number between 
+  64310 Density of air cannot be less than 
+  6435c Density of air cannot be greater than 
+  643b0 Velocity of sound must be a number between 
+  6440c Velocity of sound cannot be less than 
+  64460  Loudspeaker Wizard Changes
+  644a0 Velocity of sound cannot be greater than 
+  644f8 Hornresp - Input Parameters
+  64534 Hornresp - Input Parameters   Velocity of Sound is 
+  645a0 0.0 m/s
+  645b4 Hornresp - Input Parameters   Density of Air is 
+  6461c 0.000 kg/m^3
+  6463c    Density of Air is 
+  6466c ERROR:
+  64680 Record activated
+  646a8  Multiple entry horn first offset driver arrangement record activated
+  64738  ME1 Activate
+  64758 Record not activated
+  64788  Multiple entry horn first offset driver arrangement record deactivated
+  6481c  ME1 Deactivate
+  64860  Three-way multiple entry horn second offset driver arrangement record activated
+  64908  ME2 Activate
+  64928  Three-way multiple entry horn second offset driver arrangement record deactivated
+  649d4  ME2 Deactivate
+  64a3c Do you want to mask direct radiator closed-box enclosure resonances?
+  64acc Do you want to mask direct radiator vented-box enclosure resonances?
+  64b5c Do you want to mask throat chamber resonances?
+  64bc0 Do you want to mask rear chamber resonances?
+  64c28 Do you want to mask throat chamber and rear chamber resonances?
+  64cac Air Chamber Resonances
+  64ce0 Tal is too large for given Vrc and Lrc.
+  64d34 Lined
+  64d44 Unlined
+  64d58 Hornresp - Acoustical Power
+  64d94 &4  Acoustical Power
+  64e1c REC_
+  64e2c .txt
+  64e3c RES_
+  64e4c Invalid result.  Check Cms and Mmd input data.
+  64eb0 Invalid result.  Change input data.
+  64efc  Activate multiple entry horn throat driver arrangement
+  64f70 &Compare Captured 
+  64f9c &Compare Previous 
+  64fd4  Deactivate multiple entry horn throat driver arrangement
+  6504c Are you sure you want to delete the current record?
+  650b8 Edit
+  650c8 NEW RECORD
+  650fc Filter parameters have been reset to default values.
+  6516c Filter Data
+  65188 # Default Driver
+  651b0 Your display screen has a custom DPI setting.
+  65210 Hornresp requires that the setting be either
+  65270 96 DPI (100% size) or 120 DPI (125% size).
+  652cc Display DPI Setting
+  65308 Hornresp
+  65320 \Hornresp
+  65338 Hornresp - Schematic Diagram
+  6538c Hornresp - Acoustical Impedance
+  653d0 Hornresp - Electrical Impedance
+  65414 Hornresp - Diaphragm Displacement
+  6545c Hornresp - Phase Response
+  65494 Hornresp - Group Delay
+  654c8 Hornresp cannot find font 'Courier New'.
+  65520  Nd   Single driver
+  6554c Ams = 0.00
+  6556c Hornresp cannot find font 'MS Sans Serif'.
+  655c8  Rg   Amplifier output resistance  (ohms)
+  65620  Mmd   Driver diaphragm and voice coil dynamic mechanical mass  (gm)
+  656b0  Rms   Driver diaphragm suspension mechanical resistance  (newton.sec/m)
+  65758  Show previous record
+  65788  Show next record
+  657b0  Edit current record
+  657e0  Add new record
+  65804  Delete current record
+  65838  Calculate results
+  65864 0.0 x Pi
+  6587c Default horn loudspeaker parameters
+  658c8 \Hornresp\Threed.vbx
+  658f8 \Export
+  6590c \Import
+  65920 \Hornresp\Hornresp.ini
+  65954 [Hornresp]
+  65978 \Drivers
+  65990 \Data\Hornresp.drv
+  65a28 \Drivers\
+  65a58 Cms=
+  65a68 Rms=
+  65a78 Mmd=
+  65aa0 Pmax=
+  65ab0 Xmax=
+  65ac0 Default Driver
+  65ae4 Sd = 350.00
+  65b00 Bl = 18.00
+  65b1c Cms = 4.00E-04
+  65b40 Rms = 4.00
+  65b5c Mmd = 20.00
+  65b78 Le = 1.00
+  65b90 Re = 6.00
+  65ba8 Pmax = 100
+  65bc4 Xmax = 5.0
+  65be0 Re' = 0.00
+  65bfc Leb = 0.00
+  65c18 Le = 0.00
+  65c30 Ke = 0.00
+  65c48 Rss = 0.00
+  65c64 Rms = 0.00
+  65c80 SemiInductance = 0
+  65cac Damping = 0
+  65cc8 \Waves
+  65cdc http://www.hardware-test.de/mcbean/Product.txt
+  65d40 ProductNumberFile.txt
+  65dbc Please note that a later version of Hornresp has been released.  
+  65e50 It can be downloaded from http://www.hornresp.net/
+  65ebc Do you want to go to the download site?
+  65f10 Hornresp Update 
+  65f38 Open
+  65f48 http://www.hornresp.net/
+  65f80 .bak
+  65fac Are you sure you want to exit Hornresp?
+  66000 Confirm Exit
+  66020  Record number
+  66044 Ang = 
+  66058 Ap = 
+  66068  sq cm
+  6607c External end corrections:
+  660b4 Flanged = 
+  660d0 0.00 cm
+  660e4 Unflanged = 
+  66104 Internal end corrections:
+  6613c Port Tube End Corrections
+  66174 Ang must be 0, 
+  66198 , 1, 2 or 4
+  661e4  QL Parameter Change
+  66214 Closed chamber
+  66238  INVALID
+  66250  Frequency-Dependent Damping Model On 
+  662a4  Frequency-Dependent Damping Model Off 
+  66304  ME2   Three-way multiple entry horn second offset driver arrangement
+  663bc  BP4   Fourth order band pass enclosure
+  66410  BP6   Sixth order series band pass enclosure
+  66470  BP8   Eighth order series band pass enclosure
+  664d4  BPA   Type A band pass enclosure
+  6651c  BPB   Type B band pass enclosure
+  66564  PH4   Type 4 paraflex horn
+  665a4  BPC   Type C band pass enclosure
+  665ec  DBR   Double bass reflex enclosure
+  66638  ABC   Aperiodic bi-chamber enclosure
+  66688  APR   Augmented passive radiator loudspeaker
+  666e8  ME1   Multiple entry horn first offset driver arrangement
+  66780  TH   Three-segment tapped horn with driver entry points at S2 and S3
+  66810  TH   Four-segment tapped horn with driver entry points at S2 and S4
+  668a0  TH1   Four-segment tapped horn with driver entry points at S2 and S3
+  66930  CH   Compound horn
+  6696c  CH1   Compound horn with offset driver at S2 and one-segment horn 2
+  669fc  CH2   Compound horn with offset driver at S2 and two-segment horn 2
+  66a8c  CH3   Compound horn with offset driver at S2 and two-segment horn 2 with offset entry
+  66b40 Enter Mma:
+  66b5c  SH1   Stubbed horn with stub at S1
+  66ba8  SH2   Stubbed horn with stub at S2
+  66bf4  SH3   Stubbed horn with stub at S3
+  66c40  SH4   Stubbed horn with stub at S4
+  66c8c Calculate
+  66cf8 Added Mass
+  66d24 Mma is the mass in grams to be added to each passive radiator diaphragm.
+  66dbc Mma cannot be greater than 
+  66df8  Added Mass 
+  66e18 Mma must be a number between 
+  66e58  OD   Offset driver horn with driver entry point at S2
+  66ecc  PH3   Type 3 paraflex horn
+  66f0c  OD1   Offset driver horn with driver entry point at S3
+  66f80  OD2   Offset driver horn with driver entry point at S4
+  66ff4  OD3   Ripole folded open baffle loudspeaker
+  67054  PH1   Type 1 paraflex horn
+  67090  PH2   Type 2 paraflex horn
+  670cc 0 x Pi.
+  670f0  BP6   Sixth order parallel band pass enclosure
+  67154  BP8   Eighth order parallel band pass enclosure
+  671bc pass
+  671e4 ExportDriver
+  67204 Cannot have constant velocity driver.
+  67254 Cannot have constant acceleration driver.
+  672ac Ang must be 2
+  672cc Cannot have stepped segments.
+  6730c Cannot have closed mouth horn.
+  67350 Cannot have passive radiator.
+  67390 Must be direct radiator or Con, Exp or Hyp flare.
+  673f8 Absorber chamber port must be Con or Exp flare.
+  6745c Throat adaptor must be Con or Exp flare.
+  674b4 Cir is greater than 1.
+  674e8 Horn 2 Cir is greater than 1.
+  67528 Number of driver modules cannot be greater than 49.
+  67594 Fr and/or Tal must be zero.
+  675d0 ExportAkAbak
+  675fc AkAbak Data
+  67618 Invalid AkAbak Data
+  67644 ExportRecord
+  67664 ExportHornData
+  676c8 ExportChartData
+  676ec ExportSPL
+  67704 ExportZe
+  6771c ExportZa
+  67734 ImportRoomGain
+  67758 FileNew
+  6776c FileOpen
+  67784  Paste Driver
+  677a4 ImportDriver
+  677c4  Paste Driver from Database
+  67800  Stepped Segments
+  67828  'L12' Label
+  67854 Are you sure you want to print the schematic diagram?
+  678c4 Are you sure you want to print the acoustical impedance chart?
+  67948 Are you sure you want to print the acoustical power chart?
+  679c4 Are you sure you want to print the acoustical pressure chart?
+  67a44 Are you sure you want to print the electrical impedance chart?
+  67ac8 Are you sure you want to print the diaphragm displacement chart?
+  67b50 Are you sure you want to print the phase response chart?
+  67bd4  Normal Segments
+  67c08 ' Lp Label
+  67c28 Are you sure you want to print the group delay chart?
+  67c98 Confirm Print
+  67dd4 ' in 
+  67de4 ' Label
+  67df8  With End Correction
+  67e34  With No End Correction
+  67e68  'L23' Label
+  67e88 ' L23 Label
+  67ea4  'L34' Label
+  67ec4 ' L34 Label
+  67ee0  'L45' Label
+  67f00 ' L45 Label
+  67f1c  'L56' Label
+  67f3c ' L56 Label
+  67f64  Normal Le
+  67f8c  Lossy Le
+  67fb0  Vrc in litres
+  67fe0  Vrc in cc
+  67ffc ' L67 Label
+  68018  'Lrc' Label
+  68038  Throat Port 2 'Con' Flare
+  68074  Throat Port 2 'Cyl' Flare
+  680b0  Throat Port 2 'Exp' Flare
+  680ec  Throat Port 2 'Par' Flare
+  68128 ' L78 Label
+  68144  Lpt With End Correction
+  6817c  Lpt With No End Correction
+  681b8  'Con' Lpt Label
+  681e0  'Exp' Lpt Label
+  68208  'Par' Lpt Label
+  68230  'Lp' Label
+  6824c  'Con' Lp Label
+  68270  'Cyl' Lp Label
+  68294  'Exp' Lp Label
+  682b8  'Par' Lp Label
+  682dc ' L89 Label
+  682f8  Comment Changes
+  68320 ' in Lp 
+  68348 ' in L12 
+  68360 ' in L23 
+  68378 ' in L34 
+  68390 ' in L45 
+  683a8 ' in L56 
+  683c0 ' in L45
+  683d8 ' in L56
+  683f0 ' in Ap1
+  68408 ' in Ap2
+  68420 ' in Ap3
+  68438  Horn Segment 
+  6845c  Wizard Changes
+  68480  Hypex Approximator Changes
+  684bc  Driver Arrangement Changes
+  6850c  Design Wizard Changes
+  68540  Driver Parameter Changes
+  68578  Resize Changes
+  6859c  Multiple Entry Horn Wizard Changes
+  685e8  Semi-Inductance Model On
+  68620  Semi-Inductance Model Off
+  6865c  Frequency-Dependent Damping Model On
+  686d8  Frequency-Dependent Damping Model Off
+  6872c  Throat Adaptor Wizard Changes
+  68770  Absorber Chamber Port Wizard Changes
+  687c0  'Series band pass'
+  687ec  'Parallel band pass'
+  6881c  Added Mass
+  68838 &Redo
+  68848 Calculated value of S2 cannot be greater than 
+  688ac Are you sure you want to permanently sort the records in comment order?
+  68940 Confirm Sort
+  68960 Hornresp Help file not found.
+  689a0 Input wizard 
+  689c0       2P
+  689d8 Rear Ve&nted
+  689f8 &Throat Ported
+  68a1c &Throat Adaptor
+  68a40 Loudspeaker Configuration
+  68a84 An updated version of Hornresp has been released.  It can be downloaded from http://www.hornresp.net/
+  68b54 You have the latest release.  No update required.
+  68bbc Hornresp Update Check
+  68bec Internet connection required.
+  68c2c &Offset Port
+  68c4c Offset &Stub
+  68c6c Are you sure the values of Ang, Sd, Bl, Cms, Rms, Mmd, Le, Re and Nd are correct?
+  68d14 Hypex Horn Loudspeaker Design With Driver
+  68d6c System Design
+  68d8c &Lower rolloff corner frequency:
+  68dd4 Lower rolloff corner frequency cannot be less than 
+  68e4c Lower rolloff corner frequency cannot be greater than 
+  68ec0 Upper rolloff corner frequency cannot be less than 
+  68f2c Upper rolloff corner frequency cannot be greater than 
+  68fa0 Horn flare parameter T must be a number between 
+  69028 Upper rolloff corner frequency must be greater than lower rolloff corner frequency
+  690d4 Upper rolloff corner frequency must be a number between 
+  6914c Horn flare parameter T cannot be less than 
+  691a8 Horn flare parameter T cannot be greater than 
+  6920c Lower rolloff corner frequency must be a number between 
+  69284 Calculated value of S1 cannot be less than 
+  692e0 Calculated value of S1 cannot be greater than 
+  69344 Calculated value of S2 cannot be less than 
+  693f4 Calculated value of L12 cannot be less than 
+  69454 Calculated value of L12 cannot be greater than 
+  694b8 Calculated value of T cannot be less than 
+  69514 Calculated value of T cannot be greater than 
+  69574 Calculated value of Atc cannot be greater than 
+  695d8 Cannot determine an optimum low-frequency hyperbolic-exponential horn loudspeaker 
+  69684 design for the given value of Cms.
+  696d0 System Design With Driver
+  69708 design for the given driver parameters and operating frequency range.
+  697b8 Try changing the driver specification and/or the frequency range.
+  69840 Try changing the driver specification, the number of drivers and/or the frequency range.
+  698f8 Cannot determine an optimum design from the given parameter values.
+  699a4 Are you sure the values of Ang, S1, Sd, Le, Re, Nd and Vrc are correct?
+  69a38 Hypex Horn Loudspeaker Design From Specifications
+  69aa0 Calculated value of Bl cannot be less than 
+  69afc Calculated value of Bl cannot be greater than 
+  69b60  for Ang = Pi
+  69b8c Calculated value of Cms cannot be less than 
+  69bec Calculated value of Cms cannot be greater than 
+  69c50 Calculated value of Rms cannot be less than 
+  69cb0 Calculated value of Rms cannot be greater than 
+  69d14 Calculated value of Mmd cannot be less than 
+  69d78 Calculated value of Mmd cannot be greater than 
+  69ddc design for the given system parameters and operating frequency range.
+  69e6c Try changing the system specification and/or the frequency range.
+  69ef4 Off-axis angle cannot be greater than 
+  69f48  degrees
+  69f64 Try changing the system specification, the number of drivers and/or the frequency range.
+  6a01c System Design From Specifications
+  6a064 Directivity Response
+  6a094 &Off-axis angle in degrees:
+  6a0d0 Enter a blank for acoustical power.
+  6a11c  for Ang = Pi / 2
+  6a144 Off-axis angle must be a number between 0 and 
+  6a1a8 Hornresp - Acoustical Pressure
+  6a1ec &4  Acoustical Pressure
+  6a2f8 Equivalent Sd cannot be less than 
+  6a344 Equivalent Cms cannot be greater than 
+  6a398 Equivalent Mmd cannot be less than 
+  6a3e4 Equivalent Re cannot be less than 
+  6a430 Equivalent Re cannot be greater than 
+  6a480 Equivalent Bl cannot be less than 
+  6a4d0 Equivalent Rms cannot be less than 
+  6a51c Equivalent Le cannot be less than 
+  6a568 Equivalent Le cannot be greater than 
+  6a5b8 L12 cannot be less than 1 cm.
+  6a5f8 L12 cannot be greater than 3200 cm.
+  6a644 Invalid Wizard Data
+  6a6f0 Voice coil &temperature in degrees Celsius:
+  6a74c Tmax cannot be less than 20
+  6a788 Tmax cannot be greater than 350
+  6a7cc Tmax must be a number between 20 and 350
+  6a874 L12 + L23 + L34 + L45 cannot be greater than 3200 cm.
+  6a8e4 L12 + L23 + L34 cannot be greater than 3200 cm.
+  6a948 L12 + L23 cannot be greater than 3200 cm.
+  6a9a0 Do you want to mask chamber resonances?
+  6bf8c &Front Mouth
+  6bfac &Rear Mouth
+  6bfc8 &Combined
+  6bfe0 &Diaphragm Side 1
+  6c008 &Diaphragm Side 2
+  6c030 &Combined...
+  6c050 &Direct Radiator
+  6c078 &Horn 1
+  6c08c &Horn
+  6c09c &Horn 2
+  6c0b0 &Port
+  6c0c0 &Stub
+  6c0d0 &Passive Radiator
+  6c1ec Resize Current Design
+  6c21c &New Re:
+  6c260 Resize factor must be a number between 
+  6c2b4 New Sd must be a number between 
+  6c2fc New Re must be a number between 
+  6c344 Resize factor must be greater than 
+  6c390 New Sd must be greater than 
+  6c3d0 New Re must be greater than 
+  6c43c Resize factor cannot be greater than 
+  6c48c New Sd cannot be greater than 
+  6c4d0 Resize factor cannot be less than 
+  6c51c New Sd cannot be less than 
+  6c558 Resize factor and/or new Re too large
+  6c5a8 New Sd and/or new Re too large
+  6c614 Resize factor and/or new Re too small
+  6c664 New Sd and/or new Re too small
+  6c6a8 New Re cannot be greater than 
+  6c6ec New Re cannot be less than 
+  6c794 Multiple Speakers
+  6c7d4 L34 + L45 cannot be greater than 3200 cm.
+  6c82c L67 + L78 cannot be greater than 3200 cm.
+  6c884 L23 + L34 cannot be greater than 3200 cm.
+  6d14c WARNING:
+  6d164 S2 must be a number not greater than 
+  6d1b4  must be a number not greater than 
+  6d274 driver input power
+  6d2a0 diaphragm displacement
+  6d694  Hz     Ra : 
+  6d6b4  mks ohms     Xa : 
+  6d6e0  mks ohms
+  6d704 amplifier output power
+  6d738 amplifier output voltage
+  6d770 amplifier output current
+  6d7a8    Rear Mouth
+  6d7c8  dB     Limited by 
+  6d7f4      Difference : 
+  6d820      Ze: 
+  6d838  ohms     Phase: 
+  6d860  Hz     Ze : 
+  6d880  ohms
+  6d890  Hz     Dd : 
+  6d8b0  mm     Limited by 
+  6d8dc  Hz     Ph : 
+  6d8fc  deg     Unwrapped Ph : 
+  6d934  Hz     Gd : 
+  6d954 Horn 1 Closed Throat
+  6d984 Horn 1 and Horn 2 Closed Throats
+  6d9cc Driver Diaphragm
+  6d9f4 Infinite Baffle
+  6da18 Open Baffle
+  6da34 Passive Radiator Diaphragm
+  6da70 Port Tube
+  6da88 Acoustical Lining
+  6dab0 Direct Radiator Closed-Box Enclosure
+  6db00 Throat
+  6db14 Throat Chamber
+  6db38 Mouth
+  6db48 Direct Radiator Closed-Box Enclosure With Passive Radiator
+  6dbc4 Direct Radiator Vented-Box Enclosure
+  6dc14 Horn Loaded Rear Chamber
+  6dc4c Closed Rear Chamber
+  6dc78 Closed Rear Chamber With Passive Radiator
+  6dcd0 Vented Rear Chamber
+  6dcfc Closed Throat
+  6dd1c Full Mouth Tractrix Flare Horn
+  6dd60 Full Mouth
+  6dd7c Closed Mouth
+  6dd9c Are you sure the values of Cms and Re are correct?
+  6de08 Calculate Bl
+  6de28 &Enter fs:
+  6de44 fs is the driver free-air resonance frequency in hertz.
+  6deb8 fs cannot be less than 
+  6deec fs cannot be greater than 
+  6df28 fs must be a number between 
+  6df68 &Enter Qes:
+  6df84 Qes is the driver resonant electrical Q at the driver 
+  6dff8 resonance frequency, due solely to inherent electromagnetic damping.
+  6e088 Qes cannot be less than 
+  6e0c0 Qes cannot be greater than 
+  6e0fc Qes must be a number between 
+  6e13c Bl must be between 
+  6e168 Are you sure the value of Sd is correct?
+  6e1c0 Calculate Cms
+  6e1e0 &Enter Vas:
+  6e1fc Vas is the volume of air in litres that provides a 
+  6e268    Offset Front Throat
+  6e2a0 restoring force equal to that of the driver's mechanical compliance.
+  6e330 Cms must be between 
+  6e360 Calculate Eg
+  6e380 &Power in watts:
+  6e3a8 &Load impedance in ohms:
+  6e3e0 Power cannot be less than 
+  6e41c Power cannot be greater than 
+  6e45c Confirm Changes
+  6e480 Impedance cannot be less than 
+  6e4c4 Impedance cannot be greater than 
+  6e50c Impedance must be a number between 
+  6e558 Power must be a number between 
+  6e59c Are you sure the values of Sd and Cms are correct?
+  6e608 Calculate Mmd
+  6e628 Mmd must be between 
+  6e658 Are you sure the value of Cms is correct?
+  6e6b0 Calculate Rms
+  6e6d0 &Enter Qms:
+  6e6ec Qms is the driver resonant mechanical Q at the driver 
+  6e760 resonance frequency, due solely to internal mechanical damping.
+  6e7e4 Qms cannot be less than 
+  6e81c    Horn 1
+  6e834 Qms cannot be greater than 
+  6e870 Qms must be a number between 
+  6e8b0 Rms must be between 
+  6e8e0 Save changes to Nd record and active ME1 and ME2 records?
+  6e958 Save changes to Nd record and active ME1 record?
+  6e9c0 Save changes to current record?
+  6ea04    Horn
+  6ea18    Diaphragm Side 1
+  6ea44    Direct Radiator
+  6ea70    Horn 1 Throat
+  6ea98    Offset Throat 
+  6eac0    Tapped Throat 
+  6eae8    Horn Throat
+  6eb0c Acoustical Impedance [mks acoustic ohms]
+  6eb64 Acoustical Impedance (mks acoustic ohms)
+  6ebbc    Front Mouth
+  6ebe0    Diaphragm Side 2
+  6ec0c    Horn 2
+  6ec24    Port
+  6ec38    Stub
+  6ec4c    Passive Radiator
+  6ec78    Combined   Auto Path 
+  6ecb0    Combined   Path 
+  6ecdc    Maximum SPL
+  6ed00 Acoustical Pressure [dB]
+  6ed38 Acoustical Power [dB]
+  6ed68 Room Gain Profile (dB)
+  6ed9c Electrical Impedance [ohms]
+  6edd8 Diaphragm Displacement [mm]
+  6ee14 Group Delay [msec]
+  6ee40 Driver Diaphragm Throat Side
+  6ee80 Driver Diaphragm Mouth Side
+  6eebc Driver Diaphragm Rear Side
+  6eef8 Driver Diaphragm Front Side
+  6ef34 Exponential Flare Horn
+  6ef68 Rear Chamber | Driver Diaphragm | Volume 
+  6efc0 Conical Flare 
+  6efe4 Exponential Flare 
+  6f010 Parabolic Flare 
+  6f038 Port Tube | Volume 
+  6f064 Stub Tube | Volume 
+  6f090 Lined Rear Chamber | Driver Diaphragm | Volume 
+  6f0f4 Cylindrical Zero Flare Horn
+  6f130 Passive Radiator | Rear Chamber | Driver Diaphragm | Volume 
+  6f1b0 Rear Port | Rear Chamber | Driver Diaphragm | Volume 
+  6f220 Driver Diaphragm | Throat Chamber | Volume 
+  6f27c Driver Diaphragm | Throat Chamber | Throat Port | Volume 
+  6f2f4 Auto Path Flag = 
+  6f31c Lined Rear Chamber | Driver Diaphragm | Throat Chamber | Volume 
+  6f3a4 Rear Chamber | Driver Diaphragm | Throat Chamber | Volume 
+  6f420 Rear Chamber | Driver Diaphragm | Throat Chamber | Throat Port | Volume 
+  6f4b8 Cylindrical Zero Flare Tapped Horn
+  6f504 Rear Port | Rear Chamber | Driver Diaphragm | Throat Chamber | Volume 
+  6f598 Horn 2 | Driver Diaphragm | Volume 
+  6f5e4 Horn 2 | Rear Chamber | Driver Diaphragm | Volume 
+  6f650 Horn 2 | Driver Diaphragm | Throat Chamber | Volume 
+  6f6c0 Offset &Throat
+  6f6e4 Horn 2 | Driver Diaphragm | Throat Chamber | Throat Port | Volume 
+  6f770 Horn 2 | Rear Chamber | Driver Diaphragm | Throat Chamber | Volume 
+  6f7fc Horn 2 | Rear Chamber | Driver Diaphragm | Throat Chamber | Throat Port | Volume 
+  6f8a4 Radius Flare Horn
+  6f8cc Driver Diaphragm Throat Side | Throat Chamber | Throat Ports | Volume 
+  6f960 Rear Chamber | Driver Diaphragm Mouth Side | Volume 
+  6f9d0 Rear Port | Rear Chamber | Driver Diaphragm Mouth Side | Volume 
+  6fa58 Gabriel's Flare Bessel Horn
+  6fa94 Bessel Horn
+  6fab0 Driver Diaphragm Throat Side | Throat Chamber | Volume 
+  6fb24 Driver Diaphragm Throat Side | Throat Chamber | Throat Port | Volume 
+  6fbb4 Schematic Diagram   Axisymmetric Design   System Volume 
+  6fc2c Exponential Flare Bessel Horn
+  6fc6c Le Cl
+  6fc78 ac'h Flare Horn
+  6fc9c Schematic Diagram   Axisymmetric Design   System Volume Infinite
+  6fd24  | Volume 
+  6fd40  Segment 
+  6fd58 Infinite 
+  6fd70  | Volume Infinite
+  6fd9c Cylindrical Zero Flare Bessel Horn
+  6fde8 Parabolic Flare Bessel Horn
+  6fe24 Conical Flare Bessel Horn
+  6fe5c     Node=12
+  6fe78 Conical Negative Flare Tapped Horn
+  6fec4 Conical Negative Flare Horn
+  6ff00 Conical Flare Tapped Horn
+  6ff38 Conical Flare Horn
+  6ff64 Exponential Negative Flare Tapped Horn
+  6ffb8 Exponential Negative Flare Horn
+  6fffc Exponential Flare Tapped Horn
+  7003c     SD={S2}
+  70058 Catenoidal Flare Hyperbolic-Exponential Horn
+  700b8 Cylindrical Zero Flare Hyperbolic-Exponential Horn
+  70124 Exponential Flare Hyperbolic-Exponential Horn
+  70184 Conical Flare Hyperbolic-Exponential horn
+  701dc Hyperbolic Cosine Horn
+  70210 Hyperbolic Sine Horn
+  70240 Cylindrical Zero Flare Oblate Spheroidal Waveguide
+  702ac Oblate Spheroidal Waveguide
+  702e8 Parabolic Negative Flare Tapped Horn
+  70338 Parabolic Negative Flare Horn
+  70378 Parabolic Flare Tapped Horn
+  703b4 Parabolic Flare Horn
+  703e4 Full Mouth Radius Flare Horn
+  70424 Full Mouth Spherical Wave Horn
+  70468 Spherical Wave Horn
+  70494 Tractrix Flare Horn
+  704c0 Cylindrical Zero Flare Horn 2
+  70500 Conical Negative Flare Horn 2
+  70540 Exponential Negative Flare Horn 2
+  70588 Parabolic Negative Flare Horn 2
+  705cc Conical Flare Horn 2
+  705fc Exponential Flare Horn 2
+  70634 Parabolic Flare Horn 2
+  70668 Cylindrical Zero Flare Throat Port
+  706b4 Exponential Negative Flare Throat Port
+  70708 Parabolic Negative Flare Throat Port
+  70758 Conical Negative Flare Throat Port
+  707a4 Horn 1 &Mouth
+  707c4 Exponential Flare Throat Port
+  70804 Parabolic Flare Throat Port
+  70840 Conical Flare Throat Port
+  70878 Cylindrical Zero Flare Throat Adaptor
+  708c8 Exponential Negative Flare Throat Adaptor
+  70920 Parabolic Negative Flare Throat Adaptor
+  70974 &Throat Adaptor Entry
+  709a8 Conical Negative Flare Throat Adaptor
+  709f8 Exponential Flare Throat Adaptor
+  70a40 Parabolic Flare Throat Adaptor
+  70a84 Conical Flare Throat Adaptor
+  70b0c &Offset Front Throat
+  70b3c Horn 1 &Throat
+  70b6c &Throat Chamber Exit
+  70b9c &Throat Port Exit
+  70bc4 Horn &Mouth
+  70be0 Offset Horn 1 &Throat
+  70c10 Port &Inlet
+  70c2c Port &Outlet
+  70c4c Tapped &Throat
+  70c70 Horn &Throat
+  70c90 &Offset Rear Throat
+  70cbc Horn 2 &Throat
+  70cec Horn 2 &Mouth
+  70d0c Tapped &Mouth Side
+  70d38 Offset Horn 2 &Throat
+  70d68 &Front Side
+  70d84 &Direct Radiator Side
+  70db4 Horn &1 Side
+  70dd4 Offset &Throat Side
+  70e00 Tapped &Throat Side
+  70e2c Direct Radiator &1 Side
+  70e60 &Horn Side
+  70e7c &Rear Side
+  70e98 &Offset Rear Side
+  70ec0 Horn &2 Side
+  70ee0 Le Cl
+  70eec ac'h L3 = 
+  70f08 Direct Radiator &2 Side
+  70f3c Direct &Radiator Side
+  70f6c &Rear Chamber Side
+  70f98    Helmholtz resonance frequency indeterminate
+  70ffc    Helmholtz resonance frequency = 
+  71048  hertz
+  7105c    No end correction
+  7108c    Port tube air mass = 
+  710c4 0.00 gm
+  710d8    End correction = 
+  71108  Ang   Solid radiation angle  (steradians)
+  71164  Ang   Infinite case not applicable to direct radiator
+  711d8  Ang   Infinite case not applicable to negative flare
+  71248  Ang   Infinite horn
+  71278 m cannot be greater than 99999
+  712c0  Ang   Pi / 2 steradians solid radiation angle  (eighth space = corner)
+  71354  Ang   Pi steradians solid radiation angle  (quarter space)
+  713d0  Ang   2 x Pi steradians solid radiation angle  (half space)
+  71450  S1   Bessel horn throat area  (sq cm)
+  714a4  Ang   4 x Pi steradians solid radiation angle  (free space)
+  71524  Vel   Driver diaphragm constant rms velocity  (m/sec)
+  71598  Acc   Driver diaphragm constant rms acceleration  (m/sec^2)
+  71618 0.00 watt
+  71630 0.00 watts
+  7164c 0.00 kW
+  71660 0.00 MW
+  71674  Eg   Amplifier open circuit root-mean-square output voltage  (volts)   
+  7170c  into 8 ohms
+  7172c  into 8 ohms   
+  71750  into Rg + Re ohms
+  7177c  Eg   Amplifier open circuit root-mean-square output voltage  (volts)
+  7180c  Clo   Closed mouth
+  71838 Equaliser 2 B
+  71858  Cir   Finite horn or waveguide free space normalised mouth circumference in cutoff frequency wavelengths
+  71930  Cir   Finite exponential horn free space normalised mouth circumference in flare cutoff frequency wavelengths
+  71a14 Mmp cannot be less than 
+  71a4c  Cir   Finite hyperbolic-exponential horn free space normalised mouth circumference in flare cutoff frequency wavelengths
+  71b44  Cir   Finite oblate spheroidal waveguide free space normalised mouth circumference in flare cutoff frequency wavelengths
+  71c3c  Fta   Bessel horn mouth flare tangent angle  (degrees)
+  71cb0  Fta   Le Cl
+  71cca ac'h horn mouth flare tangent angle  (degrees)
+  71d2c  Fta   Le Cl
+  71d46 ac'h horn mouth flare tangent angle  (degrees)   Cir = 
+  71dbc  cutoff wavelengths
+  71de8 Lc1 must be a number between 
+  71e28  Fta   Radius horn mouth flare tangent angle  (degrees)
+  71e9c  Fta   Radius horn mouth flare tangent angle  (degrees)   Cir = 
+  71f24  Fta   Spherical wave horn mouth flare tangent angle  (degrees)
+  71fa8  S1   Open baffle area  (sq cm)
+  71fec Le Cl
+  71ff8 ac'h C5 = 
+  72014  Fta   Spherical wave horn mouth flare tangent angle  (degrees)   Cir = 
+  720ac  Fta   Tractrix horn mouth flare tangent angle  (degrees)
+  72124  Fta   Tractrix horn mouth flare tangent angle  (degrees)   Cir = 
+  721b0    Sd / S1 compression ratio = 
+  721f4  Fta   Conical horn mouth flare tangent angle  (degrees)
+  7226c  Fta   Parabolic horn mouth flare tangent angle  (degrees)
+  722e8  QL   Zero loss band pass system
+  72330  QL   Band pass system quality factor
+  72380  x Sd / S1 compression ratio = 
+  723c4  : 1
+  723d4  S1   Hyperbolic-exponential horn throat area  (sq cm)
+  72448  S1   Le Cl
+  72460 ac'h horn throat area  (sq cm)
+  724a4  S1   Oblate spheroidal waveguide throat area  (sq cm)
+  72518  S1   Radius horn throat area  (sq cm)
+  7256c  Zero loss vented-box enclosure system
+  725c0  S1   Spherical wave horn throat area  (sq cm)
+  72624  S1   Tractrix horn throat area  (sq cm)
+  7267c  Ap1   Multiple entry horn S2 throat port throat cross-sectional area  (sq cm)
+  72720  S2   Bessel horn mouth area  (sq cm)
+  72770 m cannot be less than -9999
+  727ac  Ap1   Three-way multiple entry horn S3 throat port throat cross-sectional area  (sq cm)
+  72864  Vc1   Chamber 1 volume  (litres)
+  728ac  S1   Horn segment 1 throat area  (sq cm)
+  72904  S1   Horn stepped segment 1 throat area  (sq cm)
+  7296c Band 3 Frequency = 
+  72998  S2   Hyperbolic-exponential horn mouth area  (sq cm)
+  72a08  S2   Le Cl
+  72a20 ac'h horn mouth area  (sq cm)
+  72a60  S2   Oblate spheroidal waveguide mouth area  (sq cm)
+  72ad0  S2   Radius horn mouth area  (sq cm)
+  72b20 Full mouth
+  72b3c  Hyperbolic sine horn  T = 
+  72b78  S2   Spherical wave horn full mouth area  (sq cm)
+  72be4  S2   Spherical wave horn mouth area  (sq cm)
+  72c44  S2   Tractrix horn full mouth area  (sq cm)
+  72ca4  S2   Tractrix horn mouth area  (sq cm)
+  72cf8  S2   Horn segment 1 mouth area  (sq cm)
+  72d50  Ap2   Multiple entry horn S2 throat port mouth cross-sectional area  (sq cm)
+  72df0  Ap2   Three-way multiple entry horn S3 throat port mouth cross-sectional area  (sq cm)
+  72ea4  Lc1   Chamber 1 average length  (cm)
+  72ef4  Hyperbolic cosine horn  T = 
+  72f34  S2   Horn stepped segment 1 mouth area  (sq cm)
+  72f9c    Flare cutoff frequency wavelengths = 
+  72ff4  L12   Horn segment 1 axial length  (cm)
+  7304c  Con   Horn segment 1 conical negative flare axial length  (cm)
+  730d0  Exponential flare Bessel horn  m = 
+  73120  Con   Horn segment 1 conical flare axial length  (cm)
+  73194  Exp   Horn segment 1 exponential negative flare axial length  (cm)
+  73220  Exp   Horn segment 1 exponential flare axial length  (cm)
+  7329c  Lec   Le Cl
+  732b6 ac'h horn axial length  (cm)
+  732f4  Par   Horn segment 1 parabolic negative flare axial length  (cm)
+  7337c  Par   Horn segment 1 parabolic flare axial length  (cm)
+  733f4  Bes   Bessel horn axial length  (cm)
+  73444  Hyp   Hyperbolic-exponential horn axial length  (cm)
+  734b4 Band 2 Q Factor = 
+  734e0  Obl   Oblate spheroidal waveguide axial length  (cm)
+  73550  Rad   Radius horn axial length  (cm)
+  735a0  Sph   Spherical wave horn axial length  (cm)
+  73600  Tra   Tractrix horn axial length  (cm)
+  73654  Lp1   Port 1 tube length  (cm)   End correction = 
+  736c0  Lp   Multiple entry horn S2 throat port tube axial length  (cm)
+  73748  Lp   Multiple entry horn S2 throat port tube conical negative flare axial length  (cm)
+  737fc  Lp   Multiple entry horn S2 throat port tube conical flare axial length  (cm)
+  738a0  Lp   Multiple entry horn S2 throat port tube exponential negative flare axial length  (cm)
+  7395c  Lp   Multiple entry horn S2 throat port tube exponential flare axial length  (cm)
+  73a08  F12   Oblate spheroidal waveguide flare cutoff frequency  (hertz)
+  73a94  Lp   Multiple entry horn S2 throat port tube parabolic negative flare axial length  (cm)
+  73b4c  Lp   Multiple entry horn S2 throat port tube parabolic flare axial length  (cm)
+  73bf4  F12   Le Cl
+  73c0e ac'h horn flare cutoff frequency  (hertz)
+  73c68 Offset Stub
+  73c84  Lp   Three-way multiple entry horn S3 throat port tube axial length  (cm)
+  73d20  Lp   Three-way multiple entry horn S3 throat port tube conical negative flare axial length  (cm)
+  73de8  F12   Hyperbolic-exponential horn flare cutoff frequency  (hertz)
+  73e78  Lp   Three-way multiple entry horn S3 throat port tube conical flare axial length  (cm)
+  73f30  Lp   Three-way multiple entry horn S3 throat port tube exponential negative flare axial length  (cm)
+  74000  F12   Radius horn flare cutoff frequency  (hertz)
+  7406c  Lp   Three-way multiple entry horn S3 throat port tube exponential flare axial length  (cm)
+  7412c  Lp   Three-way multiple entry horn S3 throat port tube parabolic negative flare axial length  (cm)
+  741f8  S3   Horn stepped segment 2 mouth area  (sq cm)
+  74260  Lp   Three-way multiple entry horn S3 throat port tube parabolic flare axial length  (cm)
+  7431c  PR   Port 1 passive radiator
+  7435c  Ap1   Port 1 cross-sectional area  (sq cm)
+  743b8  F12   Horn segment 1 flare cutoff frequency  (hertz)
+  74428 |STATUS FLAGS:
+  7444c  F12   Spherical wave horn flare cutoff frequency  (hertz)
+  744c8  F12   Tractrix horn flare cutoff frequency  (hertz)
+  74538  Lp1   Port 1 tube length  (cm)   No end correction
+  745a4  Lp1   Port 1 tube length  (cm)
+  745e8  No horn segment parameters specified
+  74638  F12   Horn segment 1 exponential flare cutoff frequency  (hertz)
+  746c0  x Sd / 
+  746d8  compression ratio = 
+  74708    Sd / 
+  74720  Vc2   Chamber 2 volume  (litres)
+  74768  S2   Horn segment 2 throat area  (sq cm)
+  747c0  Lp   Throat adaptor axial length  (cm)
+  74814  S2S   Horn stepped segment 2 throat area  (sq cm)
+  74880  Lc2   Chamber 2 average length  (cm)
+  748d0  Sp2   Augmented passive radiator diaphragm 2 piston area  (sq cm)
+  7495c  S3   Horn segment 2 mouth area  (sq cm)
+  749b4  Gabriel's flare Bessel horn  m = 
+  74a00  L23   Horn segment 2 conical, exponential or parabolic flare axial length  (cm)
+  74aa8  Con   Horn segment 2 conical negative flare axial length  (cm)
+  74b2c  Con   Horn segment 2 conical flare axial length  (cm)
+  74ba0  drivers connected in parallel
+  74be4  Exp   Horn segment 2 exponential negative flare axial length  (cm)
+  74c70  Exp   Horn segment 2 exponential flare axial length  (cm)
+  74cec  Par   Horn segment 2 parabolic negative flare axial length  (cm)
+  74d74  drivers connected in series
+  74db4  Polyfill  
+  74dd0  Par   Horn segment 2 parabolic flare axial length  (cm)
+  74e48  PR   Port 2 passive radiator
+  74e88  Ap2   Port 2 cross-sectional area  (sq cm)
+  74ee4  AT   Exponential horn throat entry half-angle  (degrees)
+  74f5c  Lp2   Port 2 tube length  (cm)
+  74fa0  AT   Parabolic horn throat entry half-angle  (degrees)
+  75014  m   Bessel horn flaring index
+  75058  T   Hyperbolic-exponential horn flare parameter
+  750c0  T   Le Cl
+  750d6 ac'h horn flare parameter
+  75110  Lp2   Port 2 tube length  (cm)   No end correction
+  7517c  AT   Oblate spheroidal waveguide throat entry half-angle  (degrees)
+  7520c  R   Radius horn flare profile radius  (cm)
+  75268  T   Spherical wave horn flare parameter
+  752c0  AT   Tractrix horn throat entry half-angle  (degrees)
+  75334 Ap cannot be less than 
+  75368  Lp2   Port 2 tube length  (cm)   End correction = 
+  753d4  F23   Horn segment 2 exponential flare cutoff frequency  (hertz)
+  7545c  Vc3   Chamber 3 volume  (litres)
+  754a4  S3   Horn segment 3 throat area  (sq cm)
+  754fc Single isobaric module containing 
+  75548  S3S   Horn stepped segment 3 throat area  (sq cm)
+  755b4  Lo1   Chamber 1 driver offset  (cm)
+  75604  Lc3   Chamber 3 average length  (cm)
+  75654  S4   Horn segment 3 mouth area  (sq cm)
+  756ac  S4   Horn stepped segment 3 mouth area  (sq cm)
+  75730  L34   Horn segment 3 conical, exponential or parabolic flare axial length  (cm)
+  757d8  Con   Horn segment 3 conical negative flare axial length  (cm)
+  7585c  Con   Horn segment 3 conical flare axial length  (cm)
+  758d0  ABC   
+  758e4  APR   
+  758f8 Single driver
+  75918  Exp   Horn segment 3 exponential negative flare axial length  (cm)
+  759a4  Exp   Horn segment 3 exponential flare axial length  (cm)
+  75a20  Par   Horn segment 3 parabolic negative flare axial length  (cm)
+  75aa8  S5   Horn segment 4 mouth area  (sq cm)
+  75b00  Par   Horn segment 3 parabolic flare axial length  (cm)
+  75b78  PR   Port 3 passive radiator
+  75bb8  Ap3   Port 3 cross-sectional area  (sq cm)
+  75c14  AT   Bessel horn throat entry half-angle  (degrees)
+  75c84  S4   Horn segment 4 throat area  (sq cm)
+  75cdc  AT   Hyperbolic-exponential horn throat entry half-angle  (degrees)
+  75d6c  AT   Le Cl
+  75d84 ac'h horn throat entry half-angle  (degrees)
+  75de4  AT   Radius horn throat entry half-angle  (degrees)
+  75e54  S5   Horn stub open-end area  (sq cm)
+  75ea8  BP6   
+  75ebc  AT   Spherical wave horn throat entry half-angle  (degrees)
+  75f3c  Lp3   Port 3 tube length  (cm)   No end correction
+  75fa8  Lp3   Port 3 tube length  (cm)
+  75fec  Lp3   Port 3 tube length  (cm)   End correction = 
+  76058  BPB   
+  7606c  BPC   
+  76080  DBR   
+  76094  F34   Horn segment 3 exponential flare cutoff frequency  (hertz)
+  7611c  x Sd / S5 compression ratio = 
+  76160    Sd / S5 compression ratio = 
+  761a4  S5   Horn 2 throat area  (sq cm)
+  761ec  S5   Absorber chamber open-end area  (sq cm)
+  7624c  BP8   
+  76260  BPA   
+  76278  S4S   Horn stepped segment 4 throat area  (sq cm)
+  762e4  Lo2   Chamber 2 driver offset  (cm)
+  76334  S6   Horn 2 mouth area  (sq cm)
+  7637c  S6   Absorber chamber closed-end area  (sq cm)
+  763e0  S6   Horn stub closed-end area  (sq cm)
+  76438  BP4   
+  7644c  S5   Horn stepped segment 4 mouth area  (sq cm)
+  764b4  L45   Horn segment 4 conical, exponential or parabolic flare axial length  (cm)
+  7655c  L56   Horn 2 conical, exponential or parabolic flare axial length  (cm)
+  765f4  SH4   
+  76608  ME1   
+  7661c  ME2   
+  76634  Con   Horn 2 conical negative flare axial length  (cm)
+  766a8  Con   Absorber chamber conical negative flare axial length  (cm)
+  76730  Con   Horn stub conical negative flare axial length  (cm)
+  767ac  Con   Horn segment 4 conical flare axial length  (cm)
+  76824  Con   Horn segment 4 conical negative flare axial length  (cm)
+  768a8  Con   Horn 2 conical flare axial length  (cm)
+  7690c  Con   Absorber chamber conical flare axial length  (cm)
+  76984  Con   Horn stub conical flare axial length  (cm)
+  769ec  SH3   
+  76a00  Exp   Horn 2 exponential negative flare axial length  (cm)
+  76a7c  Exp   Absorber chamber exponential negative flare axial length  (cm)
+  76b0c  Exp   Horn stub exponential negative flare axial length  (cm)
+  76b90  CH   
+  76ba4  CH1   
+  76bb8  SH1   
+  76bcc  SH2   
+  76be4  Exp   Horn segment 4 exponential negative flare axial length  (cm)
+  76c70  Exp   Horn 2 exponential flare axial length  (cm)
+  76cdc  Exp   Absorber chamber exponential flare axial length  (cm)
+  76d5c  Exp   Horn stub exponential flare axial length  (cm)
+  76dcc  Exp   Horn segment 4 exponential flare axial length  (cm)
+  76e48  Par   Horn 2 parabolic negative flare axial length  (cm)
+  76ec0  Par   Absorber chamber parabolic negative flare axial length  (cm)
+  76f4c  Par   Horn stub parabolic flare axial length  (cm)
+  76fbc  Par   Horn stub parabolic negative flare axial length  (cm)
+  7703c  Par   Horn segment 4 parabolic negative flare axial length  (cm)
+  770c4  Par   Horn 2 parabolic flare axial length  (cm)
+  7712c  Par   Absorber chamber parabolic flare axial length  (cm)
+  771ac  Par   Horn segment 4 parabolic flare axial length  (cm)
+  77224  F56   Horn 2 exponential flare cutoff frequency  (hertz)
+  7729c  F56   Absorber chamber exponential flare cutoff frequency  (hertz)
+  77328  TH1   
+  7733c  PH1   
+  77350  PH2   
+  77364  PH3   
+  77378  PH4   
+  7738c  F56   Horn stub exponential flare cutoff frequency  (hertz)
+  7740c  F45   Horn segment 4 exponential flare cutoff frequency  (hertz)
+  77494  Sd   Driver diaphragm piston area  (sq cm)
+  774f0  Nd   
+  77504  OD   
+  77518  OD1   
+  7752c  OD2   
+  77540  OD3   
+  77554  TH   
+  77568  Cms   Driver diaphragm suspension mechanical compliance  (m/newton)
+  775f8    Frequency-dependent damping FDD model
+  77650  ohm at 
+  77668  ohms at 
+  77680  Re   Driver voice coil dc resistance  (ohms)
+  776e0    Lossy inductance
+  7770c    Semi-inductance model
+  77744  Bl   Driver magnetic flux density x voice coil conductor length  (tesla.m)
+  777e0    Dual coils connected in series
+  77828    Dual coils connected in parallel
+  77874    Adjusted Bl = 
+  7789c 0.00 T.m
+  778b4  Le   Driver voice coil inductance  (millihenrys)
+  7791c  isobaric modules in series, each isobaric module containing 
+  7799c  isobaric modules in parallel, each isobaric module containing 
+  77a20  parallel groups, each group containing 
+  77a78  drivers in series
+  77aa4  drivers in parallel
+  77ad4 Rmp must be between 
+  77b04  S6   Paraflex horn segment 5 throat area  (sq cm)
+  77b70  Ap2   Tapped horn throat chamber port 2 cross-sectional area  (sq cm)
+  77c04   (litres)
+  77c20   (cc)
+  77c34    Arc = 
+  77c4c  Vrc   Horn loaded rear chamber volume
+  77ca0  Vrc   Vented rear chamber volume
+  77ce8  Vrc   Direct radiator closed-box enclosure volume
+  77d54  Vrc   Rear chamber volume
+  77d90  Vrc   Lined closed rear chamber volume
+  77de4  Vrc   Closed rear chamber volume
+  77e2c  Vrc   Direct radiator vented-box enclosure volume
+  77e98 Sinh horn  T > 1
+  77ec0  S8   Paraflex horn segment 6 mouth area  (sq cm)
+  77f28  Fr   Direct radiator closed-box enclosure acoustical lining airflow resistivity  (mks rayls/m)
+  77fec  Fr   Throat port tube absorbent filling material airflow resistivity  (mks rayls/m)
+  7809c  Fr   Closed rear chamber acoustical lining airflow resistivity  (mks rayls/m)
+  78140  Sp1   Augmented passive radiator diaphragm 1 piston area  (sq cm)
+  781cc  passive radiator
+  781f4  passive radiators
+  78220  Vtc   Throat chamber volume  (cc)
+  7826c    Passive radiator diaphragm piston area  (sq cm)   
+  782dc  Ap   Direct radiator vented-box enclosure port cross-sectional area  (sq cm)
+  7837c  Ap1   Offset stub cross-sectional area  (sq cm)
+  783e4  Ap   Offset port parabolic flare mouth area  (sq cm)
+  78454  Ap1   Offset driver throat chamber port cross-sectional area  (sq cm)
+  784e8  Ap   Tapped horn rear chamber port cross-sectional area  (sq cm)
+  78570  Ap1   Tapped horn throat chamber port cross-sectional area  (sq cm)
+  78600 Infinite horn m < -50
+  78630  Ap1   Compound horn throat adaptor entry cross-sectional area  (sq cm)
+  786c4  Ap1   Throat adaptor entry cross-sectional area  (sq cm)
+  7873c  Ap2   Absorber chamber port cross-sectional area  (sq cm)
+  787b8  S9   Paraflex horn segment 7 mouth area  (sq cm)
+  78820  Ap   Vented rear chamber port cross-sectional area  (sq cm)
+  788a0  Ap   Offset port cross-sectional area  (sq cm)
+  78904  Ap   Offset port conical flare mouth area  (sq cm)
+  78970  Ap   Offset port exponential flare mouth area  (sq cm)
+  789e4 Catenoidal horn
+  78a0c  Mmp   Augmented passive radiator diaphragm dynamic mechanical mass  (gm)
+  78aa4  Mmp   Passive radiator diaphragm dynamic mechanical mass  (gm)
+  78b28    Mass added to passive radiator = 
+  78b78    Mass added to each passive radiator = 
+  78bd0    Ltc = 
+  78be8  Con   Paraflex horn segment 5 conical flare axial length  (cm)
+  78c6c  Cyl   Paraflex horn segment 5 cylindrical zero flare axial length  (cm)
+  78d04  Exp   Paraflex horn segment 5 exponential flare axial length  (cm)
+  78d90  Conical flare Bessel horn  m = 
+  78dd8  Par   Paraflex horn segment 5 parabolic flare axial length  (cm)
+  78e60  Con   Tapped horn throat chamber port 2 conical flare axial length  (cm)
+  78ef8  Cyl   Tapped horn throat chamber port 2 cylindrical zero flare axial length  (cm)
+  78fa4 Gabriel's horn
+  78fc8  Exp   Tapped horn throat chamber port 2 exponential flare axial length  (cm)
+  79068  Par   Tapped horn throat chamber port 2 parabolic flare axial length  (cm)
+  79104  Lrc   Horn loaded rear chamber average length  (cm)
+  79174   (Infinity)
+  79194 Iin (amps)
+  791b4  Lrc   Direct radiator closed-box enclosure depth  (cm)
+  79228  Lrc   Rear chamber average length  (cm)
+  79280  Lrc   Lined closed rear chamber average length  (cm)
+  792f0  Lrc   Closed rear chamber average length  (cm)
+  79354  Parabolic flare Bessel horn  m = 
+  793a0  Lrc   Direct radiator vented-box enclosure depth  (cm)
+  79414  Lrc   Vented rear chamber average length  (cm)
+  79478  Con   Paraflex horn segment 6 conical flare axial length  (cm)
+  794fc  Lp   Offset driver throat chamber port length  (cm)
+  7956c Conical horn
+  7958c  Cyl   Paraflex horn segment 6 cylindrical zero flare axial length  (cm)
+  79624  Exp   Paraflex horn segment 6 exponential flare axial length  (cm)
+  796b0  Par   Paraflex horn segment 6 parabolic flare axial length  (cm)
+  79738 Exponential horn
+  79760  Cmp   Augmented passive radiator diaphragm suspension mechanical compliance  (m/newton)
+  79818  Cmp   Passive radiator diaphragm suspension mechanical compliance  (m/newton)
+  798bc  Lp   Offset stub tube length  (cm)
+  79908 axial length L12
+  79930 S2  Manual 
+  7994c  Tal   Direct radiator closed-box enclosure acoustical lining thickness  (cm)
+  799ec  Tal   Closed rear chamber acoustical lining thickness  (cm)
+  79a6c  Lpt   Direct radiator vented-box enclosure port tube length  (cm)
+  79af8 S2 must equal S1
+  79b20  Lpt   Tapped horn rear chamber port tube length  (cm)
+  79b94  Lp   Tapped horn throat chamber port length  (cm)
+  79c00  Con   Compound horn throat adaptor conical flare axial length  (cm)
+  79c90  Lp   Compound horn throat adaptor length  (cm)
+  79cf4  Cyl   Compound horn throat adaptor cylindrical zero flare axial length  (cm)
+  79d94  Exp   Compound horn throat adaptor exponential flare axial length  (cm)
+  79e2c  Par   Compound horn throat adaptor parabolic flare axial length  (cm)
+  79ec0  Bessel horn 
+  79ee4  Con   Throat adaptor conical flare axial length  (cm)
+  79f58  Cyl   Throat adaptor cylindrical zero flare axial length  (cm)
+  79fdc  Exp   Throat adaptor exponential flare axial length  (cm)
+  7a058  Par   Throat adaptor parabolic flare axial length  (cm)
+  7a0d4  Con   Absorber chamber port conical flare axial length  (cm)
+  7a154  Cyl   Absorber chamber port cylindrical zero flare axial length  (cm)
+  7a1e8  Exp   Absorber chamber port exponential flare axial length  (cm)
+  7a270  H-frame open baffle loudspeaker
+  7a2b8  Par   Absorber chamber port parabolic flare axial length  (cm)
+  7a33c  Lp   Absorber chamber port length  (cm)
+  7a394  Lpt   Offset port tube length  (cm)
+  7a3e4  Con   Offset port conical flare axial length  (cm)
+  7a450  U-frame open baffle loudspeaker
+  7a498  Exp   Offset port exponential flare axial length  (cm)
+  7a50c  Par   Offset port parabolic flare axial length  (cm)
+  7a57c  Lpt   Vented rear chamber port tube length  (cm)
+  7a5e4  Con   Paraflex horn segment 7 conical flare axial length  (cm)
+  7a684  Cyl   Paraflex horn segment 7 cylindrical zero flare axial length  (cm)
+  7a71c  Exp   Paraflex horn segment 7 exponential flare axial length  (cm)
+  7a7a8  Par   Paraflex horn segment 7 parabolic flare axial length  (cm)
+  7a830  Infinite baffle loudspeaker
+  7a874  Rmp   Augmented passive radiator diaphragm suspension mechanical resistance  (newton.sec/m)
+  7a934  Rmp   Passive radiator diaphragm suspension mechanical resistance  (newton.sec/m)
+  7a9e0  Apt   Offset port parabolic flare throat area  (sq cm)
+  7aa54  watt
+  7aa64  Atc   Throat chamber average cross-sectional area normal to axis  (sq cm)
+  7ab00  Apt   Offset port conical flare throat area  (sq cm)
+  7ab70  Apt   Offset port exponential flare throat area  (sq cm)
+  7abe8  watts
+  7abfc  S1 cannot be less than 
+  7ac40  Comment   Explanatory note on multiple entry configuration
+  7acbc  Comment   Explanatory note on direct radiator loudspeaker configuration   Pmax = 
+  7ad68    Xmax = 
+  7ad84  Comment   Explanatory note on horn loudspeaker configuration   Pmax = 
+  7ae18  Comment   Explanatory note on loudspeaker configuration   Pmax = 
+  7aea4  Infinite case not applicable to 
+  7aeec  compound horn
+  7af10  Infinite case not applicable to stubbed horn
+  7af70  Infinite case not applicable to closed mouth system
+  7afe0 Infinite horn
+  7b000  Conical horn has infinite axial length and mouth area
+  7b074  Cylindrical zero flare conical horn has infinite axial length
+  7b0f8  Exponential horn has infinite axial length and mouth area
+  7b174  has infinite axial length and mouth area
+  7b1cc CAUTION:
+  7b1e4  Cylindrical zero flare exponential horn has infinite axial length
+  7b270  Parabolic horn has infinite axial length and mouth area
+  7b2e8  Cylindrical zero flare parabolic horn has infinite axial length
+  7b370  Conical horn segment 
+  7b3a4 Vrc / Lrc < Sp1
+  7b3c8  Cylindrical zero flare conical horn segment 
+  7b428  has infinite axial length
+  7b464  Exponential horn segment 
+  7b4a0  Cylindrical zero flare exponential horn segment 
+  7b508  Parabolic horn segment 
+  7b540  Cylindrical zero flare parabolic horn segment 
+  7b5a4  Rear chamber average cross-sectional area of 
+  7b608  sq cm is less than passive radiator diaphragm piston area
+  7b684 Vrc / Lrc < 
+  7b6a4  x Sp
+  7b6b4  sq cm is less than 
+  7b6e4  x passive radiator diaphragm piston area
+  7b73c Atc < Sd
+  7b754 Invalid SH1 data
+  7b77c  Throat chamber average cross-sectional area is less than driver diaphragm piston area
+  7b830 Atc < 
+  7b844  x Sd
+  7b854  Throat chamber average cross-sectional area is less than 
+  7b8d0  x driver diaphragm piston area
+  7b914 Vrc / Lrc < Sd
+  7b938 Invalid OD2 data
+  7b960  sq cm is less than driver diaphragm piston area
+  7b9c8 S5 < Sd
+  7b9dc  Horn 2 throat area is less than driver diaphragm piston area with no rear chamber
+  7ba88 S5 < 
+  7ba98  Horn 2 throat area is less than 
+  7bae0  Unbaffled driver loudspeaker
+  7bb20 Invalid CH data
+  7bb44  x driver diaphragm piston area with no rear chamber
+  7bbb4 S2S < Sd
+  7bbcc  Horn segment 2 throat area is less than driver diaphragm piston area with no throat chamber
+  7bc8c S2S < 
+  7bca0  Horn segment 2 throat area is less than 
+  7bcf8 H-frame open baffle
+  7bd24  x driver diaphragm piston area with no throat chamber
+  7bd98 S2 < Sd
+  7bdac  Horn segment 1 mouth area is less than driver diaphragm piston area with no throat chamber
+  7be68 S2 < 
+  7be78  Horn segment 1 mouth area is less than 
+  7bed0 S1 < Sd
+  7bee4 throat area S1
+  7bf08  Horn segment 1 throat area is less than driver diaphragm piston area with no throat chamber
+  7bfc8 S1 < 
+  7bfd8  Horn segment 1 throat area is less than 
+  7c030 Flat open baffle
+  7c058  Flat open baffle loudspeaker
+  7c098 Unbaffled driver
+  7c0c0 U-frame open baffle
+  7c0ec  Infinite case not applicable to flat open baffle loudspeaker
+  7c16c  Infinite case not applicable to unbaffled driver loudspeaker
+  7c1ec  Infinite case not applicable to U-frame open baffle loudspeaker
+  7c274  not specified
+  7c298  Horn segment 
+  7c2bc  Infinite case not applicable to H-frame open baffle loudspeaker
+  7c344  Infinite case not applicable to Ripole folded open baffle loudspeaker
+  7c3e4  throat area 
+  7c404  mouth area 
+  7c424  axial length 
+  7c448  Horn stub
+  7c464  Horn 2
+  7c478 mouth area S2
+  7c498   (Note - unused horn segments must have all parameter
+  7c50c  values set to zero)
+  7c53c  exponential flare
+  7c568  cutoff frequency cannot be greater than 
+  7c5cc  exponential negative flare
+  7c608  cutoff frequency cannot be less than 
+  7c65c Cir > 
+  7c670  Cir mouth circumference in exponential flare cutoff frequency wavelengths
+  7c70c Invalid OD data
+  7c730  An offset driver horn must have at least two segments
+  7c7a4 Invalid OD1 data
+  7c7cc  Offset driver horn must have at least three segments
+  7c83c S4  Manual 
+  7c858  Offset driver horn must have four segments
+  7c8b4 Invalid TH data
+  7c8d8  A tapped horn must have at least three segments
+  7c940 Invalid TH1 data
+  7c968  Tapped horn must have four segments
+  7c9b8 Invalid 
+  7c9d0  data
+  7c9e0  Paraflex horn must have four segments
+  7ca38  A compound horn must have at least segments 1 and 4
+  7caa8  S1 cannot be less than driver diaphragm piston area
+  7cb18 Invalid CH1 data
+  7cb40  A compound horn with offset driver must have at least segments 1, 2 and 4
+  7cbdc  horn must have four segments
+  7cc1c  A stubbed horn with the stub at S1 must have at least segments 1 and 4
+  7ccb0 Invalid SH2 data
+  7ccd8  A stubbed horn with the stub at S2 must have at least segments 1 and 4
+  7cd6c Invalid SH3 data
+  7cd94  Infinite case not applicable to direct radiator
+  7cdfc  A stubbed horn with the stub at S3 must have at least segments 1, 2 and 4
+  7ce98 Invalid SH4 data
+  7cec0  A stubbed horn with the stub at S4 must have segments 1, 2, 3 and 4
+  7cf50  Infinite case not applicable to negative flare
+  7cfb4 Vrc = 
+  7cfc8 S3  Manual 
+  7cfe4  Vrc cannot equal zero for direct radiator having solid radiation
+  7d06c  angle of 
+  7d088  steradians
+  7d0a4 Lrc = 
+  7d0b8  Lrc cannot equal zero for direct radiator having solid radiation
+  7d140  Closed mouth system cannot have closed rear chamber
+  7d1b0 QL = 
+  7d1c0  QL   Vented-box enclosure quality factor
+  7d218 Isobaric drivers
+  7d240  Ripole folded open baffle loudspeaker cannot have isobaric drivers
+  7d2cc Ripole folded baffle
+  7d2fc  Ripole folded open baffle loudspeaker
+  7d350 Invalid entry.  Change input data.
+  7d39c  S2 must equal S1 if Bessel horn flaring index m is zero
+  7d414 S2 must not equal S1
+  7d444  S2 must not equal S1 if Bessel horn flaring index m is not zero
+  7d4cc Cylindrical horn
+  7d4f4  Cylindrical zero flare Bessel horn  m = 
+  7d54c Parabolic horn
+  7d570  Infinite Bessel horn flaring index cannot be less than -50
+  7d5ec Infinite horn m > 50
+  7d61c  Infinite Bessel horn flaring index cannot be greater than 50
+  7d69c  Bessel horn has infinite mouth area
+  7d6ec  wavelengths cannot be greater than 
+  7d73c Pin (watts)
+  7d758  Cylindrical zero flare Bessel horn has infinite axial length
+  7d7d8  Radius horn throat area is less than driver diaphragm piston area with no throat chamber
+  7d890  Radius horn throat area is less than 
+  7d8e4  Hyperbolic-exponential horn 
+  7d924 S2 < S1
+  7d938  Hyperbolic-exponential horn mouth area S2 cannot be less than throat area S1
+  7d9d8 F12 > 
+  7d9ec  Hyperbolic-exponential horn flare cutoff frequency cannot be greater than 
+  7da88  Cir mouth circumference in hyperbolic-exponential flare cutoff frequency
+  7db20  Catenoidal flare hyperbolic-exponential horn  T = 
+  7db8c  Cylindrical zero flare hyperbolic-exponential horn  F12 = 
+  7dc08  Exponential flare hyperbolic-exponential horn  T = 
+  7dc78  Conical flare hyperbolic-exponential horn  T = 
+  7dce0 Cosh horn  T < 1
+  7dd0c  Hyperbolic-exponential horn has infinite axial length and mouth area
+  7dd9c  Cylindrical zero flare hyperbolic-exponential horn has infinite axial length
+  7de3c  Le Cl
+  7de4a ac'h horn 
+  7de64 S2 = S1
+  7de78  Le Cl
+  7de86 ac'h horn length should not be less than one-eighth
+  7def8  Hyperbolic-exponential horn throat area is less than driver diaphragm piston area with no throat chamber
+  7dfd0  Hyperbolic-exponential horn throat area is less than 
+  7e044  Le Cl
+  7e052 ac'h horn cannot have infinite mouth area
+  7e0ac flare cutoff frequency F12
+  7e0e8  Le Cl
+  7e0f6 ac'h horn mouth area S2 must be greater than throat area S1
+  7e174 F12 too large
+  7e194  Reduce Le Cl
+  7e1b0 ac'h horn flare cutoff frequency
+  7e1f8 S2 > 
+  7e208  Le Cl
+  7e216 ac'h horn mouth area cannot be greater than 
+  7e274 0.0 sq cm
+  7e28c Horn too short
+  7e2b0 S4  Auto 
+  7e2c8  flare cutoff frequency wavelength  (
+  7e318 L12 > 
+  7e32c  Le Cl
+  7e33a ac'h horn axial length L12 cannot be greater than 
+  7e3a4 Sm > 
+  7e3b4  Le Cl
+  7e3c2 ac'h horn cross-sectional area for flare tangent angle of 90 degrees is greater than 
+  7e474 Sm = 
+  7e484 Le Cl
+  7e490 ac'h R4 = 
+  7e4ac  Le Cl
+  7e4ba ac'h horn cross-sectional area for maximum axial length and flare tangent angle of 90 degrees
+  7e57c Smax > 
+  7e590  Le Cl
+  7e59e ac'h horn cross-sectional area for flare tangent angle of 180 degrees is greater than 
+  7e650 Smax = 
+  7e664 Mmp must be between 
+  7e698  Le Cl
+  7e6a6 ac'h horn cross-sectional area for flare tangent angle of 180 degrees
+  7e738  is less than driver diaphragm piston area
+  7e794  is less than 
+  7e7b8  Le Cl
+  7e7c6 ac'h horn throat area is less than driver diaphragm piston area with no throat chamber
+  7e878  Le Cl
+  7e886 ac'h horn throat area is less than 
+  7e8d4  Oblate spheroidal waveguide 
+  7e914  Oblate spheroidal waveguide mouth area S2 cannot be less than throat area S1
+  7e9b4 AT too large for L12
+  7e9e4  Spherical wave horn axial length cannot be greater than 
+  7ea5c  Oblate spheroidal waveguide throat entry half-angle is too large for given axial length L12
+  7eb1c Fta = 90 degrees
+  7eb44  Oblate spheroidal waveguide flare tangent angle must be less than 90 degrees
+  7ebe4 F12 too small
+  7ec04 Lc1 cannot be greater than 
+  7ec40  Oblate spheroidal waveguide flare cutoff frequency cannot be greater than 
+  7ecdc  Cir mouth circumference in oblate spheroidal waveguide flare cutoff frequency
+  7ed80  Cylindrical zero flare oblate spheroidal waveguide  F12 = 
+  7edfc  cm for given F12
+  7ee24  Oblate spheroidal waveguide has infinite axial length and mouth area
+  7eeb4  Cylindrical zero flare oblate spheroidal waveguide has infinite axial length
+  7ef54 S1 or F12 too large
+  7ef80  Reduce spherical wave horn throat area or flare cutoff frequency
+  7f008  Oblate spheroidal waveguide throat area is less than driver diaphragm piston area with no throat chamber
+  7f0e0  Oblate spheroidal waveguide throat area is less than 
+  7f154  Spherical wave horn cannot have infinite mouth area
+  7f1c4  Spherical wave horn 
+  7f1f8  Increase spherical wave horn flare cutoff frequency
+  7f268  Spherical wave horn mouth area cannot be greater than 
+  7f2dc Exponential tractrix
+  7f30c  Modified spherical wave horn  T = 
+  7f358  Spherical wave horn  T = 
+  7f394 Custom profile
+  7f3b8 Passive L4 = 
+  7f3dc  Spherical wave horn has full mouth  (flare tangent angle = 90 degrees)
+  7f470  Spherical wave horn length should not be less than one-eighth
+  7f4f4  Spherical wave horn throat area is less than driver diaphragm piston area with no throat chamber
+  7f5bc  Spherical wave horn throat area is less than 
+  7f620  Tractrix horn cannot have infinite mouth area
+  7f684  Tractrix horn 
+  7f6a8  Tractrix horn mouth area S2 must be greater than throat area S1
+  7f730 S2 cannot be greater than 
+  7f76c Lc1 cannot be less than 
+  7f7a4  S2 mouth area cannot be greater than tractrix full mouth of 
+  7f824  Tractrix horn axial length cannot be greater than 
+  7f890  Tractrix horn has full mouth  (flare tangent angle = 90 degrees)
+  7f918  Tractrix horn length should not be less than one-eighth
+  7f994  Tractrix horn throat area is less than driver diaphragm piston area with no throat chamber
+  7fa50  Tractrix horn throat area is less than 
+  7faa8  Imperial Conversion
+  7fad8  sq cm.
+  7faec  cm.
+  7fafc  litres.
+  7fb14  cc.
+  7fb24 S2 cannot be less than 
+  7fb58 S3  Auto 
+  7fb70 m must be a number between 
+  7fbac T cannot be greater than 
+  7fbe4 T must be a number not greater than 
+  7fc34 Le Cl
+  7fc40 ac'h horn T cannot be greater than 
+  7fc8c Le Cl
+  7fc98 ac'h horn T must be a number not greater than 
+  7fcfc AT must be less than 
+  7fd2c    2P 2S
+  7fd44 AT must be a number less than 
+  7fd88 R cannot be less than 
+  7fdbc R cannot be greater than 
+  7fdf4 R must be a number between 
+  7fe30 T cannot be less than 
+  7fe64 T must be a number between 
+  7fea0 Lp2 cannot be less than 
+  7fed8 Lp2 cannot be greater than 
+  7ff14 Lp2 must be a number between 
+  7ff54 Cms cannot be less than 
+  7ff8c Cms cannot be greater than 
+  7ffc8 Cms must be a number between 
+  80008 Le cannot be less than 
+  8003c Le cannot be greater than 
+  80078 Le must be a number not greater than 
+  800c8 ' Lpt Label
+  800e4 Mmp cannot be greater than 
+  80120 Mmp must be a number between 
+  80160 Vtc cannot be less than 
+  80198 Vtc cannot be greater than 
+  801d4 Vtc must be a number not greater than 
+  80228 Cmp cannot be less than 
+  80260 Cmp cannot be greater than 
+  8029c  Throat Port 2 '
+  802c4 Cmp must be a number between 
+  80304 Hornresp - Input Parameters   
+  80348  Radius horn cannot have infinite mouth area
+  803a8  Radius horn 
+  803c8  Radius horn mouth area S2 must be greater than throat area S1
+  8044c R < 
+  8045c Lo2 > Lc2
+  80490  Radius horn flare radius cannot be less than 
+  804f4  Radius horn has full mouth  (flare tangent angle = 90 degrees)
+  80578  Radius horn flare cutoff frequency cannot be greater than 
+  805f4  Radius horn length should not be less than one-eighth
+  80668 Width 
+  8067c  Cir mouth circumference in radius flare cutoff frequency
+  806f4  Sixth order series band pass enclosure
+  80748  Sixth order parallel band pass enclosure
+  807a0  Eighth order series band pass enclosure
+  807f8  Eighth order parallel band pass enclosure
+  80854  Lo2 cannot be greater than Lc2
+  80898 Lo1 > Lc1
+  808b0  Lo1 cannot be greater than Lc1
+  808f4  Infinite case not applicable to DBR enclosure
+  80958  Infinite case not applicable to ABC enclosure
+  809bc  Infinite case not applicable to band pass enclosure
+  80a2c Invalid data.  Check values of Cms and Mmd.
+  80a88 Invalid data.  Check values of Sd and Cms.
+  80ae4 Invalid data.  Check values of Bl, Cms, Mmd and Re.
+  80b50 Invalid data.  Check values of Cms, Rms and Mmd.
+  80bb8 Cmp must be between 
+  80be8  'Clo' Label
+  80c08 Invalid data.  Check values of Bl, Cms, Rms, Mmd and Re.
+  80cb0 Are you sure the value of 
+  80cec  is correct?
+  80d0c Calculate Cmp
+  80d2c restoring force equal to that of the passive radiator's mechanical compliance.
+  80dd0 ' Flare
+  80de8 Calculated value of Cmp cannot be less than 
+  80e48 Calculated value of Cmp cannot be greater than 
+  80eac Are you sure the values of 
+  80ee8  and Cmp are correct?
+  80f18 Calculate Mmp
+  80f38 fs is the passive radiator free-air resonance frequency in hertz.
+  80fc0 Calculated value of Mmp cannot be less than 
+  81020 Calculated value of Mmp cannot be greater than 
+  81084 Are you sure the value of Cmp is correct?
+  810dc Calculate Rmp
+  810fc Qms is the passive radiator resonant mechanical Q at the passive radiator 
+  81198 Calculated value of Rmp cannot be less than 
+  811f8 Calculated value of Rmp cannot be greater than 
+  8125c Invalid data.  Check values of Cmp and Mmp.
+  812b8  and Cmp.
+  812d0 Invalid data.  Check values of Cmp, Rmp and Mmp.
+  81338  'Cir' Label
+  81358  'Fta' Label
+  8137c Active Filter + Equaliser Filter
+  813c4 Do you want to mask bass reflex enclosure resonances?
+  81434 Are you sure the values of Vrc, Lrc and Ap are correct?
+  814a8 Calculate Lpt
+  814c8 Vrc cannot be less than 
+  81500 Lrc cannot be less than 
+  81538 Passive C4 = 
+  81558 Lpt cannot be less than 
+  815ec Horn Stub | Volume 
+  81618 Absorber Chamber | Chamber Port | Volume 
+  81670 Driver Diaphragm Mouth Side | Segment 5 | Segment 6 | Segment 7 | Volume 
+  81708 Passive R4 = 
+  81728 Driver Diaphragm Throat Side | Segment 5 | Segment 6 | Segment 7 | Volume 
+  817c4 Cylindrical Zero Flare Paraflex Horn
+  81814 Conical Negative Flare Paraflex Horn
+  81864 Conical Flare Paraflex Horn
+  818a0 Exponential Negative Flare Paraflex Horn
+  818f8 Normal Nd
+  81910 Exponential Flare Paraflex Horn
+  81954 Parabolic Negative Flare Paraflex Horn
+  819a8 Parabolic Flare Paraflex Horn
+  819e8 Driver Diaphragm Throat Side | Segment 7 | Volume 
+  81a54 Driver Diaphragm Mouth Side | Segment 5 | Segment 6 | Volume 
+  81ad4 Band 2 Type = 
+  81af8 Horn 1 | Cylindrical Zero Flare Segment 1
+  81b50 Horn 1 | Conical Negative Flare Segment 1
+  81ba8 Horn 1 | Exponential Negative Flare Segment 1
+  81c08 Horn 1 | Parabolic Negative Flare Segment 1
+  81c64 Horn 1 | Conical Flare Segment 1
+  81cac Maximum SPL Setting = 
+  81ce0 Horn 1 | Exponential Flare Segment 1
+  81d30 Horn 1 | Parabolic Flare Segment 1
+  81d7c Horn 1 | Conical Negative Flare Segment 2
+  81dd4 Horn 1 | Exponential Negative Flare Segment 2
+  81e34 Horn 1 | Parabolic Negative Flare Segment 2
+  81e90 Pmax = 
+  81ea4 Xmax = 
+  81eb8 Horn 1 | Conical Flare Segment 2
+  81f00 Horn 1 | Exponential Flare Segment 2
+  81f50 Horn 1 | Parabolic Flare Segment 2
+  81f9c Horn 2 | Driver Diaphragm |Throat Chamber | Throat Port | Volume 
+  82024 Horn 2 | Driver Diaphragm
+  8205c |MAXIMUM SPL PARAMETER VALUES:
+  820a0 Horn 1 | Cylindrical Zero Flare Segment 2
+  820f8 Horn 2 | Cylindrical Zero Flare Segment 3
+  82150 Horn 2 | Conical Negative Flare Segment 3
+  821a8 Horn 2 | Exponential Negative Flare Segment 3
+  82208 Horn 2 | Parabolic Negative Flare Segment 3
+  82264 Iamp = 
+  82284 Horn 2 | Conical Flare Segment 3
+  822cc Horn 2 | Exponential Flare Segment 3
+  8231c Horn 2 | Parabolic Flare Segment 3
+  82368 Horn 2 | Cylindrical Zero Flare Segment 4
+  823c0 Horn 2 | Conical Negative Flare Segment 4
+  82418 Method BS 2022
+  82464 Horn 2 | Exponential Negative Flare Segment 4
+  824c4 Horn 2 | Parabolic Negative Flare Segment 4
+  82520 Horn 2 | Conical Flare Segment 4
+  82568 Horn 2 | Exponential Flare Segment 4
+  825b8 Horn 2 | Parabolic Flare Segment 4
+  82604 Method MJK 2021 C
+  8262c ID = 
+  8263c Horn 1 | Driver Diaphragm |Throat Chamber | Throat Port | Volume 
+  826c4 Horn 1 | Driver Diaphragm | Throat Chamber | Volume 
+  82734 Horn 1 | Driver Diaphragm
+  8276c Are you sure the values of Ang, Rg, Sd, Bl, Cms, Rms, Mmd, Le, Re, Nd and Ap are correct?
+  82824 Are you sure the values of Ang, Rg, Sd, Bl, Cms, Rms, Mmd, Le, Re and Nd are correct?
+  828d4 Closed Box Loudspeaker Design
+  82914 Bass Reflex Loudspeaker Design
+  82958 Driver not suitable for use in closed box loudspeaker
+  829c8 Method MJK 2021 B
+  829f0 Comment = 
+  82a0c Driver not suitable for use in bass reflex loudspeaker
+  82aa4 Transmission Line Loudspeaker Design
+  82af4 Driver not suitable for use in transmission line loudspeaker
+  82b74 TL Loudspeaker Design
+  82ba4 Method MJK 2006
+  82bc8 Vamp = 
+  82bdc |RADIATION, SOURCE AND MOUTH PARAMETER VALUES:
+  82c40 |HORN PARAMETER VALUES:
+  82c74 |TRADITIONAL DRIVER PARAMETER VALUES:
+  82cc4 |ADVANCED DRIVER PARAMETER VALUES FOR SEMI-INDUCTANCE MODEL:
+  82d44 Re' = 
+  82d58 Leb = 
+  82d6c Le = 
+  82d7c Ke = 
+  82d8c Rss = 
+  82da0 Pamp = 
+  82db4 |ADVANCED DRIVER PARAMETER VALUES FOR FREQUENCY-DEPENDENT DAMPING MODEL:
+  82e4c Rms = 
+  82e60 Ams = 
+  82e74 |PASSIVE RADIATOR PARAMETER VALUE:
+  82ec0 Ap1 = 
+  82ed4 Added Mass = 
+  82ef4 |CHAMBER PARAMETER VALUES:
+  82f30 Lp = 
+  82f40 Lpt = 
+  82f54 Acoustic Path Length = 
+  82f8c |ABSORBENT FILLING MATERIAL PARAMETER VALUES:
+  82fec Fr1 = 
+  83000 Fr2 = 
+  83014 Fr3 = 
+  83028 Fr4 = 
+  8303c Tal1 = 
+  83050 Tal2 = 
+  83064 Tal3 = 
+  83078 Tal4 = 
+  8308c |ACTIVE BAND PASS FILTER PARAMETER VALUES:
+  830e8 High Pass Frequency = 
+  8311c High Pass Slope = 
+  83158 Low Pass Frequency = 
+  83188 Low Pass Slope = 
+  831b0 Butterworth High Pass Order = 
+  831f4 Butterworth Low Pass Order = 
+  83234 Linkwitz-Riley High Pass Order = 
+  8327c Linkwitz-Riley Low Pass Order = 
+  832c4 Bessel High Pass Order = 
+  832fc Bessel Low Pass Order = 
+  83338 2nd Order High Pass Q = 
+  83370 2nd Order Low Pass Q = 
+  833a4 4th Order High Pass Q = 
+  833dc 4th Order Low Pass Q = 
+  83410 Active Filter Alignment = 
+  8344c Active Filter On / Off Switch = 
+  83494 |PASSIVE FILTER PARAMETER VALUES:
+  834dc Series / Parallel 1 = 
+  83510 Series / Parallel 2 = 
+  83544 Series / Parallel 3 = 
+  83578 Series / Parallel 4 = 
+  835ac |EQUALISER FILTER PARAMETER VALUES:
+  835f8 Band 1 Frequency = 
+  83624 Band 1 Q Factor = 
+  83650 Band 1 Gain = 
+  83674 Band 1 Type = 
+  83698 Band 2 Frequency = 
+  836c4 Band 2 Gain = 
+  836e8 Band 3 Q Factor = 
+  83714 Band 3 Gain = 
+  83738 Band 3 Type = 
+  8375c Band 4 Frequency = 
+  83788 Band 4 Q Factor = 
+  837b4 Band 4 Gain = 
+  837d8 Band 4 Type = 
+  837fc Band 5 Frequency = 
+  83828 Band 5 Q Factor = 
+  83854 Band 5 Gain = 
+  83878 Band 5 Type = 
+  8389c |LE CL
+  838b0 Band 6 Frequency = 
+  838dc Band 6 Q Factor = 
+  83908 Band 6 Gain = 
+  8392c Band 6 Type = 
+  83950 Passive R1 = 
+  83970 Passive C1 = 
+  83990 Passive L1 = 
+  839b0 Passive R2 = 
+  839d0 Passive C2 = 
+  839f0 Passive L2 = 
+  83a10 Passive R3 = 
+  83a30 Passive C3 = 
+  83a50 Passive L3 = 
+  83a78 AC'H PASSIVE FILTER PARAMETER VALUES:
+  83ac8 Le Cl
+  83ad4 ac'h R1 = 
+  83af0 Le Cl
+  83afc ac'h C1 = 
+  83b18 Le Cl
+  83b24 ac'h C2 = 
+  83b40 Le Cl
+  83b4c ac'h L1 = 
+  83b68 Le Cl
+  83b74 ac'h R2 = 
+  83b90 Le Cl
+  83b9c ac'h C3 = 
+  83bb8 Le Cl
+  83bc4 ac'h R3 = 
+  83be0 Le Cl
+  83bec ac'h C4 = 
+  83c08 Le Cl
+  83c14 ac'h L2 = 
+  83c30 Ein (volts)
+  83c4c Lossy Inductance Model Flag = 
+  83c90 Semi-Inductance Model Flag = 
+  83cd0 Damping Model Flag = 
+  83d00 Closed Mouth Flag = 
+  83d30 Continuous Flag = 
+  83d5c End Correction Flag = 
+  83d90 |OTHER SETTINGS:
+  83db8 Filter Type Index = 
+  83de8 Filter Input Index = 
+  83e24 Filter Output Index = 
+  83e58 Filter Type = 
+  83e7c MEH Configuration = 
+  83eac ME Amplifier Polarity Value = 
+  83f0c Ra (norm)
+  83f24 Xa (norm)
+  83f3c Za (norm)
+  83f54 Xd (mm) 
+  83f6c UPhase (deg)
+  83f8c CPhase (deg)
+  83fac Delay (msec)
+  83fcc Efficiency (%)
+  84118  Parallel
+  841e4 New values have been saved.
+  84220 Maximum amplifier output power in watts:
+  84278 Maximum amplifier output voltage in volts:
+  842d4 Maximum amplifier output current in amps:
+  8432c Maximum driver input power in watts:
+  8437c Maximum diaphragm displacement in mm:
+  843d8  Series
+  843f8 S2 Offset Driver OD
+  84424 S3 Offset Driver OD1
+  84454 S4 Offset Driver OD2
+  84484 Ripole OD3
+  844a0 Tapped Horn TH
+  844c4 Tapped Horn TH1
+  844e8 Paraflex Horn PH1
+  84510 Paraflex Horn PH2
+  84538 Paraflex Horn PH3
+  84560 Paraflex Horn PH4
+  84588 Compound Horn CH
+  845b0 S2  Auto 
+  845c8 Compound Horn CH1
+  845f0 Compound Horn CH2
+  84618 Compound Horn CH3
+  84640 Stubbed Horn SH1
+  84668 Stubbed Horn SH2
+  84690 Stubbed Horn SH3
+  846b8 Stubbed Horn SH4
+  846e0 Multiple Entry Horn ME1
+  84714 Multiple Entry Horn ME2
+  84748 4th Order Band Pass BP4
+  8477c Equaliser 2 A
+  8479c 6th Order Band Pass BP6S
+  847d4 6th Order Band Pass BP6P
+  8480c 8th Order Band Pass BP8S
+  84844 8th Order Band Pass BP8P
+  8487c Type A Band Pass BPA
+  848ac Type B Band Pass BPB
+  848dc Type C Band Pass BPC
+  8490c Double Bass Reflex DBR
+  84940 Aperiodic Bi-Chamber ABC
+  84978 Augmented Passive APR
+  849a8 Multiple Driver Equivalent
+  849e4 Speakers in Series 
+  84a10 Speakers in Parallel 
+  84a40  driver
+  84a54  drivers
+  84a6c  ohm
+  84a7c , amplifier load is 
+  84aac Single Speaker
+  84ad0  speaker
+  84ae8  speakers
+  84b1c Ap2 
+  84b2c Lp  
+  84b40 Entry S2
+  84b58 Entry S3
+  84b70 Entry S4
+  84b88 Entries S2 & S3
+  84bac Entries S2 & S4
+  84bd0 Entries S3 & S4
+  84bf4 Horn S1 - S2
+  84c14 Horn S1 - S3
+  84c34 Horn S1 - S4
+  84c54 Horn S4 - S5
+  84c74 Offset Entry Port
+  84c9c Ap1  Entry Port  ME1 
+  84ccc Offset Entry Ports
+  84cf8 Ap1  Entry Port  ME2 
+  84d28 Ap1 
+  84d38 Amplifiers
+  84d54 Amplifiers 1 & 2
+  84d7c Amplifiers 1 & 3
+  84da4 Band Pass Filter 1
+  84ddc Band Pass Filter 2
+  84e08 Band Pass Filter 3
+  84e34 Equaliser 1 A
+  84e60 Equaliser 1 B
+  84e80 Lpt 
+  84e94 Equaliser 3 A
+  84eb4 Equaliser 3 B
+  84ed4 Horn Mouth Output
+  84efc Offset Rear Output
+  84f28 Combined Output
+  84f4c Power 1
+  84f60 Power 2
+  84f74 Power 3
+  84f88 Impedance 1
+  84fa4 Impedance 2
+  84fc0 Impedance 3
+  84fdc Displacement 3
+  85000 Schematic 2
+  8501c Schematic 3
+  85038 Total
+  85054     ME1 record 
+  85078     ME2 record 
+  8509c Vrc  Nd 
+  850b4 Vrc  Nd in cc 
+  850d8 Vrc  ME1 
+  850f0 Vrc  ME2 
+  85108 Eg  Amplifier  Nd 
+  85134 Eg  Amplifier  ME1 
+  85160 Eg  Amplifier  ME2 
+  8518c  Reverse ME1 Polarity 
+  851c0  Reverse ME2 Polarity 
+  851f4 High Pass  Nd 
+  85218 Low Pass  Nd 
+  85238 High Pass  ME1 
+  8525c Low Pass  ME1 
+  85280 High Pass  ME2 
+  852a4 Low Pass  ME2 
+  852c8 Frequency  Nd 
+  852ec Frequency  ME1 
+  85310 Frequency  ME2 
+  85334    Nd
+  85344    ME1
+  85358    ME2
+  8536c Schematic Diagram   System Volume Infinite
+  853e4 Schematic Diagram   Volume 
+  85420 Rear Port  |  Rear Chamber  |  Throat Chamber  |  Throat Port
+  854a0 Rear Port  |  Rear Chamber  |  Throat Chamber
+  85500 Rear Chamber  |  Throat Chamber  |  Throat Port
+  85564 Schematic Diagram   Rear Chamber and Throat Chamber
+  855d0 Rear Chamber  |  Throat Chamber
+  85614 Rear Port  |  Rear Chamber
+  85650 Throat Chamber  |  Throat Port
+  85694    ME
+  856a4 Nd Tal is too large for given Vrc and Lrc
+  856fc ME1 Tal is too large for given Vrc and Lrc
+  85758 ME2 Tal is too large for given Vrc and Lrc
+  857b4 Horn length is 
+  857d8 Ltc is 
+  857ec Helmholtz freq is 
+  85818  dB difference in voltages
+  85854 Infinite system and S3 < S2
+  85890 Infinite system and S4 < S3
+  858cc Infinite system and S5 < S4
+  85908 Rear chamber 1 required
+  8593c Rear chamber 2 required
+  8598c Vel  Amplifier  Nd
+  859b8 Constant Velocity
+  859e0 Acc  Amplifier  Nd
+  85a0c Constant Acceleration
+  85a3c Eg  Amplifier  Nd
+  85a8c Rear Chamber  |  Throat Chamber  |  Throat Adaptor
+  85af8 Throat Chamber  |  Throat Adaptor
+  85b5c BPF and PEQ on
+  85b80 BPF on
+  85b94 PEQ on
+  85ba8 PEQ and BPF on
+  85c24 Horn S1 - S5
+  85c44 Horn S2 - S4
+  85c64 Horn S3 - S5
+  85c84 Horn S6 - S9
+  85ca4 Chamber
+  85cb8 Filling H1 - H4
+  85cdc Filling H5 - H7
+  85d00 L89  
+  85d14 Memory & Width
+  85d38 F8 selects Filter Wizard tool
+  85d78 L23 Variable
+  85d98 L23 + L34 Variable
+  85dc4 L23 Fixed
+  85ddc L12 & L34 Linked
+  85e04 L23 + L34 Fixed
+  85e28 L12 & L45 Linked
+  85e5c Double-click Pmax
+  85e8c Nd Series   Isobaric = 
+  85ec0 L78  
+  85edc Nd Series   Isobaric = No
+  85f14 S7  Auto 
+  85f2c S8  Manual 
+  85f54 Fr1  Segment 1 
+  85f78 Fr1  Segment 2 
+  85f9c Fr1  Segment 3 
+  85fc0 Fr1  Segment 4 
+  85fe4 Fr1  Segment 5 
+  86008 Fr1  Segment 6 
+  8602c Fr1  Segment 7 
+  86050 Filter Wizard
+  86070 Width too large
+  86094 L67  
+  860a4 +0.0 cm; -0.0 cm; 0.0 cm
+  860dc Width is 
+  860f4 Increase Cms value
+  86120 Decrease Cms value
+  8614c fs is 
+  86160 Qes is 
+  86174 Qms is 
+  86188 Qts is 
+  8619c Vas is 
+  861b0 S2 is 
+  861c4  sq cm    S4 is 
+  861ec S1 is 
+  86200  sq cm    S5 is 
+  86228 Half space radiation
+  86258 Segment 5  |  Segment 6  |  Segment 7
+  862a8 Segment 7  |  Segment 6  |  Segment 5
+  862f8    Xmax 
+  86310 Tal1  
+  86324 Lossy Type 
+  86340  Paraflex Horn Loudspeaker
+  8637c Type 
+  8638c Filling
+  863a0 Infinite system
+  863c4 Eighth space radiation
+  863f8 Quarter space radiation
+  8642c Free space radiation
+  8645c Lossy infinite system
+  8648c Fr1 is too large
+  864b4 Fr1 Segment 
+  864d4  is too large
+  864f4 Nd Series   Isobaric = 2p
+  8652c Nd Series   Isobaric = 2s
+  86564   Auto 
+  86578   Manual 
+  86590 value
+  865a0 S8  Auto 
+  865b8 Total Polyfill  
+  865e0 0.000 kg
+  865f8 BOXPLAN design must not have stepped segments.
+  8665c BOXPLAN design must have stepped segments.
+  866b8 Segment 5  |  Segment 6
+  866ec Segment 6  |  Segment 5
+  86720 Segment 7
+  86738 Total Filling  
+  8675c Segment 
+  86774  Filling  
+  86790  litre   
+  867a8  litres   
+  867c4 Press F9 if you want to permanently save new value.
+  86830 Specify path length value.
+  8686c Press F9
+  86884 New value has been permanently saved.
+  868d4 &Acoustic path length between outputs
+  86924 Directivity Pattern - Rectangular Coordinates
+  86984 Frequency : 
+  869a8 Directivity Pattern - Polar Coordinates
+  869fc  level < 
+  86a14 0.0 dB
+  86a28  level = 
+  86a40 0 hertz
+  86a54 0.0 hertz
+  86a6c ka = 
+  86a7c -6 dB beam
+  86a98 0.0 deg
+  86aac  DI < 
+  86ac0  DI = 
+  86b48  Hz     Off-Axis Angle : 
+  86b80  Deg     SPL : 
+  86ba4 SPL     dB 
+  86bc0 SPL    dB 
+  86bdc - @@@@
+  86bf0 Polar Map
+  86c08  Deg     Level : 
+  86c30 Level   dB 
+  86c4c Level  dB 
+  86c68 Polar Map - Normalised
+  86d88 Circular Cross-Section Horn
+  86dc4 Le Cl
+  86dd0 ac'h Exact Profile
+  86dfc Le Cl
+  86e08 ac'h Standard Profile
+  86e38 Diameter Profile
+  86e60 Rectangular Cross-Section Horn
+  86ea4 Height Profile
+  86ec8 Width Profile
+  86ee8 Petal Horn
+  86f04 Petal Flat Profile - Horn has 
+  86f48  petals or sides
+  86f70 Petal Flat Profile - Horn segment 
+  86fbc  has 
+  86fcc Diameter
+  86fe4 Height
+  86ff8 Width
+  87014 Now calculating acoustical pressure 
+  87064  degree off-axis.
+  8708c  degrees off-axis.
+  870b8 Now calculating directivity beam width.
+  8710c Directivity Polar Map
+  8713c Now calculating directivity polar map.
+  87190 Now calculating impulse response.
+  871d8 Impulse Spectrogram
+  87204 Now calculating impulse spectrogram.
+  87254 Now calculating maximum SPL response.
+  872a4 Now calculating power compression response.
+  87300 Normal SPL
+  8731c Now calculating normal acoustical power.
+  87374 Direct Radiator Acoustical Power
+  873bc Now calculating direct radiator acoustical output power.
+  87434 Horn 1 Acoustical Power
+  87468 Now calculating horn 1 acoustical output power.
+  874cc Horn Acoustical Power
+  874fc Now calculating horn acoustical output power.
+  8755c Horn 2 Acoustical Power
+  87590 Now calculating horn 2 acoustical output power.
+  875f4 0 to 100 msec
+  87618 Port Acoustical Power
+  87648 Now calculating port acoustical output power.
+  876a8 Passive Radiator Acoustical Power
+  876f0 Now calculating passive radiator acoustical output power.
+  87768 Now calculating combined acoustical output power.
+  877d0 0 to 50 msec
+  877f0 Now calculating acoustical power for single loudspeaker.
+  87868 Now calculating acoustical power for multiple loudspeaker array.
+  878f0 Printing
+  87908 Now printing acoustical impedance chart.
+  87960 Now printing acoustical power chart.
+  879b0 0 to 20 msec
+  879d0 Now printing acoustical pressure chart.
+  87a24 Now printing electrical impedance chart.
+  87a7c Now printing diaphragm displacement chart.
+  87ad8 Now printing phase response chart.
+  87b24 Now printing group delay chart.
+  87b68 Filter On
+  87b94 Offset Port
+  87bb0 Now calculating power response with filter on.
+  87c14 Filter Off
+  87c30 Now calculating power response with filter off.
+  87c94 Now calculating directivity index.
+  87cfc Line
+  87d50 Chart Range - Normalised Acoustical Impedance
+  87db0 Autoscale
+  87dc8 - 2 to 2
+  87de0 - 5 to 5
+  87df8 - 10 to 10
+  87e14 - 20 to 20
+  87e30 - 50 to 50
+  87e4c 0 to 2
+  87e60 0 to 5
+  87e74 0 to 10
+  87e88 0 to 20
+  87e9c 0 to 50
+  87eb0 0 to 10 msec
+  87ed0 Chart Range - Electrical Impedance
+  87f1c Zoom
+  87f2c 0 to 10 ohms
+  87f4c 0 to 20 ohms
+  87f6c 0 to 50 ohms
+  87f8c 0 to 100 ohms
+  87fac Chart Range - Group Delay
+  87fe4 - 10 to 10 msec
+  88008 - 20 to 20 msec
+  8802c - 50 to 50 msec
+  88050 - 100 to 100 msec
+  88078 - 200 to 200 msec
+  880a0 0 to 200 msec
+  880cc  hertz,
+  880e0 Normalised acoustical resistance = 
+  8812c Normalised acoustical reactance = 
+  88178 Acoustical resistance = 
+  881b0  mks acoustic ohms.
+  881dc Acoustical reactance = 
+  88210 Acoustical resistance = 00000.00 mks acoustic ohms.
+  8827c Sound pressure level = 
+  882b0  dB.
+  882c0 Total electrical input power = 
+  88304  megawatts.
+  88320  watt.
+  88334  watts.
+  88348 Total acoustical output power = 
+  88390 Total acoustical input power = 
+  883d4 Total acoustical output power = 000.0000 watts.
+  88438 Lpt  W
+  8844c Electrical input power = 
+  88484 Acoustical output power = 
+  884c0 Acoustical input power = 
+  884f8 Power conversion efficiency = 00.0000 percent.
+  8855c Power conversion efficiency = 
+  885a0  percent.
+  885b8 Direct radiator peak sound pressure = 
+  8860c  Pa.
+  8861c Direct radiator peak particle velocity = 
+  88674  m/sec.
+  88688 Direct radiator peak particle velocity = 000.0000 m/sec.
+  88700 Second-harmonic distortion > 100 percent.
+  88758 Second-harmonic distortion = 
+  88798 Horn throat peak sound pressure = 
+  887e4  Degrees
+  88800 Horn throat peak particle velocity = 
+  88850 Horn throat peak particle velocity = 000.0000 m/sec.
+  888c0 Front mouth peak sound pressure = 
+  8890c Front mouth peak particle velocity = 
+  8895c Front mouth peak particle velocity = 000.0000 m/sec.
+  889cc  Degree
+  889e0 Horn 1 throat peak sound pressure = 
+  88a30 Horn 1 throat peak particle velocity = 
+  88a84 Horn 1 throat peak particle velocity = 000.0000 m/sec.
+  88af8 Horn 2 throat peak sound pressure = 
+  88b48 Horn 2 throat peak particle velocity = 
+  88b9c Horn S3 - S4
+  88bbc Horn 2 throat peak particle velocity = 000.0000 m/sec.
+  88c30 Rear mouth peak sound pressure = 
+  88c78 Rear mouth peak particle velocity = 
+  88cc8 Rear mouth peak particle velocity = 000.0000 m/sec.
+  88d34 Port outlet peak sound pressure = 
+  88d80  amps.
+  88d94 Port outlet peak particle velocity = 
+  88de4 Port outlet peak particle velocity = 000.0000 m/sec.
+  88e54 Driver diaphragm displacement = 
+  88e96 000.0000 mm.
+  88eb4 Amplifier output power = 
+  88eec  volt.
+  88f00  volts.
+  88f14 Amplifier output voltage = 
+  88f50  amp.
+  88f60 Amplifier output current = 
+  88f9c Driver input power = 
+  88fcc Driver diaphragm displacement = 
+  89016 0.0000
+  89028  mm.
+  89038 LIMITED BY AMPLIFIER OUTPUT POWER
+  89080 LIMITED BY AMPLIFIER OUTPUT VOLTAGE
+  890cc LIMITED BY AMPLIFIER OUTPUT CURRENT
+  89118 Horn segment 
+  8913c LIMITED BY DRIVER INPUT POWER
+  8917c LIMITED BY DIAPHRAGM DISPLACEMENT
+  891c4 Thermal power compression = 
+  89204  ohm.
+  89214  ohms.
+  89228  degree.
+  89240  degrees.
+  89258 Driver electrical input impedance magnitude = 
+  892bc Driver electrical input impedance phase = 
+  89318 Driver electrical input impedance magnitude = 00.0000 ohms.
+  89394 Driver system electrical input impedance magnitude = 
+  89404 Driver system electrical input impedance phase = 
+  8946c Driver system electrical input impedance magnitude = 00.0000 ohms.
+  894f8 Diaphragm mean-to-peak displacement = 
+  8954c Diaphragm peak velocity = 
+  89588 Diaphragm peak acceleration = 
+  895cc  m/sec
+  895e0 Diaphragm mean-to-peak displacement = 
+  8962e 000.0000 mm.
+  8964c +0.0000;-0.0000;0.0000
+  89680 System standard wrapped phase shift = 
+  896d4 System standard wrapped phase shift = +000.0000 degrees.
+  8974c System corrected phase shift = 
+  89790 System corrected phase shift = +000.0000 degrees.
+  897f8  millisecond.
+  89818  milliseconds.
+  8983c System group delay = 
+  8986c  metre.
+  89880  metres.
+  89898  height
+  898b0 Equivalent distance travelled = 
+  898f8  wavewlength.
+  89918  wavelengths.
+  89938 Equivalent wavelengths = 
+  89970 Equivalent wavelengths = 00.0000 wavelengths.
+  899d0 Con    Horn segment width changes linearly with axial length.
+  89a50  height cannot be less than 
+  89a94 Exp    Horn segment width changes exponentially with axial length.
+  89b20 Uni    Horn segment cross-sectional area aspect ratio changes uniformly with axial length.
+  89bdc Select Uni flare to uniformly transform horn cross-section aspect ratio.
+  89c74 Lrc 
+  89c84  width cannot be less than 
+  89cc0  width
+  89cd4 Width Flare
+  89cf0 Height Flare
+  89d10 Petals or Sides
+  89d34  height cannot be greater than 
+  89d78  width cannot be greater than 
+  89dbc  height must be a number between 
+  89e04  width must be a number between 
+  89e4c Cmp 
+  89e5c  axial length increment cannot be less than 
+  89ebc  axial length increment cannot be greater than 
+  89f20  axial length increment must be a number between 
+  89fa4 H-Frame Baffle
+  89fc8 Baffle
+  89fdc Ripole Baffle
+  89ffc Horn S1 - S6
+  8a01c 1 hertz
+  8a030 Horn S3 - S6
+  8a050 Horn S5 - S6
+  8a070 L56  
+  8a080 Mmp is 
+  8a094 Default Alignment
+  8a0bc Leach Alignment
+  8a0e0 4th Order Butterworth
+  8a110 4th Order Boom Box
+  8a13c 3th Order Quasi-Butterworth
+  8a178 4th Order Chebyshev
+  8a1a4 Filling & Method
+  8a1cc Usable Bandwidth
+  8a1f4 Area Expansion Ratio
+  8a230 Area Taper Ratio
+  8a264 Output 1
+  8a27c Output 2
+  8a294 Output 3
+  8a2ac Pattern
+  8a2c0 Impedance Za
+  8a2e0 0.00 mks ohm
+  8a300 0.00 mks ohms
+  8a320     Ra is 
+  8a33c     Xa is 
+  8a358     Strouhal Number is 
+  8a38c Path  Manual 
+  8a3ac Dual Driver TL Loudspeaker
+  8a3e8 Ripole Folded Open Baffle Loudspeaker
+  8a438 Ripole Folded Baffle Loudspeaker
+  8a480 Vrc 
+  8a490 Vrc in cc 
+  8a4ac Added Mass 
+  8a4c8 S6  Manual 
+  8a508 Tal 
+  8a518 Lpt  
+  8a528 Atc 
+  8a538 Apt 
+  8a548 Path  Auto 
+  8a564 Closed Box Loudspeaker
+  8a598 Bass Reflex Loudspeaker
+  8a5cc Flat Open Baffle Loudspeaker
+  8a60c H-Frame Open Baffle Loudspeaker
+  8a650 Closed Mouth Horn Loudspeaker
+  8a690 Direct Radiator Loudspeaker
+  8a6cc Offset Driver Horn Loudspeaker
+  8a710 Fr1  Stub 
+  8a72c 0 deg
+  8a740 Compound Horn Loudspeaker
+  8a778 Offset Driver CH1 Compound Horn Loudspeaker
+  8a7d4 Offset Driver CH2 Compound Horn Loudspeaker
+  8a830 Offset Driver CH3 Compound Horn Loudspeaker
+  8a88c Stubbed Horn Loudspeaker
+  8a8c4 Horn Loudspeaker
+  8a8ec Angle 
+  8a900 Fr1  Horn 2 
+  8a920    Centre  Fixed
+  8a954 Directivity pattern valid to 
+  8a994 Frequency
+  8a9ac    Direct Radiator at S2
+  8a9e4    Direct Radiator at S3
+  8aa1c    Segment 3 Mouth
+  8aa48    Offset Port
+  8aa6c    Segment 4 Mouth
+  8aa98    Auto Path 
+  8aab8 Acoustical Pressure (dB)   
+  8aaf4 System Electrical Impedance (ohms)
+  8ab40    S2
+  8ab50    S3
+  8ab60     SBB4 and BB4 QL = 15
+  8ab98     QB3 and SQB3 QL = 15
+  8abd0     SC4 and C4 QL = 15
+  8ac04 Composite driver 
+  8ac2c Driver 
+  8ac40 Qts must be between 
+  8ac70 not suitable for use with this alignment
+  8accc Infinite Baffle Loudspeaker
+  8ad08 Tal is too large for given Vrc and Lrc
+  8ad5c Horn S1
+  8ad70 Horn 1 length is 
+  8ad98 Horn 2 length is 
+  8adc0 Total length is 
+  8ade8 Pressure valid to 
+  8ae14 Lpt  With 
+  8ae30 Lpt  With No EC
+  8ae54 Qtc is too large
+  8ae7c Qtc is 
+  8ae90 Infinite system and S2 < S1
+  8aecc 2 Pi Ang required
+  8aef4 No rear chamber
+  8af18 Closed rear chamber
+  8af44 Sd cannot be greater than 
+  8af98 S1  Open Baffle 
+  8afc0 S5  Open Baffle 
+  8afe8 Unbaffled Direct Radiator Loudspeaker
+  8b038 L56 is too small
+  8b064 S1  Unbaffled Driver 
+  8b094 S5  Unbaffled Driver 
+  8b0c4 S1  H-Frame Baffle 
+  8b0f0 S5  H-Frame Baffle 
+  8b11c U-Frame Open Baffle Loudspeaker
+  8b160 S1  U-Frame Baffle 
+  8b18c S5  U-Frame Baffle 
+  8b1b8 Rs is 
+  8b1cc  mks rayls
+  8b1f4 Ra is 
+  8b208 Velocity
+  8b220 L12 is too small
+  8b248 No port
+  8b25c Auto - Cardioid Directivity
+  8b298    L34  Fixed
+  8b2b8 3rd Order Quasi-Butterworth
+  8b2f4 S6  Auto 
+  8b30c L12  Side 1
+  8b328 L56  Side 2
+  8b344 F9 exports passive radiator displacement data
+  8b3a4 WizardExportDdP1
+  8b3cc Horn Stub
+  8b3e4 Horn 2  |  Rear Chamber  |  Throat Chamber  |  Throat Port
+  8b460 Horn 2  |  Rear Chamber  |  Throat Chamber
+  8b4bc Horn 2  |  Rear Chamber
+  8b4f0 Horn 2  |  Throat Chamber  |  Throat Port
+  8b548 Horn 2  |  Throat Chamber
+  8b580 Chamber Port  |  Absorber Chamber
+  8b5cc Schematic Diagram With Acoustic Centres   Path 
+  8b630  Side 1
+  8b650 Polar Directivity Pattern
+  8b6c8 Side 2 Peak Particle Velocity (m/sec)
+  8b718 Side 1 Peak Particle Velocity (m/sec)
+  8b768 Confirm File Delete
+  8b794 Horn 2 Mouth Peak Particle Velocity (m/sec)
+  8b7f0 Horn 1 Mouth Peak Particle Velocity (m/sec)
+  8b84c 0.000 Litres
+  8b86c fs must be between 
+  8b898 not suitable for use in transmission line loudspeaker
+  8b908 System Model Acoustic Circuit Diagram   System Volume 
+  8b97c Port Outlet Strouhal Number
+  8b9e0  msec     Frequency : 
+  8ba14  Hz     Level : 
+  8ba48 Level
+  8ba7c Horncode
+  8ba94 Demonstration version.  Horn throat area fixed.
+  8baf8 =5=8
+  8bb0c Hornresp - Demonstration Version
+  8bb54 Throat Chamber  |  Throat Port 1  |  Throat Port 2
+  8bbc0 Lossy Tapped Horn Loudspeaker
+  8bc00 Tapped Horn Loudspeaker
+  8bc34 .csv
+  8bc50 .asc
+  8bc6c .frd
+  8bc88 .zma
+  8bca4 32-bit
+  8bcb8 =9=10
+  8bcc8 Export Impulse Data - Peak dB Offset
+  8bd18 Export Impulse Data - rms dB Offset
+  8bd64 Export Impulse Data
+  8bd90 Confirm Driver Delete
+  8bdc0 Are you sure you want to delete driver '
+  8be24 Are you sure you want to delete all drivers?
+  8be84 The file name '
+  8bea8 Are you sure you want to delete file '
+  8befc Are you sure you want to delete all files?
+  8bf58 ImportWave
+  8bf74 ExportWave
+  8bf90 \Waves\
+  8bfa4 1 driver
+  8bfbc File not found.
+  8bfe0 Cannot delete '
+  8c004 '.  Access is denied.
+  8c034 Con.txt
+  8c048 Con.csv
+  8c05c Con.aks
+  8c070 Make sure that the file is currently not in use.
+  8c0d8 Cannot delete all files.  Access is denied.
+  8c134 Make sure that a file is currently not in use.
+  8c1a8 Driver name cannot exceed 30 characters in length.
+  8c214 ' is a reserved device name.
+  8c254 File name cannot exceed 16 characters in length.
+  8c2bc Wavefront Simulator - 
+  8c2f0 Driver '
+  8c308 ' already exists.  Do you want to replace it?
+  8c368 Confirm Driver Save
+  8c394 File '
+  8c3a8 Confirm File Save
+  8c3d0 The driver name '
+  8c3f8 Driver Name Error
+  8c420 File Name Error
+  8c444 16-bit
+  8c458 Cannot replace '
+  8c480 Make sure that the driver file is currently not in use.
+  8c4f4 Error Saving Driver File
+  8c52c Error Saving File
+  8c554 Driver name cannot contain 
+  8c590  character.
+  8c5ac File name cannot contain 
+  8c5e4 \ ... 
+  8c5f8 Open Data File
+  8c61c &Open
+  8c62c Import Hornresp Record
+  8c660 Import Room Gain Profile
+  8c698 Open Saved Design
+  8c6c0 .wfs
+  8c6d0 Paste Driver From Database
+  8c70c Driver &Name:
+  8c72c &Paste
+  8c740 Export Throat Adaptor Data
+  8c77c Export AkAbak Script
+  8c7ac .aks
+  8c7bc Export All Chart Data
+  8c7ec Export Directivity Index
+  8c824 Export Hornresp Help Wrapped
+  8c864 Export Hornresp Help Unwrapped
+  8c8a8 Export Horn Data
+  8c8d0 .wav
+  8c8e0 Export Hornresp Record
+  8c914 Export SPL + Phase
+  8c940 Save Current Design
+  8c96c Export Za + Phase
+  8c994 Export Ze + Phase
+  8c9bc New Data File
+  8c9dc Export Wizard SPL + Phase
+  8ca14 Export Wizard Pressure + Phase
+  8ca58 Export Wizard Ze + Phase
+  8ca90 Export Wizard Driver Diaphragm Displacement
+  8caec Export Wizard Passive Radiator Displacement
+  8cb48 =5=11
+  8cb58 =9=11
+  8cb68 Copy Driver to Database
+  8cb9c Driver Brand &Name and Model:
+  8cbdc Cannot calculate fs.  Increase Cms input parameter value.
+  8cc54 |DATA EXPORTED FROM HORNRESP - RESONANCES NOT MASKED
+  8ccc4 |COMMENT: 
+  8ccec |REQUIRED AKABAK SETTINGS:
+  8cd28 S5  = 
+  8cd3c |File > Preferences > Physical system constants:
+  8cda4 |Sound velocity c = 344m/s
+  8cde0 |Medium density rho = 1.205kg/m3
+  8ce28 |Sum > Acoustic power:
+  8ce5c |Frequency range = 10Hz to 20kHz
+  8cea4 |Points = 533
+  8cec4 |Input voltage = 
+  8ceec V rms
+  8cefc Rg  = 
+  8cf10 |Integration = 2Pi-sr
+  8cf40 |Integration steps = 1 degree ... 1 degree
+  8cf9c |Integration method = Cross
+  8cfd8 Def_Const |Hornresp Input Parameter Values
+  8d03c |Length, area and volume values converted to metres, square metres and cubic metres:
+  8d0ec e-0;  |Amplifier output resistance (ohms)
+  8d144 S1  = 
+  8d158 e-4;  |Horn segment 1 throat area (sq m)
+  8d1b0 S2  = 
+  8d1c4 e-4;  |Horn segment 1 mouth area (sq m)
+  8d218 e-4;  |Horn segment 1 mouth area and horn segment 2 throat area (sq m)
+  8d2ac S3  = 
+  8d2c0 e-4;  |Horn segment 2 mouth area (sq m)
+  8d314 e-4;  |Horn segment 2 mouth area and horn segment 3 throat area (sq m)
+  8d3a8 S4  = 
+  8d3bc e-4;  |Horn segment 3 mouth area (sq m)
+  8d410 e-4;  |Horn segment 3 mouth area and horn segment 4 throat area (sq m)
+  8d4a4 e-4;  |Horn 2 throat area (sq m)
+  8d4ec S6  = 
+  8d500 e-4;  |Horn 2 mouth area (sq m)
+  8d544 e-4;  |Horn segment 4 mouth area (sq m)
+  8d598 L12 = 
+  8d5ac e-2;  |Horn segment 1 axial length (m)
+  8d600 L23 = 
+  8d614 e-2;  |Horn segment 2 axial length (m)
+  8d668 L34 = 
+  8d680 e-2;  |Horn segment 3 axial length (m)
+  8d6d4 L56 = 
+  8d6e8 e-2;  |Horn 2 axial length (m)
+  8d72c L45 = 
+  8d740 e-2;  |Horn segment 4 axial length (m)
+  8d794 T   = 
+  8d7a8 e-0;  |Hyperbolic-exponential horn flare parameter
+  8d814 =5=6
+  8d824 =5=9
+  8d834 =5=10
+  8d844 =6=9
+  8d854 e-3;  |Rear chamber volume (cubic m)
+  8d8a4 e-6;  |Rear chamber volume (cubic m)
+  8d8f4 e-2;  |Rear chamber average length (m)
+  8d948 Ap  = 
+  8d95c e-4;  |Rear chamber port cross-sectional area (sq m)
+  8d9cc e-2;  |Rear chamber port tube length (m)
+  8da24 e-4;  |Throat chamber port cross-sectional area (sq m)
+  8da98 Lp  = 
+  8daac e-2;  |Throat chamber port length (m)
+  8dafc e-4;  |Throat adaptor entry cross-sectional area (sq m)
+  8db70 e-2;  |Throat adaptor length (m)
+  8dbb8 Vtc = 
+  8dbcc -Segment-12
+  8dbe8     Node=9
+  8dc04 e-6;  |Throat chamber volume (cubic m)
+  8dc58 Atc = 
+  8dc6c e-4;  |Throat chamber cross-sectional area (sq m)
+  8dcd4 |Parameter Conversions:
+  8dd08 Sd  = 
+  8dd1c e-4;  |Diaphragm area (sq m)
+  8dd5c e-4;  |Total diaphragm area for 
+  8dda4 |                 |
+  8ddd0  series isobaric modules (sq m)
+  8de14  series drivers (sq m)
+  8de48  parallel isobaric modules (sq m)
+  8de90  parallel drivers (sq m)
+  8dec8  series x 
+  8dee4 Rp = Sqrt(Ap / Pi);             |Port tube radius (m)
+  8df54 |                                  |
+  8dfa4 Lpt1 = Lpt + 0.1952 * Pi * Rp;  |Port tube length plus unflanged inlet end correction (m)
+  8e05c Arc = Vrc / Lrc;
+  8e084 Ltc = Vtc / Atc;
+  8e0b4 |Network node numbers for this direct radiator vented-box system:
+  8e13c |           0-Voltage-1-Resistance-2
+  8e18c |Radiator(1)-3-Port-4-Chamber-5-Driver-6-Radiator(2)
+  8e1fc |                        0-Voltage-1
+  8e24c |Network node numbers for this direct radiator closed-box system:
+  8e2d4 |0-Voltage-1-Resistance-2
+  8e30c |                       |
+  8e344 |       0-Voltage-1
+  8e374 |        4-Chamber-5-Driver-6-Radiator
+  8e3c8 |     0-Voltage-1
+  8e3f0 |               |
+  8e418 |4-Chamber-5-Driver-6-Radiator
+  8e45c |Network node numbers for this direct radiator infinite baffle system:
+  8e4f0 |      Radiator(1)-5-Driver-6-Radiator(2)
+  8e548 |Radiator(1)-5-Driver-6-Radiator(2)
+  8e594 |Network node numbers for this horn-loaded vented-box system:
+  8e614 |Radiator(1)-3-Port-4-Chamber-5-Driver-6-Chamber-8-Segment-9
+  8e694 |Radiator(1)-3-Port-4-Chamber-5-Driver-8-Segment-9
+  8e700 -Segment-11
+  8e71c |Network node numbers for this front-loaded horn system:
+  8e794 |        4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9
+  8e810 |4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9
+  8e87c |        4-Chamber-5-Driver-6-Chamber-8-Segment-9
+  8e8e4 -Segment-10
+  8e900 |4-Chamber-5-Driver-6-Chamber-8-Segment-9
+  8e958 |        4-Chamber-5-Driver-8-Segment-9
+  8e9ac |4-Chamber-5-Driver-8-Segment-9
+  8e9f0 |Network node numbers for this back-loaded horn system:
+  8ea64 |      Radiator(1)-5-Driver-6-Chamber-7-Adaptor-8-Segment-9
+  8eae0 |Radiator(1)-5-Driver-6-Chamber-7-Adaptor-8-Segment-9
+  8eb50 |      Radiator(1)-5-Driver-6-Chamber-8-Segment-9
+  8ebb8 |Radiator(1)-5-Driver-6-Chamber-8-Segment-9
+  8ec14 |      Radiator(1)-5-Driver-8-Segment-9
+  8ec68 |Radiator(1)-5-Driver-8-Segment-9
+  8ecb0 -Radiator(2)
+  8ecd0 -Radiator
+  8ece8 |Radiator(1)-3-Port-4-Chamber-5-Driver-6-Chamber-
+  8ed50 |                                                |
+  8edbc |                                      8-Segment-9-Segment-10
+  8ee3c |                             |
+  8ee80 |        4-Chamber-5-Driver-6-Chamber-7-Port-
+  8eee0 |                                            |
+  8ef44 |                                  8-Segment-9-Segment-10
+  8efbc |4-Chamber-5-Driver-6-Chamber-7-Port-
+  8f00c |                                    |
+  8f060 |                          8-Segment-9-Segment-10
+  8f0c8 |        4-Chamber-5-Driver-6-Chamber-
+  8f11c |                                     |
+  8f170 |                           8-Segment-9-Segment-10
+  8f1dc |4-Chamber-5-Driver-6-Chamber-
+  8f220     Node=5=3
+  8f240 |                   8-Segment-9-Segment-10
+  8f29c |Radiator(1)-3-Port-4-Chamber-5-Driver-
+  8f2f0 |                                      |
+  8f348 |                            8-Segment-9-Segment-10
+  8f3b4 |        4-Chamber-5-Driver-
+  8f3f4 |                     |
+  8f428 |                           |
+  8f468 |                 8-Segment-9-Segment-10
+  8f4c0 |4-Chamber-5-Driver-
+  8f4f0 |                   |
+  8f520 |         8-Segment-9-Segment-10
+  8f568 |      Radiator(1)-5-Driver-6-Chamber-7-Port-
+  8f5c8 |Radiator(1)-5-Driver-
+  8f5fc |Radiator(1)-5-Driver-6-Chamber-7-Port-
+  8f650 |      Radiator(1)-5-Driver-6-Chamber-
+  8f6a4 |Radiator(1)-5-Driver-6-Chamber-
+  8f6ec |                               |
+  8f734 |                     8-Segment-9-Segment-10
+  8f794 |      Radiator(1)-5-Driver-
+  8f7d4 |           8-Segment-9-Segment-10
+  8f820 |Network node numbers for this offset driver horn system:
+  8f898 |                            8-Segment-9-Segment-10-Segment-11
+  8f91c |                        8-Segment-9-Segment-10-Segment-11
+  8f998     Conical
+  8f9b4 |                8-Segment-9-Segment-10-Segment-11
+  8fa20 |                 8-Segment-9-Segment-10-Segment-11
+  8fa8c |         8-Segment-9-Segment-10-Segment-11
+  8fae8 |                  8-Segment-9-Segment-10-Segment-11
+  8fb58   Radiator 'Port outlet'
+  8fb90 |       8-Segment-9-Segment-10-Segment-11
+  8fbe8 |      0-Voltage-1
+  8fc14 |                |
+  8fc40 | 4-Chamber-5-Driver-
+  8fc70 |                    |
+  8fca4 |8-Segment-9-Segment-10-Segment-11
+  8fcf0 |           8-Segment-9-Segment-10-Segment-11
+  8fd50     SMo={S6}
+  8fd70 | 8-Segment-9-Segment-10-Segment-11
+  8fdbc |  0-Voltage-1-Resistance-2
+  8fdf8 |                         |
+  8fe34 |           -Chamber-5-Driver-6-Chamber-7-Port-
+  8fe98 |          |                                   |
+  8ff00 |                      0-Voltage-1
+  8ff4c |8-Segment-9-Segment-10-Segment----------------11-Segment-12
+  8ffcc |               0-Voltage-1
+  90008 |         0-Voltage-1-Resistance-2
+  90054 |                                |
+  900a0 |           -Port-4-Chamber-5-Driver-6-Chamber-
+  90104     STh={S5}
+  90124 |           -Chamber-5-Driver-6-Chamber-
+  9017c |          |                            |
+  901d4 |8-Segment-9-Segment-10-Segment---------11-Segment-12
+  90244 |                   -Driver-6-Chamber-7-Port-
+  902a4 |                  |                         |
+  90308 |        8-Segment-9-Segment-10-Segment------11-Segment-12
+  90384 |           -Driver-6-Chamber-7-Port-
+  903d4 |          |                         |
+  90428 |8-Segment-9-Segment-10-Segment------11-Segment-12
+  90494 |                   -Driver-6-Chamber---
+  904ec |                  |                    |
+  90544 |        8-Segment-9-Segment-10-Segment-11-Segment-12
+  905b4 |           -Driver-6-Chamber---
+  905fc |          |                    |
+  90644 |8-Segment-9-Segment-10-Segment-11-Segment-12
+  906a4     SMo={S5}
+  906c4 |           -Port-4-Chamber-5-Driver-
+  90714 |           -Chamber-5-Driver---
+  9075c |                   -Driver-------------
+  907b4 |           -Driver-------------
+  907fc |8-Segment-9-Segment---------------------------10-Segment-11
+  9087c     SD={Ap}
+  90898 |8-Segment-9-Segment--------------------10-Segment-11
+  90908 |        8-Segment-9-Segment-----------------10-Segment-11
+  90984 |8-Segment-9-Segment-----------------10-Segment-11
+  909f0 |                   -Driver-6-Chamber-
+  90a44     Visc=0
+  90a60     Node=3
+  90a80 |                  |                  |
+  90ad4 |        8-Segment-9-Segment----------10-Segment-11
+  90b40 |           -Driver-6-Chamber-
+  90b84 |          |                  |
+  90bc8 |8-Segment-9-Segment----------10-Segment-11
+  90c24 |           -Chamber-5-Driver-
+  90c68 |8-Segment-9-Segment----------10-Segment-10
+  90cc4 |                   -Driver--
+  90d04 |                  |         |
+  90d48 |        8-Segment-9-Segment-10-Segment-11
+  90da4 |           -Driver--
+  90dd4 |          |         |
+  90e08     SD={Arc}
+  90e28     Len={Lrc}
+  90e48 |Network node numbers for this tapped horn system:
+  90eb4 |              0-Voltage-1-Resistance-2
+  90f08 |Radiator(1)-3-Segment-4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9
+  90fa0 |                           0-Voltage-1
+  90ff4 |                 0-Voltage-1
+  91034 |Radiator(1)-3-Segment-4-Chamber-5-Driver-6-Chamber-8-Segment-9
+  910b8 |Radiator(1)-3-Segment-4-Chamber-5-Driver-8-Segment-9
+  91128 |    0-Voltage-1-Resistance-2
+  91168 |Radiator(1)-3-Segment-5-Driver-6-Chamber-7-Adaptor-8-Segment-9
+  911ec     Node=4=5
+  9120c |Radiator(1)-3-Segment-5-Driver-6-Chamber-8-Segment-9
+  9127c |Radiator(1)-3-Segment-5-Driver-8-Segment-9
+  912d8 |Network node numbers for this normal driver compound horn system:
+  91364 |Radiator(1)-3-Segment-4-Chamber-5-Driver-6-Chamber-7-Port-
+  913e0 |                                                          |
+  91460 |                                                8-Segment-9-Segment-10
+  914f4 |Radiator(1)-3-Segment-4-Chamber-5-Driver-6-Chamber-
+  91564     Label=1
+  91580   Duct 'Rear chamber'
+  915b0 |                                                   |
+  91620 |                                         8-Segment-9-Segment-10
+  916a8 |Radiator(1)-3-Segment-4-Chamber-5-Driver-
+  91704 |                                         |
+  91760     Node=5
+  9177c     SD={Sd}
+  91798 |                               8-Segment-9-Segment-10
+  9180c |Radiator(1)-3-Segment-5-Driver-6-Chamber-7-Port-
+  91874 |Radiator(1)-3-Segment-5-Driver-6-Chamber-
+  918d0 |Radiator(1)-3-Segment-5-Driver-
+  91918   Driver Def='Driver''Driver 
+  91958     Node=
+  9197c |Network node numbers for this offset driver compound horn system:
+  91a08 Def_Driver 'Driver'
+  91a34 | Composite parameters for isobaric module containing 
+  91aa8   Sd=
+  91ab8   Bl=
+  91ad4   Cms=
+  91ae8   Rms=
+  91afc Ns/m
+  91b0c   fs=
+  91b1c Hz  |Mmd = 
+  91b38 g not recognised by AkAbak, fs calculated and used instead
+  91bc0   Le=
+  91bd0   Re=
+  91be0   ExpoLe=1
+  91bfc System 'System'
+  91c20   Resistor 'Amplifier Rg'
+  91c58     Node=1=2
+  91c78     R={Rg}
+  91c94   Driver Def='Driver''Driver'
+  91cd4   Radiator 'Diaphragm'
+  91d0c   Duct 'Rear chamber port'
+  91d48     Node=3=4
+  91d68     Len={Lpt1}
+  91d8c     Len={Lpt}
+  91dac   Radiator 'Horn 2 mouth'
+  91de4     SD={S6}
+  91e00   Duct 'Horn 2'
+  91e24     Node=4=3
+  91e44     SD={S5}
+  91e60     Len={L56}
+  91e80   Waveguide 'Horn 2'
+  91eb0     STh={S6}
+  91ed0     Node=3=5
+  91ef0   Duct 'Throat chamber'
+  91f24     Node=6=7
+  91f44     SD={Atc}
+  91f64     Len={Ltc}
+  91f84   Duct 'Throat adaptor'
+  91fb8     Node=7=8
+  91fd8     SD={S1}
+  91ff4   Waveguide 'Throat adaptor'
+  92034     Node=8=7
+  92054     STh={S1}
+  92074     SMo={Ap1}
+  92094     STh={Ap1}
+  920b4     SMo={S1}
+  920d4     Len={Lp}
+  920f4     Node=6=8
+  92114   Duct 'Throat chamber port'
+  92154     Node=7=9
+  92174     SD={Ap1}
+  92194     Node=7=10
+  921b4     Node=6=9
+  921d4     Node=6=10
+  921f4     Node=5=9
+  92214     Node=7=11
+  92234     Node=4=9
+  92254     Node=6=11
+  92274     Node=6
+  92290     Label=2
+  922ac   Duct 'Horn segment 1'
+  922e0     Node=8=9
+  92300     Len={L12}
+  92320   Waveguide 'Horn segment 1'
+  92360     Node=9=8
+  92380     STh={S2}
+  923a0     SMo={S2}
+  923c0     T={T}
+  923d8   Radiator 'Horn mouth'
+  9240c   Duct 'Horn segment 2'
+  92440     Node=9=10
+  92460     Len={L23}
+  92480   Waveguide 'Horn segment 2'
+  924c0     Node=10=9
+  924e0     STh={S3}
+  92500     SMo={S3}
+  92520     Node=10
+  9253c     SD={S3}
+  92558   Duct 'Horn segment 3'
+  9258c     Node=10=11
+  925b0     Len={L34}
+  925d0   Waveguide 'Horn segment 3'
+  92610     Node=11=10
+  92634     STh={S4}
+  92654     SMo={S4}
+  92674     Node=11
+  92690     SD={S4}
+  926ac   Duct 'Horn segment 4'
+  926e0     Node=11=12
+  92704     Len={L45}
+  92724   Waveguide 'Horn segment 4'
+  92764     Node=12=11
+  927b0 e-4;  |Absorber chamber open-end area (sq m)
+  92810 e-4;  |Absorber chamber closed-end area (sq m)
+  92874 e-4;  |Horn stub open-end area (sq m)
+  928c4 e-4;  |Horn stub closed-end area (sq m)
+  92918 e-2;  |Absorber chamber axial length (m)
+  92970 e-2;  |Horn stub axial length (m)
+  929b8 Ap2 = 
+  929cc e-4;  |Absorber chamber port cross-sectional area (sq m)
+  92a44 e-2;  |Absorber chamber port length (m)
+  92a98 |Network node numbers for this stubbed horn system:
+  92b04 0 degreee
+  92b20 |           0-Voltage-1-Resistance-2              -Segment-12
+  92ba0 |                                  |             |
+  92c0c |           0-Voltage-1-Resistance-2                        -Segment-12
+  92ca0 |                                  |   |
+  92cf8 Design
+  92d0c |                                  |                       |
+  92d8c |           0-Voltage-1-Resistance-2                                  -Segment-12
+  92e34 |                                  |                                 |
+  92ec8 |Radiator(1)-3-Port-4-Chamber-5-Driver-6-Chamber-8-Segment-9-Segment-10
+  92f5c |           0-Voltage-1-Resistance-2                                             -Segment-12
+  9301c |                        0-Voltage-1                        -Segment-12
+  930b0 |                                  |                                            |
+  93158 |Radiator(1)-3-Port-4-Chamber-5-Driver-6-Chamber-8-Segment-9-Segment-10-Segment-11
+  93204 |                        0-Voltage-1              -Segment-12
+  93284 INVALID
+  93298 |                        0-Voltage-1                                  -Segment-12
+  93340 |                        0-Voltage-1                                             -Segment-12
+  93400 |           0-Voltage-1-Resistance-2    -Segment-12
+  9346c Window Size
+  93488 |Radiator(1)-3-Port-4-Chamber-5-Driver-8-Segment-9-Segment-10
+  93508 |           0-Voltage-1-Resistance-2                                   -Segment-12
+  935b4 |                                  |                                  |
+  93648 Current Record
+  9366c |Radiator(1)-3-Port-4-Chamber-5-Driver-8-Segment-9-Segment-10-Segment-11
+  93704 |                        0-Voltage-1    -Segment-12
+  93770 |                        0-Voltage-1                                   -Segment-12
+  9381c Radius (mm)
+  93838 Point Source
+  93858 |0-Voltage-1-Resistance-2                        -Segment-12
+  938d8 |                       |                       |
+  93940 |0-Voltage-1-Resistance-2                                  -Segment-12
+  939d4 |4-Chamber-5-Driver-6-Chamber-8-Segment-9-Segment-10
+  93a48 |                       |                                 |
+  93ac4 |0-Voltage-1-Resistance-2                                            -Segment-12
+  93b6c |                       |                                           |
+  93bfc Area (sq mm)
+  93c1c +0;-0;0
+  93c34 |        4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10
+  93cc8 |0-Voltage-1-Resistance-2                                                       -Segment-12
+  93d84 |               |                       |
+  93ddc Driver not found.
+  93e04 RIFF
+  93e14 |                       |                                                      |
+  93ebc |        4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10-Segment-11
+  93f64 |     0-Voltage-1                        -Segment-12
+  93fd4 default driver
+  93ff8 |     0-Voltage-1                                  -Segment-12
+  9407c |               |                                 |
+  940e8 |     0-Voltage-1                                            -Segment-12
+  94180 |     0-Voltage-1              -Port-7-Segment-12
+  941e8 |               |                                           |
+  94268 |4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10
+  942ec |     0-Voltage-1                                                       -Segment-12
+  94398 New file.
+  943b0 New driver.
+  943cc |               |                                                      |
+  94464 |4-Chamber-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10-Segment-11
+  944fc |0-Voltage-1-Resistance-2              -Segment-12
+  94568 |                       |             |
+  945bc |        4-Chamber-5-Driver-6-Chamber-8-Segment-9-Segment-10
+  9463c |0-Voltage-1-Resistance-2                                             -Segment-12
+  946e4 |                       |                                            |
+  94778 Inradius (cm)
+  94798 WAVE
+  947a8 |        4-Chamber-5-Driver-6-Chamber-8-Segment-9-Segment-10-Segment-11
+  9483c |0-Voltage-1-Resistance-2              -Port-7-Segment-12
+  948b4 |0-Voltage-1-Resistance-2                        -Port-7-Segment-12
+  94940 |               |             |
+  94984 data
+  94994 |0-Voltage-1-Resistance-2                                  -Port-7-Segment-12
+  94a34 |0-Voltage-1-Resistance-2                                             -Port-7-Segment-12
+  94aec |     0-Voltage-1              -Segment-12
+  94b48 Height/2 (cm)
+  94b80 |     0-Voltage-1                                             -Segment-12
+  94c18 |               |                                            |
+  94c9c |4-Chamber-5-Driver-6-Chamber-8-Segment-9-Segment-10-Segment-11
+  94d20 Width/2 (cm)
+  94d40 Side Len (cm)
+  94d60 |     0-Voltage-1                        -Port-7-Segment-12
+  94ddc |     0-Voltage-1                                  -Port-7-Segment-12
+  94e6c |     0-Voltage-1                                             -Port-7-Segment-12
+  94f14 Top Len (cm)
+  94f4c |0-Voltage-1-Resistance-2    -Segment-12
+  94fa4 |                       |   |
+  94fe4 |        4-Chamber-5-Driver-8-Segment-9-Segment-10
+  95050 |0-Voltage-1-Resistance-2                                   -Segment-12
+  950e4 Area (sq cm)
+  95104 Radius (cm)
+  95130 |                       |                                  |
+  951b0 |        4-Chamber-5-Driver-8-Segment-9-Segment-10-Segment-11
+  95230 |0-Voltage-1-Resistance-2    -Port-7-Segment-12
+  95294 |     0-Voltage-1                                   -Segment-12
+  95318 |0-Voltage-1-Resistance-2                                   -Port-7-Segment-12
+  953bc |     0-Voltage-1    -Segment-12
+  95404 |               |   |
+  95434 |4-Chamber-5-Driver-8-Segment-9-Segment-10
+  95490 |               |                                  |
+  95504 |4-Chamber-5-Driver-8-Segment-9-Segment-10-Segment-11
+  95574 |     0-Voltage-1    -Port-7-Segment-12
+  955c8 |     0-Voltage-1                                   -Port-7-Segment-12
+  9565c |      Radiator(1)-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10
+  956f4 |      Radiator(1)-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10-Segment-11
+  9579c |       0-Voltage-1                        -Segment-12
+  95810 |                 |                       |
+  9586c |       0-Voltage-1              -Port-7-Segment-12
+  958d8 |       0-Voltage-1                                  -Segment-12
+  95960 |                 |                                 |
+  959d0 |       0-Voltage-1                                            -Segment-12
+  95a6c     Node=11=7
+  95a8c Length (cm)
+  95ab8 |                 |                                           |
+  95b3c |Radiator(1)-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10
+  95bc4 |       0-Voltage-1                                                       -Segment-12
+  95c74     Node=10=12
+  95ca4 |                 |                                                      |
+  95d40 |Radiator(1)-5-Driver-6-Chamber-7-Adaptor-8-Segment-9-Segment-10-Segment-11
+  95ddc |      Radiator(1)-5-Driver-6-Chamber-8-Segment-9-Segment-10
+  95e5c     Node=12=10
+  95e80 fmt 
+  95e90 |      Radiator(1)-5-Driver-6-Chamber-8-Segment-9-Segment-10-Segment-11
+  95f24 |       0-Voltage-1              -Segment-12
+  95f84 |                 |             |
+  95fcc |Radiator(1)-5-Driver-6-Chamber-8-Segment-9-Segment-10
+  96040     Node=10=7
+  96060 Petals
+  96078 |       0-Voltage-1                                             -Segment-12
+  96114 |                 |                                            |
+  9619c |Radiator(1)-5-Driver-6-Chamber-8-Segment-9-Segment-10-Segment-11
+  96224     Node=12=9
+  96244     Node=9=12
+  96264 |       0-Voltage-1                        -Port-7-Segment-12
+  962e4 |       0-Voltage-1                                  -Port-7-Segment-12
+  96378 |       0-Voltage-1                                             -Port-7-Segment-12
+  96424     Node=9=7
+  96450 |      Radiator(1)-5-Driver-8-Segment-9-Segment-10
+  964bc |      Radiator(1)-5-Driver-8-Segment-9-Segment-10-Segment-11
+  9653c |       0-Voltage-1    -Segment-12
+  96588 |                 |   |
+  965bc |Radiator(1)-5-Driver-8-Segment-9-Segment-10
+  9661c Angle (deg)
+  96638 |       0-Voltage-1                                   -Segment-12
+  966c0 |                 |                                  |
+  96734 |Radiator(1)-5-Driver-8-Segment-9-Segment-10-Segment-11
+  967a8 |       0-Voltage-1    -Port-7-Segment-12
+  96800     Node=8=12
+  96824 |       0-Voltage-1                                   -Port-7-Segment-12
+  968bc   Duct 'Absorber chamber port'
+  96900     SD={Ap2}
+  96920   Waveguide 'Absorber chamber'
+  96964     Node=12=7
+  96984     Node=7=12
+  969a4   Waveguide 'Horn stub'
+  969d8     Node=12=8
+  969f8 Import file name cannot exceed 16 characters in length.
+  96a6c Must use Hornresp Version 
+  96aa8  or later to import this record.
+  96afc Comment
+  96b38 @@@@@@@@@!
+  96b6c Za (ohms)
+  96b84 ZaPhase (deg)
+  96ba4 Length (mm)
+  96bc4 ' is not a valid wavefront simulator file.
+  96c20 End Correction Flag
+  96c58 ' is not a valid driver data file.
+  96ca4 Sd = 
+  96cb4 Cms = 
+  96cc8 Mmd = 
+  96cdc Re = 
+  96cec LossyLe = 
+  96d08 SemiInductance = 
+  96d30 Damping = 
+  96d5c ' is not a valid room gain profile file.
+  96e78 0 degrees
+  96e94 Lpt is too large
+  96ebc Helmholtz resonance frequency is 
+  96f04 Vrc is too small
+  96f2c Lpt is too small
+  96f54 Lpt is 
+  96f68 Check Vrc, Lrc, Ap and Lpt input values
+  96fbc Helmholtz Resonance Frequency
+  96ffc Element Size
+  9701c 0 elements
+  97038 Calculate Helmholtz Resonance Frequency
+  9708c Solid Radiation Angle
+  970bc  - Eighth Space
+  970e0  - Quarter Space
+  97108  - Half Space
+  97128  - Free Space
+  97148 D3  mm
+  9715c H1  mm
+  97170 H2  mm
+  97184 H3  mm
+  97198 Driver Front Volume is 
+  971cc Driver Front Volume
+  97204 Driver Front Cross Sectional Area is 
+  97254 0.00 Square Centimetre 
+  97288 0.00 Square Centimetres
+  972bc Driver Front Area
+  972e4 Mouse
+  972f4 Clear Walls
+  97310 Add Baffle
+  9732c Clear Baffle
+  9734c Clear Border
+  9736c Add Border
+  97388 Clear Waves
+  973a4 Custom Design
+  973d0 Piston in Baffle
+  973f8 Conical Horn
+  97418 Exponential Horn
+  97440 Hyperbolic-Exponential Horn
+  9747c Le Cl
+  97488 ac'h Horn
+  974a0 Parabolic Horn
+  974c4 Radius Horn
+  974e0 Tractrix Horn
+  97500 Conical Horn - 2 Segments
+  97538 Start
+  97548 Stop
+  97558 Mouse = Edit System
+  97584 0 element
+  9759c 27 x 27 elements
+  975c4 45 x 45 elements
+  975ec 81 x 81 elements
+  97614 135 x 135 elements
+  97640  iteration / frame
+  9766c  iterations / frame
+  97698 Wavefront Simulator - Polarity is reversed   Power is 
+  9770c    Delay is 
+  9772c Adaptor
+  97740 Wavefront Simulator - Polarity is reversed   Delay is 
+  977b4 Wavefront Simulator - Polarity is reversed
+  97810 Wavefront Simulator - Power is 
+  97854 Wavefront Simulator - Delay is 
+  97898 0 dB
+  978c0 HIGHER DEFINITION REQUIRED
+  978fc Rectangular
+  9791c Decrease frequency and / or reduce element size
+  97980 Increase resolution and / or decrease frequency
+  979e4 Decrease frequency
+  97a10 Increase resolution
+  97a3c Decrease frequency and / or reduce window size
+  97abc Segment Volume in Litres
+  97af4 @@@@@@@@@@@@@
+  97b14 Horn Segment 1 Bessel Flare
+  97b50  Conical Flare
+  97b74  Exponential Flare
+  97ba0 Horn Segment 1 Hyperbolic-Exponential Flare
+  97bfc Horn Segment 1 Le Cl
+  97c26 ac'h Flare
+  97c40 Horn Segment 1 Oblate Spheroidal Flare
+  97c94  Parabolic Flare
+  97cbc Horn Segment 1 Radius Flare
+  97cf8 Horn Segment 1 Spherical Wave Flare
+  97d44  Specify &value for Fta 
+  97d7c Horn Segment 1 Tractrix Flare
+  97dbc Conical Flare Offset Port
+  97df4 Absorber Chamber Conical Flare Port Tube
+  97e68 Exponential Flare Offset Port
+  97ea8 Absorber Chamber Exponential Flare Port Tube
+  97f08 Parabolic Flare Offset Port
+  97f44 Absorber Chamber Parabolic Flare Port Tube
+  97fa0 Rectangular Port Tube
+  97fd0 Exponential Flare Throat Port Tube
+  9801c  indeterminate if 
+  9804c Parabolic Flare Throat Port Tube
+  98094 Conical Flare Throat Port Tube
+  980d8  Specify &value for 
+  98108  Specify &value for Cir 
+  98140 System Volume in Litres
+  98174  Calculate 
+  98190 Rectangular Tube in Litres
+  981cc Circular Tube in Litres
+  98200  equal to 
+  9821c Fta must be negative if 
+  98254  greater than 
+  98278 Fta must be positive if 
+  982b0  less than 
+  982cc L12 indeterminate if Fta is zero
+  98314  is zero
+  9832c  must be negative if 
+  9835c  is negative
+  9837c  must be positive if 
+  983ac  is positive
+  983cc Method MJK 2021
+  983f0  must be less than 90 degrees
+  98430  must be greater than -90 degrees
+  98478 L12 indeterminate if F12 is zero
+  984c0 Non-zero 
+  984d8  is too large for given 
+  98510  is too small for given 
+  98548 F12 is too large for given Fta
+  9858c S2 must equal S1 if F12 is zero
+  985d0 Invalid result.  Change input data
+  9861c S1 indeterminate if conical flare
+  98664 T must equal one if F12 is zero
+  986a8 S2 indeterminate if conical flare
+  986f0 S2 cannot be less than S1
+  98728 L12 indeterminate if S2 equal to S1
+  98774 AT is too large for given S1
+  987b4 L12 indeterminate if conical flare
+  98800 T must equal one if S1 equal to S2
+  9884c S2 must be greater than S1
+  98888 F12 must equal zero if S1 equal to S2
+  988d8 Non-zero F12 is too small for given S1 and L12
+  9893c F12 cannot be zero if CA is not zero
+  9898c CA cannot be zero if F12 is not zero
+  989dc S1 and S2 indeterminate if F12 is zero
+  98a30 AT cannot be greater than CA
+  98a70 L12 is too small for given CA
+  98ab0 F12 cannot be greater than 
+  98aec  for given S1
+  98b0c  for given S1 and Cir
+  98b58 AT is too large for given F12
+  98b98 Cir cannot be greater than 
+  98bd4 AT is too large for given Cir
+  98c14 AT must be zero degrees if S2 equal to S1
+  98c6c AT is too large for given L12
+  98cac CA must be less than 90 degrees
+  98cf0 S2 or F12 is too large
+  98d24 S2 cannot be greater than spherical wave full mouth of 
+  98d98  sq cm for given F12
+  98dc8 S1 cannot be less than 
+  98dfc S1 or F12 is too large
+  98e30 L12 cannot be greater than 
+  98e6c F12 is too small for given S1 and L12
+  98ebc S1 must be less than 
+  98eec Fta cannot be greater than 90 degrees
+  98f3c F12 is too large
+  98f64 F12 is too large for given S1
+  98fa4 L12 is too small for given S2
+  98fe4 Spherical wave horn is too short
+  9902c S1 cannot be greater than 
+  99068 S2 must be greater than 
+  990c4 L12 cannot be less than 
+  990fc  cm for given S1 and S2
+  99130 F12 cannot be less than 
+  99168 0.00 hertz
+  99184 Tractrix horn is too short
+  991cc S2 must be a number between 
+  9920c If AT is zero then T must also be zero
+  99260 Fta cannot be zero
+  9928c If T is zero then AT must also be zero
+  992e0 Fta must be greater than AT
+  9931c .  Increase F12 or decrease Fta
+  99360  for given F12
+  99384 .  Increase S1 or F12
+  993b4 Le Cl
+  993c0 ac'h horn is too short
+  993f4  indeterminate if AT equal to Fta
+  9943c AT cannot be zero
+  99464 AT must be greater than Fta
+  994a0 AT and Fta must both be either positive or negative
+  9950c AT must be positive non-zero if 
+  99554 AT must be positive if 
+  99588 AT must be negative non-zero if 
+  995d0 AT must be negative if 
+  99648 R is too small for given S2, L12 and AT
+  9969c S1 greater than S2
+  996c8 R is too small for given S1, L12 and AT
+  9971c R is too small for given S1, S2 and AT
+  99770 R is too small for given S1, AT and Fta
+  997c4 AT must be less than Fta
+  99818 R is too small for given S1, S2 and L12
+  9986c m must be zero if S1 equal to S2
+  998b4 S1 must equal S2 if m is zero
+  998f4  H   Rectangular port height  (cm)
+  99940  W   Rectangular port width  (cm)
+  99988  L   Rectangular port tube length  (cm)
+  999e8  Ap   Port cross-sectional area  (sq cm)
+  99a40  Lpt   Port tube simulation length  (cm)
+  99a98  Circular port tube volume
+  99ad4  Rectangular port tube volume
+  99b14    Horn segment throat cross-sectional area  (sq cm)
+  99bc4  S1   Throat adaptor exit cross-sectional area  (sq cm)
+  99c38    Horn segment mouth cross-sectional area  (sq cm)
+  99ca4    Horn segment axial length  (cm)
+  99cf0  Fta   Throat adaptor exit flare tangent angle  (degrees)
+  99da8  Fta   Horn mouth flare tangent angle  (degrees)
+  99e10  F12   Throat adaptor flare cutoff frequency  (hertz)
+  99e80    Horn flare cutoff frequency  (hertz)
+  99ed4  T   Horn flare parameter
+  99f0c  AT   Throat adaptor entry half-angle  (degrees)
+  99f90  AT   Horn throat entry half-angle  (degrees)
+  99ff0  CA   Oblate spheroidal waveguide coverage half-angle  (degrees)
+  9a078  Cir   Throat adaptor exit circumference in flare cutoff wavelengths
+  9a108  or later with current data file.
+  9a150 Con:
+  9a160 Con 
+  9a170  Cir   Horn mouth circumference in flare cutoff frequency wavelengths
+  9a21c Search text not found.
+  9a250 Find
+  9a260 Help file has been searched.
+  9a2a0  or later to open this data file.
+  9a2e8  or later to edit this data file.
+  9a330 2,83
+  9a34c The existing Hornresp data file is about to be changed to a new format.  
+  9a3e4 The conversion process may take a few seconds.
+  9a448 Hornresp Data File Conversion
+  9a510 2.83
+  9a704 If you are not sure how to specify a loudspeaker system in Hornresp, the Input Wizard located under the Help menu
+  9a7ec  can be used to automatically generate a representative example design to serve as a guide.
+  9a8a8 Isophase
+  9a8c0 Plane
+  9ab35 b$-;
+  9ac17 1&'(
+  9ac74 b$-;
+  9c412 b$-;
+  9cbbf b$-;
+  9ce62 b$-;
+  9d413 B$-;
+  9da51 B$-;
+  9de31 b$-;
+  9e27c b$-;
+  9e8ec B$-;
+  9eccf b$-;
+  9fbf7 B$-;
+  9fe92 B$-;
+  a01ca b$-;
+  a08c9 b$-;
+  a09b5 B$-;
+  a14bd B$-;
+  a1851 b$-;
+  a1ac9 b$-;
+  a206a B$-;
+  a211f B$-;
+  a225f b$-;
+  a3786 b$-;
+  a37ba b$-;
+  a37ee B$-;
+  a38cf b$-;
+  a4b8e b$-;
+  a61e1 b$-;
+  a823d b$-;
+  aa2c0 b$-;
+  ac564 b$-;
+  af1f5 b$-;
+  af2e5 b$-;
+  af3d5 b$-;
+  af4c5 b$-;
+  af5b5 b$-;
+  af6a5 b$-;
+  af7bb b$-;
+  af832 B$-;
+  b0b0b b$-;
+  b0b43 B$-;
+ bf9acd jjjjjj
+ d880f6 VS_VERSION_INFO
+ d88152 VarFileInfo
+ d88172 Translation
+ d88196 StringFileInfo
+ d881ba 040904B0
+ d881d2 CompanyName
+ d881f6 ProductName
+ d88210 Hornresp
+ d8822a FileVersion
+ d88244 60.00
+ d88256 ProductVersion
+ d88274 60.00
+ d88286 InternalName
+ d882a0 Hornresp
+ d882ba OriginalFilename
+ d882dc Hornresp.exe

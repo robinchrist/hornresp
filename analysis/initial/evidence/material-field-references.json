@@ -1,0 +1,352 @@
+[
+  {
+    "function": "0xa43b30",
+    "address": "0xa45597",
+    "instruction": "mov ecx, dword ptr [edi + 0xb08]"
+  },
+  {
+    "function": "0xa43b30",
+    "address": "0xa45e9e",
+    "instruction": "mov edx, dword ptr [edi + 0xb08]"
+  },
+  {
+    "function": "0xa43b30",
+    "address": "0xa4612a",
+    "instruction": "mov edx, dword ptr [edi + 0xb08]"
+  },
+  {
+    "function": "0xa74140",
+    "address": "0xa742f9",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74140",
+    "address": "0xa7447f",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74140",
+    "address": "0xa74624",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74140",
+    "address": "0xa74798",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74c40",
+    "address": "0xa74f2a",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74c40",
+    "address": "0xa74fdf",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74c40",
+    "address": "0xa7506f",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74c40",
+    "address": "0xa751f4",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74c40",
+    "address": "0xa752f2",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa74c40",
+    "address": "0xa75403",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa758b0",
+    "address": "0xa75975",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa75b40",
+    "address": "0xa75be0",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa75b40",
+    "address": "0xa75c69",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa75b40",
+    "address": "0xa75fba",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa75b40",
+    "address": "0xa7609b",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xa75b40",
+    "address": "0xa76118",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xaaea8a",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xaaee96",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xaaeefb",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xaaf44c",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xaaf6d5",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xaaf73a",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xaa98c0",
+    "address": "0xab2ad9",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xab4100",
+    "address": "0xab6770",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac02fd",
+    "instruction": "mov eax, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac0458",
+    "instruction": "mov edx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac11b9",
+    "instruction": "mov edx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac12e6",
+    "instruction": "mov eax, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac14c9",
+    "instruction": "mov ecx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac223e",
+    "instruction": "mov edx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac236c",
+    "instruction": "mov eax, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xabf0c0",
+    "address": "0xac2518",
+    "instruction": "mov edx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xad88d2",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xad8bed",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xada3e3",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xada488",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xadbbb7",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xadbc6d",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xadccfb",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xad6e80",
+    "address": "0xadf2f4",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xadf6a0",
+    "address": "0xae3d54",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xadf6a0",
+    "address": "0xae3df6",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xadf6a0",
+    "address": "0xae3ebd",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xae8180",
+    "address": "0xae8784",
+    "instruction": "mov edx, dword ptr [edx + 0xb08]"
+  },
+  {
+    "function": "0xae8180",
+    "address": "0xae88e0",
+    "instruction": "mov ebx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xae8180",
+    "address": "0xae8b58",
+    "instruction": "mov ebx, dword ptr [ebx + 0xb08]"
+  },
+  {
+    "function": "0xaea2b0",
+    "address": "0xaea82c",
+    "instruction": "mov ecx, dword ptr [eax + 0xb08]"
+  },
+  {
+    "function": "0xaea2b0",
+    "address": "0xaea984",
+    "instruction": "mov eax, dword ptr [eax + 0xb08]"
+  },
+  {
+    "function": "0xaea2b0",
+    "address": "0xaeab86",
+    "instruction": "mov eax, dword ptr [eax + 0xb08]"
+  },
+  {
+    "function": "0xaee890",
+    "address": "0xaeed56",
+    "instruction": "mov eax, dword ptr [edx + 0xb08]"
+  },
+  {
+    "function": "0xaee890",
+    "address": "0xaef08f",
+    "instruction": "mov edx, dword ptr [ecx + 0xb08]"
+  },
+  {
+    "function": "0xafd9f0",
+    "address": "0xafe093",
+    "instruction": "mov edx, dword ptr [ecx + 0xb08]"
+  },
+  {
+    "function": "0xafd9f0",
+    "address": "0xafe3cd",
+    "instruction": "mov eax, dword ptr [edx + 0xb08]"
+  },
+  {
+    "function": "0xb0abf0",
+    "address": "0xb0c672",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xb1a700",
+    "address": "0xb1a7c6",
+    "instruction": "mov edi, dword ptr [ecx + 0xb08]"
+  },
+  {
+    "function": "0xb1b820",
+    "address": "0xb1d18c",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xb1b820",
+    "address": "0xb22918",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xb1b820",
+    "address": "0xb25794",
+    "instruction": "mov eax, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdab719",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdab74e",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdab77d",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdab7ac",
+    "instruction": "mov ecx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdabd64",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdabeae",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdabff8",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xda86d0",
+    "address": "0xdac142",
+    "instruction": "mov edx, dword ptr [esi + 0xb08]"
+  },
+  {
+    "function": "0xdf99b0",
+    "address": "0xdf9a8f",
+    "instruction": "mov edx, dword ptr [ecx + 0xb08]"
+  }
+]

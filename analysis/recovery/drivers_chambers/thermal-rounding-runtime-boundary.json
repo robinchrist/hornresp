@@ -1,0 +1,25 @@
+{
+  "scope": "Static binding of main Re/R0 rtcRound to supplied VB6 runtime and external OLEAUT32 VarRound",
+  "status": "evidence-only; actual two-decimal rounding semantics unsupported",
+  "complete_rounding_recovery": false,
+  "native_rounding_calls": 0,
+  "facts": [
+    "Main advanced R0 round call=0x10df32a; simple Re round call=0x10df423; import IAT=0x4011c8.",
+    "Supplied rtcRound export=0x73502ffd; ordinary numeric Variant calls pointer 0x7352fe5c at 0x73503023.",
+    "Pointer initially zero; initializer 0x7342f8d1 obtains oleaut32.dll module handle, loads GetProcAddress and resolves VarRound at 0x7342fcf5, storing to 0x7352fe5c at 0x7342fcf9.",
+    "Original OLEAUT32.dll is absent from analysis/initial/extracted and analysis/runtime inventories.",
+    "Existing prepared_round copies accepted prepared hundredths; thermal_round_capture stops before rounding. Neither proves ties or neighboring results."
+  ],
+  "checks": "Seven exact original-byte/string assertions passed; objdump import names confirmed. Existing focused thermal unittest: 3 tests passed / 10 original-x86 pre-round calls.",
+  "not_checked": "No original VarRound executed, no ties/neighbor outputs claimed, no fixture rebuild, no full historical grid, no fractional-degree UI formatting.",
+  "hashes": {
+    "analysis/initial/extracted/Msvbvm60.dll": "1b7f3f75584e1a2322981cf9e49c255fae244b2292fdb776ba0ead4f3d4a619e",
+    "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+    "hornresp_drivers.py": "bbda22c0893de14c311f5e148987e4e79830d827cf624a1b0684d5a00e15af61",
+    "tests/test_drivers_native.py": "e78bfc9831e0b9b1f9fe1f201cb4cb84449802661b4452c5e3cee91522dae611",
+    "analysis/recovery/drivers_chambers/native_oracle.c": "199739a4de03f41c4c632b081872cbb7e685bfae6e52b6ed832106cd0d672da6",
+    "analysis/recovery/drivers_chambers/native/oracle": "a2885e9491b53aa8ae83f137e91e18a63b1d282a0d6e350106aaa3f38f159929",
+    "analysis/recovery/drivers_chambers/10d8070.asm": "c72f4672d63ed5aa6188920e0853cfcc64a6dba7a7220f4efd92e2162e04fb2f",
+    "analysis/recovery/drivers_chambers/thermal-rounding-runtime-boundary.asm": "9906fe62ab2e3850efeec179e914f759270549394c18f00755fa51363cb75f5a"
+  }
+}

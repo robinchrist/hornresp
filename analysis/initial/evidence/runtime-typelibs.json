@@ -1,0 +1,28 @@
+[
+  {
+    "path": [
+      "TYPELIB",
+      1,
+      1033
+    ],
+    "file": "analysis/initial/evidence/runtime-typelib-1.tlb",
+    "rva": "0x12ff80",
+    "offset": "0x12ff80",
+    "size": 42164,
+    "magic": "4d534654",
+    "sha256": "e098a6167f10cb3365b6b0dabd70ad7c95e2141e03ed3c24abeeb553d0f51cb9"
+  },
+  {
+    "path": [
+      "TYPELIB",
+      3,
+      1033
+    ],
+    "file": "analysis/initial/evidence/runtime-typelib-3.tlb",
+    "rva": "0x1136f0",
+    "offset": "0x1136f0",
+    "size": 106712,
+    "magic": "4d534654",
+    "sha256": "7d7ab78a48d75b2f349c4c5c8e4390837a214581b51403368c52428fc3a51303"
+  }
+]

@@ -1,0 +1,15 @@
+test_binding_restrictions (test_chambers.NormalRearBindingTests.test_binding_restrictions) ... ok
+test_lined_setup_to_load_binding (test_chambers.NormalRearBindingTests.test_lined_setup_to_load_binding) ... ok
+test_ordinary_vented_load_and_output (test_chambers.NormalRearBindingTests.test_ordinary_vented_load_and_output) ... ok
+test_passive_radiator_chamber_load_binding (test_chambers.NormalRearBindingTests.test_passive_radiator_chamber_load_binding) ... ok
+test_unlined_sealed_binding (test_chambers.NormalRearBindingTests.test_unlined_sealed_binding) ... ok
+test_vented_radiation_binding (test_chambers.VentedRearNativeTests.test_vented_radiation_binding) ... ok
+test_vented_rear_caller (test_chambers.VentedRearNativeTests.test_vented_rear_caller) ... ok
+test_compliance_and_leakage_admittances (test_chambers.ChamberTests.test_compliance_and_leakage_admittances) ... ok
+test_invalid_counts (test_chambers.ChamberTests.test_invalid_counts) ... ok
+test_zero_length_port (test_chambers.ChamberTests.test_zero_length_port) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.639s
+
+OK

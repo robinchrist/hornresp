@@ -1,0 +1,11 @@
+test_end_corrections_before_rounding (test_chambers.ChamberNativeTests.test_end_corrections_before_rounding) ... ok
+test_passive_radiator (test_chambers.ChamberNativeTests.test_passive_radiator) ... ok
+test_tapped_coupling (test_chambers.ChamberNativeTests.test_tapped_coupling) ... ok
+test_compliance_and_leakage_admittances (test_chambers.ChamberTests.test_compliance_and_leakage_admittances) ... ok
+test_invalid_counts (test_chambers.ChamberTests.test_invalid_counts) ... ok
+test_zero_length_port (test_chambers.ChamberTests.test_zero_length_port) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.631s
+
+OK

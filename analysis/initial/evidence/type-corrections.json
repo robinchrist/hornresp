@@ -1,0 +1,34 @@
+[
+  [
+    "0x401020",
+    "void *(__fastcall *)(void *scratch, void *source)"
+  ],
+  [
+    "0x4011a0",
+    "void *(__stdcall *)(void *out, void *right, void *left)"
+  ],
+  [
+    "0x401270",
+    "void *(__stdcall *)(void *out, void *right, void *left)"
+  ],
+  [
+    "0x401004",
+    "void *(__stdcall *)(void *out, void *right, void *left)"
+  ],
+  [
+    "0x4011c0",
+    "void *(__stdcall *)(void *out, void *right, void *left)"
+  ],
+  [
+    "0x401018",
+    "void *(__fastcall *)(void *out, void *source)"
+  ],
+  [
+    "0x4012c0",
+    "void *(__stdcall *)(void *out, void *source)"
+  ],
+  [
+    "0x40124c",
+    "double (__stdcall *)(void *source)"
+  ]
+]

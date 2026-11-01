@@ -1,0 +1,15 @@
+test_fixed_unwrap_strict_boundaries_and_single_winding (test_phase_pipeline.PhasePipelineTests.test_fixed_unwrap_strict_boundaries_and_single_winding) ... ok
+test_frequency_grid (test_phase_pipeline.PhasePipelineTests.test_frequency_grid) ... ok
+test_group_delay_cleanup_sequential_and_boundaries (test_phase_pipeline.PhasePipelineTests.test_group_delay_cleanup_sequential_and_boundaries) ... ok
+test_invalid_inputs (test_phase_pipeline.PhasePipelineTests.test_invalid_inputs) ... ok
+test_phase_upstream_front_and_combined (test_phase_pipeline.PhasePipelineTests.test_phase_upstream_front_and_combined) ... ok
+test_caller_defaults_and_both_areas (test_directivity_binding.DirectivityBindingTests.test_caller_defaults_and_both_areas) ... ok
+test_invalid_inputs (test_directivity_binding.DirectivityBindingTests.test_invalid_inputs) ... ok
+test_group_delay_sampling_and_phase_wrap (test_native_oracle.NativeOracleTests.test_group_delay_sampling_and_phase_wrap) ... ok
+test_cosine_directivity (test_native_oracle.NativeOracleTests.test_cosine_directivity) ... ok
+test_piston_directivity (test_native_oracle.NativeOracleTests.test_piston_directivity) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.102s
+
+OK

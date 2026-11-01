@@ -1,0 +1,11 @@
+{
+  "functions": 3006,
+  "runtime_types": 91,
+  "verified_call_facts": 588777,
+  "conflicts": [],
+  "problems": [],
+  "passed": true,
+  "scope": "Metadata only; fresh all-procedure decompilation remains separate",
+  "checker_sha256": "0195d9441b8a4efd320e604aabbaea1b245ae87e1307232baba5a8accf33cea3",
+  "database_sha256": "66ca4ec4af21ae1b6f7397af2babccd0ad040c04f868fed408e4e242e3517bb4"
+}

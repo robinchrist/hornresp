@@ -1,0 +1,43 @@
+{
+  "scope": "One original parabolic matrix call for the TH front-expansion example; no matrix normalization or tolerance widening. Full TH mouth comparison uses separate original Con forward propagation from captured coupling state.",
+  "call": {
+    "operation": 48,
+    "inputs": [
+      75,
+      275,
+      20,
+      0.01826507356738252,
+      34400,
+      0.001205
+    ],
+    "returncode": 0,
+    "outputs": [
+      0.8957417099354733,
+      -0.09614100619138609,
+      -1.510475007959119,
+      0.9542722024887867,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      20.0,
+      0.01826507356738252
+    ],
+    "output_hex": "51c0ba84eaa9ec3f6f83656db29cb8bf8fc189d7e72af8bfb57aa5db6589ee3f00000000000000000000000000000000000000000000000000000000000000000000000000003440a715865614b4923f"
+  },
+  "coefficient_order": "A,Bimag,Cimag,D; row matrix ((A,iB),(iC,D))",
+  "native_determinant": 1.0000000014933277,
+  "python_determinant": 1.0000000014933277,
+  "native_determinant_minus_one": 1.4933276837325593e-09,
+  "python_native_coefficient_match": true,
+  "sha256": {
+    "hornresp_segments.py": "bfde5cce405bd27ffcf8eb0ece44a5c6a85e92f70aca9d97cc04835992ed856d",
+    "hornresp_special.py": "0c83ebeffcbeb1cc0dff7a91916193d04618aca320dd60d5979012f8bb613574",
+    "hornresp_topologies.py": "675d767bbb07ebd77a7fd247cfca515b9d5b00e3fe00c79234f40a00c2c94586",
+    "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+    "analysis/recovery/topologies/native_oracle.c": "26ff4bddce0d9a591b985956470058705268751d184d6c546aa00a433336b24a",
+    "/home/robin/dev/hornresp/analysis/recovery/topologies/native/oracle": "a3026e9e01c99f259f703757302869058baf92d9e7d91561a4e521de1a2248cd",
+    "/home/robin/dev/hornresp/analysis/recovery/topologies/native/image.bin": "5fd81d956c6f56cb47868f253f339b662dc7edb9b9fb8728239467fc4ce6697d",
+    "/home/robin/dev/hornresp/analysis/recovery/topologies/native/helpers.bin": "8e5bb30b1524760a6992e84fbe6f21b0cc714b09a0676f22198a4641300fc750"
+  }
+}

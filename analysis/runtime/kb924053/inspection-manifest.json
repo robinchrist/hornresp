@@ -1,0 +1,940 @@
+{
+  "source": "/home/robin/Downloads/VB6-KB924053-x86-DEU.exe",
+  "source_sha256": "a370f98c5c508a4c0f95ad1b881c41f6bbf6022b46ba1abbc20769052babaab7",
+  "source_size": 976648,
+  "extraction": "7z x (no execution)",
+  "embedded_cabinet": ".rsrc/1033/RCDATA/CABINET",
+  "members": [
+    {
+      "member": "ADVPACK.DLL",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/ADVPACK.DLL",
+      "size": 94992,
+      "sha256": "d819bd78998b6b81c379fb1514c3525da1deb0041879e3e5d974a87337a3b875",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 960930684,
+      "export_dll_name": "ADVPACK.dll",
+      "exports_count": 32,
+      "round_exports": [],
+      "image_base": "0x715d0000",
+      "file_version": "5.50.4134.600",
+      "product_version": "5.50.4134.600",
+      "version_strings": {
+        "FileDescription": "ADVPACK",
+        "InternalName": "ADVPACK.DLL",
+        "OriginalFilename": "ADVPACK.DLL",
+        "FileVersion": "5.50.4134.600",
+        "ProductVersion": "5.50.4134.600",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "94992",
+        "Modified": "2000-06-13 14:11:26",
+        "Attributes": "RA",
+        "Method": "LZX:21",
+        "Block": "0"
+      }
+    },
+    {
+      "member": "VB6OLE~1.INF",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/VB6OLE~1.INF",
+      "size": 1831,
+      "sha256": "5cf1b23780e88e522cf42a94c3fa0503031e0ea432a7b2e4cdf0f835bc5b3949",
+      "cabinet_metadata": {
+        "Size": "1831",
+        "Modified": "2006-08-28 15:34:00",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      }
+    },
+    {
+      "member": "W95INF16.DLL",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/W95INF16.DLL",
+      "size": 2272,
+      "sha256": "337d2fb5252fc532b7bf67476b5979d158ca2ac589e49c6810e2e1afebe296af",
+      "format": "NE16",
+      "cabinet_metadata": {
+        "Size": "2272",
+        "Modified": "2000-06-06 16:43:24",
+        "Attributes": "RA",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "architecture": "16-bit x86",
+      "file_version": null,
+      "version_note": "No VS_FIXEDFILEINFO signature found; version not established"
+    },
+    {
+      "member": "W95INF32.DLL",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/W95INF32.DLL",
+      "size": 4608,
+      "sha256": "c6407f5792a945bf0948de191e6c54c4fbd2abcc0af3994140fb4319f685dbbd",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 960334836,
+      "export_dll_name": "W95INF32.dll",
+      "exports_count": 5,
+      "round_exports": [],
+      "image_base": "0x71680000",
+      "file_version": "4.71.16.0",
+      "product_version": "4.71.16.0",
+      "version_strings": {
+        "FileDescription": "W95INF32",
+        "InternalName": "W95INF32",
+        "OriginalFilename": "W95INF32.DLL",
+        "FileVersion": "4.71.0016.0",
+        "ProductVersion": "4.71.0016.0",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "4608",
+        "Modified": "2000-06-06 16:43:24",
+        "Attributes": "RA",
+        "Method": "LZX:21",
+        "Block": "0"
+      }
+    },
+    {
+      "member": "eula.txt",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/eula.txt",
+      "size": 864,
+      "sha256": "3d33446763edf676f0c044eae7933cce97eb71fb6a597a406e17fc6beac7c187",
+      "cabinet_metadata": {
+        "Size": "864",
+        "Modified": "2006-08-24 21:04:20",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      }
+    },
+    {
+      "member": "oa2k.dll",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/oa2k.dll",
+      "size": 631056,
+      "sha256": "bcfca1877e73f270cd6e55522fc9fe7f146a2bc327e6d3a1909fd099ffe9f71f",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 1152602374,
+      "export_dll_name": "OLEAUT32.dll",
+      "exports_count": 360,
+      "round_exports": [
+        {
+          "name": "VarCyRound",
+          "ordinal": 310,
+          "rva": "0x814a6",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec51518b451053565785c07d0ab857000780e98d00000083f8047c108b45"
+        },
+        {
+          "name": "VarDecRound",
+          "ordinal": 203,
+          "rva": "0x85b4f",
+          "forwarder": null,
+          "first_32_bytes_hex": "535556578b5424188b7c24140bd2b8570007807866668b5f0233c98b6f048acb"
+        },
+        {
+          "name": "VarR8Round",
+          "ordinal": 317,
+          "rva": "0x81553",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec8b4d1085c97c4283f9167f3ddd4508d9c0d9e1dc1da8129c77dfe09e73",
+          "linear_export_span_bytes": 85,
+          "linear_export_span_sha256": "9b68e017342feb6ed4ef9696284684288bd8d6a9e82313103cbf06444817368c"
+        },
+        {
+          "name": "VarRound",
+          "ordinal": 175,
+          "rva": "0x812f7",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec83ec18837d0c00538b5d1056577d0abf57000780e93f0100008b75080f",
+          "linear_export_span_bytes": 431,
+          "linear_export_span_sha256": "e1a452de6f57e617379c7c59f8d6d183f4180a4ce44854467e0a507afe4701e3"
+        }
+      ],
+      "image_base": "0x779b0000",
+      "file_version": "2.40.4531.0",
+      "product_version": "2.40.4531.0",
+      "version_strings": {
+        "InternalName": "OLEAUT32.DLL",
+        "FileVersion": "2.40.4531",
+        "ProductVersion": "2.40.4531",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "631056",
+        "Modified": "2006-07-11 12:49:36",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "round_disassembly": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/oa2k.dll-round.asm",
+      "varround_direct_calls": [
+        {
+          "instruction_va": "0x77a31338",
+          "target_va": "0x779ddbe0",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77a31387",
+          "target_va": "0x77a31553",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x77a313af",
+          "target_va": "0x779dea70",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77a313c0",
+          "target_va": "0x779d9420",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77a313ef",
+          "target_va": "0x77a31553",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x77a31403",
+          "target_va": "0x77a314a6",
+          "round_export": "VarCyRound"
+        },
+        {
+          "instruction_va": "0x77a3140f",
+          "target_va": "0x77a35b4f",
+          "round_export": "VarDecRound"
+        },
+        {
+          "instruction_va": "0x77a3144d",
+          "target_va": "0x779db800",
+          "round_export": null
+        }
+      ],
+      "round_disassembly_sha256": "4d790a919d283a0cabe58ee016aa7ff8a978a40508c697f38e4f26a20a6a594d"
+    },
+    {
+      "member": "oant4.dll",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/oant4.dll",
+      "size": 626960,
+      "sha256": "6d6f7904e8b5e6177827069296b3ade6202c091f733b0597aa4e4362f40def79",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 1154369560,
+      "export_dll_name": "OLEAUT32.dll",
+      "exports_count": 360,
+      "round_exports": [
+        {
+          "name": "VarCyRound",
+          "ordinal": 310,
+          "rva": "0x80906",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec51518b451053565785c07d0ab857000780e98d00000083f8047c108b45"
+        },
+        {
+          "name": "VarDecRound",
+          "ordinal": 203,
+          "rva": "0x84faf",
+          "forwarder": null,
+          "first_32_bytes_hex": "535556578b5424188b7c24140bd2b8570007807866668b5f0233c98b6f048acb"
+        },
+        {
+          "name": "VarR8Round",
+          "ordinal": 317,
+          "rva": "0x809b3",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec8b4d1085c97c4283f9167f3ddd4508d9c0d9e1dc1d88127076dfe09e73",
+          "linear_export_span_bytes": 85,
+          "linear_export_span_sha256": "31d2a7e582299b4043393c34f8d6ed93bb35d4f746b76a0d9f414718865d0182"
+        },
+        {
+          "name": "VarRound",
+          "ordinal": 175,
+          "rva": "0x80757",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec83ec18837d0c00538b5d1056577d0abf57000780e93f0100008b75080f",
+          "linear_export_span_bytes": 431,
+          "linear_export_span_sha256": "6fddf16c174fdb28a053a7692e04e2aaa5c7248673b9017b5b9be033b5121e10"
+        }
+      ],
+      "image_base": "0x766f0000",
+      "file_version": "2.40.4519.0",
+      "product_version": "2.40.4519.0",
+      "version_strings": {
+        "InternalName": "OLEAUT32.DLL",
+        "FileVersion": "2.40.4519",
+        "ProductVersion": "2.40.4519",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "626960",
+        "Modified": "2006-07-31 11:12:46",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "round_disassembly": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/oant4.dll-round.asm",
+      "varround_direct_calls": [
+        {
+          "instruction_va": "0x76770798",
+          "target_va": "0x7671db20",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x767707e7",
+          "target_va": "0x767709b3",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x7677080f",
+          "target_va": "0x7671e980",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x76770820",
+          "target_va": "0x76719360",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x7677084f",
+          "target_va": "0x767709b3",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x76770863",
+          "target_va": "0x76770906",
+          "round_export": "VarCyRound"
+        },
+        {
+          "instruction_va": "0x7677086f",
+          "target_va": "0x76774faf",
+          "round_export": "VarDecRound"
+        },
+        {
+          "instruction_va": "0x767708ad",
+          "target_va": "0x7671b740",
+          "round_export": null
+        }
+      ],
+      "round_disassembly_sha256": "fcafd02cbc9c46d9039b12a54ff7ad034b8e9c5eec2be82f6ec7ca10328f587f"
+    },
+    {
+      "member": "oant4ts.dll",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/oant4ts.dll",
+      "size": 626960,
+      "sha256": "ea26c4a02d196f14a3c367882961ea588d7b28559bcd9fdc2eed1e1635ab3f15",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 1154371401,
+      "export_dll_name": "OLEAUT32.dll",
+      "exports_count": 360,
+      "round_exports": [
+        {
+          "name": "VarCyRound",
+          "ordinal": 310,
+          "rva": "0x80906",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec51518b451053565785c07d0ab857000780e98d00000083f8047c108b45"
+        },
+        {
+          "name": "VarDecRound",
+          "ordinal": 203,
+          "rva": "0x84faf",
+          "forwarder": null,
+          "first_32_bytes_hex": "535556578b5424188b7c24140bd2b8570007807866668b5f0233c98b6f048acb"
+        },
+        {
+          "name": "VarR8Round",
+          "ordinal": 317,
+          "rva": "0x809b3",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec8b4d1085c97c4283f9167f3ddd4508d9c0d9e1dc1d88124070dfe09e73",
+          "linear_export_span_bytes": 85,
+          "linear_export_span_sha256": "b7a382e20ded54bb31982f0897d4d6d175813fbe0e2ca8d7d49239c5928f1bee"
+        },
+        {
+          "name": "VarRound",
+          "ordinal": 175,
+          "rva": "0x80757",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec83ec18837d0c00538b5d1056577d0abf57000780e93f0100008b75080f",
+          "linear_export_span_bytes": 431,
+          "linear_export_span_sha256": "1026429065861347d46a57e67ae5d83fdc59dd5426f0602d6659f111ac67e3df"
+        }
+      ],
+      "image_base": "0x703f0000",
+      "file_version": "2.40.4519.0",
+      "product_version": "2.40.4519.0",
+      "version_strings": {
+        "InternalName": "OLEAUT32.DLL",
+        "FileVersion": "2.40.4519",
+        "ProductVersion": "2.40.4519",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "626960",
+        "Modified": "2006-07-31 11:44:00",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "round_disassembly": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/oant4ts.dll-round.asm",
+      "varround_direct_calls": [
+        {
+          "instruction_va": "0x70470798",
+          "target_va": "0x7041db20",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x704707e7",
+          "target_va": "0x704709b3",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x7047080f",
+          "target_va": "0x7041e980",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x70470820",
+          "target_va": "0x70419360",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x7047084f",
+          "target_va": "0x704709b3",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x70470863",
+          "target_va": "0x70470906",
+          "round_export": "VarCyRound"
+        },
+        {
+          "instruction_va": "0x7047086f",
+          "target_va": "0x70474faf",
+          "round_export": "VarDecRound"
+        },
+        {
+          "instruction_va": "0x704708ad",
+          "target_va": "0x7041b740",
+          "round_export": null
+        }
+      ],
+      "round_disassembly_sha256": "741b3273b2904232fe07f3c98d3cb6a4a3b407c3d74af0387e5e562e1b56e7fb"
+    },
+    {
+      "member": "oas03rtm.dll",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/oas03rtm.dll",
+      "size": 497664,
+      "sha256": "2fa8e09f00429047777dc80660190c763aee4f50db148b3e1e2feff82b6abf9b",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 1154086721,
+      "export_dll_name": "OLEAUT32.dll",
+      "exports_count": 398,
+      "round_exports": [
+        {
+          "name": "VarCyRound",
+          "ordinal": 310,
+          "rva": "0x678a1",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec51518b451085c07d0ab857000780e98300000083f8047c108b4d088b45"
+        },
+        {
+          "name": "VarDecRound",
+          "ordinal": 203,
+          "rva": "0x6c2d3",
+          "forwarder": null,
+          "first_32_bytes_hex": "535556578b5424188b7c24140bd2b8570007807866668b5f0233c98b6f048acb"
+        },
+        {
+          "name": "VarR8Round",
+          "ordinal": 317,
+          "rva": "0x6793e",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec8b4d1085c97c3f83f9167f3add4508d9c0d9e1dc1d98a10e77dfe0f6c4",
+          "linear_export_span_bytes": 82,
+          "linear_export_span_sha256": "9151fd822703f880fe587c4d6c00efc696db6d71f169eacc7fc09335095eed61"
+        },
+        {
+          "name": "VarRound",
+          "ordinal": 175,
+          "rva": "0x67990",
+          "forwarder": null,
+          "first_32_bytes_hex": "558bec83ec18837d0c00538b5d1056577d07bf57000780eb628b75080fb706eb",
+          "linear_export_span_bytes": 768,
+          "linear_export_span_sha256": "6f9c1db7425ca2e663ca49a08b1f4f8040721adb5f4c21418ab2f281d377936b"
+        }
+      ],
+      "image_base": "0x770e0000",
+      "file_version": "5.2.3790.569",
+      "product_version": "5.2.3790.569",
+      "version_strings": {
+        "InternalName": "OLEAUT32.DLL",
+        "FileVersion": "5.2.3790.569",
+        "ProductVersion": "5.2.3790.569",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "497664",
+        "Modified": "2006-07-28 04:38:42",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "round_disassembly": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/oas03rtm.dll-round.asm",
+      "varround_direct_calls": [
+        {
+          "instruction_va": "0x771479ce",
+          "target_va": "0x771077ec",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147a06",
+          "target_va": "0x771073bd",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147a62",
+          "target_va": "0x7714793e",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x77147a86",
+          "target_va": "0x770f28c0",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147a97",
+          "target_va": "0x770fcb4a",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147abf",
+          "target_va": "0x7714793e",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x77147ad3",
+          "target_va": "0x771478a1",
+          "round_export": "VarCyRound"
+        },
+        {
+          "instruction_va": "0x77147adf",
+          "target_va": "0x7714c2d3",
+          "round_export": "VarDecRound"
+        },
+        {
+          "instruction_va": "0x77147b61",
+          "target_va": "0x770fcbdd",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147c3d",
+          "target_va": "0x771073bd",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147c64",
+          "target_va": "0x77107842",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77147c82",
+          "target_va": "0x771073bd",
+          "round_export": null
+        }
+      ],
+      "round_disassembly_sha256": "c1efcf71a0aa41143effb370d785ca0afac59b9ec85ff25a63403ba76d63d18f"
+    },
+    {
+      "member": "oas03sp1.dll",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/oas03sp1.dll",
+      "size": 556544,
+      "sha256": "75c0d2a77fa8e3ed5cdd45dbea15a576153e570b750bc50f06a5017e6f2e4cfc",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 1154088315,
+      "export_dll_name": "OLEAUT32.dll",
+      "exports_count": 398,
+      "round_exports": [
+        {
+          "name": "VarCyRound",
+          "ordinal": 310,
+          "rva": "0x79c30",
+          "forwarder": null,
+          "first_32_bytes_hex": "8bff558bec51518b451085c07d09b857000780c9c2100083f8047c128b4d088b"
+        },
+        {
+          "name": "VarDecRound",
+          "ordinal": 203,
+          "rva": "0x32556",
+          "forwarder": null,
+          "first_32_bytes_hex": "535556578b5424188b7c24140bd2b8570007807866668b5f0233c98b6f048acb"
+        },
+        {
+          "name": "VarR8Round",
+          "ordinal": 317,
+          "rva": "0x79cd1",
+          "forwarder": null,
+          "first_32_bytes_hex": "8bff558bec8b4d1085c97c4b83f9167f46dd4508d9c0d9e1dc1d209dec49dfe0",
+          "linear_export_span_bytes": 99,
+          "linear_export_span_sha256": "64d7502d5c3ac4b85efb079ace28ab5c49c8c24b053370411c0532e5754ba51a"
+        },
+        {
+          "name": "VarRound",
+          "ordinal": 175,
+          "rva": "0x79d34",
+          "forwarder": null,
+          "first_32_bytes_hex": "8bff558bec83ec18837d0c00538b5d1056577d11bf570007808323008bc75f5e",
+          "linear_export_span_bytes": 3143,
+          "linear_export_span_sha256": "dffab69cbb79b3a6f3414f69b852314ec7ceafb3f6ccef379464a384af2192df"
+        }
+      ],
+      "image_base": "0x49e50000",
+      "file_version": "5.2.3790.2759",
+      "product_version": "5.2.3790.2759",
+      "version_strings": {
+        "InternalName": "OLEAUT32.DLL",
+        "FileVersion": "5.2.3790.2759",
+        "ProductVersion": "5.2.3790.2759",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "556544",
+        "Modified": "2006-07-28 05:05:16",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "round_disassembly": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/oas03sp1.dll-round.asm",
+      "varround_direct_calls": [
+        {
+          "instruction_va": "0x49ec9d85",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9da9",
+          "target_va": "0x49e7aa7f",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9e0b",
+          "target_va": "0x49ec9cd1",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x49ec9e33",
+          "target_va": "0x49e6b894",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9e44",
+          "target_va": "0x49e53c10",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9e67",
+          "target_va": "0x49ec9cd1",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x49ec9e8d",
+          "target_va": "0x49ec9c30",
+          "round_export": "VarCyRound"
+        },
+        {
+          "instruction_va": "0x49ec9e99",
+          "target_va": "0x49e82556",
+          "round_export": "VarDecRound"
+        },
+        {
+          "instruction_va": "0x49ec9f51",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9f7e",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9fa4",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49ec9fb1",
+          "target_va": "0x49e53c10",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca00e",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca01b",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca036",
+          "target_va": "0x49e7aa7f",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca052",
+          "target_va": "0x49e7aa7f",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca226",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca240",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca387",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca3ad",
+          "target_va": "0x49e817f5",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca3ce",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca3ed",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca44b",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca479",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca4af",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca4c7",
+          "target_va": "0x49e81e07",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca4e8",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca537",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca544",
+          "target_va": "0x49e54340",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca55f",
+          "target_va": "0x49e7aa7f",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca57b",
+          "target_va": "0x49e7aa7f",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca599",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca5b1",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca601",
+          "target_va": "0x49ec95c6",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca7ff",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca825",
+          "target_va": "0x49e8181c",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca846",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca865",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca8c3",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca917",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca92f",
+          "target_va": "0x49e81dfb",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x49eca950",
+          "target_va": "0x49e550f8",
+          "round_export": null
+        }
+      ],
+      "round_disassembly_sha256": "a774c1476d51d9167e5a533bdf21f38b29b8fdaf59742b9db80e5881e5bcc515"
+    },
+    {
+      "member": "oaxpsp2.dll",
+      "path": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/members/oaxpsp2.dll",
+      "size": 549376,
+      "sha256": "f9a28bb9fe335b1d4a0ff81c5fcb0dfa9a508b5337a138b7e96316f5b4b488e7",
+      "machine": "0x14c",
+      "architecture": "Intel i386",
+      "format": "PE32",
+      "pe_timestamp": 1153579486,
+      "export_dll_name": "OLEAUT32.dll",
+      "exports_count": 398,
+      "round_exports": [
+        {
+          "name": "VarCyRound",
+          "ordinal": 310,
+          "rva": "0x79b9e",
+          "forwarder": null,
+          "first_32_bytes_hex": "8bff558bec51518b451085c07d0ab857000780e98300000083f8047c108b4d08"
+        },
+        {
+          "name": "VarDecRound",
+          "ordinal": 203,
+          "rva": "0x32713",
+          "forwarder": null,
+          "first_32_bytes_hex": "535556578b5424188b7c24140bd2b8570007807866668b5f0233c98b6f048acb"
+        },
+        {
+          "name": "VarR8Round",
+          "ordinal": 317,
+          "rva": "0x79c42",
+          "forwarder": null,
+          "first_32_bytes_hex": "8bff558bec8b4d1085c97c3f83f9167f3add4508d9c0d9e1dc1d989c1977dfe0",
+          "linear_export_span_bytes": 99,
+          "linear_export_span_sha256": "47675f0f2a7bfa7d5229daf5348b4506cf463a70dbb0742d44dfdbb27786fa1b"
+        },
+        {
+          "name": "VarRound",
+          "ordinal": 175,
+          "rva": "0x79ca5",
+          "forwarder": null,
+          "first_32_bytes_hex": "8bff558bec83ec18837d0c00538b5d1056577d07bf57000780eb628b75080fb7",
+          "linear_export_span_bytes": 455,
+          "linear_export_span_sha256": "a60f0ee8f9b5db98526b9b482daebbc1427703922dc9a01ab00c30b3133ba46f"
+        }
+      ],
+      "image_base": "0x77120000",
+      "file_version": "5.1.2600.2958",
+      "product_version": "5.1.2600.2958",
+      "version_strings": {
+        "InternalName": "OLEAUT32.DLL",
+        "FileVersion": "5.1.2600.2958",
+        "ProductVersion": "5.1.2600.2958",
+        "CompanyName": "Microsoft Corporation"
+      },
+      "cabinet_metadata": {
+        "Size": "549376",
+        "Modified": "2006-07-22 07:44:46",
+        "Attributes": "A",
+        "Method": "LZX:21",
+        "Block": "0"
+      },
+      "round_disassembly": "/tmp/hornresp-kb924053-inspect-OPr0FYmy/oaxpsp2.dll-round.asm",
+      "varround_direct_calls": [
+        {
+          "instruction_va": "0x77199ce5",
+          "target_va": "0x7717164f",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77199d1d",
+          "target_va": "0x77124920",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77199d79",
+          "target_va": "0x77199c42",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x77199d9d",
+          "target_va": "0x7713c5fa",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77199dae",
+          "target_va": "0x77124880",
+          "round_export": null
+        },
+        {
+          "instruction_va": "0x77199dd6",
+          "target_va": "0x77199c42",
+          "round_export": "VarR8Round"
+        },
+        {
+          "instruction_va": "0x77199dea",
+          "target_va": "0x77199b9e",
+          "round_export": "VarCyRound"
+        },
+        {
+          "instruction_va": "0x77199df6",
+          "target_va": "0x77152713",
+          "round_export": "VarDecRound"
+        }
+      ],
+      "round_disassembly_sha256": "8823ac37bc127addaa41705f9e4fb9e16b9d079686f7946cc58a71c593b8cf23"
+    }
+  ]
+}

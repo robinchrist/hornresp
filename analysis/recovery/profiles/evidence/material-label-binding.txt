@@ -1,0 +1,9 @@
+Original EXE VA0x45CF8C UTF16 bytes: 46 00 72 00 00 00 = Fr\0.
+VB object metadata: 0xAEE890 belongs to frmMultipleEntry, method311.
+0x9EE470: frmMain.txtHp(29) -> auxiliary record+240.
+0xAD6E80: auxiliary record+240 -> frmMultipleEntry arrayfield+2824,index1 (and second entry index2).
+0xA43B30: frmMain.lblHp(29) compared to0x45CF8C before corresponding value writeback.
+Supplied Hornresp.hlp line1461: Fr rear chamber acoustical lining airflow resistivity(mks rayls/m).
+Help line766: ME1/ME2 throat port tube Fr is airflow resistivity and Tal zero.
+0xC05FB0 uses frmParaflex arrayfield+1984,index1..7 for same material law, zero value lossless.
+Partial filling helper0xDF99B0 belongs to frmSpeaker, so its field+2824 is NOT the same object storage as frmMultipleEntry+2824. Do not conflate numeric offsets across classes.

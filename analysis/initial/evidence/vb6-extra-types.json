@@ -1,0 +1,458 @@
+[
+  {
+    "name": "__vbaObjSet",
+    "address": "0x4010e4",
+    "declaration": "void *(__stdcall *)(void **out, void *object)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaObjSetAddref",
+    "address": "0x4010ec",
+    "declaration": "void *(__stdcall *)(void **out, void *object)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaHresultCheckObj",
+    "address": "0x4010a0",
+    "declaration": "int (__stdcall *)(int status, void *object, void *iid, int method_offset)",
+    "purged": 16
+  },
+  {
+    "name": "__vbaFreeObj",
+    "address": "0x4012e8",
+    "declaration": "void (__fastcall *)(void **object)",
+    "purged": 0
+  },
+  {
+    "name": "__vbaFreeStr",
+    "address": "0x4012ec",
+    "declaration": "void (__fastcall *)(void **string)",
+    "purged": 0
+  },
+  {
+    "name": "__vbaFreeObjList",
+    "address": "0x401060",
+    "declaration": "void (__cdecl *)(int count, ...)",
+    "purged": 0
+  },
+  {
+    "name": "__vbaFreeStrList",
+    "address": "0x401238",
+    "declaration": "void (__cdecl *)(int count, ...)",
+    "purged": 0
+  },
+  {
+    "name": "__vbaStrCmp",
+    "address": "0x401144",
+    "declaration": "int (__stdcall *)(void *first, void *second)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaStrVarMove",
+    "address": "0x401038",
+    "declaration": "void *(__stdcall *)(void *source)",
+    "purged": 4
+  },
+  {
+    "name": "__vbaStrVarVal",
+    "address": "0x4011e8",
+    "declaration": "void *(__stdcall *)(void **temporary, void *source)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaStrCopy",
+    "address": "0x40122c",
+    "declaration": "void *(__fastcall *)(void **out, void *source)",
+    "purged": 0
+  },
+  {
+    "name": "__vbaStrMove",
+    "address": "0x4012a8",
+    "declaration": "void *(__fastcall *)(void **out, void *source)",
+    "purged": 0
+  },
+  {
+    "name": "__vbaVarCat",
+    "address": "0x4011f0",
+    "declaration": "void *(__stdcall *)(void *out, void *first, void *second)",
+    "purged": 12
+  },
+  {
+    "name": "__vbaVarOr",
+    "address": "0x40116c",
+    "declaration": "void *(__stdcall *)(void *out, void *first, void *second)",
+    "purged": 12
+  },
+  {
+    "name": "__vbaI2Var",
+    "address": "0x4011f8",
+    "declaration": "short (__stdcall *)(void *source)",
+    "purged": 4
+  },
+  {
+    "name": "__vbaVarCmpGt",
+    "address": "0x40111c",
+    "declaration": "void *(__stdcall *)(void *out, void *first, void *second)",
+    "purged": 12
+  },
+  {
+    "name": "__vbaVarCmpLt",
+    "address": "0x40123c",
+    "declaration": "void *(__stdcall *)(void *out, void *first, void *second)",
+    "purged": 12
+  },
+  {
+    "name": "__vbaVarTstNe",
+    "address": "0x40125c",
+    "declaration": "short (__stdcall *)(void *first, void *second)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaStrR8",
+    "address": "0x401188",
+    "declaration": "void *(__stdcall *)(double value)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaR8Str",
+    "address": "0x401214",
+    "declaration": "double (__stdcall *)(void *string)",
+    "purged": 4
+  },
+  {
+    "name": "__vbaR8ErrVar",
+    "address": "0x4011c4",
+    "declaration": "double (__stdcall *)(void *source)",
+    "purged": 4
+  },
+  {
+    "name": "__vbaLenBstr",
+    "address": "0x401034",
+    "declaration": "int (__stdcall *)(void *string)",
+    "purged": 4
+  },
+  {
+    "name": "__vbaVarInt",
+    "address": "0x401220",
+    "declaration": "void *(__stdcall *)(void *out, void *value)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaVarForInit",
+    "address": "0x4010cc",
+    "declaration": "int (__stdcall *)(void *counter, void *limit_state, void *step_state, void *start, void *end, void *step)",
+    "purged": 24
+  },
+  {
+    "name": "__vbaVarForNext",
+    "address": "0x4012d8",
+    "declaration": "int (__stdcall *)(void *counter, void *limit_state, void *step_state)",
+    "purged": 12
+  },
+  {
+    "name": "__vbaNew2",
+    "address": "0x401218",
+    "declaration": "void (__stdcall *)(void *object_info, void **instance)",
+    "purged": 8
+  },
+  {
+    "name": "__vbaR4ErrVar",
+    "address": "0x4011b0",
+    "declaration": "float (__stdcall *)(void *source)",
+    "purged": 4,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "rtcVarFromFormatVar",
+    "address": "0x401090",
+    "declaration": "void *(__stdcall *)(void *out, void *value, void *format, int first_day, int first_week)",
+    "purged": 20,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "rtcMsgBox",
+    "address": "0x4010dc",
+    "declaration": "int (__stdcall *)(void *prompt, int style, void *title, void *help_file, void *context)",
+    "purged": 20,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "__vbaErase",
+    "address": "0x401118",
+    "declaration": "int (__stdcall *)(unsigned int raw_slot_0, unsigned int raw_slot_1)",
+    "purged": 8,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "_adj_fpatan",
+    "address": "0x401174",
+    "declaration": "double (__usercall __spoils<> *)@<st0>(double x@<st0>, double y@<st1>)",
+    "purged": 0,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "_adj_fdiv_m64",
+    "address": "0x40104c",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double numerator@<st0>, double denominator)",
+    "purged": 8,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "__vbaFPInt",
+    "address": "0x4012d4",
+    "declaration": "double (__usercall __spoils<eax> *)@<st0>(double value@<st0>)",
+    "purged": 0,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "__vbaFpI4",
+    "address": "0x401288",
+    "declaration": "int (__usercall __spoils<> *)@<eax>(double value@<st0>)",
+    "purged": 0,
+    "evidence": "vb-additional-helpers.asm"
+  },
+  {
+    "name": "__vbaCopyBytes",
+    "address": "0x40107c",
+    "declaration": "void *(__stdcall *)(unsigned int count, void *destination, const void *source)",
+    "purged": 12,
+    "evidence": "vb-array-helpers.asm"
+  },
+  {
+    "name": "__vbaAryLock",
+    "address": "0x40126c",
+    "declaration": "void *(__stdcall *)(void **out, void *array)",
+    "purged": 8,
+    "evidence": "vb-array-helpers.asm"
+  },
+  {
+    "name": "__vbaAryUnlock",
+    "address": "0x4012d0",
+    "declaration": "void (__stdcall *)(void **array)",
+    "purged": 4,
+    "evidence": "vb-array-helpers.asm"
+  },
+  {
+    "name": "__vbaRedimPreserve",
+    "address": "0x401170",
+    "declaration": "void *(__cdecl *)(unsigned int flags, unsigned int element_size, void **array, unsigned int type_or_record, unsigned int dimensions, ...)",
+    "purged": 0,
+    "evidence": "vb-array-helpers.asm"
+  },
+  {
+    "name": "_adj_fdiv_m32",
+    "address": "0x4010b0",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double numerator@<st0>, float denominator)",
+    "purged": 4,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "_adj_fdivr_m32",
+    "address": "0x401244",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double denominator@<st0>, float numerator)",
+    "purged": 4,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "_adj_fdivr_m64",
+    "address": "0x4011b8",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double denominator@<st0>, double numerator)",
+    "purged": 8,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "_adj_fdiv_m16i",
+    "address": "0x4010e8",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double numerator@<st0>, short denominator)",
+    "purged": 4,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "_adj_fdiv_m32i",
+    "address": "0x401224",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double numerator@<st0>, int denominator)",
+    "purged": 4,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "_adj_fdivr_m16i",
+    "address": "0x4010f0",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double denominator@<st0>, short numerator)",
+    "purged": 4,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "_adj_fdivr_m32i",
+    "address": "0x401228",
+    "declaration": "double (__userpurge __spoils<> *)@<st0>(double denominator@<st0>, int numerator)",
+    "purged": 4,
+    "evidence": "fpu-memory-division-flow.asm",
+    "proof": "Every reachable wrapper return restores saved EAX and removes its native stack operand; direct callees write only EAX, flags and x87 state."
+  },
+  {
+    "name": "__vbaRedim",
+    "address": "0x401184",
+    "declaration": "void *(__cdecl *)(unsigned int flags, unsigned int element_size, void **array, unsigned int type_or_record, unsigned int dimensions, ...)",
+    "purged": 0,
+    "evidence": "vb-redim-helper.asm"
+  },
+  {
+    "name": "__vbaVarDup",
+    "address": "0x401278",
+    "declaration": "void *(__fastcall *)(void *out, const void *value)",
+    "purged": 0,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaStrCat",
+    "address": "0x401084",
+    "declaration": "wchar_t *(__stdcall *)(const wchar_t *right, const wchar_t *left)",
+    "purged": 8,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaR4Var",
+    "address": "0x401178",
+    "declaration": "float (__stdcall *)(const void *value)",
+    "purged": 4,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaSetSystemError",
+    "address": "0x401094",
+    "declaration": "unsigned int (__stdcall *)(void)",
+    "purged": 0,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "rtcDoEvents",
+    "address": "0x4010f8",
+    "declaration": "short (__stdcall *)(void)",
+    "purged": 0,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "rtcFreeFile",
+    "address": "0x40120c",
+    "declaration": "short (__stdcall *)(const void *range)",
+    "purged": 4,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaFileOpen",
+    "address": "0x401204",
+    "declaration": "unsigned int (__stdcall *)(unsigned int raw_slot_0, unsigned int raw_slot_1, unsigned int raw_slot_2, unsigned int raw_slot_3)",
+    "purged": 16,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaRecDestruct",
+    "address": "0x401098",
+    "declaration": "void *(__stdcall *)(void *descriptor, void *record)",
+    "purged": 8,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaGetOwner4",
+    "address": "0x4011ec",
+    "declaration": "unsigned int (__stdcall *)(unsigned int raw_slot_0, unsigned int raw_slot_1, unsigned int raw_slot_2, unsigned int raw_slot_3)",
+    "purged": 16,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaFileCloseAll",
+    "address": "0x4010d8",
+    "declaration": "unsigned int (__stdcall *)(void)",
+    "purged": 0,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "rtcKillFiles",
+    "address": "0x401140",
+    "declaration": "unsigned int (__stdcall *)(const void *pattern)",
+    "purged": 4,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaLsetFixstr",
+    "address": "0x40108c",
+    "declaration": "void *(__stdcall *)(unsigned int length_or_variant, void *destination, const wchar_t *source)",
+    "purged": 12,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaPutOwner4",
+    "address": "0x401158",
+    "declaration": "unsigned int (__stdcall *)(unsigned int raw_slot_0, unsigned int raw_slot_1, unsigned int raw_slot_2, unsigned int raw_slot_3)",
+    "purged": 16,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "rtcTrimVar",
+    "address": "0x401104",
+    "declaration": "void *(__stdcall *)(void *out, const void *value)",
+    "purged": 8,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "__vbaFpI2",
+    "address": "0x401280",
+    "declaration": "short (__usercall __spoils<eax> *)@<ax>(double value@<st0>)",
+    "purged": 0,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "rtcRound",
+    "address": "0x4011c8",
+    "declaration": "void *(__stdcall *)(void *out, const void *value, int decimal_places)",
+    "purged": 12,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  },
+  {
+    "name": "rtcRgb",
+    "address": "0x40102c",
+    "declaration": "unsigned int (__stdcall *)(short red, short green, short blue)",
+    "purged": 12,
+    "evidence": "vb-residual-helper-flows.asm",
+    "return_evidence": "vb-residual-helper-returns.json",
+    "scope": "Normal native ABI; raw_slot arguments and opaque return values are not assigned semantic meanings."
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "checkpoint": "user-requested stop 2026-11-01",
+  "sha256": {
+    "hornresp_topologies.py": "707bac962bc67eef5fe1796226082e3cbf1057430bc3b9b9cd48cbb26e57061f",
+    "tests/test_topologies.py": "2fa04a36e29c9712039fe5b2c6cea79e97a8e7eecb82eaf00a9e0ac1a607bd4d",
+    "analysis/recovery/topologies/HANDOFF.md": "6a869bd6d4537d68967ef787edf3bfbcdd96348d09b6f29f1249358a398169ff",
+    "analysis/recovery/topologies/README.md": "0ba6afcb25acccff1234f8d5d324dbefa040f3bf159b83faef575a2d313faf13",
+    "analysis/recovery/topologies/build_native.py": "4effb176fb43ad2064a0d9a732cbcdfbe4eb1d2b8f36e0da4ed9701d1cab62ec",
+    "analysis/recovery/topologies/coverage.csv": "2691bec36947d35837737692f582fec5258acf1753d9d0347ada1127c0c201bc",
+    "analysis/recovery/topologies/equations.md": "259e701c391057ad0bca8fd61a1135c53aca3f4dff2c6343ff245975a2862a54",
+    "analysis/recovery/topologies/native/helpers.bin": "749bc0d45607a6cdee4f8134e5467f0880cfcf8244a75f717fe38ccca3dfb7da",
+    "analysis/recovery/topologies/native/helpers.elf": "aae9b5423297c184449d5b2492b16a0f4f71beca91aa7a56602bb8ebfbc119f4",
+    "analysis/recovery/topologies/native/image.bin": "af88af09c952590c919d70d0e3c243d18d8d5b9991b7229b20acb9eeab4874e7",
+    "analysis/recovery/topologies/native/layout.ld": "e83548c39130c74fa8f04f69a2ac3752dfc56128dc0fdc9804d3a0ad95df1cf9",
+    "analysis/recovery/topologies/native/od3-source-bypass.json": "da6f78c1525501322b8ec56fc6ef1b42330a216ba84f0f5fa6d61cef5af2cd28",
+    "analysis/recovery/topologies/native/oracle": "a3026e9e01c99f259f703757302869058baf92d9e7d91561a4e521de1a2248cd",
+    "analysis/recovery/topologies/native/prefix-stop.json": "0ae09659f5560fa0940150470014287660febc3921aa76d66ea1f5caf2b265b1",
+    "analysis/recovery/topologies/native/seh-patches.json": "543bea672224be003b0bd0c8e7f59c8d66135400282ec1e6072a3ecba262052f",
+    "analysis/recovery/topologies/native_oracle.c": "dd3f73802bfc6d8b223f215fb65060f5d7444b836eb886426e7c8142f7b3d98e",
+    "analysis/recovery/topologies/native_oracle_host.c": "522f535385bd298bd15436134a82102d0bfa9860b6c13b16076e5f6c85a31a5d",
+    "analysis/recovery/topologies/validate.py": "f73c035048b441669fed5a2050d21385b3804e23ee5163de85e854a59c4df00c",
+    "analysis/recovery/topologies/validation.json": "f40bcc208856da40c47463ca9da3a75ca9307748cac96679768368882f114375"
+  }
+}

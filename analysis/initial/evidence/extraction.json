@@ -1,0 +1,31 @@
+{
+  "source": "Setup.exe",
+  "source_sha256": "f99aa3612426bdce26a33be92ad4be73e456edb8c695d6607516fd4365e2ddcd",
+  "members": [
+    {
+      "name": "Hornresp.exe",
+      "bytes": 14192640,
+      "sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+      "zip_crc32": "0df72e11"
+    },
+    {
+      "name": "Hornresp.hlp",
+      "bytes": 154036,
+      "sha256": "0e7a692d9543550e33ea6fc5e141fc03361fba54962caa492ce0d3f2f3436cb3",
+      "zip_crc32": "f685020a"
+    },
+    {
+      "name": "Msvbvm60.dll",
+      "bytes": 1388544,
+      "sha256": "1b7f3f75584e1a2322981cf9e49c255fae244b2292fdb776ba0ead4f3d4a619e",
+      "zip_crc32": "2a396018"
+    },
+    {
+      "name": "Readme.txt",
+      "bytes": 1463,
+      "sha256": "7f33db93960cb5bed1a0d9a8d166214166d0124d8590ee036caae4c63eb1b923",
+      "zip_crc32": "92dd649e"
+    }
+  ],
+  "validation": "All extracted bytes equal ZIP member bytes; ZIP CRC verified during read."
+}

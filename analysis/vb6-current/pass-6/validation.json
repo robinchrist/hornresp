@@ -1,0 +1,16 @@
+{
+  "functions": 3006,
+  "decompilation_results": 3006,
+  "complete_inventory": true,
+  "verified_call_facts": 588777,
+  "conflicts": [],
+  "problems": [],
+  "decompilation_failures": [],
+  "database_sha256": "66ca4ec4af21ae1b6f7397af2babccd0ad040c04f868fed408e4e242e3517bb4",
+  "scope": "Static IDA analysis; does not validate all formulas or full application behavior",
+  "passed": true,
+  "checker_exit_code": 0,
+  "check_directory": "analysis/vb6-current/pass-6/final-check",
+  "authoritative_database_sha256": "66ca4ec4af21ae1b6f7397af2babccd0ad040c04f868fed408e4e242e3517bb4",
+  "verification_copy_after_exit_sha256": "6d106946f7e605b4ade6700583ab6d963ce9784045b29d70b6b862d07055cd2e"
+}

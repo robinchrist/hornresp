@@ -1,0 +1,1030 @@
+{
+  "scope": "Exact coefficient magnitudes; signs and expression order are separately checked by the native numerical grid.",
+  "executable_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "python_source_sha256": "414462fb2cdf550ed6301bdaede6cb3f1b7b8dd9d2cfb864c3c1281d0b9be1dd",
+  "functions": [
+    {
+      "function": "0x10f7570",
+      "name": "real_bessel_j0",
+      "coefficients": [
+        {
+          "python_literal_magnitude": 9.34945152e-08,
+          "native_value": 9.34945152e-08,
+          "bits": "29dfd0e7e418793e",
+          "instructions": [
+            {
+              "address": "0x10f7bf7",
+              "bytes": "c785d4feffff29dfd0e7"
+            },
+            {
+              "address": "0x10f7c01",
+              "bytes": "c785d8feffffe418793e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.093887211e-07,
+          "native_value": 2.093887211e-07,
+          "bits": "612829ab8a1a8c3e",
+          "instructions": [
+            {
+              "address": "0x10f7abc",
+              "bytes": "c785d4feffff612829ab"
+            },
+            {
+              "address": "0x10f7ac6",
+              "bytes": "c785d8feffff8a1a8c3e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 7.621095161e-07,
+          "native_value": 7.621095161e-07,
+          "bits": "a926978c7892a93e",
+          "instructions": [
+            {
+              "address": "0x10f7bdd",
+              "bytes": "c785c4feffffa926978c"
+            },
+            {
+              "address": "0x10f7be7",
+              "bytes": "c785c8feffff7892a93e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.073370639e-06,
+          "native_value": -2.073370639e-06,
+          "bits": "519c29908764c1be",
+          "instructions": [
+            {
+              "address": "0x10f7aa2",
+              "bytes": "c785c4feffff519c2990"
+            },
+            {
+              "address": "0x10f7aac",
+              "bytes": "c785c8feffff8764c1be"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 6.911147651e-06,
+          "native_value": -6.911147651e-06,
+          "bits": "fcfb06cdc9fcdcbe",
+          "instructions": [
+            {
+              "address": "0x10f7bc3",
+              "bytes": "c785b4fefffffcfb06cd"
+            },
+            {
+              "address": "0x10f7bcd",
+              "bytes": "c785b8feffffc9fcdcbe"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.734510407e-05,
+          "native_value": 2.734510407e-05,
+          "bits": "370f343e65acfc3e",
+          "instructions": [
+            {
+              "address": "0x10f7a88",
+              "bytes": "c785b4feffff370f343e"
+            },
+            {
+              "address": "0x10f7a92",
+              "bytes": "c785b8feffff65acfc3e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.0001430488765,
+          "native_value": 0.0001430488765,
+          "bits": "61a51a7eecbf223f",
+          "instructions": [
+            {
+              "address": "0x10f7ba9",
+              "bytes": "c785a4feffff61a51a7e"
+            },
+            {
+              "address": "0x10f7bb3",
+              "bytes": "c785a8feffffecbf223f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.001098628627,
+          "native_value": -0.001098628627,
+          "bits": "0a9f7f81fbff51bf",
+          "instructions": [
+            {
+              "address": "0x10f7a6e",
+              "bytes": "c785a4feffff0a9f7f81"
+            },
+            {
+              "address": "0x10f7a78",
+              "bytes": "c785a8fefffffbff51bf"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.01562499995,
+          "native_value": -0.01562499995,
+          "bits": "023248feffff8fbf",
+          "instructions": [
+            {
+              "address": "0x10f7b8f",
+              "bytes": "c78594feffff023248fe"
+            },
+            {
+              "address": "0x10f7b99",
+              "bytes": "c78598feffffffff8fbf"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.636619772,
+          "native_value": 0.636619772,
+          "bits": "6443976d305fe43f",
+          "instructions": [
+            {
+              "address": "0x10f7c9e",
+              "bytes": "c785d4feffff6443976d"
+            },
+            {
+              "address": "0x10f7ca8",
+              "bytes": "c785d8feffff305fe43f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.785398164,
+          "native_value": 0.785398164,
+          "bits": "7ffd9654fb21e93f",
+          "instructions": [
+            {
+              "address": "0x10f79f9",
+              "bytes": "c785d4feffff7ffd9654"
+            },
+            {
+              "address": "0x10f7a03",
+              "bytes": "c785d8fefffffb21e93f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 184.9052456,
+          "native_value": 184.9052456,
+          "bits": "22db9ec5f71c6740",
+          "instructions": [
+            {
+              "address": "0x10f775a",
+              "bytes": "c785d4feffff22db9ec5"
+            },
+            {
+              "address": "0x10f7764",
+              "bytes": "c785d8fefffff71c6740"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 267.8532712,
+          "native_value": 267.8532712,
+          "bits": "e6a9b3ffa6bd7040",
+          "instructions": [
+            {
+              "address": "0x10f78ab",
+              "bytes": "c785d4feffffe6a9b3ff"
+            },
+            {
+              "address": "0x10f78b5",
+              "bytes": "c785d8feffffa6bd7040"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 59272.64853,
+          "native_value": 59272.64853,
+          "bits": "8ffcc1c014f1ec40",
+          "instructions": [
+            {
+              "address": "0x10f7891",
+              "bytes": "c785c4feffff8ffcc1c0"
+            },
+            {
+              "address": "0x10f789b",
+              "bytes": "c785c8feffff14f1ec40"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 77392.33017,
+          "native_value": 77392.33017,
+          "bits": "8256604805e5f240",
+          "instructions": [
+            {
+              "address": "0x10f7740",
+              "bytes": "c785c4feffff82566048"
+            },
+            {
+              "address": "0x10f774a",
+              "bytes": "c785c8feffff05e5f240"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 9494680.718,
+          "native_value": 9494680.718,
+          "bits": "23dbf916131c6241",
+          "instructions": [
+            {
+              "address": "0x10f7877",
+              "bytes": "c785b4feffff23dbf916"
+            },
+            {
+              "address": "0x10f7881",
+              "bytes": "c785b8feffff131c6241"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 11214424.18,
+          "native_value": -11214424.18,
+          "bits": "5c8fc205cb6365c1",
+          "instructions": [
+            {
+              "address": "0x10f7726",
+              "bytes": "c785b4feffff5c8fc205"
+            },
+            {
+              "address": "0x10f7730",
+              "bytes": "c785b8feffffcb6365c1"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 651619640.7,
+          "native_value": 651619640.7,
+          "bits": "9a99599c766bc341",
+          "instructions": [
+            {
+              "address": "0x10f770c",
+              "bytes": "c785a4feffff9a99599c"
+            },
+            {
+              "address": "0x10f7716",
+              "bytes": "c785a8feffff766bc341"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 1029532985.0,
+          "native_value": 1029532985.0,
+          "bits": "0000809cb6aece41",
+          "instructions": [
+            {
+              "address": "0x10f785d",
+              "bytes": "c785a4feffff0000809c"
+            },
+            {
+              "address": "0x10f7867",
+              "bytes": "c785a8feffffb6aece41"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 13362590354.0,
+          "native_value": -13362590354.0,
+          "bits": "00009094c7e308c2",
+          "instructions": [
+            {
+              "address": "0x10f76f2",
+              "bytes": "c78594feffff00009094"
+            },
+            {
+              "address": "0x10f76fc",
+              "bytes": "c78598feffffc7e308c2"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 57568490411.0,
+          "native_value": 57568490411.0,
+          "bits": "000056e7b2ce2a42",
+          "instructions": [
+            {
+              "address": "0x10f7843",
+              "bytes": "c78594feffff000056e7"
+            },
+            {
+              "address": "0x10f784d",
+              "bytes": "c78598feffffb2ce2a42"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 57568490574.0,
+          "native_value": 57568490574.0,
+          "bits": "00009ce8b2ce2a42",
+          "instructions": [
+            {
+              "address": "0x10f76d8",
+              "bytes": "c78584feffff00009ce8"
+            },
+            {
+              "address": "0x10f76e2",
+              "bytes": "c78588feffffb2ce2a42"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "function": "0x10f7e30",
+      "name": "real_bessel_y0",
+      "coefficients": [
+        {
+          "python_literal_magnitude": 9.34945152e-08,
+          "native_value": 9.34945152e-08,
+          "bits": "29dfd0e7e418793e",
+          "instructions": [
+            {
+              "address": "0x10f852b",
+              "bytes": "c785e4feffff29dfd0e7"
+            },
+            {
+              "address": "0x10f8535",
+              "bytes": "c785e8feffffe418793e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.093887211e-07,
+          "native_value": 2.093887211e-07,
+          "bits": "612829ab8a1a8c3e",
+          "instructions": [
+            {
+              "address": "0x10f83f6",
+              "bytes": "c785e4feffff612829ab"
+            },
+            {
+              "address": "0x10f8400",
+              "bytes": "c785e8feffff8a1a8c3e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 7.621095161e-07,
+          "native_value": 7.621095161e-07,
+          "bits": "a926978c7892a93e",
+          "instructions": [
+            {
+              "address": "0x10f8511",
+              "bytes": "c785d4feffffa926978c"
+            },
+            {
+              "address": "0x10f851b",
+              "bytes": "c785d8feffff7892a93e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.073370639e-06,
+          "native_value": -2.073370639e-06,
+          "bits": "519c29908764c1be",
+          "instructions": [
+            {
+              "address": "0x10f83dc",
+              "bytes": "c785d4feffff519c2990"
+            },
+            {
+              "address": "0x10f83e6",
+              "bytes": "c785d8feffff8764c1be"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 6.911147651e-06,
+          "native_value": -6.911147651e-06,
+          "bits": "fcfb06cdc9fcdcbe",
+          "instructions": [
+            {
+              "address": "0x10f84f7",
+              "bytes": "c785c4fefffffcfb06cd"
+            },
+            {
+              "address": "0x10f8501",
+              "bytes": "c785c8feffffc9fcdcbe"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.734510407e-05,
+          "native_value": 2.734510407e-05,
+          "bits": "370f343e65acfc3e",
+          "instructions": [
+            {
+              "address": "0x10f83c2",
+              "bytes": "c785c4feffff370f343e"
+            },
+            {
+              "address": "0x10f83cc",
+              "bytes": "c785c8feffff65acfc3e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.0001430488765,
+          "native_value": 0.0001430488765,
+          "bits": "61a51a7eecbf223f",
+          "instructions": [
+            {
+              "address": "0x10f84dd",
+              "bytes": "c785b4feffff61a51a7e"
+            },
+            {
+              "address": "0x10f84e7",
+              "bytes": "c785b8feffffecbf223f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.001098628627,
+          "native_value": -0.001098628627,
+          "bits": "0a9f7f81fbff51bf",
+          "instructions": [
+            {
+              "address": "0x10f83a8",
+              "bytes": "c785b4feffff0a9f7f81"
+            },
+            {
+              "address": "0x10f83b2",
+              "bytes": "c785b8fefffffbff51bf"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.01562499995,
+          "native_value": -0.01562499995,
+          "bits": "023248feffff8fbf",
+          "instructions": [
+            {
+              "address": "0x10f84c3",
+              "bytes": "c785a4feffff023248fe"
+            },
+            {
+              "address": "0x10f84cd",
+              "bytes": "c785a8feffffffff8fbf"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.636619772,
+          "native_value": 0.636619772,
+          "bits": "6443976d305fe43f",
+          "instructions": [
+            {
+              "address": "0x10f85c1",
+              "bytes": "c785e4feffff6443976d"
+            },
+            {
+              "address": "0x10f85cf",
+              "bytes": "c785e8feffff305fe43f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.785398164,
+          "native_value": 0.785398164,
+          "bits": "7ffd9654fb21e93f",
+          "instructions": [
+            {
+              "address": "0x10f831a",
+              "bytes": "c785e4feffff7ffd9654"
+            },
+            {
+              "address": "0x10f8324",
+              "bytes": "c785e8fefffffb21e93f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 226.1030244,
+          "native_value": 226.1030244,
+          "bits": "1596d3f94b436c40",
+          "instructions": [
+            {
+              "address": "0x10f8159",
+              "bytes": "c785e4feffff1596d3f9"
+            },
+            {
+              "address": "0x10f8163",
+              "bytes": "c785e8feffff4b436c40"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 228.4622733,
+          "native_value": 228.4622733,
+          "bits": "0c2a60f1ca8e6c40",
+          "instructions": [
+            {
+              "address": "0x10f8005",
+              "bytes": "c785e4feffff0c2a60f1"
+            },
+            {
+              "address": "0x10f800f",
+              "bytes": "c785e8feffffca8e6c40"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 47447.2647,
+          "native_value": 47447.2647,
+          "bits": "68226c78e82ae740",
+          "instructions": [
+            {
+              "address": "0x10f813f",
+              "bytes": "c785d4feffff68226c78"
+            },
+            {
+              "address": "0x10f8149",
+              "bytes": "c785d8feffffe82ae740"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 86327.92757,
+          "native_value": -86327.92757,
+          "bits": "eca353d77e13f5c0",
+          "instructions": [
+            {
+              "address": "0x10f7feb",
+              "bytes": "c785d4feffffeca353d7"
+            },
+            {
+              "address": "0x10f7ff5",
+              "bytes": "c785d8feffff7e13f5c0"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 7189466.438,
+          "native_value": 7189466.438,
+          "bits": "2731089cf66c5b41",
+          "instructions": [
+            {
+              "address": "0x10f8125",
+              "bytes": "c785c4feffff2731089c"
+            },
+            {
+              "address": "0x10f812f",
+              "bytes": "c785c8fefffff66c5b41"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 10879881.29,
+          "native_value": 10879881.29,
+          "bits": "14ae472971c06441",
+          "instructions": [
+            {
+              "address": "0x10f7fd1",
+              "bytes": "c785c4feffff14ae4729"
+            },
+            {
+              "address": "0x10f7fdb",
+              "bytes": "c785c8feffff71c06441"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 512359803.6,
+          "native_value": -512359803.6,
+          "bits": "9a99997bfd89bec1",
+          "instructions": [
+            {
+              "address": "0x10f7fb7",
+              "bytes": "c785b4feffff9a99997b"
+            },
+            {
+              "address": "0x10f7fc1",
+              "bytes": "c785b8fefffffd89bec1"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 745249964.8,
+          "native_value": 745249964.8,
+          "bits": "66666656ce35c641",
+          "instructions": [
+            {
+              "address": "0x10f810b",
+              "bytes": "c785b4feffff66666656"
+            },
+            {
+              "address": "0x10f8115",
+              "bytes": "c785b8feffffce35c641"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2957821389.0,
+          "native_value": -2957821389.0,
+          "bits": "0000a0b99809e6c1",
+          "instructions": [
+            {
+              "address": "0x10f7f83",
+              "bytes": "c78594feffff0000a0b9"
+            },
+            {
+              "address": "0x10f7f8d",
+              "bytes": "c78598feffff9809e6c1"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 7062834065.0,
+          "native_value": 7062834065.0,
+          "bits": "000010b9a44ffa41",
+          "instructions": [
+            {
+              "address": "0x10f7f9d",
+              "bytes": "c785a4feffff000010b9"
+            },
+            {
+              "address": "0x10f7fa7",
+              "bytes": "c785a8feffffa44ffa41"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 40076544269.0,
+          "native_value": 40076544269.0,
+          "bits": "00001a127fa92242",
+          "instructions": [
+            {
+              "address": "0x10f80f1",
+              "bytes": "c785a4feffff00001a12"
+            },
+            {
+              "address": "0x10f80fb",
+              "bytes": "c785a8feffff7fa92242"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "function": "0x10f8760",
+      "name": "real_bessel_y1",
+      "coefficients": [
+        {
+          "python_literal_magnitude": 1.05787412e-07,
+          "native_value": 1.05787412e-07,
+          "bits": "228143d5a7657c3e",
+          "instructions": [
+            {
+              "address": "0x10f8f05",
+              "bytes": "c785d4feffff228143d5"
+            },
+            {
+              "address": "0x10f8f0f",
+              "bytes": "c785d8feffffa7657c3e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.40337019e-07,
+          "native_value": 2.40337019e-07,
+          "bits": "148d4d63f520903e",
+          "instructions": [
+            {
+              "address": "0x10f8dd7",
+              "bytes": "c785d4feffff148d4d63"
+            },
+            {
+              "address": "0x10f8de1",
+              "bytes": "c785d8fefffff520903e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 8.8228987e-07,
+          "native_value": -8.8228987e-07,
+          "bits": "f17838f1cf9aadbe",
+          "instructions": [
+            {
+              "address": "0x10f8eeb",
+              "bytes": "c785c4fefffff17838f1"
+            },
+            {
+              "address": "0x10f8ef5",
+              "bytes": "c785c8feffffcf9aadbe"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.457520174e-06,
+          "native_value": 2.457520174e-06,
+          "bits": "150edf007c9dc43e",
+          "instructions": [
+            {
+              "address": "0x10f8dbd",
+              "bytes": "c785c4feffff150edf00"
+            },
+            {
+              "address": "0x10f8dc7",
+              "bytes": "c785c8feffff7c9dc43e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 8.449199096e-06,
+          "native_value": 8.449199096e-06,
+          "bits": "43a6d81421b8e13e",
+          "instructions": [
+            {
+              "address": "0x10f8ed1",
+              "bytes": "c785b4feffff43a6d814"
+            },
+            {
+              "address": "0x10f8edb",
+              "bytes": "c785b8feffff21b8e13e"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 3.516396496e-05,
+          "native_value": -3.516396496e-05,
+          "bits": "d35cd1a2a06f02bf",
+          "instructions": [
+            {
+              "address": "0x10f8da3",
+              "bytes": "c785b4feffffd35cd1a2"
+            },
+            {
+              "address": "0x10f8dad",
+              "bytes": "c785b8feffffa06f02bf"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.0002002690873,
+          "native_value": -0.0002002690873,
+          "bits": "8043575cea3f2abf",
+          "instructions": [
+            {
+              "address": "0x10f8eb7",
+              "bytes": "c785a4feffff8043575c"
+            },
+            {
+              "address": "0x10f8ec1",
+              "bytes": "c785a8feffffea3f2abf"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.00183105,
+          "native_value": 0.00183105,
+          "bits": "fd8282f7faff5d3f",
+          "instructions": [
+            {
+              "address": "0x10f8d89",
+              "bytes": "c785a4fefffffd8282f7"
+            },
+            {
+              "address": "0x10f8d93",
+              "bytes": "c785a8fefffffaff5d3f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.04687499995,
+          "native_value": 0.04687499995,
+          "bits": "810c92ffffffa73f",
+          "instructions": [
+            {
+              "address": "0x10f8e9d",
+              "bytes": "c78594feffff810c92ff"
+            },
+            {
+              "address": "0x10f8ea7",
+              "bytes": "c78598feffffffffa73f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 0.636619772,
+          "native_value": 0.636619772,
+          "bits": "6443976d305fe43f",
+          "instructions": [
+            {
+              "address": "0x10f8fa2",
+              "bytes": "c785d4feffff6443976d"
+            },
+            {
+              "address": "0x10f8fac",
+              "bytes": "c785d8feffff305fe43f"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 2.356194491,
+          "native_value": 2.356194491,
+          "bits": "08e24e7f7cd90240",
+          "instructions": [
+            {
+              "address": "0x10f8cf9",
+              "bytes": "c785d4feffff08e24e7f"
+            },
+            {
+              "address": "0x10f8d03",
+              "bytes": "c785d8feffff7cd90240"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 354.9632885,
+          "native_value": 354.9632885,
+          "bits": "cec133a1692f7640",
+          "instructions": [
+            {
+              "address": "0x10f8ad1",
+              "bytes": "c785d4feffffcec133a1"
+            },
+            {
+              "address": "0x10f8adb",
+              "bytes": "c785d8feffff692f7640"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 8511.937935,
+          "native_value": 8511.937935,
+          "bits": "630b410ef89fc040",
+          "instructions": [
+            {
+              "address": "0x10f8904",
+              "bytes": "c785d4feffff630b410e"
+            },
+            {
+              "address": "0x10f890e",
+              "bytes": "c785d8fefffff89fc040"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 102042.605,
+          "native_value": 102042.605,
+          "bits": "e17a14aea9e9f840",
+          "instructions": [
+            {
+              "address": "0x10f8ab7",
+              "bytes": "c785c4feffffe17a14ae"
+            },
+            {
+              "address": "0x10f8ac1",
+              "bytes": "c785c8feffffa9e9f840"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 4237922.726,
+          "native_value": -4237922.726,
+          "bits": "b4c876ae982a50c1",
+          "instructions": [
+            {
+              "address": "0x10f88ea",
+              "bytes": "c785c4feffffb4c876ae"
+            },
+            {
+              "address": "0x10f88f4",
+              "bytes": "c785c8feffff982a50c1"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 22459040.02,
+          "native_value": 22459040.02,
+          "bits": "85eb51002a6b7541",
+          "instructions": [
+            {
+              "address": "0x10f8a9d",
+              "bytes": "c785b4feffff85eb5100"
+            },
+            {
+              "address": "0x10f8aa7",
+              "bytes": "c785b8feffff2a6b7541"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 734926455.1,
+          "native_value": 734926455.1,
+          "bits": "cdcc8c3b0be7c541",
+          "instructions": [
+            {
+              "address": "0x10f88d0",
+              "bytes": "c785b4feffffcdcc8c3b"
+            },
+            {
+              "address": "0x10f88da",
+              "bytes": "c785b8feffff0be7c541"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 3733650367.0,
+          "native_value": 3733650367.0,
+          "bits": "0000e0775fd1eb41",
+          "instructions": [
+            {
+              "address": "0x10f8a83",
+              "bytes": "c785a4feffff0000e077"
+            },
+            {
+              "address": "0x10f8a8d",
+              "bytes": "c785a8feffff5fd1eb41"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 51534381390.0,
+          "native_value": -51534381390.0,
+          "bits": "00009c8260ff27c2",
+          "instructions": [
+            {
+              "address": "0x10f88b6",
+              "bytes": "c785a4feffff00009c82"
+            },
+            {
+              "address": "0x10f88c0",
+              "bytes": "c785a8feffff60ff27c2"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 424441966400.0,
+          "native_value": 424441966400.0,
+          "bits": "0000d09badb45842",
+          "instructions": [
+            {
+              "address": "0x10f8a69",
+              "bytes": "c78594feffff0000d09b"
+            },
+            {
+              "address": "0x10f8a73",
+              "bytes": "c78598feffffadb45842"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 1275274390000.0,
+          "native_value": 1275274390000.0,
+          "bits": "00009f6ec48e7242",
+          "instructions": [
+            {
+              "address": "0x10f889c",
+              "bytes": "c78594feffff00009f6e"
+            },
+            {
+              "address": "0x10f88a6",
+              "bytes": "c78598feffffc48e7242"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 4900604943000.0,
+          "native_value": -4900604943000.0,
+          "bits": "00606a440bd491c2",
+          "instructions": [
+            {
+              "address": "0x10f8882",
+              "bytes": "c78584feffff00606a44"
+            },
+            {
+              "address": "0x10f888c",
+              "bytes": "c78588feffff0bd491c2"
+            }
+          ]
+        },
+        {
+          "python_literal_magnitude": 24995805700000.0,
+          "native_value": 24995805700000.0,
+          "bits": "00a09f1ecabbb642",
+          "instructions": [
+            {
+              "address": "0x10f8a4f",
+              "bytes": "c78584feffff00a09f1e"
+            },
+            {
+              "address": "0x10f8a59",
+              "bytes": "c78588feffffcabbb642"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

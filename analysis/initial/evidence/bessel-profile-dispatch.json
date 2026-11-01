@@ -1,0 +1,52 @@
+{
+  "scope": "Static Bes profile dispatch; UI execution and Variant string coercion are not validated",
+  "function": "0x10c0d20",
+  "executable_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "profile_literal": {
+    "address": "0x4586e0",
+    "utf16": "Bes",
+    "bytes": "420065007300"
+  },
+  "form_global": "0x11890b4",
+  "controls": [
+    {
+      "object": 20,
+      "class_name": "frmMain",
+      "slot": 840,
+      "expected_cleanup": 4,
+      "control_id": 20,
+      "name": "lblHp",
+      "event_iid": "33ad4edb-6699-11cf-b70c-00aa0060d393",
+      "descriptor": "0x430da0",
+      "descriptor_bytes": "40001200940a0000f81e4500140003000000000000000000e8274300d85c7a00f02a450014000300",
+      "proof": "control_accessor_metadata"
+    },
+    {
+      "object": 20,
+      "class_name": "frmMain",
+      "slot": 820,
+      "expected_cleanup": 4,
+      "control_id": 15,
+      "name": "txtHp",
+      "event_iid": "33ad4ee3-6699-11cf-b70c-00aa0060d393",
+      "descriptor": "0x4315e8",
+      "descriptor_bytes": "40001800680b0000882645000f000300000000000000000044304300485d7a00b82e45000f000300",
+      "proof": "control_accessor_metadata"
+    }
+  ],
+  "profile_control": "lblHp(6)",
+  "exponent_control": "txtHp(11)",
+  "exponent_global": "0x1187330",
+  "finite_conditions": [
+    "abs(exponent) < 50",
+    "numeric txtHp(3) < 45"
+  ],
+  "special_finite": {
+    "0": "0x10c01f0",
+    "1": "0x10f55e0",
+    "2": "0x10bfcd0",
+    "99999": "0x10c0550, subject to mode flag"
+  },
+  "general_finite": "0x112d0d0",
+  "general_infinite": "0x112c740"
+}

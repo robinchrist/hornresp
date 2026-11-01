@@ -1,0 +1,10 @@
+{
+  "source": "analysis/recovery/drivers_chambers/native_oracle.c",
+  "sha256": "c2a97306f31d18471b2df1068d89d31dbfef0bb20a5a4e3354e235155710c87e",
+  "changes": [
+    "Rename run to base_run and call setup hook after original setup.",
+    "Call prepared source-level/filter setup immediately before original main_driver_entry.",
+    "IAT numeric copy hook captures original source, Zi, current and filter metadata at original driver end, then enters original final phase arithmetic with identity acoustic continuation."
+  ],
+  "image_sha256": "522ff52e2d93c24a5b68476466de020ddb68af11ca54b5b02232df98423ff9a5"
+}

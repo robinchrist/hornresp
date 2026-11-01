@@ -1,0 +1,10 @@
+test_combined_zero_phase_uses_actual_filter_phase (test_main_phase_reference.MainPhaseReferenceTests.test_combined_zero_phase_uses_actual_filter_phase) ... ok
+test_loaded_passive_voltage_and_limited_reference (test_main_phase_reference.MainPhaseReferenceTests.test_loaded_passive_voltage_and_limited_reference) ... ok
+test_maximum_output_counted_system_current (test_main_phase_reference.MainPhaseReferenceTests.test_maximum_output_counted_system_current) ... ok
+test_voltage_and_forced_active_filter_reference (test_main_phase_reference.MainPhaseReferenceTests.test_voltage_and_forced_active_filter_reference) ... ok
+test_zero_drive_keeps_source_and_filter_references_distinct (test_main_phase_reference.MainPhaseReferenceTests.test_zero_drive_keeps_source_and_filter_references_distinct) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.477s
+
+OK

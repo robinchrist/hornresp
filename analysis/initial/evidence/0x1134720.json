@@ -1,0 +1,54 @@
+{
+  "addr": "0x1134720",
+  "code": "// bad sp value at call has been detected, the output may be wrong!\n_DWORD *__stdcall sub_1134720(_DWORD *a1, void *a2, void *a3, void *a4, void *a5)\n{\n  void *v5; // eax\n  void *v6; // eax\n  void *v7; // eax\n  void *v8; // eax\n  void *v9; // eax\n  void *v10; // eax\n  void *v11; // eax\n  void *v12; // eax\n  void *v13; // eax\n  void *v14; // eax\n  int v16; // [esp-14h] [ebp-128h] BYREF\n  _DWORD v17[4]; // [esp+0h] [ebp-114h] BYREF\n  _DWORD v18[4]; // [esp+10h] [ebp-104h] BYREF\n  _DWORD v19[4]; // [esp+20h] [ebp-F4h] BYREF\n  _DWORD v20[4]; // [esp+30h] [ebp-E4h] BYREF\n  _DWORD v21[4]; // [esp+40h] [ebp-D4h] BYREF\n  _DWORD v22[4]; // [esp+50h] [ebp-C4h] BYREF\n  _DWORD v23[4]; // [esp+60h] [ebp-B4h] BYREF\n  _DWORD v24[2]; // [esp+70h] [ebp-A4h] BYREF\n  double v25; // [esp+78h] [ebp-9Ch]\n  _DWORD v26[4]; // [esp+80h] [ebp-94h] BYREF\n  _DWORD v27[4]; // [esp+90h] [ebp-84h] BYREF\n  _DWORD v28[4]; // [esp+A0h] [ebp-74h] BYREF\n  _DWORD v29[4]; // [esp+B0h] [ebp-64h] BYREF\n  _DWORD v30[4]; // [esp+C0h] [ebp-54h] BYREF\n  _DWORD v31[4]; // [esp+D0h] [ebp-44h] BYREF\n  _DWORD v32[4]; // [esp+E0h] [ebp-34h] BYREF\n  int v33; // [esp+F0h] [ebp-24h] BYREF\n  void *v34; // [esp+F4h] [ebp-20h]\n  void *v35; // [esp+F8h] [ebp-1Ch]\n  int v36; // [esp+FCh] [ebp-18h]\n  int *v37; // [esp+108h] [ebp-Ch]\n  int *v38; // [esp+10Ch] [ebp-8h]\n\n  v37 = &v16; /*0x1134742*/\n  v38 = dword_416F20; /*0x1134745*/\n  v33 = 0; /*0x113475f*/\n  v32[0] = 0; /*0x1134762*/\n  v31[0] = 0; /*0x1134765*/\n  v30[0] = 0; /*0x1134768*/\n  v29[0] = 0; /*0x113476b*/\n  v28[0] = 0; /*0x113476e*/\n  v27[0] = 0; /*0x1134771*/\n  v26[0] = 0; /*0x1134777*/\n  v23[0] = 0; /*0x113477d*/\n  v22[0] = 0; /*0x1134783*/\n  v21[0] = 0; /*0x1134789*/\n  v20[0] = 0; /*0x113478f*/\n  v19[0] = 0; /*0x1134795*/\n  v18[0] = 0; /*0x113479b*/\n  v17[0] = 0; /*0x11347a1*/\n  LODWORD(v25) = 0; /*0x11347a7*/\n  v24[0] = 32770; /*0x11347ad*/\n  v5 = __vbaVarVargNofree(scratch: v23, source: a4); /*0x11347b7*/\n  if ( (unsigned __int16)__vbaVarTstEq(a1: v24, a2: v5) != 0 ) /*0x11347ca*/\n  {\n    v25 = __vbaPowerR8(a1: 0, a2: 1076101120, a3: 0, a4: -1067925504); /*0x11347de*/\n    v24[0] = 5; /*0x11347ec*/\n    __vbaVargVarMove(a1: a4, a2: v24); /*0x11347f6*/\n  }\n  LODWORD(v25) = 0; /*0x1134807*/\n  v24[0] = 32770; /*0x113480d*/\n  v6 = __vbaVarVargNofree(scratch: v23, source: a5); /*0x1134817*/\n  if ( (unsigned __int16)__vbaVarTstEq(a1: v24, a2: v6) != 0 ) /*0x113482a*/\n  {\n    v25 = __vbaPowerR8(a1: 0, a2: 1076101120, a3: 0, a4: -1067925504); /*0x113483e*/\n    v24[0] = 5; /*0x113484c*/\n    __vbaVargVarMove(a1: a5, a2: v24); /*0x1134856*/\n  }\n  v34 = __vbaVarVargNofree(scratch: v24, source: a3); /*0x113486a*/\n  v7 = __vbaVarVargNofree(scratch: v23, source: a4); /*0x1134871*/\n  v34 = __vbaVarMul(out: v32, right: v7, left: v35); /*0x1134883*/\n  v34 = __vbaVarVargNofree(scratch: v22, source: a2); /*0x113488c*/\n  v8 = __vbaVarVargNofree(scratch: v21, source: a5); /*0x1134895*/\n  v9 = __vbaVarMul(out: v31, right: v8, left: v35); /*0x113489c*/\n  v34 = __vbaVarSub(out: v30, right: v9, left: v35); /*0x11348ac*/\n  v34 = __vbaVarVargNofree(scratch: v20, source: a4); /*0x11348b8*/\n  v10 = __vbaVarVargNofree(scratch: v19, source: a4); /*0x11348bf*/\n  v34 = __vbaVarMul(out: v29, right: v10, left: v35); /*0x11348c8*/\n  v34 = __vbaVarVargNofree(scratch: v18, source: a5); /*0x11348d3*/\n  v11 = __vbaVarVargNofree(scratch: v17, source: a5); /*0x11348dc*/\n  v12 = __vbaVarMul(out: v28, right: v11, left: v35); /*0x11348e3*/\n  v13 = __vbaVarAdd(out: v27, right: v12, left: v35); /*0x11348ed*/\n  v14 = __vbaVarDiv(out: v26, right: v13, left: v35); /*0x11348fb*/\n  __vbaVarMove(out: &v33, source: v14); /*0x1134906*/\n  __vbaFreeVar(a1: v27); /*0x1134912*/\n  v34 = &loc_113495E; /*0x1134919*/\n  *a1 = v33; /*0x1134969*/\n  a1[1] = v34; /*0x113496e*/\n  a1[2] = v35; /*0x1134974*/\n  a1[3] = v36; /*0x113497a*/\n  return a1; /*0x1134966*/\n}",
+  "refs": [
+    {
+      "addr": "0x416f20",
+      "name": "dword_416F20"
+    },
+    {
+      "addr": "0x401020",
+      "name": "__imp___vbaVarVargNofree"
+    },
+    {
+      "addr": "0x401248",
+      "name": "__imp___vbaPowerR8"
+    },
+    {
+      "addr": "0x401120",
+      "name": "__imp___vbaVargVarMove"
+    },
+    {
+      "addr": "0x401150",
+      "name": "__imp___vbaVarTstEq"
+    },
+    {
+      "addr": "0x4011a0",
+      "name": "__imp___vbaVarMul"
+    },
+    {
+      "addr": "0x401004",
+      "name": "__imp___vbaVarSub"
+    },
+    {
+      "addr": "0x401270",
+      "name": "__imp___vbaVarAdd"
+    },
+    {
+      "addr": "0x4011c0",
+      "name": "__imp___vbaVarDiv"
+    },
+    {
+      "addr": "0x401018",
+      "name": "__imp___vbaVarMove"
+    },
+    {
+      "addr": "0x401024",
+      "name": "__imp___vbaFreeVar"
+    },
+    {
+      "addr": "0x113495e",
+      "name": "loc_113495E"
+    }
+  ]
+}

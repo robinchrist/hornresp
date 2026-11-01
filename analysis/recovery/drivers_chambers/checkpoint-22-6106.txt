@@ -1,0 +1,28 @@
+test_combined_pressure (test_drivers_native.CombinedRadiationNativeTests.test_combined_pressure) ... ok
+test_forced_motion (test_drivers_native.DriverNativeTests.test_forced_motion) ... ok
+test_injected_acoustic_loads (test_drivers_native.DriverNativeTests.test_injected_acoustic_loads) ... ok
+test_invalid_drive_limits (test_drivers_native.DriverNativeTests.test_invalid_drive_limits) ... ok
+test_lossy_inductance_force_factor (test_drivers_native.DriverNativeTests.test_lossy_inductance_force_factor) ... ok
+test_main_advanced_coil_singularities (test_drivers_native.DriverNativeTests.test_main_advanced_coil_singularities) ... ok
+test_main_driver_outputs (test_drivers_native.DriverNativeTests.test_main_driver_outputs) ... ok
+test_main_driver_prefix (test_drivers_native.DriverNativeTests.test_main_driver_prefix) ... ok
+test_main_maximum_drive (test_drivers_native.DriverNativeTests.test_main_maximum_drive) ... ok
+test_native_configuration_scaling (test_drivers_native.DriverNativeTests.test_native_configuration_scaling) ... ok
+test_original_driver_path (test_drivers_native.DriverNativeTests.test_original_driver_path) ... ok
+test_end_corrections_before_rounding (test_chambers.ChamberNativeTests.test_end_corrections_before_rounding) ... ok
+test_front_chamber (test_chambers.ChamberNativeTests.test_front_chamber) ... ok
+test_lined_chamber (test_chambers.ChamberNativeTests.test_lined_chamber) ... ok
+test_lined_parameter_setup (test_chambers.ChamberNativeTests.test_lined_parameter_setup) ... ok
+test_passive_radiator (test_chambers.ChamberNativeTests.test_passive_radiator) ... ok
+test_rear_chamber_output (test_chambers.ChamberNativeTests.test_rear_chamber_output) ... ok
+test_tapped_coupling (test_chambers.ChamberNativeTests.test_tapped_coupling) ... ok
+test_unlined_chamber (test_chambers.ChamberNativeTests.test_unlined_chamber) ... ok
+test_compliance_and_leakage_admittances (test_chambers.ChamberTests.test_compliance_and_leakage_admittances) ... ok
+test_invalid_counts (test_chambers.ChamberTests.test_invalid_counts) ... ok
+test_zero_length_port (test_chambers.ChamberTests.test_zero_length_port) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 49.757s
+
+OK
+6106 original-x86 calls; complete=True

@@ -1,0 +1,5 @@
+wine: created the configuration directory '/home/robin/dev/hornresp/analysis/runtime/wine-prefix'
+sock_init: ERROR in sock_check_pollhup()
+wineserver: bind: Operation not permitted
+Failed creating new xdo instance.
+/usr/bin/xvfb-run: line 185: kill: (16) - No such process

@@ -1,0 +1,6612 @@
+{
+  "executable_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "scope": "All direct calls from 3006 verified procedure bodies; indirect calls and UI mode meanings are not resolved by this inventory.",
+  "targets": {
+    "0x10c6a50": "infinite_conical_impedance",
+    "0x10c6e10": "infinite_exponential_impedance",
+    "0x10f58d0": "infinite_parabolic_impedance",
+    "0x10ca1e0": "lossless_cylinder",
+    "0x10c9c40": "lossless_cone",
+    "0x10ca3b0": "lossless_exponential_transfer",
+    "0x10f67f0": "lossless_parabolic_transfer",
+    "0x10bfcd0": "lossless_conical_load_update",
+    "0x10c0550": "lossless_exponential_load_update",
+    "0x10f55e0": "lossless_parabolic_load_update",
+    "0x10f7570": "real_bessel_j0",
+    "0x10b0fa0": "real_bessel_j1",
+    "0x10f7e30": "real_bessel_y0",
+    "0x10f8760": "real_bessel_y1",
+    "0x10ee450": "complex_phase",
+    "0x112af00": "real_gamma",
+    "0x1128100": "real_bessel_sequence",
+    "0x112c740": "infinite_power_law_impedance",
+    "0x112d3c0": "lossless_power_law_transfer",
+    "0x112d0d0": "power_law_load_update",
+    "0x112e6b0": "power_law_propagation",
+    "0x11846f0": "linkwitz_circuit_response",
+    "0x111c020": "equalizer_response",
+    "0x6ed610": "linkwitz_components"
+  },
+  "calls": [
+    {
+      "function": "0x4c2f00",
+      "call": "0x4c34e4",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e867afc200"
+    },
+    {
+      "function": "0x4c2f00",
+      "call": "0x4c38c6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e885abc200"
+    },
+    {
+      "function": "0x4c2f00",
+      "call": "0x4c3b74",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d7a8c200"
+    },
+    {
+      "function": "0x52fe80",
+      "call": "0x530516",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e835dfbb00"
+    },
+    {
+      "function": "0x52fe80",
+      "call": "0x5310a4",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8a7d3bb00"
+    },
+    {
+      "function": "0x52fe80",
+      "call": "0x531695",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b6cdbb00"
+    },
+    {
+      "function": "0x52fe80",
+      "call": "0x531bc9",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e882c8bb00"
+    },
+    {
+      "function": "0x52fe80",
+      "call": "0x532452",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f9bfbb00"
+    },
+    {
+      "function": "0x585ec0",
+      "call": "0x586845",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e89639b400"
+    },
+    {
+      "function": "0x585ec0",
+      "call": "0x58692f",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8ac38b400"
+    },
+    {
+      "function": "0x585ec0",
+      "call": "0x587b73",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d868b600"
+    },
+    {
+      "function": "0x585ec0",
+      "call": "0x588096",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b563b600"
+    },
+    {
+      "function": "0x585ec0",
+      "call": "0x58873c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80f5db600"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x589193",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e84810b400"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x5891e2",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8f90fb400"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x5892b8",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8230fb400"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x5899da",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e80108b400"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x589ac3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e81807b400"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x589c3e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e89d05b400"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x58ac24",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e82738b600"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x58b148",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80333b600"
+    },
+    {
+      "function": "0x588ae0",
+      "call": "0x58b8cd",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87e2bb600"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58ccaf",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e82cd5b300"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58cd98",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e843d4b300"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58ced2",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e809d3b300"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58cfc4",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e817d2b300"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58e009",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84204b600"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58e574",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d7feb500"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58e96a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e1fab500"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58ec37",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e814f8b500"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58ec89",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c2f7b500"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58f1d3",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e878f2b500"
+    },
+    {
+      "function": "0x58bc80",
+      "call": "0x58fa57",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f4e9b500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x590826",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8b599b300"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x59086a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87199b300"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x59179a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8418ab300"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x591883",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e85889b300"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x591a7a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e86187b300"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x592acb",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e880b9b500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x593036",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e815b4b500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x59342c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81fb0b500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x5936f9",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e852adb500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x59374b",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e800adb500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x593c95",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b6a7b500"
+    },
+    {
+      "function": "0x58fe70",
+      "call": "0x594636",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8159eb500"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x595120",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8bb50b300"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x595164",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87750b300"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x59596d",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e86e48b300"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x5959b3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e82848b300"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x595c09",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8d245b300"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x595cfb",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8e044b300"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x596d40",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80b77b500"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x597264",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e771b500"
+    },
+    {
+      "function": "0x594ab0",
+      "call": "0x597b04",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84769b500"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x598520",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8bb1cb300"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x59855e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87d1cb300"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x5985e6",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8f51bb300"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x598639",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8a21bb300"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x5986d0",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e80b1bb300"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x5987b3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8281ab300"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x59affa",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e85134b500"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x59b503",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8482fb500"
+    },
+    {
+      "function": "0x597ea0",
+      "call": "0x59bdaf",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e89c26b500"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59ce5f",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87cd3b200"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59cf48",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e893d2b200"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59cfa3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e838d2b200"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59cfe4",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8f7d1b200"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59d0d6",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e805d1b200"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59e71a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e831fdb400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59ec80",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8cbf7b400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59f076",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d5f3b400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59f46c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8dfefb400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59f7db",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e870ecb400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59f82d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81eecb400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59f87f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ccebb400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x59fcd8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e873e7b400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x5a0044",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e807e4b400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x5a03b2",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e899e0b400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x5a088c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8bfdbb400"
+    },
+    {
+      "function": "0x59c1c0",
+      "call": "0x5a1237",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e814d2b400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a21d9",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e80280b200"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a33c1",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88ab0b400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a392d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81eabb400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a3d23",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e828a7b400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a3ff0",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e85ba4b400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a4042",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e809a4b400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a458c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8bf9eb400"
+    },
+    {
+      "function": "0x5a1730",
+      "call": "0x5a4a61",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ea99b400"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b6dd5",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e80634b100"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b6eb9",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e82233b100"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b718f",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e84c30b100"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b727c",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e85f2fb100"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b82b8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e89361b300"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b87dc",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e86f5cb300"
+    },
+    {
+      "function": "0x5b6530",
+      "call": "0x5b9036",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81554b300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5b9e6b",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87003b100"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5b9f4e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e88d02b100"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5ba224",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8b7ffb000"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5ba311",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8cafeb000"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5ba44e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e88dfdb000"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5ba53a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8a1fcb000"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bb576",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d52eb300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bbae1",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e86a29b300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bbed7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87425b300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bc1a4",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8a722b300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bc1f6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e85522b300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bc740",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80b1db300"
+    },
+    {
+      "function": "0x5b9380",
+      "call": "0x5bd1b9",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e89212b300"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5bdeb3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e828c3b000"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5bdf96",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e845c2b000"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5be26c",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e86fbfb000"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5be359",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e882beb000"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5bf395",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b6f0b200"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5bf900",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84bebb200"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5bfcf6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e855e7b200"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5bffc3",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e888e4b200"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5c0015",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e836e4b200"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5c055f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ecdeb200"
+    },
+    {
+      "function": "0x5bd590",
+      "call": "0x5c0ddd",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e86ed6b200"
+    },
+    {
+      "function": "0x69c920",
+      "call": "0x69f307",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e844f1a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x69fc24",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e827e8a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a0095",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b6e3a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a0863",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e8dba400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a0e58",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f3d5a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a139e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8add0a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a1c13",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e838c8a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a2160",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ebc2a400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a25ff",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84cbea400"
+    },
+    {
+      "function": "0x69f5f0",
+      "call": "0x6a4c04",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84798a400"
+    },
+    {
+      "function": "0x6cd600",
+      "call": "0x6ceea7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8a4f5a100"
+    },
+    {
+      "function": "0x6d1820",
+      "call": "0x6d1a6f",
+      "target": "0x11846f0",
+      "name": "linkwitz_circuit_response",
+      "instruction": "e87c2cab00"
+    },
+    {
+      "function": "0x6d1820",
+      "call": "0x6d20f4",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e857c3a100"
+    },
+    {
+      "function": "0x6d8cb0",
+      "call": "0x6d8f77",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d454a100"
+    },
+    {
+      "function": "0xaee4f0",
+      "call": "0xaee5c8",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e883845d00"
+    },
+    {
+      "function": "0xaee4f0",
+      "call": "0xaee5d7",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8f4165d00"
+    },
+    {
+      "function": "0xaee4f0",
+      "call": "0xaee675",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e896875d00"
+    },
+    {
+      "function": "0xaee4f0",
+      "call": "0xaee684",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8c71e5d00"
+    },
+    {
+      "function": "0xaee4f0",
+      "call": "0xaee71e",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8ad716000"
+    },
+    {
+      "function": "0xaee4f0",
+      "call": "0xaee72a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8b16e6000"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaefc2c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81fe85f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaefd1a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e831e75f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf012c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81fe35f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf0247",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e804e25f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf228a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8517f5d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf22be",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e81d7f5d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf232f",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e87c805d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2396",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e855446000"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf239d",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e89e785d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf261d",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e81e765d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf26ab",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8007d5d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2739",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8b2406000"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2911",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e82a735d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf299f",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e80c7a5d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2a2d",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8be3d6000"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2b86",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8b5705d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2c14",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e897775d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2ca2",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8493b6000"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2e57",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e884735d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2e8e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e84d735d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf2f76",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e835745d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf3055",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e896376000"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf311e",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e81d6b5d00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf5b26",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e825895f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf5f50",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8fb845f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf67c5",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8867c5f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf6817",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8347c5f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf6e06",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e845765f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf6e58",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f3755f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf7440",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80b705f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf7742",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8096d5f00"
+    },
+    {
+      "function": "0xaee890",
+      "call": "0xaf7a36",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8156a5f00"
+    },
+    {
+      "function": "0xafabc0",
+      "call": "0xafbf07",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e844255f00"
+    },
+    {
+      "function": "0xafabc0",
+      "call": "0xafc528",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8231f5f00"
+    },
+    {
+      "function": "0xafabc0",
+      "call": "0xafca76",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d5195f00"
+    },
+    {
+      "function": "0xafabc0",
+      "call": "0xafd32f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81c115f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xaff066",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e5f35e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xaff154",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f7f25e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xaff8a6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8a5eb5e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xaff9c1",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88aea5e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xaffff2",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e859e45e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0010d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83ee35e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02215",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8c67f5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02249",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8927f5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb022ba",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8f1805c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02321",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8ca445f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02328",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e813795c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02538",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e803775c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb025c6",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8e57d5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02654",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e897415f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb027ad",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e88e745c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0283b",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8707b5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb028c9",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8223f5f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02a7e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e85d775c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02ab5",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e826775c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02b9d",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e80e785c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02c7c",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e86f3b5f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02d42",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8f96e5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02f51",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e88a725c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb02f88",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e853725c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0307e",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e82d735c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0316a",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e881365f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0323f",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8fc695c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0359f",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e89c665c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0362d",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e87e6d5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb036bb",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e830315f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb0374d",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8ee645c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb037d8",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8d36b5c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb03863",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8882f5f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb03982",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8b9625c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb03a10",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e89b695c00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb03a9e",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e84d2d5f00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb06fc1",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88a745e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb073eb",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e860705e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb07815",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8366c5e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb081c5",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e886625e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb08217",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e834625e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb08806",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8455c5e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb08858",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f35b5e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb08e40",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80b565e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb09142",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e809535e00"
+    },
+    {
+      "function": "0xafd9f0",
+      "call": "0xb09436",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e815505e00"
+    },
+    {
+      "function": "0xb11e20",
+      "call": "0xb122cb",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e880c15d00"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba06a2",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8a9635200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba0725",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8e6665200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba07a8",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e823515500"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba0c9d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e82ef05100"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba0d9b",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8b0f75100"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba0e26",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8b5475500"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba155c",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8df865200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba15eb",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8f08b5200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba1693",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8188d5200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba173b",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8b0505500"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba1c17",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e824805200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba1ca6",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e835855200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba1d4e",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e85d865200"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba1df6",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8f5495500"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba36d3",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e878ad5400"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba4dfd",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84e965400"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba4e17",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e834965400"
+    },
+    {
+      "function": "0xb9f260",
+      "call": "0xba5388",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c3905400"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf0022",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8296a4d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf00a5",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8666d4d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf0128",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8a3575000"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf061d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8aef64c00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf071b",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e830fe4c00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf07a6",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8354e5000"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf0c94",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8a78f4d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf0d23",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8b8944d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf0dcb",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8e0954d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf0e73",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e878595000"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf134f",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8ec884d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf13de",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8fd8d4d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf1486",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8258f4d00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf152e",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8bd525000"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf3052",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f9b34f00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf4779",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d29c4f00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf4793",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b89c4f00"
+    },
+    {
+      "function": "0xbeebe0",
+      "call": "0xbf4d04",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e847974f00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc07464",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8e7f54b00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc074e7",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e824f94b00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc0756a",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e861e34e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc07a5f",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e86c824b00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc07b5d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8ee894b00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc07be8",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8f3d94e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc080d6",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8651b4c00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc08162",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e879204c00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc08207",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8a4214c00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc082ac",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e83fe54e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc089d2",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e869124c00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc08a61",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87a174c00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc08b09",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8a2184c00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc08bb1",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e83adc4e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc0aa59",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f2394e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc0c183",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c8224e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc0c19d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ae224e00"
+    },
+    {
+      "function": "0xc05fb0",
+      "call": "0xc0c70e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83d1d4e00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0e1e2",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e869884b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0e265",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8a68b4b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0e2e8",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8e3754e00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0e7dd",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ee144b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0e8db",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8701c4b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0e966",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8756c4e00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0ee54",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8e7ad4b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0eee0",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8fbb24b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0ef85",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e826b44b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0f02a",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8c1774e00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0f506",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e835a74b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0f595",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e846ac4b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0f63d",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e86ead4b00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc0f6e5",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e806714e00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc119fb",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e850ca4d00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc13125",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e826b34d00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc1313f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80cb34d00"
+    },
+    {
+      "function": "0xc0cd10",
+      "call": "0xc136b0",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e89bad4d00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf1082",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8c9f42c00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf10cd",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e80e453000"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf10ff",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8cceb2c00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf43f7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e854a02f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf5dd0",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87b862f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf5e22",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e829862f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6448",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e803802f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6462",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e97f2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf65fc",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84f7e2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6616",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8357e2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf668c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8bf7d2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf66a6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8a57d2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6799",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b27c2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf67b3",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8987c2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6b1d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e82e792f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6b37",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e814792f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6eb8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e893752f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6ed2",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e879752f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6f48",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e803752f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf6f62",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e9742f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf7104",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e847732f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf7156",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f5722f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf7a25",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8266a2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf7a3f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80c6a2f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf7aec",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e85f692f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf7b06",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e845692f00"
+    },
+    {
+      "function": "0xdf0b10",
+      "call": "0xdf818b",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c0622f00"
+    },
+    {
+      "function": "0xe27ca0",
+      "call": "0xe2807d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e84e7c2900"
+    },
+    {
+      "function": "0xe27ca0",
+      "call": "0xe280c5",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e886842900"
+    },
+    {
+      "function": "0xe27ca0",
+      "call": "0xe2810a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8d1d42c00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe2ede4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e70e2900"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe2ee18",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e833172900"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe2ee4c",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e88f672c00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe305ca",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e881de2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe31768",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8738a2900"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe317aa",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8318a2900"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe31809",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e832842900"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe3185c",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e84f8b2900"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe318ac",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e83f4f2c00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe32878",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d3bb2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe328ca",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e881bb2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe32f0d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83eb52b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe32f27",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e824b52b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe32fcd",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87eb42b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe32fe7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e864b42b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe330e2",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e869b32b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe330fc",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84fb32b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe3329d",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8aeb12b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe332b7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e894b12b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe3332a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e821b12b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33344",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e807b12b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe336cb",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e880ad2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe336e5",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e866ad2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33758",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f3ac2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33772",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d9ac2b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33ae5",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e866a92b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33aff",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84ca92b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33ce6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e865a72b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe33d38",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e813a72b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe34347",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e804a12b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe34361",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8eaa02b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe34407",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e844a02b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe34421",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e82aa02b00"
+    },
+    {
+      "function": "0xe2d1f0",
+      "call": "0xe34b45",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e806992b00"
+    },
+    {
+      "function": "0xe34fa0",
+      "call": "0xe35449",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e802902b00"
+    },
+    {
+      "function": "0xe34fa0",
+      "call": "0xe35511",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83a8f2b00"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe55c96",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e835a02600"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe55d6d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e85e9f2600"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5605b",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8709c2600"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe560fd",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ce9b2600"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5693e",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e89d382700"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe56ca7",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e834352700"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe57ca6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8a5672900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe58d6e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8dd562900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe58dc0",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88b562900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5933b",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e810512900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59355",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f6502900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5944f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8fc4f2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59469",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e24f2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5955c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ef4e2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59576",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d54e2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe598dd",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e86e4b2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe598f7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8544b2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59c67",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e4472900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59c81",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ca472900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59e22",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e829462900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe59e74",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d7452900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5a6ce",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87d3d2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5a6e8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8633d2900"
+    },
+    {
+      "function": "0xe558c0",
+      "call": "0xe5ab96",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8b5382900"
+    },
+    {
+      "function": "0xe7f280",
+      "call": "0xe7f732",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e819ed2600"
+    },
+    {
+      "function": "0xe7f280",
+      "call": "0xe7f7fa",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e851ec2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe83039",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8a2712400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe83068",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e873712400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe830f2",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8e9702400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe83664",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8776b2400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe83681",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e85a6b2400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe836db",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e860652400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe8372c",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e87f6c2400"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe8377a",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e871302700"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe84dfb",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e850962600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe850e8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e863932600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe8760f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83c6e2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe87661",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ea6d2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe876b3",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8986d2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe87759",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f26c2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe877e9",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8626c2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe88782",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c95c2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe88abf",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88c592600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe88dfd",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84e562600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe8976e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8dd4c2600"
+    },
+    {
+      "function": "0xe802f0",
+      "call": "0xe8a110",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83b432600"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28d2a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8b1141a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28d5d",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87e141a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28d8f",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e84c141a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28e99",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8a20d1a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28efe",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8dd121a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28f6b",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e840141a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf28fd5",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e816d81c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf291bf",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e81c101a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf291f3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8e80f1a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29227",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8b40f1a00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29474",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8d7d51900"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf294e6",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e825d91900"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf2955c",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e86fc31c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf299ea",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e861d01900"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29a5c",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8afd31900"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29ad2",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8f9bd1c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29cc8",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e883cd1900"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29d3a",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8d1d01900"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf29db0",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e81bbb1c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf2c113",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e838231c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf2da42",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8090a1c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf2da5c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ef091c00"
+    },
+    {
+      "function": "0xf27990",
+      "call": "0xf2df5e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ed041c00"
+    },
+    {
+      "function": "0xfcb840",
+      "call": "0xfcbdbc",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88f261200"
+    },
+    {
+      "function": "0xfcb840",
+      "call": "0xfcc77b",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d01c1200"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10b5552",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e879a70000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10b564f",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8fcae0000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10b574c",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e88ffe0300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10b7b43",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e888810000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10b7c40",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e80b890000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10b7d3d",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e89ed80300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10ba0e1",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ea5b0000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10ba1e0",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e86b630000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10ba2df",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8fcb20300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10ba6ac",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e81f560000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10ba7ab",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8a05d0000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10ba8aa",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e831ad0300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bb492",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e839480000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bb591",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8ba4f0000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bb690",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e84b9f0300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bba5d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e86e420000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bbb5c",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8ef490000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bbc5b",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e880990300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bc028",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8a33c0000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bc127",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e824440000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bc226",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8b5930300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bdb21",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8aa210000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bdc20",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e82b290000"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10bdd1f",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8bc780300"
+    },
+    {
+      "function": "0x10b3460",
+      "call": "0x10be56c",
+      "target": "0x112e6b0",
+      "name": "power_law_propagation",
+      "instruction": "e83f010700"
+    },
+    {
+      "function": "0x10bfcd0",
+      "call": "0x10bfd5f",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8dc9e0000"
+    },
+    {
+      "function": "0x10bffc0",
+      "call": "0x10c00c0",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e80bfcffff"
+    },
+    {
+      "function": "0x10c01f0",
+      "call": "0x10c02d4",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8079f0000"
+    },
+    {
+      "function": "0x10c0550",
+      "call": "0x10c05df",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8cc9d0000"
+    },
+    {
+      "function": "0x10c0840",
+      "call": "0x10c0b44",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e807faffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c1637",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e814540000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c1673",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e858420300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c16af",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e89c530000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c16ef",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e81c570000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c170d",
+      "target": "0x112c740",
+      "name": "infinite_power_law_impedance",
+      "instruction": "e82eb00600"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c176b",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8703e0300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c17a7",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e824e5ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c17f5",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e856edffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c195e",
+      "target": "0x112d0d0",
+      "name": "power_law_load_update",
+      "instruction": "e86db70600"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c1a00",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e84bebffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c1af7",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e814530000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c1ea1",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e86a4f0000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c265f",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8ec430000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c2670",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e85bd6ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c27c8",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e843460000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c27d9",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e872ddffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c2931",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e89a2f0300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c2942",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8992c0300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c2db6",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e815cfffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c2e91",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8bad6ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c2f6c",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e86f260300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c32c4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e807caffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c339f",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8acd1ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c347a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e861210300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c3b83",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8c82e0000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c3b8d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e83ec1ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c3c93",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e878310000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c3c9d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8aec8ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c3da3",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8281b0300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c3daa",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e831180300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c41fe",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8cdbaffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c42d5",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e876c2ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c43ac",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e82f120300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c46f4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8d7b5ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c47cb",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e880bdffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c48a2",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8390d0300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c4bea",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e1b0ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c4cc1",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e88ab8ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c4d98",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e843080300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5477",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8d4150000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5488",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e843a8ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c55e0",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e82b180000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c55f1",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e85aafffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5749",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e882010300"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c575a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e881fe0200"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5d81",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8ca0c0000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5d92",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8399fffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5eea",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8210f0000"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c5efb",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e850a6ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c6053",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e878f80200"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c6064",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e877f50200"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c64e4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e797ffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c65bf",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e88c9fffff"
+    },
+    {
+      "function": "0x10c0d20",
+      "call": "0x10c669a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e841ef0200"
+    },
+    {
+      "function": "0x10c7690",
+      "call": "0x10c7e39",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8927effff"
+    },
+    {
+      "function": "0x10c9c40",
+      "call": "0x10c9dbc",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e81f040000"
+    },
+    {
+      "function": "0x10ca3b0",
+      "call": "0x10ca477",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e864fdffff"
+    },
+    {
+      "function": "0x10cac90",
+      "call": "0x10cc52e",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e86d4afeff"
+    },
+    {
+      "function": "0x10cea80",
+      "call": "0x10cf726",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e87518feff"
+    },
+    {
+      "function": "0x10cfdc0",
+      "call": "0x10d1e7d",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e81ef1fdff"
+    },
+    {
+      "function": "0x10d29f0",
+      "call": "0x10d3578",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e823dafdff"
+    },
+    {
+      "function": "0x10d5190",
+      "call": "0x10d5a95",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e806b5fdff"
+    },
+    {
+      "function": "0x10d6110",
+      "call": "0x10d6a0f",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e88ca5fdff"
+    },
+    {
+      "function": "0x10d70c0",
+      "call": "0x10d7158",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8e32affff"
+    },
+    {
+      "function": "0x10d74c0",
+      "call": "0x10d7558",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8532effff"
+    },
+    {
+      "function": "0x10d78c0",
+      "call": "0x10d7e81",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e81a91fdff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d83a3",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8783c0400"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d8432",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8e93b0400"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d8ae6",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8657afeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d8be5",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8f6c90100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d8bec",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8df70feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d973a",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e89165feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d983d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e80e6dfeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d9940",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e89bbc0100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d9d04",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8c75ffeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d9e05",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e84667feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10d9f0a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8d1b60100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10da2e4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e759feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10da3e7",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e86461feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10da4ea",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8f1b00100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10da932",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e89953feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10daa33",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8185bfeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dab34",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8a7aa0100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10db134",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8974bfeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10db24b",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e80053feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10db352",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e889a20100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dc82a",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8a134feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dc92d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e81e3cfeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dca30",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8ab8b0100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dcdf4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8d72efeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dcef5",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e85636feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dd3cf",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8fc28feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dd4d2",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e87930feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dd5d5",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e806800100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10dda1d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ae22feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10ddb1e",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e82d2afeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10ddc1f",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8bc790100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10de21f",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ac1afeff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10de336",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e81522feff"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10de439",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8a2710100"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10df705",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e846ed0000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10df80e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83dec0000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e15bf",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88cce0000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e1611",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83ace0000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e1c09",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e842c80000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e1c23",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e828c80000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e204a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e801c40000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e2064",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e7c30000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e20da",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e871c30000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e20f4",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e857c30000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e2462",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e9bf0000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e247c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8cfbf0000"
+    },
+    {
+      "function": "0x10d8070",
+      "call": "0x10e2d13",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e838b70000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e45b6",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8657a0300"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4647",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8d4790300"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4a22",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8b957feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4a60",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87b57feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4a8b",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e85057feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4bf3",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e84850feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4ca7",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e83455feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4d60",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e84b56feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e4e19",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8d2190100"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e5032",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8a951feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e505f",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87c51feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e508a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e85151feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e5d77",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8549ffdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e5e7d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8cea6fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e5f83",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e858f60000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e62ad",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e89e07feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e63b3",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8580afeff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e64bd",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e80ef40000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e65d4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8f796fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e66da",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8719efdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e67e0",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8fbed0000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e691f",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e81c33feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e6a41",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e86a39feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e6b63",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e888fc0000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e6c80",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8bb2ffeff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e6da2",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e80936feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e6ec4",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e827f90000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7140",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e80bf9fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7246",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8c5fbfdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7350",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e87be50000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7467",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e86488fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e756d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8de8ffdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7872",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8d9f1fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7978",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e893f4fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7a82",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e849de0000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7b99",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e83281fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7c9f",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8ac88fdff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e7da5",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e836d80000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e807c",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e85fd50000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e81bb",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8801afeff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e82dd",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8ce20feff"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e83ff",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8ece30000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e9e60",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8eb450000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10e9f6f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8dc440000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10ed815",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8360c0000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10ed82f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81c0c0000"
+    },
+    {
+      "function": "0x10e4180",
+      "call": "0x10edf09",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e842050000"
+    },
+    {
+      "function": "0x10eece0",
+      "call": "0x10f1143",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e808d3ffff"
+    },
+    {
+      "function": "0x10eece0",
+      "call": "0x10f140b",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e840d0ffff"
+    },
+    {
+      "function": "0x10f2a80",
+      "call": "0x10f2b80",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e84bd1fcff"
+    },
+    {
+      "function": "0x10f55e0",
+      "call": "0x10f566f",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e87c110000"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5a92",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e809b5fbff"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5aab",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e8b02c0000"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5b51",
+      "target": "0x10f7570",
+      "name": "real_bessel_j0",
+      "instruction": "e81a1a0000"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5b5e",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e83db4fbff"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5b6b",
+      "target": "0x10f7e30",
+      "name": "real_bessel_y0",
+      "instruction": "e8c0220000"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5b78",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e8e32b0000"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5b88",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e813b4fbff"
+    },
+    {
+      "function": "0x10f58d0",
+      "call": "0x10f5ba4",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e8b72b0000"
+    },
+    {
+      "function": "0x10f5d80",
+      "call": "0x10f61fc",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e89fadfbff"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f68bd",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e81e39fdff"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6a20",
+      "target": "0x10f7570",
+      "name": "real_bessel_j0",
+      "instruction": "e84b0b0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6a30",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e82b1d0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6a40",
+      "target": "0x10f7e30",
+      "name": "real_bessel_y0",
+      "instruction": "e8eb130000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6a50",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e84ba5fbff"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6acf",
+      "target": "0x10f7570",
+      "name": "real_bessel_j0",
+      "instruction": "e89c0a0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6adf",
+      "target": "0x10f7e30",
+      "name": "real_bessel_y0",
+      "instruction": "e84c130000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6aef",
+      "target": "0x10f7e30",
+      "name": "real_bessel_y0",
+      "instruction": "e83c130000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6aff",
+      "target": "0x10f7570",
+      "name": "real_bessel_j0",
+      "instruction": "e86c0a0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6b7e",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e81da4fbff"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6b8e",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e8cd1b0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6b9e",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e8bd1b0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6bae",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e8eda3fbff"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6c2d",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e86ea3fbff"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6c3d",
+      "target": "0x10f7e30",
+      "name": "real_bessel_y0",
+      "instruction": "e8ee110000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6c4d",
+      "target": "0x10f8760",
+      "name": "real_bessel_y1",
+      "instruction": "e80e1b0000"
+    },
+    {
+      "function": "0x10f67f0",
+      "call": "0x10f6c5d",
+      "target": "0x10f7570",
+      "name": "real_bessel_j0",
+      "instruction": "e80e090000"
+    },
+    {
+      "function": "0x10f7290",
+      "call": "0x10f7328",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8c3f4ffff"
+    },
+    {
+      "function": "0x10f7e30",
+      "call": "0x10f821c",
+      "target": "0x10f7570",
+      "name": "real_bessel_j0",
+      "instruction": "e84ff3ffff"
+    },
+    {
+      "function": "0x10f8760",
+      "call": "0x10f8bb6",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e8e583fbff"
+    },
+    {
+      "function": "0x10fb840",
+      "call": "0x10fb985",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e856e8fcff"
+    },
+    {
+      "function": "0x10fca10",
+      "call": "0x10fcaa4",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e837d7fcff"
+    },
+    {
+      "function": "0x110b3c0",
+      "call": "0x110c775",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8d63dfbff"
+    },
+    {
+      "function": "0x110b3c0",
+      "call": "0x110c7cc",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ff34fbff"
+    },
+    {
+      "function": "0x110b3c0",
+      "call": "0x110cb89",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8c239fbff"
+    },
+    {
+      "function": "0x110b3c0",
+      "call": "0x110cbe0",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8eb30fbff"
+    },
+    {
+      "function": "0x110b3c0",
+      "call": "0x110d027",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e82435fbff"
+    },
+    {
+      "function": "0x110b3c0",
+      "call": "0x110d07e",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e84d2cfbff"
+    },
+    {
+      "function": "0x110d270",
+      "call": "0x110ee0e",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e88d21faff"
+    },
+    {
+      "function": "0x111b8f0",
+      "call": "0x111bb71",
+      "target": "0x10b0fa0",
+      "name": "real_bessel_j1",
+      "instruction": "e82a54f9ff"
+    },
+    {
+      "function": "0x111c020",
+      "call": "0x111c164",
+      "target": "0x11846f0",
+      "name": "linkwitz_circuit_response",
+      "instruction": "e887850600"
+    },
+    {
+      "function": "0x111c020",
+      "call": "0x111c6bc",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e88f1dfdff"
+    },
+    {
+      "function": "0x111c790",
+      "call": "0x111db06",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84509fdff"
+    },
+    {
+      "function": "0x111c790",
+      "call": "0x111e84b",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e800fcfcff"
+    },
+    {
+      "function": "0x111c790",
+      "call": "0x111ed87",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c4f6fcff"
+    },
+    {
+      "function": "0x111c790",
+      "call": "0x111f22f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81cf2fcff"
+    },
+    {
+      "function": "0x111c790",
+      "call": "0x112176a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e1ccfcff"
+    },
+    {
+      "function": "0x1121f10",
+      "call": "0x11244fa",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8519ffcff"
+    },
+    {
+      "function": "0x1124680",
+      "call": "0x1126107",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84483fcff"
+    },
+    {
+      "function": "0x1128100",
+      "call": "0x11289ab",
+      "target": "0x112af00",
+      "name": "real_gamma",
+      "instruction": "e850250000"
+    },
+    {
+      "function": "0x1128100",
+      "call": "0x112a0f4",
+      "target": "0x112af00",
+      "name": "real_gamma",
+      "instruction": "e8070e0000"
+    },
+    {
+      "function": "0x112c740",
+      "call": "0x112c9dd",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e81eb7ffff"
+    },
+    {
+      "function": "0x112c740",
+      "call": "0x112cb1d",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8deb5ffff"
+    },
+    {
+      "function": "0x112c740",
+      "call": "0x112cc34",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8c7b4ffff"
+    },
+    {
+      "function": "0x112d0d0",
+      "call": "0x112d15f",
+      "target": "0x112d3c0",
+      "name": "lossless_power_law_transfer",
+      "instruction": "e85c020000"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112d852",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8a9a8ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112d94a",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8b1a7ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112da47",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8b4a6ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112db3f",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8bca5ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112dc2f",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e8cca4ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112dcb8",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e843a4ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112ddbf",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e83ca3ffff"
+    },
+    {
+      "function": "0x112d3c0",
+      "call": "0x112de7d",
+      "target": "0x1128100",
+      "name": "real_bessel_sequence",
+      "instruction": "e87ea2ffff"
+    },
+    {
+      "function": "0x112e6b0",
+      "call": "0x112e748",
+      "target": "0x112d3c0",
+      "name": "lossless_power_law_transfer",
+      "instruction": "e873ecffff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112eecf",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8fc0df9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112eef7",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e85416f9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112ef1f",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8bc66fcff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112f172",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8590bf9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112f19a",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8b113f9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112f1c2",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e81964fcff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112f919",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8b203f9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112f945",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8060cf9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112f971",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e86a5cfcff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112ff23",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8a8fdf8ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112ff4f",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8fc05f9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x112ff7b",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e86056fcff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x1130518",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8b3f7f8ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x1130544",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e80700f9ff"
+    },
+    {
+      "function": "0x112e990",
+      "call": "0x1130570",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e86b50fcff"
+    },
+    {
+      "function": "0x1134990",
+      "call": "0x1134e65",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e695fbff"
+    },
+    {
+      "function": "0x1134990",
+      "call": "0x1134f54",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f794fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1135f7f",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e89c60feff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113600e",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e80d60feff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11370a9",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8228cf8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11371ae",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e89d93f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11372b3",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e828e3fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11373c1",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e80a89f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11374c6",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e88590f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11375cb",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e810e0fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1137808",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8c384f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113790d",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e83e8cf8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1137bce",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8fd80f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1137cd3",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e87888f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1137dd8",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e803d8fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11384e6",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e577f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11385e5",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8667ff8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11386e4",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8f7cefbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11389fe",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8cd72f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1138b03",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8487af8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1138c08",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8d3c9fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1138d16",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8b56ff8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1138e1b",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e83077f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1138f20",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8bbc6fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11394d2",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8f967f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11395d7",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8746ff8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x11396dc",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8ffbefbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113a7f9",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8523cfbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113a902",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8493bfbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113beb4",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e887ddf8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113bfd2",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8d9e3f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c0f4",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8f7a6fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c220",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e81bdaf8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c33e",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e86de0f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c460",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e88ba3fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c602",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e839d6f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c720",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e88bdcf8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c83e",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8ad9ffbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113c95a",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8e1d2f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113ca7b",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e830d9f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113cb9c",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e84f9cfbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113d0a3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e838d1f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113d0dc",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8ffd0f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113d1f4",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e847caf8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113d30c",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e89fd0f8ff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113d424",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8c793fbff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113ed32",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e819f7faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113ed84",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8c7f6faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113f43e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80df0faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113f458",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f3effaff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113f4fe",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84deffaff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113f518",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e833effaff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113f8cc",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87febfaff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113f8e6",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e865ebfaff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113fce5",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e866e7faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113fcff",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e84ce7faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113fd72",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d9e6faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x113fd8c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8bfe6faff"
+    },
+    {
+      "function": "0x1135b80",
+      "call": "0x1140631",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e81adefaff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1140fba",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e861b0fdff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1141049",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8d2affdff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11427e5",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e6d4f7ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11428ce",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e87ddcf7ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11429b7",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8242cfbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1142bad",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e89e3ef8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1142ca7",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e86441f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1142da1",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e82a2bfbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1142ebd",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e80ecef7ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1142fa6",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8a5d5f7ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x114308f",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e84c25fbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11431a6",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e825cbf7ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143206",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e845d3f7ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143263",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e87823fbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143383",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8b868f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143488",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8236ff8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x114358d",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e85e32fbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x114368d",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8ae65f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143792",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8196cf8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143897",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8542ffbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143967",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8d462f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11439dc",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8ff67f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143a58",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e85369f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143ad1",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e81a2dfbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143b48",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8f360f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143bbd",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e81e66f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143c39",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e87267f8ff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1143cb2",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8392bfbff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11457d8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8738cfaff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x11458e2",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8698bfaff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1148244",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e80762faff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x114825e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ed61faff"
+    },
+    {
+      "function": "0x1140b20",
+      "call": "0x1148a1c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e82f5afaff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x1149a42",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8d925fdff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x1149ad1",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e84a25fdff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b26d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e85e4af7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b356",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8f551f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b43f",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e89ca1faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b635",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e816b4f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b72f",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8dcb6f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b829",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8a2a0faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114b945",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e88643f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114ba2e",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e81d4bf7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bb17",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8c49afaff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bc2e",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e89d40f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bc8e",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8bd48f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bceb",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8f098faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bd82",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8b9def7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bdf7",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8e4e3f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114be73",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e838e5f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114beec",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8ffa8faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bf63",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8d8dcf7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114bfd8",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e803e2f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c054",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e857e3f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c0cd",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e81ea7faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c226",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e815daf7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c32b",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e880e0f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c430",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8bba3faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c530",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e80bd7f7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c635",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e876ddf7ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114c73a",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8b1a0faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114e260",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8eb01faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x114e36a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e100faff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x1150e5f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ecd5f9ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x1150e79",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d2d5f9ff"
+    },
+    {
+      "function": "0x1149590",
+      "call": "0x1151637",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e814cef9ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1152152",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8c99efcff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11521e3",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8389efcff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11539d5",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8f6c2f6ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1153adb",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e870caf6ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1153be1",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8fa19faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1153e13",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8382cf7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1153f2a",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8e12ef7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154041",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e88a18faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x115417a",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e851bbf6ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154280",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8cbc2f6ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154386",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e85512faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11544b9",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e812b8f6ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154523",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e828c0f6ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x115458a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e85110faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x115462d",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e80e56f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11546ac",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e82f5bf7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154732",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8795cf7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11547b8",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e83320faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11548d5",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e86653f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11549f7",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8b459f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154b19",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8d21cfaff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154c36",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e80550f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154d58",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e85356f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154e7a",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e87119faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154f54",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8e74cf7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1154fd3",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e80852f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1155059",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e85253f7ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x11550df",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e80c17faff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x115721a",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83172f9ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1157328",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e82371f9ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1159e0f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83c46f9ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x1159e29",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e82246f9ff"
+    },
+    {
+      "function": "0x1151c20",
+      "call": "0x115a5cf",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87c3ef9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115b1f6",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8250efcff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115b287",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e8940dfcff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115ca79",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e85232f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115cb7f",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8cc39f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115cc85",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e85689f9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115ceb7",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e8949bf6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115cfce",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e83d9ef6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d0e5",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8e687f9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d21e",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8ad2af6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d324",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e82732f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d42a",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8b181f9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d55d",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e86e27f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d5c7",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8842ff6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d62e",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8ad7ff9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d6d1",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e86ac5f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d750",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e88bcaf6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d7d6",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8d5cbf6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d85c",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e88f8ff9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d8dd",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e85ec3f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d95c",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e87fc8f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115d9e2",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8c9c9f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115da68",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8838df9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115db85",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8b6c0f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115dca7",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e804c7f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115ddc9",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8228af9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115dee6",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e855bdf6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115e008",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8a3c3f6ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x115e12a",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8c186f9ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x1160954",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8f7daf8ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x1160a62",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e9d9f8ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x11635f5",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e856aef8ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x116360f",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83caef8ff"
+    },
+    {
+      "function": "0x115ac70",
+      "call": "0x1163db4",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e897a6f8ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x1164d53",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8e84ef6ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x1164e2e",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e80d4ef6ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x11650d3",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8d852f6ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x11651ae",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8fd51f6ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x1165453",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e89813f9ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x116552e",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8bd12f9ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x1165666",
+      "target": "0x10c9c40",
+      "name": "lossless_cone",
+      "instruction": "e8d545f6ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x11656b9",
+      "target": "0x10ca3b0",
+      "name": "lossless_exponential_transfer",
+      "instruction": "e8f24cf6ff"
+    },
+    {
+      "function": "0x1164af0",
+      "call": "0x1165709",
+      "target": "0x10f67f0",
+      "name": "lossless_parabolic_transfer",
+      "instruction": "e8e210f9ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165956",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e875a3f5ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165a01",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8caa2f5ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165aec",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e85faaf5ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165b97",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8b4a9f5ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165c82",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e859f9f8ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165d2d",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8aef8f8ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165dbc",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e88f0cf6ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165e56",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e8b50ff6ff"
+    },
+    {
+      "function": "0x1165810",
+      "call": "0x1165ef4",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8d7f9f8ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x11660ac",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e81f9cf5ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x11660eb",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8e09bf5ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x1166242",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e809a3f5ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x1166281",
+      "target": "0x10c0550",
+      "name": "lossless_exponential_load_update",
+      "instruction": "e8caa2f5ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x11663d8",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e803f2f8ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x1166417",
+      "target": "0x10f55e0",
+      "name": "lossless_parabolic_load_update",
+      "instruction": "e8c4f1f8ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x11664dc",
+      "target": "0x10c6a50",
+      "name": "infinite_conical_impedance",
+      "instruction": "e86f05f6ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x1166576",
+      "target": "0x10c6e10",
+      "name": "infinite_exponential_impedance",
+      "instruction": "e89508f6ff"
+    },
+    {
+      "function": "0x1165f30",
+      "call": "0x1166614",
+      "target": "0x10f58d0",
+      "name": "infinite_parabolic_impedance",
+      "instruction": "e8b7f2f8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x11679ee",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e82d46fbff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x1167a7f",
+      "target": "0x111c020",
+      "name": "equalizer_response",
+      "instruction": "e89c45fbff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x1168926",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e8a573f5ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x11689c4",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e80773f5ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x1168c61",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e86a70f5ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x1168cae",
+      "target": "0x10bfcd0",
+      "name": "lossless_conical_load_update",
+      "instruction": "e81d70f5ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116948a",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8510df6ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x11697d8",
+      "target": "0x10ca1e0",
+      "name": "lossless_cylinder",
+      "instruction": "e8030af6ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116a9c8",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8833af8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116aad7",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e87439f8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116cc12",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e83918f8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116cc64",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8e717f8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116d25e",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ed11f8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116d278",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8d311f8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116d642",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8090ef8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116d65c",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8ef0df8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116d9e0",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e86b0af8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116d9fa",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e8510af8ff"
+    },
+    {
+      "function": "0x1167630",
+      "call": "0x116e0e3",
+      "target": "0x10ee450",
+      "name": "complex_phase",
+      "instruction": "e86803f8ff"
+    }
+  ]
+}

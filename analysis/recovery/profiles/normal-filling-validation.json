@@ -1,0 +1,412 @@
+{
+  "scope": "Bounded numeric-string/control fixture: entered integer Tal key handler D7B130, actual E761C0 segment1 preparation, complete DD2F30 finite normal load, original11667F0 forward helper. Not Windows UI or full driver application.",
+  "success": true,
+  "tests": 2,
+  "skipped": 0,
+  "native_calls": 12,
+  "failures": [],
+  "tolerance": {
+    "relative": 3e-11,
+    "absolute": 2e-13
+  },
+  "sha256": {
+    "hornresp_profile_losses.py": "72970f0709e2c32fa6264608d039a112397af559f89de2880cd98844428f02f8",
+    "hornresp_losses.py": "5176d241b37400500ae6261403f3cd9ef22410aab6fafde6580887bfa320ea7b",
+    "hornresp_segments.py": "931d93fff489575028cd5d9fde8ea8534d09e6feeb3193ba40e0f021d53da063",
+    "hornresp_math.py": "dae1ce3bd04af3e01ece3ddbb7d5e3d11e1f6d0b9a60aae1e7b892cf7e0ac0b1",
+    "hornresp_radiation.py": "70ba840837bb97c21d0602cb3cdabf87ca66aaf77c0f8e36dfa59246f5c9daaf",
+    "tests/test_profiles_acoustic.py": "419b0c8c37df86080b983b5de44f21e5efcb078bf6cf1bc10205a8dab6a69838",
+    "analysis/recovery/profiles/native_oracle.c": "f5cc5ed5f568ec34cad100ba77da1b3881cbe3a5841b017d3030b5581e83a515",
+    "analysis/recovery/profiles/fixture.inc": "295eb30c43fb427c5c29c16e34661cc61d7ca1335e868a627a37b08f6ea6eef7",
+    "analysis/recovery/profiles/native_oracle_host.c": "5fbe8dc798f87b7fcb7bc9eac68a2aa57ce7eaf829a19fe2ec3131ad2643e0d8",
+    "analysis/recovery/profiles/build_native_oracle.py": "7bfc3a996019705bc23ec508d8fb4c8280d8aeb6265218a2295c923d956331f5",
+    "analysis/recovery/profiles/validate_normal_filling.py": "f3c0dd710380e698c4561e0c52c585f587d6c440c9c0be1088c86fa2e63274ae",
+    "analysis/recovery/profiles/native/image.bin": "d0ba06920ac9ec57493b5d98561dc245f46e32c8e59c79997c1922f7ad08649c",
+    "analysis/recovery/profiles/native/helpers.bin": "05d8da8b1afdb385d6e27cc6328b144b5cc462367380d9540c29f17b3c39b40f",
+    "analysis/recovery/profiles/native/oracle": "ab5995a886b9a2b4f07bc24d6cfe38f1d4b8dc0c26e0db193fe8b89341e6ab48",
+    "analysis/recovery/profiles/native/seh-patches.json": "05d799f4cb4618172a0e7176a88ec2ace7d172f494b7603d10580dce7bc21c51",
+    "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-2/00d7b130.c": "d36829dc9913a0d5e2091a5e7a4045053670bdfe4efabc7e4a5079bf9b06eef8",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-1/00e761c0.c": "61cbaf4447bae5c6781011176e9696ce10eaa17d594eadb99183ef91e596e58c",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-2/00df99b0.c": "5205b93b9f8b0c4b29d3c51a1c851805f4b6c086f1ad4b1441d6ab27f3102068",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-3/00dd2f30.c": "85db50252ee9964ffb54c3ed390907d9ba2a8dc9e8791de03422e68e4bb2451e",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-2/00dd5830.c": "2f83c3dd78746c591f2f062b46fe43d18b27c9d9da9ecea2ab9ea7ba89b519b7",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-1/01165810.c": "4a0bdbb033d25747136b69ff98bc5dc0bab28e00ec24b17b7ff39bb70cca129d",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-3/011667f0.c": "e09b524b636bc28aa450d1f68e68b3ec8d517fcf5eb416bf03549c6b59fd05aa",
+    "analysis/vb6-current/pass-6/fresh-check-20261101T045317Z/worker-1/00da86d0.c": "9e69af6a41bdb4e41ac2e20422a511ee717120340f542a771debfcb5a52ba5da"
+  },
+  "calls": [
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        100.0,
+        1000.0,
+        100.0,
+        -40.0,
+        100.0,
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        -60.0,
+        347.7893276880822,
+        40.0,
+        60.0,
+        0.8562941926747805,
+        -0.5583813993978446,
+        -0.8792629592265144,
+        -0.6336567971913661,
+        0.005160969852732945,
+        -0.011169730194062925
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        100.0,
+        1000.0,
+        100.0,
+        0.0,
+        100.0,
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        100.0,
+        1000.0,
+        100.0,
+        0.0,
+        0.09812348058115214,
+        0.7020097028850573,
+        6.628899738436982,
+        -1.198443412482406,
+        0.02769075395775722,
+        0.07128893212369489
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        100.0,
+        1000.0,
+        100.0,
+        40.0,
+        100.0,
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        60.0,
+        527.7893276880823,
+        60.0,
+        40.0,
+        0.050999501352554016,
+        0.07084748987502813,
+        -0.1752535969665544,
+        -0.04369081584962009,
+        0.00010798636271983075,
+        -0.002047709031823275
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        100.0,
+        1000.0,
+        100.0,
+        -100.0,
+        100.0,
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        0.0,
+        99.99999999999999,
+        0.0,
+        100.0,
+        0.8885890328826799,
+        -0.5296010562123723,
+        0.022820800674622888,
+        0.019950159445585314,
+        -0.00017300225320049378,
+        0.0002974810502536229
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        100.0,
+        1000.0,
+        100.0,
+        100.0,
+        100.0,
+        10000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        0.0,
+        99.99999999999999,
+        0.0,
+        100.0,
+        0.8885890328826799,
+        -0.5296010562123723,
+        0.022820800674622888,
+        0.019950159445585314,
+        -0.00017300225320049378,
+        0.0002974810502536229
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1.0,
+        500.0,
+        1000.0,
+        70.0,
+        -30.0,
+        250.0,
+        5000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        -70.0,
+        615.5722066724582,
+        21.0,
+        49.0,
+        0.12888519089579378,
+        -0.053259842334169444,
+        -0.29160304160113376,
+        0.7524941828325361,
+        -0.021621526703231274,
+        0.0022804812218479346
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1.0,
+        500.0,
+        1000.0,
+        70.0,
+        0.0,
+        250.0,
+        5000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        100.0,
+        1000.0,
+        70.0,
+        0.0,
+        0.025520080884558063,
+        0.051330505199834904,
+        -1.4394146554264844,
+        0.015739978849640093,
+        -0.018104505384391015,
+        -0.03429543966600734
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1.0,
+        500.0,
+        1000.0,
+        70.0,
+        30.0,
+        250.0,
+        5000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        70.0,
+        812.2523963562355,
+        49.0,
+        21.0,
+        0.08571100550457876,
+        0.09240378243154039,
+        -0.82368463566368,
+        0.184197010608389,
+        -0.014557710869943175,
+        -0.017467495500533954
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        1.0,
+        500.0,
+        1000.0,
+        70.0,
+        100.0,
+        250.0,
+        5000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        0.0,
+        500.0,
+        0.0,
+        70.0,
+        0.1105808867946359,
+        -0.05096260369732704,
+        0.06354338657220104,
+        0.04976797335594085,
+        -0.0004098924048551167,
+        0.002135466116440332
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        1000.0,
+        100.0,
+        60.0,
+        -25.0,
+        75.0,
+        2000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        -75.0,
+        687.3354122563143,
+        15.0,
+        45.0,
+        0.2911643560544969,
+        -0.5396337825555336,
+        -4.318911961515327,
+        -2.689098720205635,
+        0.06766916004040976,
+        -0.12058714088801209
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        1000.0,
+        100.0,
+        60.0,
+        25.0,
+        75.0,
+        2000.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        75.0,
+        237.33541225631424,
+        45.0,
+        15.0,
+        0.0727164482570086,
+        -0.11123520287847331,
+        -0.10976609319548077,
+        -0.6167433059655926,
+        0.01660922362375509,
+        -0.0037430074990993656
+      ],
+      "stderr": ""
+    },
+    {
+      "operation": 110,
+      "inputs": [
+        0.0,
+        100.0,
+        1000.0,
+        100.0,
+        40.0,
+        100.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "returncode": 0,
+      "outputs": [
+        60.0,
+        527.7893276880823,
+        60.0,
+        40.0,
+        0.09812348058115214,
+        0.7020097028850573,
+        6.628899738436982,
+        -1.198443412482406,
+        0.02769075395775722,
+        0.07128893212369489
+      ],
+      "stderr": ""
+    }
+  ]
+}

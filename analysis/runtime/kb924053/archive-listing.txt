@@ -1,0 +1,147 @@
+
+7-Zip 26.04 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-05
+ 64-bit locale=C.UTF-8 Threads:24 OPEN_MAX:4096, ASM
+
+Scanning the drive for archives:
+1 file, 976648 bytes (954 KiB)
+
+Listing archive: /home/robin/Downloads/VB6-KB924053-x86-DEU.exe
+
+--
+Path = /home/robin/Downloads/VB6-KB924053-x86-DEU.exe
+Type = PE
+Physical Size = 976648
+CPU = x86
+Characteristics = Executable 32-bit NoRelocs NoLineNums NoDebugInfo
+Created = 2000-06-06 21:43:56
+Headers Size = 1536
+Checksum = 988026
+Name = WEXTRACT.EXE            
+Image Size = 978944
+Section Alignment = 4096
+File Alignment = 512
+Code Size = 34816
+Initialized Data Size = 930816
+Uninitialized Data Size = 0
+Linker Version = 5.12
+OS Version = 5.0
+Image Version = 5.0
+Subsystem Version = 4.0
+Subsystem = Windows GUI
+DLL Characteristics = TerminalServerAware
+Stack Reserve = 262144
+Stack Commit = 4096
+Heap Reserve = 1048576
+Heap Commit = 4096
+Virtual Address = 0x1000000
+Comment = 
+{
+FileVersion: 5.50.4134.600
+ProductVersion: 5.50.4134.600
+CompanyName: Microsoft Corporation
+FileDescription: Win32 Cabinet Self-Extractor                                           
+InternalName: Wextract                
+LegalCopyright: Copyright (C) Microsoft Corp. 1981-2000
+OriginalFilename: WEXTRACT.EXE            
+ProductName: Betriebssystem Microsoft(R) Windows (R) 2000
+Data Directories: 16
+{
+index=1 name=IMPORT VA=0x8C20 Size=140
+index=2 name=RESOURCE VA=0xC000 Size=929488
+index=4 name=SECURITY VA=0xEC310 Size=9208
+index=6 name=DEBUG VA=0x1210 Size=28
+index=12 name=IAT VA=0x1000 Size=528
+}
+}
+----
+Path = .rsrc/1033/RCDATA/CABINET
+Size = 901977
+Packed Size = 901977
+--
+Path = .rsrc/1033/RCDATA/CABINET
+Type = Cab
+Physical Size = 901977
+Method = LZX:21
+Blocks = 1
+Volumes = 1
+Volume Index = 0
+ID = 9953
+
+----------
+Path = oa2k.dll
+Size = 631056
+Modified = 2006-07-11 12:49:36
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = oant4.dll
+Size = 626960
+Modified = 2006-07-31 11:12:46
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = oant4ts.dll
+Size = 626960
+Modified = 2006-07-31 11:44:00
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = oas03rtm.dll
+Size = 497664
+Modified = 2006-07-28 04:38:42
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = oas03sp1.dll
+Size = 556544
+Modified = 2006-07-28 05:05:16
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = oaxpsp2.dll
+Size = 549376
+Modified = 2006-07-22 07:44:46
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = VB6OLE~1.INF
+Size = 1831
+Modified = 2006-08-28 15:34:00
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = eula.txt
+Size = 864
+Modified = 2006-08-24 21:04:20
+Attributes = A
+Method = LZX:21
+Block = 0
+
+Path = ADVPACK.DLL
+Size = 94992
+Modified = 2000-06-13 14:11:26
+Attributes = RA
+Method = LZX:21
+Block = 0
+
+Path = W95INF32.DLL
+Size = 4608
+Modified = 2000-06-06 16:43:24
+Attributes = RA
+Method = LZX:21
+Block = 0
+
+Path = W95INF16.DLL
+Size = 2272
+Modified = 2000-06-06 16:43:24
+Attributes = RA
+Method = LZX:21
+Block = 0
+

@@ -1,0 +1,26 @@
+{
+  "scope": "Source-bound supplied VB DLL process-attach path selects53-bit x87 precision before application entry",
+  "checks": {
+    "0x73421c51": "e8680b0000",
+    "0x734227be": "a1b4d75273",
+    "0x734227c7": "ffd0",
+    "0x734227fd": "e867000000",
+    "0x7352d7b4": "ee274273",
+    "0x73422869": "68000003006800000100",
+    "0x734228c5": "d96d0c",
+    "0x7350ea3c": "dbe3e8263ef1ff"
+  },
+  "source_sha256": "1b7f3f75584e1a2322981cf9e49c255fae244b2292fdb776ba0ead4f3d4a619e",
+  "facts": [
+    "PE entry73421ad8 handlesDLL_PROCESS_ATTACH1 through73421b7c.",
+    "Successful process-attach path73421c51 calls734227be.",
+    "734227be calls initializer pointer7352d7b4=734227ee.",
+    "734227ee calls73422869, setting_PC_53 under_MCW_PC; rounding direction retained.",
+    "Contained reset7350ea3c FNINIT then73422869 establishes nearest53; contained setter execution qualified separately."
+  ],
+  "limitations": [
+    "No DLL startup or Windows loader executed.",
+    "Source path assumes successful normal attachment; later application/foreign code may changeFPstate.",
+    "No claim initial inherited rounding direction is forced byPCsetter alone."
+  ]
+}

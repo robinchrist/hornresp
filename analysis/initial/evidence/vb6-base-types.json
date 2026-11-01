@@ -1,0 +1,170 @@
+[
+  {
+    "address": "0x401020",
+    "name": "__vbaVarVargNofree",
+    "declaration": "void *(__fastcall *)(void *scratch, void *source)",
+    "purged": 0
+  },
+  {
+    "address": "0x4011a0",
+    "name": "__vbaVarMul",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x401270",
+    "name": "__vbaVarAdd",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x401004",
+    "name": "__vbaVarSub",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x4011c0",
+    "name": "__vbaVarDiv",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x401018",
+    "name": "__vbaVarMove",
+    "declaration": "void *(__fastcall *)(void *out, void *source)",
+    "purged": 0
+  },
+  {
+    "address": "0x4012c0",
+    "name": "__vbaVarNeg",
+    "declaration": "void *(__stdcall *)(void *out, void *source)",
+    "purged": 8
+  },
+  {
+    "address": "0x40124c",
+    "name": "__vbaR8Var",
+    "declaration": "double (__stdcall *)(void *source)",
+    "purged": 4
+  },
+  {
+    "address": "0x401024",
+    "name": "__vbaFreeVar",
+    "declaration": "void (__fastcall *)(void *value)",
+    "purged": 0
+  },
+  {
+    "address": "0x401048",
+    "name": "__vbaFreeVarList",
+    "declaration": "void (__cdecl *)(int count, ...)",
+    "purged": 0
+  },
+  {
+    "address": "0x401120",
+    "name": "__vbaVargVarMove",
+    "declaration": "void *(__fastcall *)(void *out, void *source)",
+    "purged": 0
+  },
+  {
+    "address": "0x4010a8",
+    "name": "__vbaVargVarCopy",
+    "declaration": "void *(__fastcall *)(void *out, void *source)",
+    "purged": 0
+  },
+  {
+    "address": "0x40128c",
+    "name": "__vbaVarCopy",
+    "declaration": "void *(__fastcall *)(void *out, void *source)",
+    "purged": 0
+  },
+  {
+    "address": "0x401260",
+    "name": "__vbaI4Var",
+    "declaration": "int (__stdcall *)(void *source)",
+    "purged": 4
+  },
+  {
+    "address": "0x401248",
+    "name": "__vbaPowerR8",
+    "declaration": "double (__stdcall *)(double base, double exponent)",
+    "purged": 16
+  },
+  {
+    "address": "0x401150",
+    "name": "__vbaVarTstEq",
+    "declaration": "short (__stdcall *)(void *right, void *left)",
+    "purged": 8
+  },
+  {
+    "address": "0x4010d0",
+    "name": "__vbaVarPow",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x401064",
+    "name": "__vbaR8Sgn",
+    "declaration": "short (__stdcall *)(double value)",
+    "purged": 8
+  },
+  {
+    "address": "0x40113c",
+    "name": "__vbaVarAbs",
+    "declaration": "void *(__stdcall *)(void *out, void *source)",
+    "purged": 8
+  },
+  {
+    "address": "0x40110c",
+    "name": "__vbaVarTstLt",
+    "declaration": "short (__stdcall *)(void *right, void *left)",
+    "purged": 8
+  },
+  {
+    "address": "0x401000",
+    "name": "__vbaVarTstGt",
+    "declaration": "short (__stdcall *)(void *right, void *left)",
+    "purged": 8
+  },
+  {
+    "address": "0x4010b4",
+    "name": "__vbaVarTstLe",
+    "declaration": "short (__stdcall *)(void *right, void *left)",
+    "purged": 8
+  },
+  {
+    "address": "0x401290",
+    "name": "__vbaVarTstGe",
+    "declaration": "short (__stdcall *)(void *right, void *left)",
+    "purged": 8
+  },
+  {
+    "address": "0x401264",
+    "name": "__vbaVarCmpEq",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x401198",
+    "name": "__vbaVarAnd",
+    "declaration": "void *(__stdcall *)(void *out, void *right, void *left)",
+    "purged": 12
+  },
+  {
+    "address": "0x401108",
+    "name": "__vbaBoolVarNull",
+    "declaration": "short (__stdcall *)(void *source)",
+    "purged": 4
+  },
+  {
+    "address": "0x40114c",
+    "name": "__vbaAryConstruct2",
+    "declaration": "void (__stdcall *)(void *descriptor, void *template_data, unsigned int type_or_source)",
+    "purged": 12
+  },
+  {
+    "address": "0x4010bc",
+    "name": "__vbaAryDestruct",
+    "declaration": "void (__stdcall *)(unsigned int flags, void **descriptor)",
+    "purged": 8
+  }
+]

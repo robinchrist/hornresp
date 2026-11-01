@@ -1,0 +1,758 @@
+{
+  "__vbaVarTstGt": {
+    "iat": "0x401000",
+    "export": "0x7352ac18"
+  },
+  "__vbaVarSub": {
+    "iat": "0x401004",
+    "export": "0x73529056"
+  },
+  "__vbaStrI2": {
+    "iat": "0x401008",
+    "export": "0x73504b42"
+  },
+  "_CIcos": {
+    "iat": "0x40100c",
+    "export": "0x7351a40c"
+  },
+  "_adj_fptan": {
+    "iat": "0x401010",
+    "export": "0x73515ba0"
+  },
+  "__vbaStrI4": {
+    "iat": "0x401014",
+    "export": "0x73504b72"
+  },
+  "__vbaVarMove": {
+    "iat": "0x401018",
+    "export": "0x7352886e"
+  },
+  "__vbaRedimPreserveVar": {
+    "iat": "0x40101c",
+    "export": "0x735012fb"
+  },
+  "__vbaVarVargNofree": {
+    "iat": "0x401020",
+    "export": "0x73528af9"
+  },
+  "__vbaFreeVar": {
+    "iat": "0x401024",
+    "export": "0x7352009e"
+  },
+  "__vbaLateIdCall": {
+    "iat": "0x401028",
+    "export": "0x7352a174"
+  },
+  "rtcRgb": {
+    "iat": "0x40102c",
+    "export": "0x73501bf1"
+  },
+  "__vbaLineInputStr": {
+    "iat": "0x401030",
+    "export": "0x7344dce2"
+  },
+  "__vbaLenBstr": {
+    "iat": "0x401034",
+    "export": "0x73444692"
+  },
+  "__vbaStrVarMove": {
+    "iat": "0x401038",
+    "export": "0x734450d1"
+  },
+  "rtcQBColor": {
+    "iat": "0x40103c",
+    "export": "0x73501c4a"
+  },
+  "__vbaPut3": {
+    "iat": "0x401040",
+    "export": "0x7350903a"
+  },
+  "__vbaEnd": {
+    "iat": "0x401044",
+    "export": "0x7344df14"
+  },
+  "__vbaFreeVarList": {
+    "iat": "0x401048",
+    "export": "0x73520073"
+  },
+  "_adj_fdiv_m64": {
+    "iat": "0x40104c",
+    "export": "0x73515461"
+  },
+  "__vbaFpCDblR8": {
+    "iat": "0x401050",
+    "export": "0x73528e87"
+  },
+  "__vbaVarIndexStore": {
+    "iat": "0x401054",
+    "export": "0x73501423"
+  },
+  "rtcInputCharCountVar": {
+    "iat": "0x401058",
+    "export": "0x734fc6e3"
+  },
+  "__vbaLineInputVar": {
+    "iat": "0x40105c",
+    "export": "0x734fc59c"
+  },
+  "__vbaFreeObjList": {
+    "iat": "0x401060",
+    "export": "0x7344638d"
+  },
+  "__vbaR8Sgn": {
+    "iat": "0x401064",
+    "export": "0x735086f2"
+  },
+  "rtcAnsiValueBstr": {
+    "iat": "0x401068",
+    "export": "0x7350a683"
+  },
+  "__vbaVarFix": {
+    "iat": "0x40106c",
+    "export": "0x73528fe3"
+  },
+  "_adj_fprem1": {
+    "iat": "0x401070",
+    "export": "0x73515ae8"
+  },
+  "rtcLowerCaseVar": {
+    "iat": "0x401074",
+    "export": "0x7350ab6c"
+  },
+  "__vbaResume": {
+    "iat": "0x401078",
+    "export": "0x73508517"
+  },
+  "__vbaCopyBytes": {
+    "iat": "0x40107c",
+    "export": "0x734ff777"
+  },
+  "__vbaVarCmpNe": {
+    "iat": "0x401080",
+    "export": "0x73520104"
+  },
+  "__vbaStrCat": {
+    "iat": "0x401084",
+    "export": "0x734450eb"
+  },
+  "__vbaError": {
+    "iat": "0x401088",
+    "export": "0x734f829f"
+  },
+  "__vbaLsetFixstr": {
+    "iat": "0x40108c",
+    "export": "0x7350ac2e"
+  },
+  "rtcVarFromFormatVar": {
+    "iat": "0x401090",
+    "export": "0x7351753b"
+  },
+  "__vbaSetSystemError": {
+    "iat": "0x401094",
+    "export": "0x734f650b"
+  },
+  "__vbaRecDestruct": {
+    "iat": "0x401098",
+    "export": "0x73500768"
+  },
+  "__vbaNameFile": {
+    "iat": "0x40109c",
+    "export": "0x734fdd57"
+  },
+  "__vbaHresultCheckObj": {
+    "iat": "0x4010a0",
+    "export": "0x734448a5"
+  },
+  "rtcIsEmpty": {
+    "iat": "0x4010a4",
+    "export": "0x735018ec"
+  },
+  "__vbaVargVarCopy": {
+    "iat": "0x4010a8",
+    "export": "0x73528bac"
+  },
+  "__vbaLenVar": {
+    "iat": "0x4010ac",
+    "export": "0x7350a3b6"
+  },
+  "_adj_fdiv_m32": {
+    "iat": "0x4010b0",
+    "export": "0x73515415"
+  },
+  "__vbaVarTstLe": {
+    "iat": "0x4010b4",
+    "export": "0x7352ac31"
+  },
+  "__vbaVarCmpGe": {
+    "iat": "0x4010b8",
+    "export": "0x7352ad2e"
+  },
+  "__vbaAryDestruct": {
+    "iat": "0x4010bc",
+    "export": "0x7350116f"
+  },
+  "__vbaVarIndexLoadRefLock": {
+    "iat": "0x4010c0",
+    "export": "0x735013f5"
+  },
+  "__vbaStrBool": {
+    "iat": "0x4010c4",
+    "export": "0x73504ace"
+  },
+  "__vbaBoolStr": {
+    "iat": "0x4010c8",
+    "export": "0x7350558a"
+  },
+  "__vbaVarForInit": {
+    "iat": "0x4010cc",
+    "export": "0x7352a985"
+  },
+  "__vbaVarPow": {
+    "iat": "0x4010d0",
+    "export": "0x73528f70"
+  },
+  "__vbaExitProc": {
+    "iat": "0x4010d4",
+    "export": "0x7344636b"
+  },
+  "__vbaFileCloseAll": {
+    "iat": "0x4010d8",
+    "export": "0x734fcf5a"
+  },
+  "rtcMsgBox": {
+    "iat": "0x4010dc",
+    "export": "0x73502096"
+  },
+  "__vbaOnError": {
+    "iat": "0x4010e0",
+    "export": "0x734441f0"
+  },
+  "__vbaObjSet": {
+    "iat": "0x4010e4",
+    "export": "0x73443fa7"
+  },
+  "_adj_fdiv_m16i": {
+    "iat": "0x4010e8",
+    "export": "0x735154ad"
+  },
+  "__vbaObjSetAddref": {
+    "iat": "0x4010ec",
+    "export": "0x7344425c"
+  },
+  "_adj_fdivr_m16i": {
+    "iat": "0x4010f0",
+    "export": "0x735155ad"
+  },
+  "__vbaVarIndexLoad": {
+    "iat": "0x4010f4",
+    "export": "0x735013ac"
+  },
+  "rtcDoEvents": {
+    "iat": "0x4010f8",
+    "export": "0x73447ba3"
+  },
+  "__vbaBoolVar": {
+    "iat": "0x4010fc",
+    "export": "0x73448404"
+  },
+  "__vbaStrFixstr": {
+    "iat": "0x401100",
+    "export": "0x7350cb21"
+  },
+  "rtcTrimVar": {
+    "iat": "0x401104",
+    "export": "0x7350abcd"
+  },
+  "__vbaBoolVarNull": {
+    "iat": "0x401108",
+    "export": "0x73520157"
+  },
+  "__vbaVarTstLt": {
+    "iat": "0x40110c",
+    "export": "0x7352ac4a"
+  },
+  "_CIsin": {
+    "iat": "0x401110",
+    "export": "0x7351a574"
+  },
+  "rtcRightTrimVar": {
+    "iat": "0x401114",
+    "export": "0x7350afb0"
+  },
+  "__vbaErase": {
+    "iat": "0x401118",
+    "export": "0x7350106e"
+  },
+  "__vbaVarCmpGt": {
+    "iat": "0x40111c",
+    "export": "0x7352ad63"
+  },
+  "__vbaVargVarMove": {
+    "iat": "0x401120",
+    "export": "0x73528b9c"
+  },
+  "rtcMidCharVar": {
+    "iat": "0x401124",
+    "export": "0x7350a5fb"
+  },
+  "__vbaChkstk": {
+    "iat": "0x401128",
+    "export": "0x73444173"
+  },
+  "__vbaFileClose": {
+    "iat": "0x40112c",
+    "export": "0x73446099"
+  },
+  "rtcSpaceVar": {
+    "iat": "0x401130",
+    "export": "0x7350b2ed"
+  },
+  "EVENT_SINK_AddRef": {
+    "iat": "0x401134",
+    "export": "0x7343cfff"
+  },
+  "rtcUpperCaseVar": {
+    "iat": "0x401138",
+    "export": "0x7350b49c"
+  },
+  "__vbaVarAbs": {
+    "iat": "0x40113c",
+    "export": "0x73528fbe"
+  },
+  "rtcKillFiles": {
+    "iat": "0x401140",
+    "export": "0x7344510d"
+  },
+  "__vbaStrCmp": {
+    "iat": "0x401144",
+    "export": "0x734444d7"
+  },
+  "__vbaPutOwner3": {
+    "iat": "0x401148",
+    "export": "0x735090ac"
+  },
+  "__vbaAryConstruct2": {
+    "iat": "0x40114c",
+    "export": "0x73501612"
+  },
+  "__vbaVarTstEq": {
+    "iat": "0x401150",
+    "export": "0x7352abe6"
+  },
+  "rtcIsNull": {
+    "iat": "0x401154",
+    "export": "0x73501918"
+  },
+  "__vbaPutOwner4": {
+    "iat": "0x401158",
+    "export": "0x735090e5"
+  },
+  "__vbaObjVar": {
+    "iat": "0x40115c",
+    "export": "0x73449a90"
+  },
+  "rtcIsNumeric": {
+    "iat": "0x401160",
+    "export": "0x7350192e"
+  },
+  "__vbaPrintObj": {
+    "iat": "0x401164",
+    "export": "0x734fd481"
+  },
+  "DllFunctionCall": {
+    "iat": "0x401168",
+    "export": "0x7343b278"
+  },
+  "__vbaVarOr": {
+    "iat": "0x40116c",
+    "export": "0x7352ab42"
+  },
+  "__vbaRedimPreserve": {
+    "iat": "0x401170",
+    "export": "0x735012aa"
+  },
+  "_adj_fpatan": {
+    "iat": "0x401174",
+    "export": "0x73515b9d"
+  },
+  "__vbaR4Var": {
+    "iat": "0x401178",
+    "export": "0x73508794"
+  },
+  "__vbaFixstrConstruct": {
+    "iat": "0x40117c",
+    "export": "0x7350cae7"
+  },
+  "__vbaLateIdCallLd": {
+    "iat": "0x401180",
+    "export": "0x7352a125"
+  },
+  "__vbaRedim": {
+    "iat": "0x401184",
+    "export": "0x7350127b"
+  },
+  "__vbaStrR8": {
+    "iat": "0x401188",
+    "export": "0x73504bd6"
+  },
+  "EVENT_SINK_Release": {
+    "iat": "0x40118c",
+    "export": "0x7344e6e9"
+  },
+  "_CIsqrt": {
+    "iat": "0x401190",
+    "export": "0x7351a619"
+  },
+  "__vbaRedimVar": {
+    "iat": "0x401194",
+    "export": "0x735012d9"
+  },
+  "__vbaVarAnd": {
+    "iat": "0x401198",
+    "export": "0x73520136"
+  },
+  "EVENT_SINK_QueryInterface": {
+    "iat": "0x40119c",
+    "export": "0x734f596d"
+  },
+  "__vbaVarMul": {
+    "iat": "0x4011a0",
+    "export": "0x73528ecc"
+  },
+  "__vbaExceptHandler": {
+    "iat": "0x4011a4",
+    "export": "0x73444b1f"
+  },
+  "__vbaStrToUnicode": {
+    "iat": "0x4011a8",
+    "export": "0x734f60ee"
+  },
+  "__vbaPrintFile": {
+    "iat": "0x4011ac",
+    "export": "0x73445d1b"
+  },
+  "__vbaR4ErrVar": {
+    "iat": "0x4011b0",
+    "export": "0x73508786"
+  },
+  "_adj_fprem": {
+    "iat": "0x4011b4",
+    "export": "0x73515830"
+  },
+  "_adj_fdivr_m64": {
+    "iat": "0x4011b8",
+    "export": "0x73515561"
+  },
+  "__vbaI2Str": {
+    "iat": "0x4011bc",
+    "export": "0x735055ca"
+  },
+  "__vbaVarDiv": {
+    "iat": "0x4011c0",
+    "export": "0x73528ef5"
+  },
+  "__vbaR8ErrVar": {
+    "iat": "0x4011c4",
+    "export": "0x7350878d"
+  },
+  "rtcRound": {
+    "iat": "0x4011c8",
+    "export": "0x73502ffd"
+  },
+  "rtcStringVar": {
+    "iat": "0x4011cc",
+    "export": "0x7350b43f"
+  },
+  "rtcVarBstrFromAnsi": {
+    "iat": "0x4011d0",
+    "export": "0x735054f3"
+  },
+  "rtcMakeDir": {
+    "iat": "0x4011d4",
+    "export": "0x734fd7aa"
+  },
+  "__vbaVarCmpLe": {
+    "iat": "0x4011d8",
+    "export": "0x7352ad98"
+  },
+  "__vbaFPException": {
+    "iat": "0x4011dc",
+    "export": "0x73528d7f"
+  },
+  "__vbaInStrVar": {
+    "iat": "0x4011e0",
+    "export": "0x7350a959"
+  },
+  "__vbaGetOwner3": {
+    "iat": "0x4011e4",
+    "export": "0x73509090"
+  },
+  "__vbaStrVarVal": {
+    "iat": "0x4011e8",
+    "export": "0x73505b6e"
+  },
+  "__vbaGetOwner4": {
+    "iat": "0x4011ec",
+    "export": "0x735090c7"
+  },
+  "__vbaVarCat": {
+    "iat": "0x4011f0",
+    "export": "0x7350a2bd"
+  },
+  "__vbaLsetFixstrFree": {
+    "iat": "0x4011f4",
+    "export": "0x7350ad3c"
+  },
+  "__vbaI2Var": {
+    "iat": "0x4011f8",
+    "export": "0x73508763"
+  },
+  "rtcDir": {
+    "iat": "0x4011fc",
+    "export": "0x73447f70"
+  },
+  "_CIlog": {
+    "iat": "0x401200",
+    "export": "0x7351a4b1"
+  },
+  "__vbaFileOpen": {
+    "iat": "0x401204",
+    "export": "0x73445546"
+  },
+  "rtcFileLength": {
+    "iat": "0x401208",
+    "export": "0x73508f58"
+  },
+  "rtcFreeFile": {
+    "iat": "0x40120c",
+    "export": "0x7344545d"
+  },
+  "__vbaInStr": {
+    "iat": "0x401210",
+    "export": "0x734345a5"
+  },
+  "__vbaR8Str": {
+    "iat": "0x401214",
+    "export": "0x73505687"
+  },
+  "__vbaNew2": {
+    "iat": "0x401218",
+    "export": "0x7343bf34"
+  },
+  "rtcEndOfFile": {
+    "iat": "0x40121c",
+    "export": "0x7344da05"
+  },
+  "__vbaVarInt": {
+    "iat": "0x401220",
+    "export": "0x73529008"
+  },
+  "_adj_fdiv_m32i": {
+    "iat": "0x401224",
+    "export": "0x735154e1"
+  },
+  "_adj_fdivr_m32i": {
+    "iat": "0x401228",
+    "export": "0x735155e1"
+  },
+  "__vbaStrCopy": {
+    "iat": "0x40122c",
+    "export": "0x734441ba"
+  },
+  "__vbaI4Str": {
+    "iat": "0x401230",
+    "export": "0x735055fb"
+  },
+  "__vbaVarNot": {
+    "iat": "0x401234",
+    "export": "0x7352ab1d"
+  },
+  "__vbaFreeStrList": {
+    "iat": "0x401238",
+    "export": "0x73444574"
+  },
+  "__vbaVarCmpLt": {
+    "iat": "0x40123c",
+    "export": "0x7352adcd"
+  },
+  "rtcFileCopy": {
+    "iat": "0x401240",
+    "export": "0x734fd862"
+  },
+  "_adj_fdivr_m32": {
+    "iat": "0x401244",
+    "export": "0x73515515"
+  },
+  "__vbaPowerR8": {
+    "iat": "0x401248",
+    "export": "0x73505767"
+  },
+  "__vbaR8Var": {
+    "iat": "0x40124c",
+    "export": "0x7350879b"
+  },
+  "_adj_fdiv_r": {
+    "iat": "0x401250",
+    "export": "0x73514f50"
+  },
+  "rtcErrObj": {
+    "iat": "0x401254",
+    "export": "0x73444e08"
+  },
+  "ThunRTMain": {
+    "iat": "0x401258",
+    "export": "0x7342de12"
+  },
+  "__vbaVarTstNe": {
+    "iat": "0x40125c",
+    "export": "0x7351fffe"
+  },
+  "__vbaI4Var": {
+    "iat": "0x401260",
+    "export": "0x73508771"
+  },
+  "__vbaVarCmpEq": {
+    "iat": "0x401264",
+    "export": "0x7352acf9"
+  },
+  "__vbaLateMemCall": {
+    "iat": "0x401268",
+    "export": "0x735203a2"
+  },
+  "__vbaAryLock": {
+    "iat": "0x40126c",
+    "export": "0x7350163d"
+  },
+  "__vbaVarAdd": {
+    "iat": "0x401270",
+    "export": "0x7352902d"
+  },
+  "__vbaStrToAnsi": {
+    "iat": "0x401274",
+    "export": "0x7343b336"
+  },
+  "__vbaVarDup": {
+    "iat": "0x401278",
+    "export": "0x735206ca"
+  },
+  "rtcVarStrFromVar": {
+    "iat": "0x40127c",
+    "export": "0x73504f19"
+  },
+  "__vbaFpI2": {
+    "iat": "0x401280",
+    "export": "0x73528dc5"
+  },
+  "__vbaVarMod": {
+    "iat": "0x401284",
+    "export": "0x73528f47"
+  },
+  "__vbaFpI4": {
+    "iat": "0x401288",
+    "export": "0x73528ddc"
+  },
+  "__vbaVarCopy": {
+    "iat": "0x40128c",
+    "export": "0x7352043c"
+  },
+  "__vbaVarTstGe": {
+    "iat": "0x401290",
+    "export": "0x7352abff"
+  },
+  "__vbaR8IntI2": {
+    "iat": "0x401294",
+    "export": "0x7350ccc2"
+  },
+  "__vbaLateMemCallLd": {
+    "iat": "0x401298",
+    "export": "0x7352a24d"
+  },
+  "rtcLeftCharVar": {
+    "iat": "0x40129c",
+    "export": "0x734446b5"
+  },
+  "_CIatan": {
+    "iat": "0x4012a0",
+    "export": "0x7351a346"
+  },
+  "__vbaI2ErrVar": {
+    "iat": "0x4012a4",
+    "export": "0x7350875c"
+  },
+  "__vbaStrMove": {
+    "iat": "0x4012a8",
+    "export": "0x73444422"
+  },
+  "__vbaPutFxStr3": {
+    "iat": "0x4012ac",
+    "export": "0x7350911c"
+  },
+  "__vbaR8IntI4": {
+    "iat": "0x4012b0",
+    "export": "0x7350ccd9"
+  },
+  "__vbaStrVarCopy": {
+    "iat": "0x4012b4",
+    "export": "0x73448e6a"
+  },
+  "__vbaMidStmtVar": {
+    "iat": "0x4012b8",
+    "export": "0x7350b13e"
+  },
+  "rtcRightCharVar": {
+    "iat": "0x4012bc",
+    "export": "0x7350a569"
+  },
+  "__vbaVarNeg": {
+    "iat": "0x4012c0",
+    "export": "0x73528f99"
+  },
+  "_allmul": {
+    "iat": "0x4012c4",
+    "export": "0x73511306"
+  },
+  "__vbaLateIdSt": {
+    "iat": "0x4012c8",
+    "export": "0x7352a144"
+  },
+  "_CItan": {
+    "iat": "0x4012cc",
+    "export": "0x7351a6ca"
+  },
+  "__vbaAryUnlock": {
+    "iat": "0x4012d0",
+    "export": "0x73501660"
+  },
+  "__vbaFPInt": {
+    "iat": "0x4012d4",
+    "export": "0x7350ccf0"
+  },
+  "__vbaVarForNext": {
+    "iat": "0x4012d8",
+    "export": "0x7352a9b3"
+  },
+  "_CIexp": {
+    "iat": "0x4012dc",
+    "export": "0x73510151"
+  },
+  "__vbaMidStmtBstr": {
+    "iat": "0x4012e0",
+    "export": "0x7350b114"
+  },
+  "__vbaI4ErrVar": {
+    "iat": "0x4012e4",
+    "export": "0x7350876a"
+  },
+  "__vbaFreeObj": {
+    "iat": "0x4012e8",
+    "export": "0x73444d9b"
+  },
+  "__vbaFreeStr": {
+    "iat": "0x4012ec",
+    "export": "0x734444c2"
+  },
+  "rtcR8ValFromBstr": {
+    "iat": "0x4012f0",
+    "export": "0x734fc853"
+  }
+}

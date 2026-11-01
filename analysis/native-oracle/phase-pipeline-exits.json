@@ -1,0 +1,20 @@
+[
+  {
+    "address": "0x7b0534",
+    "before": "c745fc7a03",
+    "after": "e957fb841f",
+    "purpose": "Return after original frequency grid generation"
+  },
+  {
+    "address": "0x10faaba",
+    "before": "bf02000000",
+    "after": "e9d155f01e",
+    "purpose": "Return after original fixed-360 phase unwrap"
+  },
+  {
+    "address": "0x10e25f1",
+    "before": "66833d3275",
+    "after": "e99adaf11e",
+    "purpose": "Return after original main phase output processing"
+  }
+]

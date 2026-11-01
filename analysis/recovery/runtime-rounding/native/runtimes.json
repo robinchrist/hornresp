@@ -1,0 +1,68 @@
+[
+  {
+    "member": "oa2k.dll",
+    "source": "analysis/runtime/kb924053/members/oa2k.dll",
+    "sha256": "bcfca1877e73f270cd6e55522fc9fe7f146a2bc327e6d3a1909fd099ffe9f71f",
+    "version": "2.40.4531.0",
+    "base": "0x779b0000",
+    "image": "oa2k.dll.image.bin",
+    "r8": "0x77a31553",
+    "variant": "0x77a312f7",
+    "vb": "0x73502ffd"
+  },
+  {
+    "member": "oant4.dll",
+    "source": "analysis/runtime/kb924053/members/oant4.dll",
+    "sha256": "6d6f7904e8b5e6177827069296b3ade6202c091f733b0597aa4e4362f40def79",
+    "version": "2.40.4519.0",
+    "base": "0x766f0000",
+    "image": "oant4.dll.image.bin",
+    "r8": "0x767709b3",
+    "variant": "0x76770757",
+    "vb": "0x73502ffd"
+  },
+  {
+    "member": "oant4ts.dll",
+    "source": "analysis/runtime/kb924053/members/oant4ts.dll",
+    "sha256": "ea26c4a02d196f14a3c367882961ea588d7b28559bcd9fdc2eed1e1635ab3f15",
+    "version": "2.40.4519.0",
+    "base": "0x703f0000",
+    "image": "oant4ts.dll.image.bin",
+    "r8": "0x704709b3",
+    "variant": "0x70470757",
+    "vb": "0x73502ffd"
+  },
+  {
+    "member": "oas03rtm.dll",
+    "source": "analysis/runtime/kb924053/members/oas03rtm.dll",
+    "sha256": "2fa8e09f00429047777dc80660190c763aee4f50db148b3e1e2feff82b6abf9b",
+    "version": "5.2.3790.569",
+    "base": "0x770e0000",
+    "image": "oas03rtm.dll.image.bin",
+    "r8": "0x7714793e",
+    "variant": "0x77147990",
+    "vb": "0x73502ffd"
+  },
+  {
+    "member": "oas03sp1.dll",
+    "source": "analysis/runtime/kb924053/members/oas03sp1.dll",
+    "sha256": "75c0d2a77fa8e3ed5cdd45dbea15a576153e570b750bc50f06a5017e6f2e4cfc",
+    "version": "5.2.3790.2759",
+    "base": "0x49e50000",
+    "image": "oas03sp1.dll.image.bin",
+    "r8": "0x49ec9cd1",
+    "variant": "0x49ec9d34",
+    "vb": "0x73502ffd"
+  },
+  {
+    "member": "oaxpsp2.dll",
+    "source": "analysis/runtime/kb924053/members/oaxpsp2.dll",
+    "sha256": "f9a28bb9fe335b1d4a0ff81c5fcb0dfa9a508b5337a138b7e96316f5b4b488e7",
+    "version": "5.1.2600.2958",
+    "base": "0x77120000",
+    "image": "oaxpsp2.dll.image.bin",
+    "r8": "0x77199c42",
+    "variant": "0x77199ca5",
+    "vb": "0x73502ffd"
+  }
+]
