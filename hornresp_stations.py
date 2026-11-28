@@ -67,7 +67,8 @@ class DiaphragmReport:
         return degrees(complex_phase(self.electrical_impedance))
 
 
-_THROAT_EXITS = {'throat_chamber_exit':'Throat Chamber Exit', 'throat_port_exit':'Throat Port Exit'}
+_THROAT_EXITS = {'throat_chamber_exit':'Throat Chamber Exit', 'throat_port_exit':'Throat Port Exit',
+                 'throat_adaptor_entry':'Throat Adaptor Entry'}
 
 
 def _chart_station(point, location, native):

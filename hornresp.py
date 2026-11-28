@@ -43,7 +43,7 @@ from hornresp_drivers import (
     DriveLimits, DriverResponse, MainDriverResponse, combined_radiation_pressure,
     lossy_inductance_factor, main_driver_network, scale_driver_parameters, thermal_driver_resistance,
 )
-from hornresp_segments import cylindrical_transfer, propagate_pair
+from hornresp_segments import cylindrical_transfer, propagate_pair, transform_impedance
 from hornresp_profile_losses import acoustic_profile_samples
 from hornresp_phase import delay_chart, clean_group_delay, frequency_grid, group_delay, phase_outputs, unwrap_phase
 from hornresp_directivity import directivity_grid, horn_directivity, piston_output
@@ -621,10 +621,12 @@ def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_rati
 
 
 def _angular_source(segments, driver, rear, radiation, topology, infinite, counts, load,
-                    drive_limits, temperature_c):
+                    drive_limits, temperature_c, front_adaptor=False):
     """Resolve the selected outlet for the directivity tools (frmMain 0x8d2bf0)."""
     if infinite or counts != 1 or drive_limits is not None or temperature_c is not None:
         raise ValueError('Directivity requires finite radiation without additional speakers, maximum output or thermal mode')
+    if radiation == 'front' and front_adaptor:
+        raise ValueError('Front directivity requires a horn without an active throat adaptor')
 
     def require_single_driver():
         if driver.effective_driver_counts != (1, 1, 1, 1):
@@ -778,10 +780,13 @@ def calculate_directivity(segments, driver, rear_chamber=None, **options):
         return calculate_horn(f, segments, driver, rear_chamber, **options)
     reference = response(100)
     radiation = options.get('radiation', 'front')
+    chamber = options.get('front_chamber')
+    front_adaptor = (options.get('front_neck') is not None and chamber is not None
+                     and chamber.volume_cm3 * chamber.area_cm2 != 0)
     selected = _angular_source(segments, driver, rear_chamber, radiation,
         options.get('topology','normal'), options.get('infinite',False),
         options.get('series_count',1) * options.get('parallel_count',1), reference.horn,
-        options.get('drive_limits'), options.get('temperature_c'))
+        options.get('drive_limits'), options.get('temperature_c'), front_adaptor)
     # frmPolar 0xc26380 enables the label for a direct front or regular rear PR.
     show_ka = (radiation == 'front' and isinstance(segments, DirectRadiator)
                and segments.mode == 'infinite_baffle') or (
@@ -841,8 +846,10 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     require a separate stub segment. Tapped horns accept distributed front/rear
     chambers and front/rear ducts; their coupled load sum drives the mechanical system.
     SH accepts an optional stub_neck in the original junction-to-stub orientation.
-    CH supports front/rear chambers and a front neck; both chambers share one
-    lumped/distributed selector. OD3 supports front/rear/combined radiation.
+    An active front_chamber enables front_neck on normal horns, OD/OD1/OD2, SH
+    and CH. Offset adaptors are cylindrical. SH shares the adaptor controls with
+    stub_neck. CH supports front/rear chambers with one lumped/distributed selector.
+    OD3 supports front/rear/combined radiation.
     Normal horns with a vented RearChamber also support rear/combined output.
     OD3 front is its second mouth; rear is the already signed first mouth.
     PH requires three loop_segments and four main segments, without chambers;
@@ -930,6 +937,11 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     is_ripole = topology == "OD3"
     is_paraflex = topology in ("PH1", "PH2", "PH3", "PH4")
     is_tapped = topology in ("TH", "TH1")
+    is_stubbed = topology in ("SH1", "SH2", "SH3", "SH4")
+    is_offset = topology in ("OD", "OD1", "OD2")
+    front_chamber_active = front_chamber is not None and front_chamber.volume_cm3 * front_chamber.area_cm2 != 0
+    front_adaptor = front_neck is not None and front_chamber_active
+    adaptor_entry = None
     chamber_flow_ratio = 1+0j
     profile_mouth = None
     resistance, lossy_coil = driver.resistance, driver.lossy_coil
@@ -959,7 +971,15 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     if front_expansion is not None and not is_tapped:
         raise ValueError('Front expansion is integrated only for TH/TH1')
     if front_neck is not None and not is_compound:
-        raise ValueError("A front neck is integrated only for CH modes")
+        if not (is_offset or is_stubbed or topology == 'normal' and not (is_direct or is_enclosure or is_special_offset)):
+            raise ValueError('A throat adaptor requires an ordinary, offset, stubbed or compound horn')
+        if not isinstance(front_neck, NativeHornSegment) or front_neck.profile not in ('Con','Cyl','Exp','Par'):
+            raise ValueError('A throat adaptor requires a Con, Cyl, Exp or Par NativeHornSegment')
+        if front_adaptor and stub_neck is not None:
+            raise ValueError('The throat adaptor and stub port share the native area and length controls')
+        if front_adaptor and is_offset and front_neck.profile != 'Cyl':
+            front_neck = NativeHornSegment('Cyl', front_neck.throat_area_cm2,
+                                           front_neck.throat_area_cm2, front_neck.length_cm)
     if is_paraflex != (loop_segments is not None):
         raise ValueError("Three loop segments are required only for PH1..PH4")
     has_rear_mouth = (is_compound or is_ripole or is_open_baffle or
@@ -979,7 +999,6 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         raise ValueError("Radiator spacing must be nonnegative and finite")
     if spacing_cm and radiation != "combined":
         raise ValueError("Radiator spacing applies only to combined output")
-    is_stubbed = topology in ("SH1", "SH2", "SH3", "SH4")
     if is_stubbed != (stub is not None):
         raise ValueError("A stub segment is required only for SH1..SH4")
     if stub_neck is not None and not is_stubbed:
@@ -1091,20 +1110,31 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                              density_g_cm3, infinite=infinite, fillings=fillings)
         front_load = horn.throat_impedance
         mouth_flow_ratio, mouth_pressure_ratio = _mouth_ratios(horn)
-    if (not (is_tapped or is_compound) and front_chamber is not None
-            and front_chamber.volume_cm3 * front_chamber.area_cm2 != 0):
-        throat_load = front_load
-        front_load = front_chamber_load(frequency_hz, throat_load, front_chamber.volume_cm3,
+    if not (is_tapped or is_compound) and front_chamber_active:
+        chamber_termination = front_load
+        wavenumber = 2*pi*frequency_hz / sound_speed_cm_s
+        native_impedance = density_g_cm3 * sound_speed_cm_s
+        if front_adaptor:
+            if front_neck.profile != 'Cyl':
+                primary = (segments.segment if isinstance(segments, _SampledHypex) else
+                           segments if isinstance(segments, ProfileHorn) else segments[0])
+                if front_neck.mouth_area_cm2 != primary.throat_area_cm2:
+                    raise ValueError('A shaped throat adaptor must end at the horn throat area')
+            neck_matrix = segment_transfer(front_neck, wavenumber, native_impedance)
+            chamber_termination = transform_impedance(neck_matrix, chamber_termination)
+        front_load = front_chamber_load(frequency_hz, chamber_termination, front_chamber.volume_cm3,
                                         front_chamber.area_cm2, front_chamber.lumped,
                                         sound_speed_cm_s, density_g_cm3)
         if front_chamber.lumped:
-            chamber_flow_ratio = front_load / throat_load
+            chamber_flow_ratio = front_load / chamber_termination
         else:
             matrix = cylindrical_transfer(front_chamber.area_cm2,
                                            front_chamber.volume_cm3 / front_chamber.area_cm2,
-                                           2 * pi * frequency_hz / sound_speed_cm_s,
-                                           density_g_cm3 * sound_speed_cm_s)
+                                           wavenumber, native_impedance)
             chamber_flow_ratio, _ = propagate_pair(matrix, 1+0j, front_load)
+        if front_adaptor:
+            adaptor_entry = (chamber_flow_ratio, chamber_flow_ratio * chamber_termination)
+            chamber_flow_ratio, _ = propagate_pair(neck_matrix, *adaptor_entry)
         mouth_flow_ratio *= chamber_flow_ratio
         mouth_pressure_ratio *= chamber_flow_ratio
     rear_options = {'driver_area_cm2': driver.area_cm2}
@@ -1152,7 +1182,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     angular_correction = 0.0
     if angle_degrees is not None:
         source = _angular_source(segments, driver, rear_chamber, radiation, topology, infinite,
-                                 series_count * parallel_count, horn, drive_limits, temperature_c)
+                                 series_count * parallel_count, horn, drive_limits, temperature_c, front_adaptor)
         index = source.response(frequency_hz, angle_degrees, space_factor, sound_speed_cm_s).correction_db
         angular_correction = index - 10 * log10(4 / space_factor)
     if is_enclosure or is_special_offset:
@@ -1248,6 +1278,10 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     stations = _horn_stations(segments,horn,topology,radiation,mouth_driver_flow,chamber_flow_ratio,outlet,
                               rear_chamber,frequency_hz,space_factor,sound_speed_cm_s,density_g_cm3,
                               driver.area_cm2,profile_mouth,front_chamber,front_duct,front_expansion,front_neck)
+    if adaptor_entry is not None and radiation == 'front':
+        entry_flow, entry_pressure = adaptor_entry
+        stations += (AcousticStation('throat_adaptor_entry',front_neck.throat_area_cm2,
+                                     mouth_driver_flow*entry_flow,mouth_driver_flow*entry_pressure*1e5),)
     display_stations = None
     if topology == 'CH2' and radiation == 'rear' and stations:
         labels = {'throat':'Horn 2 Throat','S4':'S4','mouth':'Horn 2 Mouth'}
