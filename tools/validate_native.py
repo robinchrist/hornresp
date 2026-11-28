@@ -52,7 +52,7 @@ def recorded(command, *args, **kwargs):
             # Native exceptional-domain tests deliberately return NaNs; retain exact bits.
             case['outputs'] = [value if math.isfinite(value) else str(value) for value in outputs]
             case['output_hex'] = result.stdout.hex()
-        elif is_time_domain:
+        else:
             case['output_bytes'] = len(result.stdout)
             case['output_sha256'] = hashlib.sha256(result.stdout).hexdigest()
         return result
@@ -76,7 +76,8 @@ for fixture in sorted((root / 'analysis/recovery').iterdir()):
     if not (fixture / 'native/image.bin').is_file() and not (fixture / 'native/oracle').is_file():
         continue
     paths += [str(p.relative_to(root)) for p in sorted(fixture.iterdir())
-              if p.suffix in ('.c', '.py', '.inc')]
+              if p.suffix in ('.c', '.py', '.inc')
+              and p != root / 'analysis/recovery/wavefront/native_oracle.c']
     for native in sorted(fixture.rglob('native*')):
         # Some forms share the runtime host but supply their own private image.
         if not (native / 'image.bin').is_file() and not (native / 'oracle').is_file():

@@ -1,0 +1,7 @@
+{
+  "entry": "0x79db10",
+  "stop": "0x79e33d",
+  "before": "c745fc940000",
+  "after": "ff25fc124000",
+  "scope": "original six-field/caption/profile numeric setup guard only; return to C fixture before original TH entry"
+}

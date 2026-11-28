@@ -57,6 +57,8 @@ htmlcov/
 /analysis/recovery/**/native/oracle
 /analysis/recovery/**/native/*.bin
 /analysis/recovery/resize/native-format/
+# Older Wavefront builds expanded the shared host here before switching to a temporary directory.
+/analysis/recovery/wavefront/native_oracle.c
 *.o
 *.elf
 /*_core-sig_*-pid_*.dmp
