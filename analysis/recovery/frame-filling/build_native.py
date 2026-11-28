@@ -17,7 +17,7 @@ with TemporaryDirectory(prefix='hornresp-frame-') as tmp:
     source = source.replace(anchor, (HERE/'frame_fixture.inc').read_text()+'\n'+anchor)
     anchor = '    if(operation==1) {\n        *(short *)0x1187ac8='
     assert source.count(anchor) == 1
-    source = source.replace(anchor, '    if(operation==24) measure_frame(r,flags);\n'+anchor)
+    source = source.replace(anchor, '    if(operation==24) measure_frame(r,flags);\n    if(operation==25) measure_angular_pressure(r);\n'+anchor)
     # The original reverse dispatcher receives the space factor as Ang.
     source = source.replace('put(&ang,2); put(&count,4);',
                             'put(&ang,v[10] ? v[10] : 2); put(&count,4);')
@@ -32,6 +32,7 @@ with TemporaryDirectory(prefix='hornresp-frame-') as tmp:
     anchor = "(OUT / 'image.bin').write_bytes(image)"
     assert script.count(anchor) == 1
     script = script.replace(anchor, '''
+patch(0xdf753f, bytes.fromhex('8d8d40fbffff'), bytes.fromhex('ff25f8124000'))
 patch(0xdf5a3c, bytes.fromhex('8b4d08668379'), bytes.fromhex('ff25f8124000'))
 '''+anchor)
     script = script.replace("'u_frame_cardioid': '0xdb74df'},",

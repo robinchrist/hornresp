@@ -53,3 +53,23 @@ complex mouth volume velocity and pressure, and both radiated watts.
 The native tests cover mirrored U-frame orientations, both partial
 signs and both full-fill signs, and H-frames with unequal material,
 one dry face, and bypassed filling.
+
+## Off-axis pressure and polar pattern in the Loudspeaker Wizard
+
+With the Power selector on Combined, the separate Pressure view uses two
+coherent sources. At `0xdf72c1`, the Wizard sums the front phasor and the
+rear phasor delayed by `k d cos(angle)`, then takes the magnitude. Their
+amplitudes come from the individual outlet watts. Front and rear use the
+phase of i times front flow and −i times outward rear flow. The rear delay
+uses the original rounded acoustic-centre spacing. The derived polar display
+in `0xe29cb0` normalizes the 0–180 degree samples to their largest lobe and
+subtracts the combined power SPL to produce the directivity index.
+
+Call `calculate_wizard_baffle_pressure(frequency, wizard, driver)` and use
+`.spl(angle)`, `.pressure(angle)` or `plot_pattern(result.pattern())`. The
+frequency grid's F9 writer accepts `chart='pressure', angle_degrees=...`.
+It uses angular SPL with the original *front* phase reference from
+`0xdf79e4`. The native pressure chart floors levels below −150 dB to −990.
+Operation 25 executes the original two-source phasor sum in 60.60.
+Fifteen angular comparisons include a flat baffle and both orientations
+of the resistively filled U-frame, plus a separate public FRD check.

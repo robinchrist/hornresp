@@ -1183,6 +1183,14 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
     from hornresp import calculate_horn
     from hornresp_chart_export import _HEADERS, _ascii_rows, _chart_decimal, _export_settings, _ze
     from hornresp_chart_sample import response_phase
+    from hornresp_wizard_baffle import wizard_baffle_source
+
+    baffle_angle = None
+    if chart == 'pressure':
+        if not isinstance(wizard, LoudspeakerWizard) or not isinstance(wizard.geometry, DirectRadiator):
+            raise ValueError('The Wizard Pressure export needs a finite open baffle')
+        baffle_angle = options.pop('angle_degrees', 0)
+        chart, radiation = 'spl', 'combined'
 
     if chart not in ('spl', 'ze', 'displacement'):
         raise ValueError('Select spl, ze or displacement')
@@ -1228,8 +1236,16 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
         else:
             point = calculate_horn(frequency, **options)
             if chart == 'spl':
-                phase, _ = response_phase(point, radiation, wizard.topology == 'OD3')
-                data = point.spl, phase
+                if baffle_angle is None:
+                    phase, _ = response_phase(point, radiation, wizard.topology == 'OD3')
+                    data = point.spl, phase
+                else:
+                    air = {key: options[key] for key in ('space_factor','sound_speed_cm_s','density_g_cm3')
+                           if key in options}
+                    source = wizard_baffle_source(point, options['driver'].area_cm2, **air)
+                    # 0xdf79e4 uses the front phase reference in the Pressure export.
+                    phase, _ = response_phase(point, 'front', False)
+                    data = source.spl(baffle_angle), phase
             elif chart == 'ze':
                 data = _ze(point)
             else:

@@ -91,3 +91,26 @@ static void measure_frame(Request *r,unsigned capture_rear) {
     install(0x4012f8,capture_watts);
     original_frame_watts();
 }
+
+static __attribute__((noreturn)) void capture_angular_pressure(void) {
+    out[0]=number((Variant *)(frame+3500-0x2b4));
+    finish(0);
+}
+
+static __attribute__((naked,noreturn)) void original_angular_pressure(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%eax; mov %eax,8(%ebp);"
+                     "mov 0x401270,%ebx; mov 0x4011a0,%esi; mov 0x401018,%edi;"
+                     "mov $0xdf72c1,%eax; jmp *%eax");
+}
+
+static void measure_angular_pressure(Request *r) {
+    const double *v=r->input;
+    char *base=(char *)frame+3500;
+    prepare_air(v[0]);
+    put(field(2520), v[1]);
+    put(field(636), v[2]);
+    put((Variant *)(base-0x394),v[3]); put((Variant *)(base-0x264),v[4]);
+    put((Variant *)(base-0x244),v[5]); put((Variant *)(base-0x134),v[6]);
+    install(0x4012f8,capture_angular_pressure);
+    original_angular_pressure();
+}

@@ -29,7 +29,7 @@ class PolarPattern:
     angles_degrees: tuple[int, ...]
     amplitudes: tuple[float, ...]  # relative to the largest lobe
     directivity_indices_db: tuple[float, ...]
-    beam_width_degrees: float
+    beam_width_degrees: float | None
     ka: float | None = None  # native label uses driver Sd
 
     @property

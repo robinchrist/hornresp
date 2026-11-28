@@ -102,7 +102,10 @@ def plot_pattern(pattern, *, rectangular=False, decibels=False, ax=None):
         ax.set_thetamin(angles[0])
         ax.set_thetamax(angles[-1])
     ax.plot(coordinates, values)
-    ax.set_title(f'{pattern.frequency_hz:g} Hz   ·   −6 dB beam width {pattern.beam_width_degrees:.1f}°')
+    title = f'{pattern.frequency_hz:g} Hz'
+    if pattern.beam_width_degrees is not None:
+        title += f'   ·   −6 dB beam width {pattern.beam_width_degrees:.1f}°'
+    ax.set_title(title)
     ka_label = ''
     if pattern.ka is not None:
         ka = _canonical_decimal(pattern.ka).quantize(Decimal('.1'), rounding=ROUND_HALF_UP)

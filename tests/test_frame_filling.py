@@ -113,5 +113,52 @@ class FrameFillingTests(unittest.TestCase):
                         self.assert_close(response.pressure,sqrt(1.205*344*selected/(2*pi)))
 
 
+class WizardBafflePolarTests(unittest.TestCase):
+    @unittest.skipUnless((NATIVE/'image.bin').is_file(),'Build the native frame-filling fixture')
+    def test_direct_and_filled_wizard_patterns_against_original_angular_branch(self):
+        from hornresp import LoudspeakerWizard, calculate_wizard_baffle_pressure
+        for front, rear in ((0, 0), (0, 25), (25, 0)):
+            geometry = DirectRadiator('flat_baffle' if front == rear else 'u_frame', AREA, front, rear,
+                                      HornFilling(18000, 35) if front else None,
+                                      HornFilling(18000, 35) if rear else None)
+            wizard = LoudspeakerWizard(geometry, filling_enabled=True)
+            source = calculate_wizard_baffle_pressure(137, wizard, DRIVER)
+            pattern = source.pattern()
+            self.assertAlmostEqual(max(pattern.amplitudes), 1)
+            self.assertEqual(len(pattern.amplitudes), 361)
+            for angle in (0, 45, 90, 135, 180):
+                values = (137, source.spacing_radians*34400/(2*pi*137), angle,
+                          source.front_amplitude_pa, source.front_phase_radians,
+                          source.rear_amplitude_pa, source.rear_phase_radians)
+                payload = pack('<I12d', 25, *values, *(0,)*5)
+                result = subprocess.run([RUNTIME/'oracle', RUNTIME/'vb-image.bin', RUNTIME/'oa2k.image.bin',
+                                         NATIVE/'helpers.bin', NATIVE/'image.bin'],
+                                        input=payload, capture_output=True, timeout=5, check=True)
+                expected = unpack('<10d', result.stdout)[0]
+                self.assertAlmostEqual(source.pressure(angle), expected, places=12)
+                self.assertEqual(source.pressure(angle), source.pressure(-angle))
+            if front or rear:
+                self.assertGreater(abs(source.spl(180)-source.spl(0)), 2)
+            else:
+                self.assertEqual(source.spl(90), -990.)
+            self.assertGreater(source.ka, 0)
+
+    def test_pressure_f9_uses_angular_magnitude_and_front_phase(self):
+        from hornresp import (LoudspeakerWizard, calculate_wizard_baffle_pressure,
+                              export_loudspeaker_wizard_chart)
+        from hornresp_phase import phase_outputs
+        geometry = DirectRadiator('u_frame', AREA, 0, 25, rear_filling=HornFilling(18000, 35))
+        wizard = LoudspeakerWizard(geometry, filling_enabled=True)
+        output = export_loudspeaker_wizard_chart(wizard, DRIVER, chart='pressure', file_format='frd',
+                                                angle_degrees=60)
+        frequency, level, phase = map(float, output.splitlines()[1].split())
+        expected = calculate_wizard_baffle_pressure(frequency, wizard, DRIVER)
+        self.assertAlmostEqual(level, expected.spl(60), delta=.005)
+        point = calculate_horn(frequency, geometry, DRIVER, radiation='combined')
+        self.assertAlmostEqual(phase, phase_outputs(point.mouth_volume_velocity,
+            point.main_driver.drive_reference)[0], delta=.005)
+
+
+
 if __name__ == '__main__':
     unittest.main()
