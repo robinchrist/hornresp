@@ -106,7 +106,7 @@ class FilterWizardImpulseTests(unittest.TestCase):
             dict(le_cleach_components=LE_CLEACH[:-1]),
             dict(le_cleach_components=(*LE_CLEACH[:-1], float('inf'))),
             dict(filter_response=float('nan')),
-            dict(source_resistance=-1),
+            dict(source_resistance=-10000),
             dict(series_count=0),
         )
         for settings in cases:

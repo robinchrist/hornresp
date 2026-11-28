@@ -627,7 +627,7 @@ def _angular_source(segments, driver, rear, radiation, topology, infinite, count
     if infinite or counts != 1 or drive_limits is not None or temperature_c is not None:
         raise ValueError('Directivity requires finite radiation without additional speakers, maximum output or thermal mode')
     if radiation == 'front' and front_adaptor:
-        raise ValueError('Front directivity requires a horn without an active throat adaptor')
+        raise ValueError('Front directivity requires a single eligible horn without an active throat adaptor')
 
     def require_single_driver():
         if driver.effective_driver_counts != (1, 1, 1, 1):
