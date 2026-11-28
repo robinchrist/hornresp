@@ -1,0 +1,52 @@
+# Loudspeaker Wizard and Dual Offset Driver TL
+
+`hornresp_loudspeaker_wizard.py` represents the editor's prepared geometry and
+the numeric Save transaction. `LoudspeakerWizard` accepts native segments or
+a `DirectRadiator` selection. `loudspeaker_wizard_calculator_inputs` supplies
+the normal, direct-radiator and single-offset selections to both
+`calculate_horn` and `calculate_sweep`. The caller supplies the driver and, if
+the Wizard edits its volume, the prepared rear chamber. The optional
+`committed=True` binds the area, length and volume values written by Save.
+
+`DualOffsetTLWizard` holds open, stepped mass-load or offset-port geometry.
+`edit_l23` keeps either the centre between the drivers or L12 fixed. It
+redistributes the lengths, including the 0.1 cm clamps, while retaining the
+original overall length. `set_auto_s3` interpolates from S2 to S4 according to
+the L23 profile when enabled and retains the current value when disabled.
+`edit_s3` updates both Manual junction endpoints. `path_length_cm` is a
+separate saved acoustic-path setting. Auto computes L23/2+L34 and adds L45 for
+a four-segment open or mass-loaded line. Manual retains the last path.
+
+Both editors expose numeric `record_values` and `record_captions` keyed by
+the main input controls. Active segment triplets are 4/5/6 through 16/17/18.
+Areas and lengths use the original two-decimal Save format. Vrc uses the
+physical litres Variant at field 28. The Width tool displays cc optionally.
+It uses heights captured on entry and scales S1–S5 and Vrc while preserving
+lengths. The exposed Width operation covers regular serial geometry. Native
+special flags suppress the last area write. The editor's Cyl caption is
+saved as Con. Direct radiator selections retain their supplied calculator
+geometry because multiple native record forms can represent one selection.
+
+## Original entry points
+
+| Address | Evidence |
+|---|---|
+| `0x854590`, `0x838E30` | frmMain Loudspeaker Wizard menu and temporary Dual Offset option. The latter sets the high word at 0x1188894 while calling the shared menu handler. |
+| `0xD80AA0`, `0xD81970` | Capture section area and volume per unit width, validate/apply new width, and format/clamp the width input to 1–300 cm. The tests enter the arithmetic block at 0xD810FC. |
+| `0xCF0FF0` | frmSpeaker Save. Capture the geometry block at 0xCF1CFA, and the Vrc block at 0xCF3AF3. The acoustic path is copied from editor +2520 to 0x118772C later in the form. |
+| `0xD57E10` | L23 slider change. The bounded test enters the two redistribution branches at 0xD59074. The low word at 0x1188894 chooses fixed centre or fixed L12. |
+| `0xE4C2B0`, `0xE4DC90` | Auto area handler and Con/Exp/Par interpolation kernel. The native fixture exercises the kernel and actual two-decimal formatting. |
+| `0xDA86D0` | Auto path switch at 0xDA8C89. Mode value 3 excludes the port section from the path. |
+| `0xDF0B10`, `0xE802F0` | Dual acoustic response dispatch. Both drivers share one driver type with separate rear chambers per driver, as described in the original help. The shared single-driver OD1 calculator does not model the dual response. |
+
+Source is the shipped Hornresp 60.60 help and the preserved pass-6 C saved from
+the original EXE. The executable and sealed database were not modified. The
+bounded fixture seeds prepared Variants and substitutes form control reads
+and writes. It uses the shared VB/OLE formatter and Round implementation.
+The fixture skips Windows form startup and full chart rendering. Full DAT
+record operations, original modal control behavior outside the traced
+branches, and the separate Dual Offset physical response are outside this
+editor receipt.
+
+Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
+`python analysis/recovery/loudspeaker-wizard/validate.py`.

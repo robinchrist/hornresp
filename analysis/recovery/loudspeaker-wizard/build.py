@@ -1,0 +1,50 @@
+"""Build bounded original Loudspeaker Wizard methods and capture points."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / 'native'
+BASE = HERE.parent / 'hypex-design/native'
+OUT.mkdir(exist_ok=True)
+original = (BASE / 'image.bin').read_bytes()
+image = bytearray(original)
+patches = {}
+
+
+def patch(address, before, after):
+    offset = address - 0x400000
+    assert image[offset:offset + len(before)] == before, hex(address)
+    image[offset:offset + len(after)] = after
+    patches[hex(address)] = [before.hex(), after.hex()]
+
+
+for start, end in ((0xE4DC90, 0xE4E320),):
+    for before, after in (('64a100000000', '31c090909090'),
+                          ('64892500000000', '90909090909090'),
+                          ('64890d00000000', '90909090909090')):
+        old = bytes.fromhex(before)
+        offset = start - 0x400000
+        while (offset := image.find(old, offset, end - 0x400000)) != -1:
+            patch(offset + 0x400000, old, bytes.fromhex(after))
+            offset += len(old)
+for address, before in ((0xCF2CA8, '66833d1084'), (0xDA8D81, '66391dd87c'),
+                        (0xD813DD, '8b0656ff90'), (0xD59349, 'dd86200600'),
+                        (0xD598FB, 'dd86280600'), (0xCF3BF1, '8d4de0ff15')):
+    patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
+
+(OUT / 'image.bin').write_bytes(image)
+subprocess.run([
+    'gcc', '-m32', '-O1', '-fno-pie', '-no-pie', '-fno-stack-protector', '-fno-builtin',
+    '-nostdlib', '-static', '-Wl,--build-id=none', '-Wl,-T,' + str(BASE / 'layout.ld'),
+    '-I', str(BASE), str(HERE / 'native_oracle.c'), '-o', 'helpers.elf',
+], cwd=OUT, check=True)
+subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OUT, check=True)
+(OUT / 'manifest.json').write_text(json.dumps({
+    'base_image_sha256': hashlib.sha256(original).hexdigest(),
+    'entries': {'save_geometry': '0xcf1cfa', 'scale_width': '0xd810fc',
+                'dual_l23': '0xd59074', 'dual_auto_path': '0xda8c89',
+                'interpolated_area': '0xe4dc90', 'save_volume': '0xcf3af3'},
+    'patches': patches,
+}, indent=2) + '\n')

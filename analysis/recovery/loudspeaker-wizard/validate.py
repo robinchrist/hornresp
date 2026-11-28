@@ -1,0 +1,57 @@
+"""Run the focused native and calculator binding tests and preserve the calls."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+RUNTIME = HERE.parent / 'hypex-design/native'
+ORACLE = RUNTIME / 'oracle'
+sys.path[:0] = [str(ROOT / 'tests'), str(ROOT)]
+sources = [ROOT / name for name in (
+    'hornresp.py', 'hornresp_loudspeaker_wizard.py', 'tests/test_loudspeaker_wizard.py',
+    'analysis/initial/extracted/Hornresp.exe', 'analysis/initial/extracted/Hornresp.hlp',
+)]
+sources += [ROOT / f'analysis/vb6-current/pass-6/{address:08x}.c' for address in (
+    0x854590, 0x838E30, 0xD80AA0, 0xD81970, 0xCF0FF0, 0xD57E10,
+    0xE4C2B0, 0xE4DC90, 0xDA86D0, 0xDF0B10, 0xE802F0,
+)]
+sources += [HERE / name for name in (
+    'build.py', 'native_oracle.c', 'validate.py', 'HANDOFF.md', 'native/manifest.json',
+    'native/image.bin', 'native/helpers.bin',
+)]
+sources += [RUNTIME / name for name in ('oracle', 'image.bin', 'vb-image.bin', 'oa2k.image.bin',
+                                        'format_support.inc', 'profile_support.inc', 'oleaut_setup.inc')]
+
+
+def hashes():
+    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
+
+
+before = hashes()
+calls = []
+original_run = subprocess.run
+
+
+def record(command, *args, **options):
+    response = original_run(command, *args, **options)
+    if command[0] == ORACLE:
+        calls.append(dict(input_hex=options['input'].hex(), output_hex=response.stdout.hex(),
+                          returncode=response.returncode, stderr=response.stderr.decode()))
+    return response
+
+
+with patch('subprocess.run', record):
+    suite = unittest.defaultTestLoader.loadTestsFromName('test_loudspeaker_wizard')
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+unchanged = before == hashes()
+success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 52
+receipt = dict(success=success, tests=result.testsRun, native_calls=len(calls), skipped=len(result.skipped),
+               source_and_binary_hashes_match_after_test=unchanged, sha256=before, calls=calls)
+(HERE / 'validation.json').write_text(json.dumps(receipt, indent=2) + '\n')
+print(f'{len(calls)} native calls')
+raise SystemExit(0 if success else 1)
