@@ -1,5 +1,6 @@
 """Build the isolated two/three-entry pressure and flow fixture."""
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 
 here = Path(__file__).resolve().parent
@@ -13,5 +14,14 @@ with TemporaryDirectory() as temp:
                               f"out = Path({str(here/'native')!r})")
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(here/'native_oracle.c')))
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle_host.c')", repr(str(host)))
-    builder = builder.replace("for start, end in [", "for start, end in [(0x1134280, 0x1134990),", 1)
     exec(compile(builder, str(base/'build_native.py'), 'exec'), {'__file__': str(base/'build_native.py')})
+
+# The wizard exports use VB's actual VarFormat on a numeric value and two BSTRs.
+runtime = here.parent/'hypex-design/native'
+out = here/'native'
+with TemporaryDirectory() as temp:
+    elf = Path(temp)/'export.elf'
+    subprocess.run(['gcc','-m32','-O1','-fno-pie','-no-pie','-fno-stack-protector','-fno-builtin',
+                    '-nostdlib','-static','-Wl,--build-id=none','-Wl,-T,'+str(runtime/'layout.ld'),
+                    '-I',str(runtime),str(here/'export_field.c'),'-o',str(elf)],check=True)
+    subprocess.run(['objcopy','-O','binary',str(elf),str(out/'export-fields.bin')],check=True)

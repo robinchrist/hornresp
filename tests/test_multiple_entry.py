@@ -107,3 +107,45 @@ class MultipleEntryWizardTests(unittest.TestCase):
             MultipleEntryWizard((line[0],line[2]),(driver,)*2)
         with self.assertRaises(ValueError):
             MultipleEntryWizard(line,(driver,)*3,(0,2,2))
+
+    def test_export_against_original_vb_field_formatter(self):
+        from hornresp import MultipleEntryChart
+        runtime = NATIVE.parent.parent/'hypex-design/native'
+        for value in (2., -99.995, -1e-6, 1.2344998, 123456.12):
+            for digits, quantity in ((2,'Ze (ohms)'),(3,'Xd (mm)')):
+                chart = MultipleEntryChart((10.,),(value,),quantity,(0.,) if digits == 2 else None)
+                output = chart.export().splitlines()[1].split('\t')[1]
+                reply = subprocess.run([runtime/'oracle',runtime/'vb-image.bin',runtime/'oa2k.image.bin',
+                                        NATIVE/'export-fields.bin',runtime/'image.bin'],
+                                       input=struct.pack('<I12d',375,value,digits,*([0.]*10)),
+                                       capture_output=True,timeout=5,check=True)
+                chars = struct.unpack('<10d',reply.stdout)
+                self.assertEqual(output,''.join(chr(int(x)) for x in chars[1:1+int(chars[0])]))
+        chart = MultipleEntryChart((12.5,),(1.23,),'Xd (mm)',None)
+        self.assertEqual(chart.export('csv',decimal=','),'Freq (hertz);Xd (mm)\r\n12,50;1,230\r\n')
+
+    def test_chart_selection_memory_and_linked_amplifier(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryMemory, MultipleEntryWizard, plot_curve
+        from matplotlib import pyplot
+        entries = (EntryDriver(DriverParameters(200,65,.00023,6.4,15,3,.9)),)*2
+        segments = (NativeHornSegment('Con',80,160,25),NativeHornSegment('Con',160,480,17))
+        baseline = MultipleEntryWizard(segments,entries)
+        session = MultipleEntryMemory(baseline)
+        session.store(1)
+        session.design = session.design.with_amplifier(0,voltage=1.5,linked=True)
+        self.assertEqual(tuple(e.voltage for e in session.design.entries),(1.5,1.5))
+        session.save_baseline()
+        session.recall(1)
+        self.assertEqual(session.design,baseline)
+        self.assertEqual(session.restore_baseline().entries[1].voltage,1.5)
+        solo = session.capture(entry=1, frequencies_hz=(100,200))
+        self.assertEqual(solo.values[0],session.design.calculate(100,driven_entry=1).spl_db)
+        for kind, extension in (('power','frd'),('impedance','zma'),('displacement','csv')):
+            chart = baseline.chart(kind, entry=1, frequencies_hz=(100,200))
+            self.assertEqual(len(chart.export(extension).splitlines()),3)
+            ax = plot_curve(chart)
+            self.assertEqual(tuple(ax.lines[0].get_ydata()),chart.values)
+            pyplot.close(ax.figure)
+        for scale in (1,10):
+            frequencies = baseline.chart(frequency_scale=scale).frequencies_hz
+            self.assertEqual((frequencies[0], frequencies[-1], len(frequencies)),(scale,2000*scale,533))

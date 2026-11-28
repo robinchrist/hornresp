@@ -1,11 +1,14 @@
 """Multiple Entry Horn Wizard acoustic coupling, in Hornresp's native units."""
 from cmath import rect
-from dataclasses import dataclass
-from math import isfinite, log10, pi, sqrt
+from dataclasses import dataclass, replace
+from decimal import Decimal, ROUND_HALF_UP
+from math import degrees, isfinite, log10, pi, sqrt
 from typing import TYPE_CHECKING
 
 from hornresp_drivers import mechanical_impedance
+from hornresp_driver_conversion import _canonical_decimal
 from hornresp_filter_settings import ActiveFilter
+from hornresp_math import complex_phase
 from hornresp_phase import frequency_grid, phase_outputs
 from hornresp_topologies import NativeHornSegment, _matrix_product, horn_load, segment_transfer
 
@@ -108,6 +111,42 @@ class MultipleEntryPoint:
 
 
 @dataclass(frozen=True)
+class MultipleEntryChart:
+    """A chart with the native column labels, including the phase column for FRD/ZMA."""
+    frequencies_hz: tuple[float, ...]
+    values: tuple[float, ...]
+    quantity: str
+    phase_degrees: tuple[float, ...] | None
+
+    def export(self, filetype='txt', *, decimal='.'):
+        """Return the original two- or three-column layout as CRLF text."""
+        if decimal not in ('.', ','):
+            raise ValueError('Select a point or comma decimal separator')
+        extension = {'SPL (dB)': 'frd', 'Ze (ohms)': 'zma', 'Xd (mm)': 'csv'}[self.quantity]
+        if filetype not in ('txt', extension):
+            raise ValueError(f'This chart supports txt and {extension}')
+        csv = filetype == 'csv'
+        separator = (';' if decimal == ',' else ',') if csv else '\t'
+        headers = ['Freq (hertz)', self.quantity]
+        if self.phase_degrees is not None:
+            headers.append('WPhase (deg)' if extension == 'frd' else 'ZePhase (deg)')
+        lines = [separator.join(headers)]
+        def field(value, digits):
+            # frmMultipleEntry applies 0.000000, then 0.00 / 0.000, then @@@@@@@@! for text.
+            n = _canonical_decimal(abs(value)) if value else Decimal(0)
+            n = n.quantize(Decimal('.000001'), rounding=ROUND_HALF_UP)
+            n = n.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+            written = format(-n if n and value < 0 else n, 'f')
+            return written.replace('.', decimal) if csv else written[-8:].ljust(8)
+        for i, frequency in enumerate(self.frequencies_hz):
+            row = [field(frequency, 2), field(self.values[i], 3 if extension == 'csv' else 2)]
+            if self.phase_degrees is not None:
+                row.append(field(self.phase_degrees[i], 2))
+            lines.append(separator.join(row))
+        return '\r\n'.join(lines)+'\r\n'
+
+
+@dataclass(frozen=True)
 class MultipleEntryWizard:
     """Prepared finite multiple-entry horn, ordered from the throat to the mouth.
 
@@ -204,5 +243,71 @@ class MultipleEntryWizard:
         if frequencies_hz is None:
             if frequency_scale not in (1, 10):
                 raise ValueError('The chart starts at 1 or 10 Hz')
-            frequencies_hz = frequency_grid(frequency_scale)[11:-2]
+            frequencies_hz = frequency_grid(frequency_scale)[11:-1]
         return tuple(self.calculate(f, driven_entry=driven_entry) for f in frequencies_hz)
+
+    def chart(self, kind='power', *, entry=None, frequencies_hz=None, frequency_scale=10):
+        """Select total or individual power, or an individual impedance/displacement chart."""
+        if kind not in ('power', 'impedance', 'displacement'):
+            raise ValueError('Select power, impedance or displacement')
+        if entry is None and kind != 'power':
+            raise ValueError('Select a driver for impedance or displacement')
+        if entry is not None and (type(entry) is not int or not 0 <= entry < len(self.entries)):
+            raise ValueError('Select an active driver')
+        points = self.sweep(frequencies_hz, driven_entry=entry if kind == 'power' else None,
+                            frequency_scale=frequency_scale)
+        frequencies = tuple(p.frequency_hz for p in points)
+        if kind == 'power':
+            return MultipleEntryChart(frequencies, tuple(p.spl_db for p in points), 'SPL (dB)',
+                                      tuple(p.phase_degrees for p in points))
+        if kind == 'displacement':
+            return MultipleEntryChart(frequencies, tuple(p.peak_displacements_mm[entry] for p in points),
+                                      'Xd (mm)', None)
+        impedances = tuple(p.electrical_impedances[entry] for p in points)
+        if None in impedances:
+            raise ValueError('Terminal impedance is undefined at zero current')
+        return MultipleEntryChart(frequencies, tuple(abs(z) for z in impedances), 'Ze (ohms)',
+                                  tuple(degrees(complex_phase(z)) for z in impedances))
+
+    def with_amplifier(self, entry, *, voltage=None, source_resistance=None, linked=False):
+        """Apply an Eg or Rg adjustment. A linked edit updates every active amplifier."""
+        if type(entry) is not int or not 0 <= entry < len(self.entries):
+            raise ValueError('Select an active driver')
+        changes = {}
+        if voltage is not None:
+            changes['voltage'] = voltage
+        if source_resistance is not None:
+            changes['source_resistance'] = source_resistance
+        return replace(self, entries=tuple(replace(e, **changes) if linked or i == entry else e
+                                           for i, e in enumerate(self.entries)))
+
+
+class MultipleEntryMemory:
+    """The opening baseline, four session memories and a captured power chart."""
+    def __init__(self, design: MultipleEntryWizard):
+        self.design = self.baseline = design
+        self._slots = {}
+        self.captured = None
+
+    def store(self, slot):
+        if type(slot) is not int or not 1 <= slot <= 4:
+            raise ValueError('Select memory 1 through 4')
+        self._slots[slot] = self.design
+
+    def recall(self, slot):
+        if type(slot) is not int or slot not in self._slots:
+            raise ValueError('Select a stored memory from 1 through 4')
+        self.design = self._slots[slot]
+        return self.design
+
+    def save_baseline(self):
+        self.baseline = self.design
+
+    def restore_baseline(self):
+        self.design = self.baseline
+        return self.design
+
+    def capture(self, *, entry=None, frequencies_hz=None, frequency_scale=10):
+        self.captured = self.design.chart('power', entry=entry, frequencies_hz=frequencies_hz,
+                                          frequency_scale=frequency_scale)
+        return self.captured

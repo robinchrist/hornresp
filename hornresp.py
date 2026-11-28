@@ -7,8 +7,8 @@ from cmath import rect
 from dataclasses import dataclass, replace
 from math import cos, isfinite, log10, pi, sin, sqrt
 
-from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, MultipleEntryPoint,
-                                     MultipleEntryWizard, solve_entry_network)
+from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, MultipleEntryChart, MultipleEntryMemory,
+                                     MultipleEntryPoint, MultipleEntryWizard, solve_entry_network)
 from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetTLResponse, DualOffsetTLWizard,
                                          LoudspeakerWizard, calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)

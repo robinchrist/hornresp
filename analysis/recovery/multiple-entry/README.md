@@ -47,4 +47,21 @@ and electromagnetic damping through Sd squared. The SI to cgs factors are
 the rear terminations, the section matrices and the radiation tail into
 operation 372 and compare against the public calculator path. This gate
 covers prepared finite voltage-driven systems. Record decoding, forced drive,
-filled ducts and the original chart/file formatting are separate boundaries.
+filled ducts and Windows modal control behavior remain open.
+
+The chart selector supports power, impedance and displacement. Use
+`wizard.chart('power', entry=1)` for the first offset driver or omit the
+entry for total power. Pass a chart directly to `plot_curve`, or write
+`chart.export('frd').encode('ascii')` to a file in binary mode for CRLF.
+Impedance uses TXT/ZMA and displacement uses TXT/CSV. The CSV separator
+is a semicolon when `decimal=','`. A standard export has 532 logarithmic
+samples and an explicit 533rd row at exactly 2000 or 20000 Hz.
+Original methods `0xb15be0`, `0xb17260` and `0xb18b70` supply the selectors,
+headers, grid and numeric patterns. The field fixture runs the original
+VB/OLE format passes, including eight-character alignment and overflow.
+Integration tests exercise selection, plotting and complete row assembly.
+
+`MultipleEntryMemory(wizard)` holds the current design, a resettable baseline,
+four independently stored designs and a captured power curve. Assign a new
+immutable design to `memory.design` as controls change. The design's
+`with_amplifier(..., linked=True)` applies the same Eg or Rg to all ways.
