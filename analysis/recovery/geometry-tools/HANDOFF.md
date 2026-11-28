@@ -59,17 +59,29 @@ estimates from `0xfca120`, averaging overlapping intervals as in
 `0xfaea90`. The Python output uses chord lengths when the local
 circle is degenerate or the native expression has no real result.
 `HornSchematic.export()` emits tabular construction sections with
-six decimal places and `plot_horn_schematic()` plots both walls
-in physical coordinates. Point capture, rendering and table
-assembly use the same profile rows.
+six decimal places in the numeric columns and `plot_horn_schematic()`
+plots both walls in physical coordinates. The original column layouts
+are circular at `0xfb5c11`, rectangular height and width flare at
+`0xfb7996` and `0xfb7a17`, and petal at `0xfb8b31`. The petal
+radius is the polygon circumradius and the last column is the number
+of petals. Circular Exp and Par use the analytic tangent.
 
-The numeric profile scope uses the standard Le Cléac’h sampling
-already qualified in the profile fixture. The optional Exact Profile
-branch in `0xfccc90`, intermediate spline or export helper operations
-not covered by the tested routes, the full multi-panel application
-schematic, and byte parity for the original VB transfer form remain open.
-The plot uses a headless Matplotlib axes rather than the host's drawing
-surface. Original file naming and output dialogs are outside this scope.
+`exact_le_cleach_profile` and the `schematic_profile(..., exact_le_cleach=True)`
+selection run the separate `0xfccc90` Exact Profile construction. The
+axial step along the wall is one 2000th of the cutoff wavelength.
+Each turn solves for the target hyperbolic-exponential area by
+bisection over a half-turn. The growing prior-arc contributions
+are accumulated from their length and squared-length terms. Native
+reported tangents look one row ahead and the last length, radius
+and area are independently interpolated to 360 degrees. Entered
+mouth area and axial length do not enter this calculation.
+
+The standard Le Cléac’h route reuses the profile sampler already
+qualified in the profile fixture. Standard nonconical angle columns
+outside Exp and Par use the local sampled slope. Intermediate spline
+or export helper operations outside the tested routes, application
+schematic panels, original naming and output dialogs, and transfer
+form byte parity remain open.
 
 ## Validation
 
@@ -86,6 +98,10 @@ executes the native inverse tube loop and rounding with a fixed analytic
 dip callback. The full real-driver path is exercised by the Python
 round-trip test and the separate existing native reflex-tuning gate.
 Operation 8 runs the three original rectangular flare calculations.
+Operation 9 executes the full original Exact Le Cléac’h callback and
+captures the count and four numeric columns before VB array cleanup.
+Three profiles cover T=0, T=.5, and T=1 with first, interior, and
+interpolated terminal rows, within 1e-8 in their physical units.
 The private fixture replaces Windows SEH and the necessary VB form/API
 boundaries. It uses the original executable arithmetic directly and
 leaves the executable and IDB unchanged.

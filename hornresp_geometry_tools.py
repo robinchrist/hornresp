@@ -78,7 +78,8 @@ def _export_rows(header, rows, delimiter, decimal):
         raise ValueError('Select csv or tsv and a decimal point or comma')
     separator = '\t' if delimiter == 'tsv' else ';' if decimal == ',' else ','
     lines = [separator.join(header)]
-    lines.extend(separator.join(f'{value:.6f}'.replace('.', decimal) for value in row) for row in rows)
+    lines.extend(separator.join(value if isinstance(value, str) else f'{value:.6f}'.replace('.', decimal)
+                                for value in row) for row in rows)
     return '\r\n'.join(lines)+'\r\n'
 
 
@@ -244,24 +245,90 @@ class HornProfileRow:
 class HornSchematic:
     shape: str
     profiles: tuple[tuple[HornProfileRow, ...], ...]
+    height_flare: bool = False
+    petals_per_segment: tuple[int, ...] = ()
 
     def export(self, *, delimiter='tsv', decimal='.'):
         """One positional construction table per segment, with local axial length."""
         sections = []
-        for profile in self.profiles:
+        for index, profile in enumerate(self.profiles):
             if self.shape == 'rectangular':
-                header = ('Length (cm)', 'Height/2 (cm)', 'Side Len (cm)',
-                          'Width/2 (cm)', 'Top Len (cm)', 'Area (sq cm)')
-                rows = ((r.x_cm, r.half_height_cm, r.side_length_cm,
-                         r.half_width_cm, r.top_length_cm, r.area_cm2) for r in profile)
+                if self.height_flare:
+                    header = ('Length (cm)', 'Area (sq cm)', 'Top Len (cm)', 'Width/2 (cm)',
+                              'Side Len (cm)', 'Height/2 (cm)')
+                    rows = ((r.x_cm, r.area_cm2, r.top_length_cm, r.half_width_cm,
+                             r.side_length_cm, r.half_height_cm) for r in profile)
+                else:
+                    header = ('Length (cm)', 'Area (sq cm)', 'Side Len (cm)', 'Height/2 (cm)',
+                              'Top Len (cm)', 'Width/2 (cm)')
+                    rows = ((r.x_cm, r.area_cm2, r.side_length_cm, r.half_height_cm,
+                             r.top_length_cm, r.half_width_cm) for r in profile)
             elif self.shape == 'petal':
-                header = ('Length (cm)', 'Width/2 (cm)', 'Side Len (cm)')
-                rows = ((r.x_cm, r.half_width_cm, r.side_length_cm) for r in profile)
+                header = ('Length (cm)', 'Area (sq cm)', 'Radius (cm)', 'Inradius (cm)',
+                          'Side Len (cm)', 'Width/2 (cm)', 'Petals')
+                rows = ((r.x_cm, r.area_cm2, hypot(r.half_height_cm, r.half_width_cm),
+                         r.half_height_cm, r.side_length_cm, r.half_width_cm,
+                         str(self.petals_per_segment[index])) for r in profile)
             else:
                 header = ('Length (cm)', 'Area (sq cm)', 'Radius (cm)', 'Angle (deg)')
                 rows = ((r.x_cm, r.area_cm2, r.radius_cm, r.angle_degrees) for r in profile)
             sections.append(_export_rows(header, rows, delimiter, decimal))
         return '\r\n'.join(sections)
+
+
+def exact_le_cleach_profile(throat_area_cm2, cutoff_hz, parameter, *, sound_speed_cm_s=34400.):
+    """Generate the native Exact Le Cléac’h table through the 360° lip."""
+    if (not all(v is not None and isfinite(v) and v > 0 for v in (throat_area_cm2, cutoff_hz, sound_speed_cm_s))
+            or parameter is None or not isfinite(parameter)):
+        raise ValueError('Exact Le Cléac’h requires positive throat area, cutoff and sound speed and a finite T')
+    step = sound_speed_cm_s / (2000*cutoff_hz)
+    rate = 2*pi*cutoff_hz/sound_speed_cm_s
+    radius = sqrt(throat_area_cm2/pi)
+    x, tangent = 0., 0.
+    rows = [HornProfileRow(x, throat_area_cm2, radius, 0.)]
+    radial_sum = sine_sum = radial_moment = sine_moment = sine_square_moment = 0.
+    for i in range(1, 8192):
+        position = i*step*rate
+        target = throat_area_cm2/4*((1+parameter)*exp(position)+(1-parameter)*exp(-position))**2
+        # The earlier arcs contribute 4*pi*(p*a + p*p*b), where
+        # a = radius*half_turn and b = sin(half_turn)*sin(tangent+half_turn).
+        # Advance their accumulated lengths p by one step.
+        sine_square_moment += 2*step*sine_moment+step**2*sine_sum
+        sine_moment += step*sine_sum
+        radial_moment += step*radial_sum
+        previous_area = throat_area_cm2+4*pi*(radial_moment+sine_square_moment)
+        low, high = 0., pi/4
+        while high-low >= 1e-13:
+            half_turn = (high+low)/2
+            curved_radius = radius + step*sin(half_turn)/half_turn*sin(tangent+half_turn)
+            if target < previous_area+(2*pi*curved_radius)*(2*step*half_turn):
+                high = half_turn
+            else:
+                low = half_turn
+        next_tangent = tangent+2*half_turn
+        # The native table stores each midpoint tangent against the preceding
+        # axial coordinate, with the first row using the first full turn.
+        angle = (next_tangent if i == 1 else (tangent+next_tangent)/2)*180/pi
+        rows[-1] = replace(rows[-1], angle_degrees=angle)
+        if angle > 360:
+            a, b = rows[-2:]
+            fraction = (360-a.angle_degrees)/(b.angle_degrees-a.angle_degrees)
+            rows[-1] = HornProfileRow(a.x_cm+fraction*(b.x_cm-a.x_cm),
+                                      a.area_cm2+fraction*(b.area_cm2-a.area_cm2),
+                                      a.radius_cm+fraction*(b.radius_cm-a.radius_cm), 360.)
+            return HornSchematic('circular', (tuple(rows),))
+        radial = radius*half_turn
+        sine = sin(half_turn)*sin(tangent+half_turn)
+        radial_sum += radial
+        sine_sum += sine
+        radial_moment += step*radial
+        sine_moment += step*sine
+        sine_square_moment += step**2*sine
+        tangent = next_tangent
+        x += step*cos(tangent)
+        radius += step*sin(tangent)
+        rows.append(HornProfileRow(x, pi*radius**2, radius, 0.))
+    raise ValueError('Exact Le Cléac’h profile did not reach a 360-degree tangent')
 
 
 def _wall_arcs(first, middle, last):
@@ -301,13 +368,14 @@ def _develop_wall(points):
 
 def schematic_profile(segments, *, shape='circular', increment_cm=None,
                       end_widths_cm=None, taper='Con', height_flare=False,
-                      petals=None, sound_speed_cm_s=34400.):
+                      petals=None, sound_speed_cm_s=34400., exact_le_cleach=False):
     """Sample the horn wall profiles and the flat-panel construction coordinates.
 
     Accepts the calculator's NativeHornSegment or ProfileHorn records. Widths
     specify the junction widths, or junction heights with height_flare=True.
     A numeric increment applies to each segment, and a sequence selects one
     increment per segment. The default is the 40-interval profile grid.
+    Exact Le Cléac’h uses the cutoff-derived native increment and full lip.
     """
     if hasattr(segments, 'profile'):
         segments = (segments,)
@@ -315,6 +383,12 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
         segments = tuple(segments)
     if not segments or shape not in ('circular', 'rectangular', 'petal'):
         raise ValueError('Choose a circular, rectangular or petal horn with at least one segment')
+    if exact_le_cleach:
+        if len(segments) != 1 or segments[0].profile != 'Lec' or shape != 'circular' or increment_cm is not None:
+            raise ValueError('Exact Le Cléac’h requires one circular Le Cléac’h segment and its native interval')
+        segment = segments[0]
+        return exact_le_cleach_profile(segment.throat_area_cm2, segment.cutoff_hz, segment.parameter,
+                                       sound_speed_cm_s=sound_speed_cm_s)
     if any(before.mouth_area_cm2 != after.throat_area_cm2 for before, after in zip(segments, segments[1:])):
         raise ValueError('Horn profile export requires continuous segment junctions')
     if shape == 'rectangular':
@@ -326,6 +400,8 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
         sides = (petals,)*len(segments) if isinstance(petals, int) else tuple(petals or ())
         if len(sides) != len(segments) or any(type(n) is not int or n < 3 for n in sides):
             raise ValueError('Each petal section requires at least three petals')
+    else:
+        sides = ()
     increments = ((increment_cm,)*len(segments) if increment_cm is None or isinstance(increment_cm, (int, float))
                   else tuple(increment_cm))
     if len(increments) != len(segments):
@@ -350,7 +426,12 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
             area = pi*radius**2
             x0, r0 = points[max(0, j-1)]
             x1, r1 = points[min(len(points)-1, j+1)]
-            angle = atan((r1-r0)/(x1-x0))/pi*180 if x0 != x1 else 90.
+            if profile == 'Exp':
+                angle = atan(radius*log(area_out/area_in)/(2*length))*180/pi
+            elif profile == 'Par':
+                angle = atan((area_out-area_in)/(2*pi*radius*length))*180/pi
+            else:
+                angle = atan((r1-r0)/(x1-x0))*180/pi if x0 != x1 else 90.
             half_width = half_height = None
             if shape == 'rectangular':
                 first, last = dimensions[i:i+2]
@@ -377,7 +458,7 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
                    else (None,)*len(rows))
             rows = [replace(row, side_length_cm=a, top_length_cm=b) for row, a, b in zip(rows, side, top)]
         profiles.append(tuple(rows))
-    return HornSchematic(shape, tuple(profiles))
+    return HornSchematic(shape, tuple(profiles), height_flare, sides)
 
 
 def plot_horn_schematic(schematic, *, ax=None):

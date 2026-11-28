@@ -1,10 +1,205 @@
 {
-  "tests": 7,
+  "tests": 9,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "native_calls": 36,
+  "native_calls": 51,
   "cases": [
+    {
+      "operation": 9,
+      "values": [
+        50,
+        200,
+        0.5,
+        34400,
+        0
+      ],
+      "input_sha256": "e6f77fe5493088ff3a35ec74f3491a7ed46606a1b9c77776479abf69d09e51dd",
+      "output_sha256": "8e62e674c64c355f7440acadef15e067fbe1b0d87eb1829a54d5a7ef91e5feb5",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        50,
+        200,
+        0.5,
+        34400,
+        1
+      ],
+      "input_sha256": "b75118a4d0acaa28994bd9464f41c452be2193cf26e69757b06d886a70c9d105",
+      "output_sha256": "ec660ffb13033465d8978fd84a6d53916e21d2bc63f32adb44d18ee798d0d9ff",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        50,
+        200,
+        0.5,
+        34400,
+        552
+      ],
+      "input_sha256": "564c5fb79383351c52daf3a3215d76ad8a1554bb7ae36b9772f23a822e4fa6bf",
+      "output_sha256": "4fd3fd7b7e63b63e87acecdf60c00bb60ab6b02ee1493a0abebbcb6a357a2d4f",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        50,
+        200,
+        0.5,
+        34400,
+        1102
+      ],
+      "input_sha256": "2a35eba6255ba7441d9f40eadf38930cdb367a1c587dd55a6f2bc07de6b6ce94",
+      "output_sha256": "82008a563d409e7a4f8e7df37a0f407b8da623c1b436362d42c9016dd70c9887",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        50,
+        200,
+        0.5,
+        34400,
+        -1
+      ],
+      "input_sha256": "0c780c9bf6d89d27e5c134a14c34ee1e95120d7c2f85dfe29f3db5567de9d52f",
+      "output_sha256": "bf719233f298d9403d7030ad00ee5eb738792eaaca9612ea281d189c16a2cb8d",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        24,
+        75,
+        0,
+        34300,
+        0
+      ],
+      "input_sha256": "e844cee14b28ae6694a27d3f6e570aeb6b74efbb16191a22aca683fb3f4e1f09",
+      "output_sha256": "09c768ea3e99bbc62ed2d32fea3ae0f1b336e0105deeca663370e0d26660985a",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        24,
+        75,
+        0,
+        34300,
+        1
+      ],
+      "input_sha256": "f4c4e0cddd8ff2d231c712128a22e0ca3f6f6eec0095425b014c8168a452e5ee",
+      "output_sha256": "999410b3e7f87aaca3b16f3317d18b749424653acd807f1ab0e753419f0dd966",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        24,
+        75,
+        0,
+        34300,
+        830
+      ],
+      "input_sha256": "90ce37a453de700a6cdde43bfcc0bb451b2ebcdba095a06b7b5f2636f166b4ba",
+      "output_sha256": "c9c0313757a8fc5d86f520ec5231cf6396df3355763a04fcc411f18a4c877d9b",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        24,
+        75,
+        0,
+        34300,
+        1659
+      ],
+      "input_sha256": "43d4530f79ca12494c430a1eec2c28e868ecbeec6b234dc4f38445b4b8e14576",
+      "output_sha256": "532fc55ea8b15be4aa4ed0e90b4ac4dbf6f5c878edd179ca49fef97b3f38ebfe",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        24,
+        75,
+        0,
+        34300,
+        -1
+      ],
+      "input_sha256": "67959a096b9115f7c28de7a72de682df9e94e8eac767619ddbba02937d198501",
+      "output_sha256": "82447fb6d4e9f1babc67ebb43c368c0baa5bc68aa0a135e711fdbf7f397d8409",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        90,
+        720,
+        1,
+        34300,
+        0
+      ],
+      "input_sha256": "17b739d71b6ee340adcda394f463ab2fde1c195bfc0d5a14132438e990515e87",
+      "output_sha256": "c7ff91c668d43b823efdbcacb922395c6a1a44f092a02d0b6b0434d9be7494be",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        90,
+        720,
+        1,
+        34300,
+        1
+      ],
+      "input_sha256": "6f1f4196f395537a6d9891d59b2338e1dc6067a3c00733a5d083839db14f8876",
+      "output_sha256": "a154f1f0716721f0f3ba5b98dfde425628f3a4f6d49b986703eadfa40b50d0fc",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        90,
+        720,
+        1,
+        34300,
+        255
+      ],
+      "input_sha256": "d74431acfc70b8a5921285e081c39d224f4eb095f979253363a2aa068f090089",
+      "output_sha256": "7e7ca9a545c47e6236d3221b49cb33c16570cb7d8a828af2c4abda09f5c9a11a",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        90,
+        720,
+        1,
+        34300,
+        509
+      ],
+      "input_sha256": "1e57b69e729f024319f052840c27e43c254472c67b39bf439929764b40679375",
+      "output_sha256": "eea93aa249781eaab2c848c9e3c587357a83c6880247ee76168f42163cfb766d",
+      "exit_code": 0
+    },
+    {
+      "operation": 9,
+      "values": [
+        90,
+        720,
+        1,
+        34300,
+        -1
+      ],
+      "input_sha256": "a468a258e00dacd1145e2ef63e3aaa1e5e43dc966b682fb34e8a8065395c05a9",
+      "output_sha256": "cf8cbfb3485d2a1f79024c0762fe6a076d50ab25e0d0d87ef3a6570edba09699",
+      "exit_code": 0
+    },
     {
       "operation": 7,
       "values": [
@@ -503,22 +698,22 @@
     }
   ],
   "sha256": {
-    "hornresp_geometry_tools.py": "1354772e45f021a0e6c5c25a0cb03f312dd5e57f599ee7ce5a9abfadc744f12c",
+    "hornresp_geometry_tools.py": "8230d277f48ae3153d85ad9da1a9b1d490a50c5061ad719018406447cef082b4",
     "hornresp_geometry.py": "af5808fec7980b66b2389b0d9c4fa960c12528a99fd8c7cefbd6ef24f8361265",
     "hornresp_profiles.py": "9dda06215e656e134a7d9abee2c0f3ef89e518e869a445780826b289129f681d",
     "hornresp_chambers.py": "f1b460348f25c3333d3f8d4eb5467815be26b4ff15b61cdcbcb80eeb57c9c173",
     "hornresp_design.py": "e005c04c45662f66de5b18b2b57b3e4e7242b87a4193c02f3cbed2449a19b71c",
     "hornresp_rounding.py": "2d8c25e3bb908344bbb2dc076c138924dbf7f2c99d7fe823851c10c2e49fe319",
-    "tests/test_geometry_tools.py": "7fdadffe87aafeb688cee9b608c3d21e30be459c0be25f1a5d259b1e8919c90c",
+    "tests/test_geometry_tools.py": "6eb4816a178f0ad0d2f519730233ca6260bc7739a493ac22ba7ae99691392343",
     "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
     "analysis/initial/extracted/Hornresp.hlp": "0e7a692d9543550e33ea6fc5e141fc03361fba54962caa492ce0d3f2f3436cb3",
     "analysis/recovery/topologies/build_native.py": "0e9302543da49d9c2ac7fcbef4e95680c9efdb291f9a44df95e1a977501ae70d",
     "analysis/recovery/topologies/native_oracle.c": "26ff4bddce0d9a591b985956470058705268751d184d6c546aa00a433336b24a",
     "analysis/recovery/topologies/native_oracle_host.c": "522f535385bd298bd15436134a82102d0bfa9860b6c13b16076e5f6c85a31a5d",
-    "analysis/recovery/geometry-tools/build_native.py": "6f65934cab43dc6ddb3eeb8ebf7bdd38c54beb4357d63f9e0579770eb03d46fc",
-    "analysis/recovery/geometry-tools/native_oracle.c": "6de21ba0c291b960fb392cc40629ad0ba7c0f6de34648b418887ace725864a34",
+    "analysis/recovery/geometry-tools/build_native.py": "78b281850706b99919109fe645bbef0938f25dc81f59581c2b470406c7b9c08e",
+    "analysis/recovery/geometry-tools/native_oracle.c": "42d7416c5a232963f5c2fcc3b0eca05f4f66a4f1bf3ddbd81b183ec3f880f095",
     "analysis/recovery/geometry-tools/native/oracle": "a3026e9e01c99f259f703757302869058baf92d9e7d91561a4e521de1a2248cd",
-    "analysis/recovery/geometry-tools/native/image.bin": "317e5f42a4d1475d400a8f7eed122e79c8f9290c27ab8451319384ebce44979d",
-    "analysis/recovery/geometry-tools/native/helpers.bin": "0b20d007d970aad6657e6734336a60458a362d5108b60c786ae6acccd60ac51f"
+    "analysis/recovery/geometry-tools/native/image.bin": "b6c3739cace5c78331e510b1a47716b8d497bbb36fb1b3553e15071f8ba4e556",
+    "analysis/recovery/geometry-tools/native/helpers.bin": "52b3712294253775fd400db2b6fa8cd6119663ed21beb26396a03b75c6000f02"
   }
 }

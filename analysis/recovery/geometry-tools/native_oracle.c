@@ -29,6 +29,63 @@ static void finish_tube_length(void) {
 static void geometry_exit_proc(void) {}
 static Variant profile_widths[2], taper_labels[2];
 static u16 taper_names[3][4] = {{'C','o','n',0}, {'E','x','p',0}, {'U','n','i',0}};
+static Variant exact_rows[5][8192];
+static u32 exact_descriptors[5][6];
+
+static void exact_resize(unsigned type, Variant *array, unsigned dimensions, int upper, int lower) {
+    if (type != 0x200c || array->type != 0x600c || dimensions != 1 || lower || upper < 0 || upper >= 8192)
+        fail(87);
+    u32 **target = array->value.p;
+    if (!*target) fail(87);
+    (*target)[4] = upper+1;
+}
+
+static void exact_resize_native(unsigned flags, unsigned bytes, u32 **target, unsigned type,
+                                unsigned dimensions, int upper, int lower) {
+    if (flags != 0x880 || bytes != 16 || type != 12 || dimensions != 1 || lower || upper >= 8192)
+        fail(88);
+    *target = exact_descriptors[4];
+    (*target)[4] = upper+1;
+}
+
+static Variant *exact_element(Variant *array, unsigned dimensions, Variant *index) {
+    if (array->type != 0x600c || dimensions != 1) fail(89);
+    u32 *descriptor = *(u32 **)array->value.p;
+    int i = number(index);
+    if (i < 0 || i >= descriptor[4]) fail(89);
+    return (Variant *)descriptor[3]+i;
+}
+
+static Variant *exact_store(Variant *array, unsigned dimensions, Variant value, Variant index) {
+    return copy(exact_element(array, dimensions, &index), &value);
+}
+
+static Variant *exact_load(Variant *out, Variant *array, unsigned dimensions, Variant index) {
+    return copy(out, exact_element(array, dimensions, &index));
+}
+
+static int exact_index, exact_count;
+
+static void exact_erase(int unused, void *array) {
+    if (unused || array != (void *)0x1188634) fail(89);
+    int row = exact_index < 0 ? exact_count-1 : exact_index;
+    if (row >= exact_count || row < 0) fail(89);
+    double *out = (double *)0x30010080;
+    out[0]=exact_count;
+    for (int i=0;i<4;++i) {
+        out[1+i]=number(exact_rows[i]+row);
+        out[5+i]=number(exact_rows[i]+exact_count-1);
+    }
+    fail(0);
+}
+
+static Variant *FAST exact_move(Variant *out, Variant *value) {
+    if (out->type == 0x4003) {
+        *(int *)out->value.p = number(value);
+        return out;
+    }
+    return copy(out,value);
+}
 
 static Variant *FAST geometry_copy(Variant *out, Variant *source) {
     if ((source->type & 0xfff)==8) {
@@ -179,6 +236,34 @@ void run(void) {
         out[0]=number(input+6);
         out[1]=number(input+7);
         fail(0);
+    }
+    if (request.operation == 9) {
+        Variant input[3], count_arg, arrays[4];
+        u32 *descriptors[4];
+        exact_index=request.input[4];
+        count_arg.type=0x4003;
+        count_arg.value.p=&exact_count;
+        for (int i=0;i<3;++i) put(input+i,request.input[i]);
+        put((Variant *)0x1187024, request.input[3]);
+        for (int i=0;i<5;++i) {
+            exact_descriptors[i][0]=1;
+            exact_descriptors[i][1]=16;
+            exact_descriptors[i][3]=(u32)exact_rows[i];
+            if (i==4) break;
+            descriptors[i]=exact_descriptors[i];
+            arrays[i].type=0x600c;
+            arrays[i].value.p=&descriptors[i];
+        }
+        install(0x40101c,exact_resize);
+        install(0x401194,exact_resize);
+        install(0x401170,exact_resize_native);
+        install(0x401054,exact_store);
+        install(0x4010f4,exact_load);
+        install(0x401118,exact_erase);
+        install(0x401120,exact_move);
+        typedef void (STD *Fn)(void *, Variant *, Variant *, Variant *, Variant *,
+                               Variant *, Variant *, Variant *, Variant *);
+        ((Fn)0xfccc90)(geometry_form,input,input+1,input+2,&count_arg,arrays,arrays+1,arrays+2,arrays+3);
     }
     fail(86);
 }

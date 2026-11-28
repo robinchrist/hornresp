@@ -1,17 +1,17 @@
 """Construction geometry and original numeric callbacks."""
 
 from hashlib import sha256
-from math import hypot, isnan, pi
+from math import atan, hypot, isnan, log, pi
 from pathlib import Path
 from struct import pack, unpack
 import subprocess
 import unittest
 from unittest.mock import patch
 
-from hornresp import DriverParameters, NativeHornSegment
+from hornresp import DriverParameters, NativeHornSegment, ProfileHorn
 from hornresp_design import ReflexPortTuning
 from hornresp_geometry_tools import (acoustic_path_length, design_throat_adaptor, design_tube_length,
-                                     dipole_path_length, offset_path_length, plot_horn_schematic,
+                                     dipole_path_length, exact_le_cleach_profile, offset_path_length, plot_horn_schematic,
                                      rectangular_port_tube, schematic_profile, tube_tuning_frequency,
                                      _wall_arcs)
 
@@ -167,3 +167,47 @@ class GeometryTests(unittest.TestCase):
             design_throat_adaptor(40, 50, 0, 0)
         with self.assertRaisesRegex(ValueError, 'simulation dimensions'):
             rectangular_port_tube(height_cm=3, width_cm=4, simulation_area_cm2=12, simulation_length_cm=5)
+
+    def test_exact_le_cleach_full_original_profile(self):
+        cases = ((50, 200, .5, 34400, 1104), (24, 75, 0, 34300, 1661), (90, 720, 1, 34300, 511))
+        for area, cutoff, parameter, speed, count in cases:
+            with self.subTest(area=area, cutoff=cutoff, parameter=parameter):
+                exact = exact_le_cleach_profile(area, cutoff, parameter, sound_speed_cm_s=speed)
+                profile = exact.profiles[0]
+                self.assertEqual(len(profile), count)
+                self.assertEqual(profile[-1].angle_degrees, 360)
+                self.assertLess(profile[-1].x_cm, max(row.x_cm for row in profile))
+                for index in (0, 1, count//2, count-2, -1):
+                    actual = native(9, area, cutoff, parameter, speed, index)
+                    self.assertEqual(actual[0], count)
+                    row = profile[index]
+                    expected = (row.x_cm, row.area_cm2, row.radius_cm, row.angle_degrees*pi/180)
+                    for python_value, original_value in zip(expected, actual[1:5]):
+                        self.assertAlmostEqual(python_value, original_value, delta=1e-8)
+
+                segment = ProfileHorn('Lec', area, 3*area, 12, parameter, cutoff)
+                self.assertEqual(schematic_profile(segment, exact_le_cleach=True, sound_speed_cm_s=speed), exact)
+                self.assertTrue(exact.export().splitlines()[-1].endswith('\t360.000000'))
+        with self.assertRaisesRegex(ValueError, 'native interval'):
+            schematic_profile(segment, exact_le_cleach=True, increment_cm=1)
+
+    def test_original_construction_table_fields(self):
+        segment = NativeHornSegment('Exp', 25, 100, 10)
+        circular = schematic_profile(segment, increment_cm=4)
+        self.assertEqual(circular.export().splitlines()[0],
+                         'Length (cm)\tArea (sq cm)\tRadius (cm)\tAngle (deg)')
+        row = circular.profiles[0][0]
+        self.assertAlmostEqual(row.angle_degrees, atan(row.radius_cm*log(4)/20)*180/pi)
+        for height_flare, header in (
+            (False, 'Side Len (cm)\tHeight/2 (cm)\tTop Len (cm)\tWidth/2 (cm)'),
+            (True, 'Top Len (cm)\tWidth/2 (cm)\tSide Len (cm)\tHeight/2 (cm)'),
+        ):
+            rectangle = schematic_profile(segment, shape='rectangular', end_widths_cm=(4, 7),
+                                          height_flare=height_flare)
+            self.assertEqual(rectangle.export().splitlines()[0], 'Length (cm)\tArea (sq cm)\t'+header)
+        petal = schematic_profile(segment, shape='petal', petals=5)
+        heading, first, *_ = petal.export().splitlines()
+        self.assertEqual(heading, 'Length (cm)\tArea (sq cm)\tRadius (cm)\tInradius (cm)\tSide Len (cm)\tWidth/2 (cm)\tPetals')
+        x, area, radius, inradius, side, half_width, sides = map(float, first.split('\t'))
+        self.assertEqual((x, area, side, sides), (0, 25, 0, 5))
+        self.assertAlmostEqual(radius, hypot(inradius, half_width), places=5)

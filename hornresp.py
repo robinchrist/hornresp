@@ -13,7 +13,7 @@ from hornresp_loudspeaker_wizard import (DualOffsetTLWizard, LoudspeakerWizard,
                                          loudspeaker_wizard_calculator_inputs)
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, RectangularPortTube,
                                      ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
-                                     design_tube_length, dipole_path_length, offset_path_length,
+                                     design_tube_length, dipole_path_length, exact_le_cleach_profile, offset_path_length,
                                      plot_horn_schematic, rectangular_port_tube, schematic_profile,
                                      tube_tuning_frequency)
 from hornresp_wavefront import WavefrontDesign, WavefrontFrame, WavefrontSimulation, WavefrontSource
