@@ -16,6 +16,7 @@ from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetD
 from hornresp_derived import DerivedChart, Loudness, PowerReport, loudness, loudness_chart, plot_derived_chart, power_chart, power_report
 from hornresp_power_sample import (MaximumOutputSample, PowerSampleReport, SecondHarmonicDistortion, calculate_power_sample,
                                  power_sample_report, second_harmonic_distortion)
+from hornresp_chart_export import export_chart_data, export_directivity_index, export_displacement_chart
 from hornresp_chart_sample import ChartSample, calculate_chart_sample, response_phase
 from hornresp_stations import AcousticStation, DiaphragmReport, ThroatImpedance, mechanical_chart, plot_port_velocity_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
@@ -1289,6 +1290,9 @@ class HornSweep:
 
     def spectrogram(self) -> ImpulseSpectrogram:
         return impulse_spectrogram(self.impulse_response(), frequency_scale=self.responses[11].frequency_hz)
+
+    def export(self, chart='all', **options) -> bytes:
+        return export_chart_data(self,chart,**options)
 
     def mechanical_chart(self, quantity, **options):
         return mechanical_chart(self, quantity, **options)
