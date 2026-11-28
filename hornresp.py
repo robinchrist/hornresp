@@ -7,6 +7,7 @@ from cmath import rect
 from dataclasses import dataclass, replace
 from math import cos, isfinite, log10, pi, sin, sqrt
 
+from hornresp_wavefront import WavefrontDesign, WavefrontFrame, WavefrontSimulation, WavefrontSource
 from hornresp_charts import (plot_curve, plot_delay, plot_hypex_approximation, plot_impulse,
                              plot_pattern, plot_polar_map, plot_spectrogram)
 from hornresp_chambers import (
