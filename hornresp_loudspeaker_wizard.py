@@ -9,6 +9,7 @@ from math import cos, exp, isfinite, log, log10, pi, sin, sqrt
 
 from hornresp_math import complex_phase
 
+from hornresp_special_offset_coupled import SpecialOffsetCoupled
 from hornresp_direct_radiators import DirectRadiator, baffle_spacing
 from hornresp_geometry_tools import dipole_path_length, offset_path_length
 from hornresp_loudspeaker_controls import WizardPortControl
@@ -205,7 +206,7 @@ class LoudspeakerWizard:
     port_control: WizardPortControl | None = None
     path_auto: bool = False
     path_space_factor: float = 2.
-    offset_selection: SpecialOffset | None = None
+    offset_selection: SpecialOffset | SpecialOffsetCoupled | None = None
 
     def __post_init__(self):
         if isinstance(self.geometry, DirectRadiator):
@@ -220,18 +221,19 @@ class LoudspeakerWizard:
         if len(automatic) != max(0, count - 1) or any(type(value) is not bool for value in automatic):
             raise ValueError('Supply one Manual or Auto flag per active junction')
         object.__setattr__(self, 'automatic_junctions', automatic)
-        if self.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3', 'CH', 'CH1', 'SH1', 'SH2', 'SH3', 'SH4'):
+        if self.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3', 'CH', 'CH1', 'CH2', 'CH3',
+                                 'SH1', 'SH2', 'SH3', 'SH4', 'TH', 'TH1', 'PH1', 'PH2', 'PH3', 'PH4'):
             raise ValueError('Use a topology supported by the ordinary Loudspeaker Wizard')
         for value in (self.rear_volume_litres, self.path_length_cm):
             if value is not None and (not isfinite(value) or value < 0):
                 raise ValueError('Rear volume and acoustic path must be nonnegative and finite')
         if self.port_control is not None and not isinstance(self.port_control, WizardPortControl):
             raise TypeError('Expected a WizardPortControl')
-        if self.offset_selection is not None and (not isinstance(self.offset_selection, SpecialOffset)
-                or self.topology not in ('OD', 'OD1') or not self.closed_mouth or self.port_control is not None):
-            raise ValueError('Use a prepared special offset termination on a closed OD or OD1 Wizard')
-        if type(self.path_auto) is not bool:
-            raise ValueError('Path Auto must be boolean')
+        if self.offset_selection is not None:
+            ordinary = isinstance(self.offset_selection, SpecialOffset) and self.topology in ('OD', 'OD1')
+            coupled = isinstance(self.offset_selection, SpecialOffsetCoupled) and self.topology == 'CH1'
+            if not (ordinary or coupled) or not self.closed_mouth or self.port_control is not None:
+                raise ValueError('Use a prepared termination on a closed OD, OD1 or coupled CH1')
         if self.path_auto:
             object.__setattr__(self, 'path_length_cm', self._calculate_path())
 

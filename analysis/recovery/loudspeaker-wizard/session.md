@@ -57,3 +57,9 @@ previous and baseline traces all use the selected angle and the original
 two-source calculation. To write the corresponding file, call
 `session.export(chart='pressure', angle_degrees=60, file_format='frd')`.
 [Original angular response](../frame-filling/HANDOFF.md)
+
+A prepared tapped, compound or Paraflex main horn can also be opened in this
+session. Pass the same topology and supporting inputs as in the point solver,
+including `loop_segments` for PH1–PH4. A closed CH1 editor can retain a
+`SpecialOffsetCoupled` termination. Session tests check the selected SPL through
+the public editor against each corresponding calculator route.

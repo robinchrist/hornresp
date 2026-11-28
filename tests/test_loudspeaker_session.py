@@ -14,6 +14,27 @@ DRIVER = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
 
 
 class LoudspeakerWizardSessionTests(unittest.TestCase):
+    def test_remaining_multisegment_routes_use_the_selection_in_the_wizard(self):
+        from math import sqrt
+        from hornresp import SpecialOffsetCoupled, SpecialOffsetPort
+        line = tuple(NativeHornSegment('Con', a, b, length) for a, b, length in
+                     ((100,200,30), (200,400,25), (400,500,50), (500,600,40)))
+        split = (sqrt(150) + (sqrt(300)-sqrt(150))*20/45)**2
+        loop = (NativeHornSegment('Con',150,split,20), NativeHornSegment('Con',split,300,25),
+                NativeHornSegment('Con',300,250,35))
+        for mode in ('CH2','CH3','TH','TH1','PH1','PH2','PH3','PH4'):
+            with self.subTest(mode=mode):
+                options = {'loop_segments':loop} if mode.startswith('PH') else {}
+                wizard = LoudspeakerWizard(line, topology=mode)
+                session = LoudspeakerWizardSession(wizard, DRIVER, **options)
+                expected = calculate_horn(100, line, DRIVER, topology=mode, **options)
+                self.assertAlmostEqual(session.chart(frequencies_hz=(100,)).values[0], expected.spl)
+        coupled = SpecialOffsetCoupled(line, SpecialOffsetPort(80,13))
+        wizard = LoudspeakerWizard(line, topology='CH1', closed_mouth=True, offset_selection=coupled)
+        session = LoudspeakerWizardSession(wizard, DRIVER)
+        self.assertAlmostEqual(session.chart(frequencies_hz=(100,),output='rear').values[0],
+                               calculate_horn(100,coupled,DRIVER,radiation='rear').spl)
+
     def test_direct_enclosure_width_matches_original_zero_area_branch(self):
         box = RearChamber(70.123, 65, 17, depth_cm=30)
         geometry = DirectRadiator()
