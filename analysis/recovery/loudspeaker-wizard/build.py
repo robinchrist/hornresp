@@ -20,12 +20,16 @@ def patch(address, before, after):
     patches[hex(address)] = [before.hex(), after.hex()]
 
 
-for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280), (0x1134280, 0x1134A00),
+for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280),
                    (0xE7F280, 0xE802F0), (0xE98100, 0xE98A00),
                    (0x10EE450, 0x10EE710), (0x10D78C0, 0x10D7FC0),
                    (0x10B25E0, 0x10B2760), (0x10FCA10, 0x10FCCE0),
                    (0x10C9C40, 0x10CAFE0),
-                   (0x10F67F0, 0x10F913D), (0x10B0FA0, 0x10B18CA)):
+                   (0x10F67F0, 0x10F913D), (0x10B0FA0, 0x10B18CA),
+                   (0xDF99B0, 0xDFA7F0), (0x11644C0, 0x1166650),
+                   (0x10BFCD0, 0x10BFFB3), (0x10C0550, 0x10C0833),
+                   (0x10F55E0, 0x10F58C3), (0x1114A80, 0x11169B0),
+                   (0x110F950, 0x1114A80), (0x11169B0, 0x111B4A0), (0x1134280, 0x1134A00)):
     for before, after in (('64a100000000', '31c090909090'),
                           ('64892500000000', '90909090909090'),
                           ('64890d00000000', '90909090909090')):
@@ -37,7 +41,7 @@ for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280), (0x1134280, 0x113
 for address, before in ((0xCF2CA8, '66833d1084'), (0xDA8D81, '66391dd87c'),
                         (0xD813DD, '8b0656ff90'), (0xD59349, 'dd86200600'),
                         (0xD598FB, 'dd86280600'), (0xCF3BF1, '8d4de0ff15'),
-                        (0xE898B2, '8b83bc0300'), (0xCF0500, 'c745fc4800')):
+                        (0xE898B2, '8b83bc0300'), (0xCF0500, 'c745fc4800'), (0xE8154C, '8d9574f7ff')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)

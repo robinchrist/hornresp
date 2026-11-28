@@ -206,6 +206,7 @@ static __attribute__((naked,noreturn)) void driven(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%ebx; mov %ebx,8(%ebp);"
                      "movl $frequency_index,12(%ebp); mov 0x401018,%esi; mov 0x4011a0,%edi; mov $0xe8377f,%eax; jmp *%eax");
 }
+static Matrix filled_matrix(Request *r,unsigned direction,double _Complex *load_result);
 static void voltage(Request *r) {
     typedef void (STD *Source)(void *,Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
     unsigned series=drive_flags&1;
@@ -309,6 +310,24 @@ static void voltage(Request *r) {
         store_complex(5276,closed_load);
         tube(4556,k*middle,z/area);
     }
+    const unsigned filled=(drive_flags>>18)&3;
+    if(filled) {
+        double endpoints[3][2]={{area,area},{area,area},{area,area}};
+        if(drive_flags&64) {
+            endpoints[0][0]=area*.6; endpoints[1][1]=area*1.3;
+            endpoints[2][0]=area*1.3; endpoints[2][1]=area*2;
+        }
+        double section_lengths[]={first,middle,tail};
+        double _Complex terminal=filled==1?closed:tail_load, loaded;
+        unsigned profile=(drive_flags&256)?2:(drive_flags&128)?1:0;
+        Request material={0,{frequency,filled==2?profile:0,
+            endpoints[filled-1][0],endpoints[filled-1][1],section_lengths[filled-1],
+            r->input[7],r->input[8],__real__ terminal,__imag__ terminal,filled}};
+        Matrix wet=filled_matrix(&material,filled==1,&loaded);
+        if(filled==1) store_complex(5276,loaded);
+        if(filled==2) store_matrix(4556,wet);
+        if(filled==3) tail_matrix=wet;
+    }
     store_complex(5292,back); store_complex(5308,back);
     store_complex(5324,impedance(tail_matrix,tail_load));
     put(field(5868),__real__ rear_radiation); put(field(5884),__real__ rear_radiation);
@@ -337,6 +356,72 @@ static void voltage(Request *r) {
 }
 static __attribute__((naked,noreturn)) void chart_delay(void) {
     __asm__ volatile("lea frame+3500,%ebp; mov $0xcf039a,%eax; jmp *%eax");
+}
+static __attribute__((naked)) void material_resume(void) {
+    __asm__ volatile("pop %ebx; pop %edi; pop %esi; pop %ebp; ret");
+}
+static __attribute__((naked)) void prepare_material(void) {
+    __asm__ volatile("push %ebp; push %esi; push %edi; push %ebx;"
+                     "lea frame+3500,%ebp; lea editor,%ebx; mov 0x401018,%esi;"
+                     "mov 0x4011a0,%edi; mov $0xe806ef,%eax; jmp *%eax");
+}
+static void prepare_air(double frequency) {
+    const double omega=6.283185307179586*frequency;
+    put((Variant *)0x11874a8,omega/34400);
+    put((Variant *)0x1187024,34400);
+    put((Variant *)0x1187044,.001205);
+    put((Variant *)0x1187034,344);
+    put((Variant *)0x1187054,1.205);
+    put((Variant *)0x1187adc,omega);
+}
+static Matrix filled_matrix(Request *r,unsigned direction,double _Complex *load_result) {
+    const double *v=r->input;
+    Variant index, sd[3], results[8]={0}, s1,s2,len,label={.type=8}, ang,count;
+    unsigned profile=(unsigned)v[1];
+    unsigned segment=(unsigned)v[9];
+    if(profile>2 || segment<1 || segment>4) finish(97);
+
+    prepare_air(v[0]);
+    put(&index,segment); put(&s1,v[2]); put(&s2,v[3]); put(&len,v[4]);
+    put(&ang,2); put(&count,4);
+    label.value.p=(void *)profiles[profile];
+    static Variant lengths[8], fr[8];
+    put(fr+segment,v[6]);
+    put(lengths+segment,v[4]);
+    *(Variant **)(editor+1952)=fr;
+    *(Variant **)(editor+2824)=lengths;
+    filling_labels[segment]=(u16 *)profiles[profile];
+    *(u16 ***)(editor+320)=filling_labels;
+    const u32 addresses[]={0x1188950,0x1188934,0x11888cc,0x11888e8};
+    for(unsigned i=0;i<4;++i) *(Variant **)addresses[i]=filling_values[i];
+    put(&filling_values[0][segment],v[5]);
+    *(u16 **)0x11888b0=segment_loss_enabled;
+    segment_loss_enabled[0]=segment_loss_enabled[segment]=-1;
+    install(0x40122c,profile_string_move);
+    install(0x401238,release_list);
+    install(0x4011c8,profile_volume_round);
+    typedef void (STD *Split)(void *,Variant *,Variant *,Variant *,Variant *,Variant *);
+    ((Split)0xdf99b0)(editor,&s1,&s2,&len,&index,sd);
+    install(0x4012f8,material_resume);
+    prepare_material();
+    install(0x4012f8,capture);
+    typedef void (STD *Coeff)(Variant *,Variant *,Variant *,Variant *,Variant *,Variant *,
+                               Variant *,Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
+    ((Coeff)0x1164af0)(&s1,&s2,&len,&label,results,results+1,results+2,results+3,
+                       results+4,results+5,results+6,results+7,&index);
+    put((Variant *)0x118783c,v[7]); put((Variant *)0x1187bc0,v[8]);
+    typedef void (STD *Load)(Variant *,Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
+    Load load=(Load)(direction ? 0x1165f30 : 0x1165810);
+    load(&ang,&count,&s1,&s2,&len,&label,&index);
+    __real__ *load_result=number((Variant *)0x118783c);
+    __imag__ *load_result=number((Variant *)0x1187bc0);
+    Matrix result;
+    double _Complex *entries[]={&result.a,&result.b,&result.c,&result.d};
+    for(unsigned i=0;i<4;++i) {
+        __real__ *entries[i]=number(results+2*i);
+        __imag__ *entries[i]=number(results+2*i+1);
+    }
+    return result;
 }
 void run(void) {
     Request *r=(Request *)0x30010000;
@@ -408,6 +493,14 @@ void run(void) {
         put((Variant *)(frame+3500-0x30),r->input[1]);
         put((Variant *)0x118760c,r->input[2]);
         chart_delay();
+    } else if(operation==10) {
+        double _Complex load;
+        Matrix m=filled_matrix(r,flags&1,&load);
+        const double _Complex values[]={m.a,m.b,m.c,m.d,load};
+        for(unsigned i=0;i<5;++i) {
+            out[2*i]=__real__ values[i]; out[2*i+1]=__imag__ values[i];
+        }
+        finish(0);
     }
     finish(97);
 }

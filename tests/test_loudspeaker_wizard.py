@@ -15,7 +15,8 @@ from hornresp_loudspeaker_wizard import (
     loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics, _wizard_group_delay,
 )
 from hornresp_radiation import piston_radiation_impedance
-from hornresp_segments import cylindrical_transfer
+from hornresp_profile_losses import normal_filled_segment_transfer, tal_percent_to_native
+from hornresp_segments import cylindrical_transfer, transform_impedance
 from hornresp_topologies import NativeHornSegment
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -246,6 +247,39 @@ class DualOffsetPhysicalTests(unittest.TestCase):
                 for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), expected):
                     self.assertAlmostEqual(result, original, places=9)
 
+    def test_native_filling_coefficients_and_both_load_orientations(self):
+        cases = (('Con', 100, 200, 40, 1), ('Exp', 200, 100, -35, 2),
+                 ('Par', 100, 200, 100, 3), ('Con', 100, 100, -67, 4))
+        for profile, start, end, tal, index in cases:
+            matrix = normal_filled_segment_transfer(profile, start, end, 45, 95, 1500, tal_percent=tal)
+            (a,b), (c,d) = matrix
+            for reverse in (False, True):
+                out = native(10, reverse, (95, PROFILES.index(profile), start, end, 45,
+                                            tal_percent_to_native(tal), 1500, .1, .2, index))
+                for coefficient, real_imag in zip((a,b,c,d), zip(out[:8:2], out[1:8:2])):
+                    self.assertAlmostEqual(coefficient, complex(*real_imag), places=11)
+                load = transform_impedance(((d,b),(c,a)) if reverse else matrix, .1+.2j)
+                self.assertAlmostEqual(load, complex(*out[8:]), places=11)
+
+    def test_native_filled_dual_flow_and_editor_bypass(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        dry = DualOffsetTLWizard((NativeHornSegment('Con', 90, 150, 30),
+            NativeHornSegment('Exp', 150, 195, 20), NativeHornSegment('Con', 195, 300, 33)))
+        for segment, tal in enumerate((40, -35, 100)):
+            wizard = dry.edit_filling(segment, airflow_resistivity_mks=1500, tal_percent=tal)
+            source = (95, 2.83, .2, 30, 20, 33, 150, tal_percent_to_native(tal), 1500, 17, 65, 2)
+            expected = native(8, 64 | 128 | (segment+1) << 18, source)
+            response = calculate_dual_offset_tl(95, wizard, driver, source_resistance=.2)
+            self.assertAlmostEqual(response.mouth_volume_velocity, complex(*expected[4:6])*1e-6, places=13)
+            self.assertAlmostEqual(abs(response.electrical_impedance), expected[6], places=10)
+        all_filled = wizard.edit_filling(0, airflow_resistivity_mks=750, all_segments=True)
+        self.assertEqual(all_filled.filling_record_values,
+                         ((750, 100), (750, 100), (750, 100), (0., ' -0')))
+        self.assertEqual(all_filled.set_filling_enabled(False).filling_record_values,
+                         all_filled.filling_record_values)
+        self.assertEqual(calculate_dual_offset_tl(95, dry, driver),
+                         calculate_dual_offset_tl(95, all_filled.set_filling_enabled(False), driver))
+
     def test_native_forced_modes_and_independent_pmax_xmax(self):
         driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
         wizard = DualOffsetTLWizard(tuple(NativeHornSegment('Cyl', 150, 150, length)
@@ -291,7 +325,7 @@ class DualOffsetPhysicalTests(unittest.TestCase):
                 self.assertAlmostEqual(result, complex(*pair)*1e-6, places=13)
             self.assertAlmostEqual(abs(actual.electrical_impedance), expected[6], places=10)
         port = replace(wizard, segments=(*wizard.segments, NativeHornSegment('Cyl', 100, 100, 11)),
-                       termination='port')
+                       termination='port', fillings=None)
         with self.assertRaisesRegex(ValueError, 'shared neck controls'):
             calculate_dual_offset_tl(50, port, driver, throat_necks=necks[:1],
                                      offset_port=NativeHornSegment('Cyl', 65, 65, 17))

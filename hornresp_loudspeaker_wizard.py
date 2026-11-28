@@ -12,7 +12,7 @@ from hornresp_math import complex_phase
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
-from hornresp_topologies import NativeHornSegment
+from hornresp_topologies import HornFilling, NativeHornSegment
 
 
 def _segments(values):
@@ -36,6 +36,37 @@ def _record_values(segments):
                                     (s.throat_area_cm2, s.mouth_area_cm2, s.length_cm))}
 
 
+def _prepare_fillings(values, count):
+    values = (None,)*count if values is None else tuple(values)
+    if len(values) != count or any(v is not None and not isinstance(v, HornFilling) for v in values):
+        raise ValueError('Supply one HornFilling or None for each active segment')
+    return values
+
+
+def _edit_filling(wizard, index, *, airflow_resistivity_mks=None, tal_percent=None, all_segments=False):
+    if not isinstance(index, int) or not 0 <= index < len(wizard.fillings):
+        raise ValueError('The filling segment index is inactive')
+    updated = list(wizard.fillings)
+    for i in range(len(updated)) if all_segments else (index,):
+        old = updated[i] or HornFilling(0)
+        updated[i] = HornFilling(old.airflow_resistivity_mks if airflow_resistivity_mks is None
+                                else airflow_resistivity_mks,
+                                old.tal_percent if tal_percent is None else tal_percent)
+    return replace(wizard, fillings=tuple(updated))
+
+
+def _filling_record_values(fillings):
+    result = []
+    for setting in (*fillings, *((None,) * (4-len(fillings)))):
+        if setting is None:
+            result.append((0., ' -0'))
+        else:
+            percent = setting.tal_percent
+            result.append((setting.airflow_resistivity_mks, abs(percent) if abs(percent) == 100
+                           else percent if percent else ' -0'))
+    return tuple(result)
+
+
 @dataclass(frozen=True)
 class LoudspeakerWizard:
     """Prepared serial, single-offset or direct-radiator editor state.
@@ -50,6 +81,8 @@ class LoudspeakerWizard:
     rear_volume_litres: float | None = None
     path_length_cm: float | None = None
     volume_in_cc: bool = False
+    fillings: tuple[HornFilling | None, ...] | None = None
+    filling_enabled: bool = True
     _width_reference: tuple[tuple[tuple[float, float], ...], float | None] | None = field(default=None, repr=False)
 
     def __post_init__(self):
@@ -58,6 +91,8 @@ class LoudspeakerWizard:
                 raise ValueError('Direct radiators use normal topology')
         else:
             object.__setattr__(self, 'geometry', _segments(self.geometry))
+        count = 0 if isinstance(self.geometry, DirectRadiator) else len(self.geometry)
+        object.__setattr__(self, 'fillings', _prepare_fillings(self.fillings, count))
         if self.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3'):
             raise ValueError('Use a normal or single-driver offset Wizard geometry')
         for value in (self.rear_volume_litres, self.path_length_cm):
@@ -89,6 +124,22 @@ class LoudspeakerWizard:
             raise ValueError('The segment index is inactive')
         segments = self.geometry[:index] + (segment,) + self.geometry[index+1:]
         return replace(self, geometry=segments, _width_reference=None)
+
+    @property
+    def filling_record_values(self):
+        """The four saved Fr and Tal pairs, including the native no-fill string."""
+        return _filling_record_values(self.fillings)
+
+    def set_filling_enabled(self, enabled):
+        """Toggle all filling while keeping the entered values."""
+        if not isinstance(enabled, bool):
+            raise ValueError('Filling enable must be boolean')
+        return replace(self, filling_enabled=enabled)
+
+    def edit_filling(self, index, *, airflow_resistivity_mks=None, tal_percent=None, all_segments=False):
+        """Set entered Fr or Tal, with the Ctrl-all option."""
+        return _edit_filling(self, index, airflow_resistivity_mks=airflow_resistivity_mks,
+                             tal_percent=tal_percent, all_segments=all_segments)
 
     def with_width(self, width_cm, *, initial_width_cm=None):
         """Apply the normal serial Width tool to the original captured heights."""
@@ -136,6 +187,12 @@ def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, c
         rear_chamber = replace(rear_chamber, volume_litres=volume)
     inputs = dict(segments=wizard.committed_geometry if committed else wizard.geometry,
                   driver=driver, topology=wizard.topology, rear_chamber=rear_chamber)
+    if wizard.filling_enabled and any(value and value.tal_percent and value.airflow_resistivity_mks
+                                      for value in wizard.fillings):
+        if wizard.topology != 'normal':
+            raise ValueError('The ordinary filling binder requires serial geometry')
+        inputs['fillings'] = tuple(value if value and value.tal_percent and value.airflow_resistivity_mks
+                                  else None for value in wizard.fillings)
     if wizard.path_length_cm is not None:
         inputs['spacing_cm'] = wizard.path_length_cm
     return inputs
@@ -167,11 +224,14 @@ class DualOffsetTLWizard:
     auto_s3: bool = False
     auto_path: bool = True
     manual_path_cm: float = 0.
+    fillings: tuple[HornFilling | None, ...] | None = None
+    filling_enabled: bool = True
     _total_length_cm: float | None = field(default=None, repr=False)
     _centre_cm: float | None = field(default=None, repr=False)
 
     def __post_init__(self):
         segments = _segments(self.segments)
+        object.__setattr__(self, 'fillings', _prepare_fillings(self.fillings, len(segments)))
         if self.termination not in ('open', 'mass_load', 'port'):
             raise ValueError('Select open, mass_load or port termination')
         if len(segments) not in ((3, 4) if self.termination == 'open' else (4,)):
@@ -239,6 +299,22 @@ class DualOffsetTLWizard:
                                        replace(second, length_cm=l23),
                                        replace(third, length_cm=l34), *tail),
                        _centre_cm=centre)
+
+    @property
+    def filling_record_values(self):
+        """The four saved Fr and Tal pairs, including the native no-fill string."""
+        return _filling_record_values(self.fillings)
+
+    def set_filling_enabled(self, enabled):
+        """Toggle all filling while keeping the entered values."""
+        if not isinstance(enabled, bool):
+            raise ValueError('Filling enable must be boolean')
+        return replace(self, filling_enabled=enabled)
+
+    def edit_filling(self, index, *, airflow_resistivity_mks=None, tal_percent=None, all_segments=False):
+        """Set entered Fr or Tal, with the Ctrl-all option."""
+        return _edit_filling(self, index, airflow_resistivity_mks=airflow_resistivity_mks,
+                             tal_percent=tal_percent, all_segments=all_segments)
 
     def set_auto_s3(self, enabled):
         """Choose Auto or retain the current S3 when returning to Manual."""
@@ -371,6 +447,7 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     from hornresp import DriverParameters, HornDuct, RearAirLoad, RearChamber
     from hornresp_chambers import port_end_corrections, vented_rear_output
     from hornresp_drivers import mechanical_impedance, voice_coil_impedance
+    from hornresp_profile_losses import normal_filled_segment_transfer
     from hornresp_radiation import piston_radiation_impedance
     from hornresp_segments import cylindrical_transfer, propagate_pair, transform_impedance
     from hornresp_topologies import _matrix_product, segment_transfer
@@ -435,11 +512,20 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     for duct in throat_necks:
         neck = _matrix_product(neck, cylindrical_transfer(duct.area_cm2, duct.length_cm, k, rho_c))
 
+    def filled_transfer(segment, filling):
+        if not wizard.filling_enabled or filling is None or not filling.airflow_resistivity_mks or not filling.tal_percent:
+            return transfer(segment)
+        profile = 'Con' if segment.profile == 'Cyl' else segment.profile
+        return normal_filled_segment_transfer(profile, segment.throat_area_cm2, segment.mouth_area_cm2,
+                    segment.length_cm, frequency_hz, filling.airflow_resistivity_mks,
+                    tal_percent=filling.tal_percent, sound_speed=sound_speed_cm_s,
+                    density=density_g_cm3, density_si=density_g_cm3*1000)
+
+    matrices = tuple(filled_transfer(s, filling) for s, filling in zip(segments, wizard.fillings))
     closed = complex(1e99, 1e99)
-    first = replace(segments[0], throat_area_cm2=segments[0].mouth_area_cm2,
-                    mouth_area_cm2=segments[0].throat_area_cm2)
-    closed_load = transform_impedance(transfer(first), closed)
-    inter_entry = transfer(segments[1])
+    (a, b), (c, d) = matrices[0]
+    closed_load = transform_impedance(((d, b), (c, a)), closed)
+    inter_entry = matrices[1]
     port_matrix = None
     if wizard.termination == 'port':
         if port_end_correction:
@@ -450,13 +536,13 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
         outlet_load = piston(offset_port.mouth_area_cm2)
         port_matrix = transfer(offset_port)
         port_load = transform_impedance(port_matrix, outlet_load)
-        closed_tail = transform_impedance(transfer(segments[3]), closed)
+        closed_tail = transform_impedance(matrices[3], closed)
         tail_load = closed_tail*port_load / (closed_tail+port_load)
-        tail = (transfer(segments[2]),)
+        tail = matrices[2:3]
     else:
         outlet_load = piston(segments[-1].mouth_area_cm2)
         tail_load = outlet_load
-        tail = tuple(transfer(section) for section in segments[2:])
+        tail = matrices[2:]
     downstream_load = tail_load
     for matrix in reversed(tail):
         downstream_load = transform_impedance(matrix, downstream_load)

@@ -125,10 +125,28 @@ values, three- and four-section open lines, a stepped load, cylindrical
 and flared ports, the optional cylindrical inner correction, exposed
 backs, sealed rear chambers, vented outputs, and zero geometric path.
 
-The physical binding covers finite dry Con/Exp/Par/Cyl lines,
+The physical binding covers finite dry and filled Con/Exp/Par/Cyl lines,
 with exposed, sealed or vented driver backs. Prepared input validation
-covers the existing Python parameter types. Filling and the active filter workflow remain open. The source/terminal solver can
-consume prepared complex matrices independently of those setup branches.
+covers the existing Python parameter types. The active filter workflow remains open. The source/terminal solver can consume prepared complex matrices independently.
+
+### Filling
+
+The editor retains one Fr and signed Tal per section, supports a Ctrl-all
+edit of either field, and switches all material off without losing the
+settings. Save uses four Fr/Tal pairs and preserves the original ` -0`
+string for no filling. A full fill saves Tal as positive 100. The numerical
+Tal sign follows the original preparation, with positive values filling
+from the mouth and negative values from the throat.
+
+The material fixture runs the original `0xDF99B0` geometry split,
+`0xE806EF` dual material propagation prefix, and `0x1164AF0` forward
+coefficient assembly. It also exercises both original load kernels.
+For the ordinary downstream path, `0x1165810` uses the forward matrix.
+At the closed L12 end, `0x1165F30` uses physical reversal, which swaps
+the diagonal coefficients while keeping the two signed cross terms.
+The filled L45 stub in Offset Port remains oriented S4 to S5. Native
+tests combine partial and full filling at L12/L23/L34 with the original
+dual circuit and pressure/flow solve.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.
