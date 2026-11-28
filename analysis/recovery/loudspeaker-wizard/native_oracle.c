@@ -9,6 +9,10 @@ static const struct {u32 bytes; u16 text[5];} decimal_pattern={8,{'0','.','0','0
 static double saved[29];
 static unsigned selection;
 static Variant spectrum[3], frequency_index __attribute__((used));
+static Variant dry_chart[8], overlay_chart[7];
+static u32 dry_descriptor[8], overlay_descriptors[7][6];
+static short pmax_visible;
+static unsigned filter_probes;
 static unsigned operation, count, last_save, drive_flags;
 static u32 writes;
 static double *const out=(double *)0x30010080;
@@ -63,6 +67,11 @@ static void capture(void) {
         out[4]=number(field(116));
     }
     else if(operation==9) out[0]=number((Variant *)(frame+3500-0x48));
+    else if(operation==12) {
+        if(filter_probes!=2) finish(97);
+        for(unsigned i=0;i<7;++i) out[i]=number(overlay_chart+i);
+        out[7]=number((Variant *)0x11873ac);
+    }
     else if(operation==8 && (drive_flags&8)) {
         out[0]=number(field(1032)); out[1]=number(field(1048));
         out[2]=number(field(1000)); out[3]=number(field(1016));
@@ -98,6 +107,30 @@ static __attribute__((naked,noreturn)) void save_volume(void) {
 static __attribute__((naked,noreturn)) void save(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%ebx; mov %ebx,8(%ebp);"
                      "mov 0x401278,%esi; mov 0x401090,%edi; mov $0xcf1cfa,%eax; jmp *%eax");
+}
+static u32 STD pmax_visibility(void *self, short *value) {
+    *value=pmax_visible;
+    return 0;
+}
+static u32 STD capture_filter_enable(void *self, u32 enabled) {
+    if(selection!=5) finish(97);
+    out[0]=(short)enabled!=0;
+    finish(0);
+}
+static __attribute__((naked,noreturn)) void filter_enable(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi; mov $0xdbbf16,%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void filter_overlay(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi; mov 0x401120,%ebx;"
+                     "xor %edi,%edi; mov $0x634121,%eax; jmp *%eax");
+}
+static u32 STD filter_probe(void *self, Variant *frequency, Variant *gain, Variant *angle) {
+    Request *r=(Request *)0x30010000;
+    if(filter_probes>=2) finish(97);
+    out[8+filter_probes]=number(frequency);
+    put(gain,r->input[1]);
+    put(angle,r->input[3+filter_probes++]);
+    return 0;
 }
 static void setup_runtime(void) {
     setup();
@@ -501,6 +534,40 @@ void run(void) {
             out[2*i]=__real__ values[i]; out[2*i+1]=__imag__ values[i];
         }
         finish(0);
+    } else if(operation==11) {
+        pmax_visible=(flags&1)?-1:0;
+        *(int *)(editor+216)=flags>>1;
+        editor_methods[912/4]=(u32)get_control;
+        editor_methods[852/4]=(u32)get_collection;
+        collection_methods[64/4]=(u32)get_item;
+        control_methods[120/4]=(u32)pmax_visibility;
+        control_methods[140/4]=(u32)capture_filter_enable;
+        filter_enable();
+    } else if(operation==12) {
+        *(double *)0x1187760=3.141592653589793;
+        *(u32 *)0x1187b4c=flags&1;
+        *(u32 *)0x1188304=(u32)dry_descriptor;
+        dry_descriptor[3]=(u32)dry_chart;
+        dry_descriptor[6]=8;
+        *(u32 *)0x1187b98=(u32)(dry_chart+0);
+        *(u32 *)0x1187b24=(u32)(dry_chart+3);
+        *(u32 *)0x1187b60=(u32)(dry_chart+7);
+        *(u32 *)0x1187bb4=(u32)(dry_chart+6);
+        put(dry_chart+0,r->input[5]);
+        put(dry_chart+4,r->input[6]);
+        put(dry_chart+5,r->input[7]);
+        put(dry_chart+3,r->input[8]);
+        put(dry_chart+7,r->input[9]);
+        put(dry_chart+6,r->input[10]);
+        for(unsigned i=0;i<7;++i) {
+            *(u32 *)(editor+1316+4*i)=(u32)overlay_descriptors[i];
+            overlay_descriptors[i][3]=(u32)(overlay_chart+i);
+        }
+        put((Variant *)0x1187320,r->input[0]);
+        put((Variant *)(frame+3500-0x68),r->input[1]);
+        put((Variant *)(frame+3500-0x78),r->input[2]);
+        editor_methods[1808/4]=(u32)filter_probe;
+        filter_overlay();
     }
     finish(97);
 }

@@ -41,7 +41,8 @@ for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280),
 for address, before in ((0xCF2CA8, '66833d1084'), (0xDA8D81, '66391dd87c'),
                         (0xD813DD, '8b0656ff90'), (0xD59349, 'dd86200600'),
                         (0xD598FB, 'dd86280600'), (0xCF3BF1, '8d4de0ff15'),
-                        (0xE898B2, '8b83bc0300'), (0xCF0500, 'c745fc4800'), (0xE8154C, '8d9574f7ff')):
+                        (0xE898B2, '8b83bc0300'), (0xCF0500, 'c745fc4800'), (0xE8154C, '8d9574f7ff'),
+                        (0x634851, '8b86340500')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
@@ -56,6 +57,7 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
     'entries': {'save_geometry': '0xcf1cfa', 'scale_width': '0xd810fc',
                 'dual_l23': '0xd59074', 'dual_auto_path': '0xda8c89',
                 'interpolated_area': '0xe4dc90', 'save_volume': '0xcf3af3',
-                'dual_acoustic': '0xe7bf90', 'dual_voltage': '0xe8377f'},
+                'dual_acoustic': '0xe7bf90', 'dual_voltage': '0xe8377f',
+                'filter_enable': '0xdbbf16', 'filter_import': '0x634121'},
     'patches': patches,
 }, indent=2) + '\n')

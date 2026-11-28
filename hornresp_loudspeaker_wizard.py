@@ -414,6 +414,15 @@ class DualOffsetTLResponse:
     drive_reference: complex = 1+0j
     excursion_limited: tuple[bool, bool] = (False, False)
 
+    def selected_spl_db(self, radiation='front'):
+        if radiation == 'front':
+            return self.front_spl_db
+        if radiation == 'combined':
+            return self.combined_spl_db
+        if radiation in ('rear1', 'rear2'):
+            return self.rear_spl_db[0 if radiation == 'rear1' else 1]
+        raise ValueError('Select front, rear1, rear2 or combined radiation')
+
     def phase_degrees(self, radiation='front'):
         """Get the original signed phase for one Power selector."""
         first, second = self.rear_volume_velocities
@@ -671,6 +680,67 @@ def calculate_dual_offset_tl_sweep(wizard, driver, *, frequency_scale=10, **opti
 
 
 @dataclass(frozen=True)
+class WizardFilterOverlay:
+    """Combined curves and filter-only delay for the Wizard's dry Power rows."""
+
+    frequencies_hz: tuple[float, ...]
+    spl_db: tuple[float, ...]
+    phase_degrees: tuple[float, ...]
+    group_delay_ms: tuple[float, ...]
+    filter_group_delay_ms: tuple[float, ...]
+
+
+def wizard_filter_available(drive_mode='voltage', *, pmax_visible=False):
+    """Return the F8 enable state on an eligible Wizard chart (0xDBBF16)."""
+    if drive_mode not in ('voltage', 'velocity', 'acceleration'):
+        raise ValueError('Select voltage, velocity or acceleration')
+    return drive_mode == 'voltage' and not pmax_visible
+
+
+def loudspeaker_wizard_filter_overlay(frequencies_hz, spl_db, phase_degrees, group_delay_ms,
+                                      active_filter, *, drive_mode='voltage', pmax_visible=False):
+    """Combine selected dry Power rows with one frmFilter tab using 0x631AA0.
+
+    Pass crossover-only or equalizer-only settings for the corresponding tab.
+    Include the right guard when available so it participates in delay cleanup.
+    """
+    from hornresp_filter_settings import ActiveFilter
+    from hornresp_math import real_log10
+    from hornresp_phase import clean_group_delay
+
+    if not wizard_filter_available(drive_mode, pmax_visible=pmax_visible):
+        raise ValueError('The Wizard filter requires voltage mode with Pmax hidden')
+    if not isinstance(active_filter, ActiveFilter):
+        raise TypeError('Supply ActiveFilter settings for the selected tab')
+    if active_filter.crossover is not None and any(band is not None for band in active_filter.bands):
+        raise ValueError('Select crossover or equalizer for the Wizard chart')
+    frequencies, spl, phases, delays = map(tuple, (frequencies_hz, spl_db, phase_degrees, group_delay_ms))
+    if not len(frequencies) or len({len(frequencies), len(spl), len(phases), len(delays)}) != 1:
+        raise ValueError('Each frequency needs SPL, phase and group delay')
+    if not all(isfinite(f) and f > .1 for f in frequencies) or any(
+            left >= right for left, right in zip(frequencies, frequencies[1:])):
+        raise ValueError('Supply ascending finite frequencies above 0.1 Hz')
+    if not all(isfinite(value) for values in (spl, phases, delays) for value in values):
+        raise ValueError('Dry chart values must be finite')
+
+    filtered_spl, filtered_phase, filter_delay = [], [], []
+    for frequency, dry_spl, dry_phase in zip(frequencies, spl, phases):
+        gain, angle = active_filter.response(frequency)
+        combined = dry_phase + angle / pi * 180
+        filtered_spl.append(dry_spl + 20 * real_log10(gain))
+        filtered_phase.append(combined - 360 * round_r8(combined / 360, 0))
+        lower = frequency - .1
+        low_angle = active_filter.response(lower)[1] / pi * 180
+        high_angle = active_filter.response(lower + .2)[1] / pi * 180
+        filter_delay.append(_wizard_group_delay(low_angle, high_angle, 10))
+    combined_delays = tuple(dry + filtered for dry, filtered in zip(delays, filter_delay))
+    if len(combined_delays) >= 4:
+        combined_delays = clean_group_delay(combined_delays)
+    return WizardFilterOverlay(frequencies, tuple(filtered_spl), tuple(filtered_phase),
+                               combined_delays, tuple(filter_delay))
+
+
+@dataclass(frozen=True)
 class DualOffsetTLChart:
     """Wizard Power phase and delay samples, including its right-hand guard."""
 
@@ -679,6 +749,7 @@ class DualOffsetTLChart:
     group_delay_ms: tuple[float, ...]
     radiation: str
     sound_speed_cm_s: float
+    filter_available: bool = True
 
     def delay_chart(self, *, per_period=False):
         from hornresp_phase import delay_chart
@@ -686,6 +757,14 @@ class DualOffsetTLChart:
         return delay_chart(tuple(point.frequency_hz for point in self.responses[:-1]),
                            self.group_delay_ms[:-1], per_period=per_period,
                            sound_speed_cm_s=self.sound_speed_cm_s)
+
+    def filter_overlay(self, active_filter):
+        """Apply one Filter Wizard tab to the selected Power chart."""
+        return loudspeaker_wizard_filter_overlay(
+            (point.frequency_hz for point in self.responses),
+            (point.selected_spl_db(self.radiation) for point in self.responses),
+            self.phase_degrees, self.group_delay_ms, active_filter,
+            pmax_visible=not self.filter_available)
 
 
 def _wizard_group_delay(low, high, frequency_scale):
@@ -695,7 +774,7 @@ def _wizard_group_delay(low, high, frequency_scale):
 
 
 def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
-                                   frequency_scale=10, **options):
+                                   frequency_scale=10, pmax_visible=None, **options):
     """Compute the 532 native Wizard chart samples and the final 2000×scale guard.
 
     frmSpeaker uses only the selected Power phase column for its finite
@@ -706,6 +785,10 @@ def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
 
     if not isfinite(frequency_scale) or frequency_scale <= 0:
         raise ValueError('Frequency scale must be positive and finite')
+    if pmax_visible is None:
+        pmax_visible = options.get('drive_limits') is not None
+    filter_available = wizard_filter_available(options.get('drive_mode', 'voltage'),
+                                                pmax_visible=pmax_visible)
 
     def response_at(frequency):
         return calculate_dual_offset_tl(frequency, wizard, driver, **options)
@@ -721,4 +804,5 @@ def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
                                           response_at(higher).phase_degrees(radiation),
                                           frequency_scale))
     delays = clean_group_delay(delays[:-1]) + (delays[-1],)
-    return DualOffsetTLChart(responses, phases, delays, radiation, options.get('sound_speed_cm_s', 34400))
+    return DualOffsetTLChart(responses, phases, delays, radiation, options.get('sound_speed_cm_s', 34400),
+                             filter_available)

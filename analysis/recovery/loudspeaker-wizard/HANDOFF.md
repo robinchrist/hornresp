@@ -127,7 +127,8 @@ backs, sealed rear chambers, vented outputs, and zero geometric path.
 
 The physical binding covers finite dry and filled Con/Exp/Par/Cyl lines,
 with exposed, sealed or vented driver backs. Prepared input validation
-covers the existing Python parameter types. The active filter workflow remains open. The source/terminal solver can consume prepared complex matrices independently.
+covers the existing Python parameter types. The source/terminal solver can
+consume prepared complex matrices independently.
 
 ### Filling
 
@@ -147,6 +148,24 @@ the diagonal coefficients while keeping the two signed cross terms.
 The filled L45 stub in Offset Port remains oriented S4 to S5. Native
 tests combine partial and full filling at L12/L23/L34 with the original
 dual circuit and pressure/flow solve.
+
+### Filter Wizard
+
+F8 uses `cmdRecall(5)` on eligible speaker charts. The enable expression at
+`0xDBBF16` allows both voltage states (0–1) only while the Pmax slider is hidden.
+The command in `0xCEF970` hands the selected dry SPL, phase and group delay to
+frmFilter. The Active and Equaliser tabs each combine the dry rows with the
+selected filter's gain and phase. The centre phase uses the original VB
+Round-to-even winding, and filter delay uses samples fixed at f−0.1 and f+0.1 Hz.
+The combined delay goes through sequential outlier cleanup with the right guard.
+
+`DualOffsetTLChart.filter_overlay(settings)` uses the selected radiation.
+`loudspeaker_wizard_filter_overlay` accepts already prepared dry Power rows
+for the ordinary Wizard. The fixture captures the original F8 enabled setter
+and executes the Active tab row from `0x634121` through `0x634851`, supplying
+the selected filter's three evaluated probe responses. The Equaliser tab uses
+the same operations in its separate branch of `0x631AA0`. The underlying
+crossover and equalizer arithmetic is covered by the filter-binding fixture.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

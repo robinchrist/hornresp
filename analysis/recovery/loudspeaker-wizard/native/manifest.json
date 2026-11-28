@@ -8,7 +8,9 @@
     "interpolated_area": "0xe4dc90",
     "save_volume": "0xcf3af3",
     "dual_acoustic": "0xe7bf90",
-    "dual_voltage": "0xe8377f"
+    "dual_voltage": "0xe8377f",
+    "filter_enable": "0xdbbf16",
+    "filter_import": "0x634121"
   },
   "patches": {
     "0xe4dc9b": [
@@ -645,6 +647,10 @@
     ],
     "0xe8154c": [
       "8d9574f7ff",
+      "ff25f8124000"
+    ],
+    "0x634851": [
+      "8b86340500",
       "ff25f8124000"
     ]
   }

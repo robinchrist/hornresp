@@ -9,10 +9,12 @@ import unittest
 
 from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator
+from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
 from hornresp_loudspeaker_wizard import (
     DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
     calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep,
-    loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics, _wizard_group_delay,
+    loudspeaker_wizard_calculator_inputs, loudspeaker_wizard_filter_overlay,
+    solve_dual_offset_acoustics, wizard_filter_available, _wizard_group_delay,
 )
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_profile_losses import normal_filled_segment_transfer, tal_percent_to_native
@@ -47,6 +49,49 @@ def endpoints(segments):
 
 
 class LoudspeakerWizardTests(unittest.TestCase):
+    def test_original_filter_gate_and_power_overlay(self):
+        for native_mode, drive_mode in enumerate(('voltage', 'voltage', 'velocity', 'acceleration')):
+            for pmax_visible in (False, True):
+                enabled = wizard_filter_available(drive_mode, pmax_visible=pmax_visible)
+                self.assertEqual(enabled, native(11, native_mode * 2 + pmax_visible, ())[0])
+        with self.assertRaisesRegex(ValueError, 'Pmax hidden'):
+            loudspeaker_wizard_filter_overlay((100,), (90,), (0,), (0,), ActiveFilter(), pmax_visible=True)
+
+        for settings, frequency, dry_phase in (
+            (ActiveFilter(Crossover(1, lowpass_hz=80)), 100., -170.),
+            (ActiveFilter(bands=(EqualizerBand(-11, 300, 1.1, 5),)), 300., 180.),
+            (ActiveFilter(), 40., 180.),
+        ):
+            dry_spl, dry_delay = 93., 2.
+            gain, angle = settings.response(frequency)
+            lower = frequency - .1
+            low, high = settings.response(lower)[1], settings.response(lower + .2)[1]
+            native_spl, _, native_phase, native_delay, _, _, _, filter_delay, probe1, probe2 = native(
+                12, 1, (frequency, gain, angle, low, high, dry_spl, dry_phase, dry_delay, 5., 7., 12.))
+            overlay = loudspeaker_wizard_filter_overlay(
+                (frequency,), (dry_spl,), (dry_phase,), (dry_delay,), settings)
+            self.assertEqual(overlay.frequencies_hz, (frequency,))
+            self.assertEqual((probe1, probe2), (lower, lower + .2))
+            for actual, expected in ((overlay.spl_db, native_spl),
+                                     (overlay.phase_degrees, native_phase),
+                                     (overlay.group_delay_ms, native_delay),
+                                     (overlay.filter_group_delay_ms, filter_delay)):
+                self.assertAlmostEqual(actual[0], expected, places=11)
+
+    def test_filter_overlay_preserves_original_wrap_and_delay_cleanup(self):
+        from unittest.mock import patch
+
+        with patch.object(ActiveFilter, 'response',
+                          side_effect=lambda freq: (1., (-168 if freq < 100 else 179) * pi / 180)):
+            overlay = loudspeaker_wizard_filter_overlay((100.,), (93.,), (170.,), (2.,), ActiveFilter())
+        native_row = native(12, 1, (100., 1., 179*pi/180, -168*pi/180, 179*pi/180, 93., 170., 2.))
+        self.assertAlmostEqual(overlay.phase_degrees[0], native_row[2], places=11)
+        self.assertAlmostEqual(overlay.group_delay_ms[0], native_row[3], places=11)
+
+        overlay = loudspeaker_wizard_filter_overlay(
+            (10., 11., 12., 13., 20000.), (90.,)*5, (0.,)*5, (0., 0., 90., 0., 0.), ActiveFilter())
+        self.assertEqual(overlay.group_delay_ms, (0.,)*5)
+
     def test_width_uses_original_heights_and_unit_mode(self):
         for volume_in_cc in (False, True):
             original = LoudspeakerWizard(geometry(), rear_volume_litres=70.123, volume_in_cc=volume_in_cc)
