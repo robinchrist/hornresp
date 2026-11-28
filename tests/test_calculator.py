@@ -61,7 +61,11 @@ class CalculatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_horn(100, SEGMENTS, DRIVER, voltage=math.inf)
         with self.assertRaises(ValueError):
-            calculate_horn(100, SEGMENTS, DRIVER, source_resistance=-1)
+            calculate_horn(100, SEGMENTS, DRIVER, source_resistance=-10000)
+        for resistance in (-1., -9999.99):
+            point = calculate_horn(100, SEGMENTS, DRIVER, source_resistance=resistance)
+            main = point.main_driver
+            self.assertLess(abs(main.system_current*(resistance+main.system_electrical_impedance)-2.83), 1e-12)
 
     @unittest.skipUnless((DRIVER_ORACLE / "oracle").exists() and
                          (TOPOLOGY_ORACLE / "oracle").exists(), "Build private native oracles first")

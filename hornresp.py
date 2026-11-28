@@ -891,8 +891,8 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     filter_response = complex(filter_response)
     if not isfinite(filter_response.real) or not isfinite(filter_response.imag):
         raise ValueError("Filter voltage transfer must be finite")
-    if not isfinite(source_resistance) or source_resistance < 0:
-        raise ValueError("Source resistance must be nonnegative and finite")
+    if not isfinite(source_resistance) or source_resistance < -9999.99:
+        raise ValueError("Source resistance must be finite and at least −9999.99 ohms")
     if not all(isfinite(value) and value > 0 for value in (frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3)):
         raise ValueError("Frequency, radiation factor, sound speed and density must be positive and finite")
     filter_phase = complex_phase(filter_response)
