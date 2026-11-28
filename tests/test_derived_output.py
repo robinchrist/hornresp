@@ -21,7 +21,7 @@ class LoudnessTests(unittest.TestCase):
     def test_original_contours_interpolation_and_sone_thresholds(self):
         cases = [(f, 67) for f in _FREQUENCIES if f <= 10000]
         cases.extend(((1000,19.9999),(1000,20),(1000,20.0001),(1000,30),(1000,39.9999),
-                      (1000,40),(1000,40.0001),(224,80),(9550,100),(101,0),(1000,-990)))
+                      (1000,40),(1000,40.0001),(224,80),(9550,100),(101,0),(1000,-990),(2,60),(11000,45),(12500,60),(16000,80)))
         for f,db in cases:
             with self.subTest(f=f,db=db):
                 p,s = original(380,f,db)[:2]
@@ -39,6 +39,16 @@ class LoudnessTests(unittest.TestCase):
         for p in response.responses:
             if p.frequency_hz in (100,1000,10000):
                 self.assertEqual(chart.values[chart.frequencies_hz.index(p.frequency_hz)],loudness(p.frequency_hz,p.spl).sone)
+
+    def test_low_range_uses_original_chart_slots(self):
+        from hornresp import calculate_sweep
+        sweep = calculate_sweep([NativeHornSegment('Con',100,500,35)],
+                                DriverParameters(200,65,.00023,6.4,15,3,.9),frequency_scale=1)
+        chart = sweep.loudness_chart()
+        self.assertEqual(len(chart.values),435)
+        self.assertEqual(chart.frequencies_hz[-1],1000)
+        self.assertTrue(isnan(chart.values[0]))
+        self.assertTrue(chart.informative_only[0])
 
     def test_display_capture_previous_and_reliability_overlay(self):
         from hornresp import DerivedChart, plot_derived_chart

@@ -9,7 +9,10 @@ the threshold excitation from the SPL excitation, divides by
 log-frequency scale. Only levels strictly between 20 and 40 phon use
 `(phon/40)**2.86 - .005`. All other levels use `2**(.1*phon - 4)`.
 The original log returns NaN at an undefined excitation. The display marks
-extrapolated levels in red. The standard chart spans 435 frequency bins.
+extrapolated levels in red. The chart writes the same 435 bins (native indices 50–484) in both frequency
+ranges. In the lower range its last displayed frequency is 1000 Hz. The
+original returns NaN below 20 Hz. The scalar lookup also supports the last
+contour at 12500 Hz and holds its value above that frequency.
 
 Build with `python analysis/recovery/derived-output/build_native.py` and
 run `python -m unittest discover -s tests -p test_derived_output.py`.

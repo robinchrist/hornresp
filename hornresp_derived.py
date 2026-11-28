@@ -31,8 +31,10 @@ class Loudness:
 
 def loudness(frequency_hz, spl_db):
     """Invert the two adjacent native contours, then interpolate in log frequency."""
-    if not 20 <= frequency_hz <= 10000 or not isfinite(spl_db):
-        raise ValueError('The loudness chart requires 20–10000 Hz and finite SPL')
+    if not isfinite(frequency_hz) or frequency_hz <= 0 or not isfinite(spl_db):
+        raise ValueError('Loudness needs a positive finite frequency and a finite SPL')
+    if frequency_hz < _FREQUENCIES[0]:
+        return Loudness(nan,nan,False)
     i = bisect_right(_FREQUENCIES, frequency_hz)-1
     def contour(j):
         a, g = _ALPHA[j], _GAIN[j]
@@ -45,11 +47,13 @@ def loudness(frequency_hz, spl_db):
         with localcontext() as ctx:
             ctx.prec = 36
             return (100/3)*float(Decimal(argument).ln()/Decimal(log(10.0)))
-    low, high = contour(i), contour(i+1)
-    x0, x1 = real_log10(_FREQUENCIES[i]), real_log10(_FREQUENCIES[i+1])
-    phon = low + (high-low)/(x1-x0)*(real_log10(frequency_hz)-x0)
+    phon = contour(i)
+    if i+1 < len(_FREQUENCIES):
+        high = contour(i+1)
+        x0, x1 = real_log10(_FREQUENCIES[i]), real_log10(_FREQUENCIES[i+1])
+        phon += (high-phon)/(x1-x0)*(real_log10(frequency_hz)-x0)
     sone = (phon/40)**2.86-.005 if 20 < phon < 40 else 2**(.1*phon-4)
-    return Loudness(phon, sone, 20 <= phon <= (90 if frequency_hz <= 4000 else 80))
+    return Loudness(phon, sone, frequency_hz <= 12500 and 20 <= phon <= (90 if frequency_hz <= 4000 else 80))
 
 
 @dataclass(frozen=True)
@@ -102,10 +106,12 @@ def power_chart(sweep, quantity='efficiency'):
 def loudness_chart(sweep, unit='phon'):
     if unit not in ('phon', 'sone'):
         raise ValueError('Choose phon or sone')
-    points = tuple(p for p in sweep.responses if 20 <= p.frequency_hz <= 10000)
+    points = sweep.responses[60:495]  # frmMain locks native chart rows 50 through 484.
     levels = tuple(loudness(p.frequency_hz, p.spl - p.directivity_correction_db) for p in points)
     return DerivedChart(tuple(p.frequency_hz for p in points), tuple(getattr(x, unit) for x in levels),
-                        f'Loudness ({unit})', tuple(not x.within_contour_limits for x in levels))
+                        f'Loudness ({unit})',
+                        tuple(not 20 <= x.phon <= (90 if i < 420 else 80)
+                              for i,x in enumerate(levels,50)))
 
 
 def plot_derived_chart(chart, *, previous=None, ax=None):
