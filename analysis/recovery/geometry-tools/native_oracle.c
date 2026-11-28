@@ -3,14 +3,14 @@
 static unsigned char geometry_frame[0x900] __attribute__((used));
 static u32 geometry_stack __attribute__((used));
 static Variant diameters[3], angles[2], tube[8];
-static u32 geometry_form[256];
+static u32 geometry_form[512];
 static void *geometry_vtable[470];
 static double tube_crossover_view;
 
 static void STD geometry_on_error(unsigned mode) { (void)mode; }
 
 static Variant *STD geometry_round(Variant *out, Variant *source, int digits) {
-    double scale = digits==1 ? 10 : digits==2 ? 100 : 1;
+    double scale = digits==1 ? 10 : digits==2 ? 100 : digits==3 ? 1000 : 1;
     double scaled = number(source)*scale, rounded;
     __asm__("fldl %1; frndint; fstpl %0" : "=m"(rounded) : "m"(scaled) : "st");
     return put(out, rounded/scale);
@@ -125,6 +125,15 @@ static void fixture_jump(u32 address) {
 
 static Variant *geometry_local(unsigned offset) {
     return (Variant *)(geometry_frame+0x800-offset);
+}
+
+static Variant volume_slots[9];
+
+static void finish_system_volume(void) {
+    double *out=(double *)0x30010080;
+    out[0]=number(geometry_local(0x15c));
+    for (int i=1;i<=8;++i) out[i]=number(volume_slots+i);
+    fail(0);
 }
 
 static Variant *FAST adaptor_move(Variant *out, Variant *value) {
@@ -276,6 +285,16 @@ void run(void) {
         for (int y=0;y<3;++y)
             for (int x=0;x<3;++x) out[y*3+x]=matrix[y*4+x];
         fail(0);
+    }
+    if (request.operation == 13) {
+        for (int i=0;i<8;++i) put(volume_slots+i+1,request.input[i]);
+        *(Variant **)0x1187a8c=volume_slots;
+        put((Variant *)((char *)geometry_form+0x670),!request.input[8]);
+        install(0x401278,geometry_copy);
+        install(0x401090,construction_format);
+        install(0x4012f8,finish_system_volume);
+        fixture_jump(0xe8edba);
+        enter_geometry(0xe8ec79,(u32)geometry_form,(u32)copy,0);
     }
     fail(86);
 }

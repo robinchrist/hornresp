@@ -91,7 +91,8 @@ The standard Le Cléac’h route reuses the underlying profile sampler
 already qualified in the profile fixture. Construction preview exposes
 the diameter, width, height and petal panels. The width/height order
 follows the chosen flare. The flat wall panels use the corresponding
-developed side/top lengths.
+developed side/top lengths. An entered increment equal to the segment
+length develops the wall using a midpoint then emits the endpoint pair.
 
 `horn_wireframe()` implements the single circular horn viewer's
 `0xff4820` mesh. It uses 30 circumferential intervals, meridians and
@@ -100,8 +101,12 @@ scale of 400 divided by the larger full dimension. Returning Le
 Cléac’h rows use the maximum axial extent. The `0x10b0a30` projection
 consumes the two native angles, both 90 degrees on reset.
 
-System schematic topology panels and original naming and output dialogs
-remain open.
+`schematic_system_volume` binds the existing segment volume kernel to
+the `0xe8a7a0` View Schematic total. Pass the other prepared chamber
+and duct contributions in litres. The native sum rounds each of up to
+eight component slots to .001 litre before adding. The native infinite
+branch reports `Infinite` in the title. System topology event handlers,
+form placement, original naming and output dialogs remain open.
 
 ## Validation
 
@@ -129,6 +134,8 @@ and returning Lec interpolation with prepared sample geometry.
 Operation 11 captures the geometry and edge callbacks of the wireframe
 renderer for two prepared profiles. Operation 12 runs the original
 camera matrix at the reset and rotated angles.
+Operation 13 runs the original View Schematic volume aggregation and
+the finite/infinite selector with prepared component slots.
 The formatting fixture runs original VB6 `rtcVarFromFormatVar` with
 OLEAUT's fixed-decimal formatter and the original Print File worker.
 It passes the original EXE descriptors and headings to the runtime,

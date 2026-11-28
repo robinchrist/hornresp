@@ -13,7 +13,7 @@ from hornresp_design import ReflexPortTuning
 from hornresp_geometry_tools import (acoustic_path_length, design_throat_adaptor, design_tube_length,
                                      dipole_path_length, exact_le_cleach_profile, horn_wireframe, HornSchematic,
                                      HornProfileRow, offset_path_length, plot_horn_panel, plot_horn_schematic,
-                                     plot_horn_wireframe,
+                                     plot_horn_wireframe, schematic_system_volume,
                                      rectangular_port_tube, schematic_profile, tube_tuning_frequency,
                                      _wall_arcs)
 
@@ -364,3 +364,32 @@ class GeometryTests(unittest.TestCase):
         schematic = HornSchematic('circular', ((row,),))
         expected = native_format(4, 0, 'tsv', '.')+native_format(3, 0, 'tsv', '.', (0, 1.2345675, 1.2345685, -.0000001))
         self.assertEqual(schematic.export().encode('ascii'), expected)
+
+    def test_original_two_row_wall_development_uses_the_midpoint(self):
+        source = NativeHornSegment('Exp', 25, 100, 12)
+        options = dict(shape='rectangular', end_widths_cm=(5, 15), taper='Exp')
+        full = schematic_profile(source, increment_cm=6, **options).profiles[0]
+        compact = schematic_profile(source, increment_cm=12, **options).profiles[0]
+        self.assertEqual(compact, full[::2])
+        midpoint = native(10, 8, 12, 25, 100, 12, 0, 0, 34400, 1, 0, 0)
+        self.assertEqual(midpoint[0], full[1].x_cm)
+        for dimension, length in (('half_width_cm', 'side_length_cm'), ('half_height_cm', 'top_length_cm')):
+            coordinates = tuple(value for row in full for value in (row.x_cm, getattr(row, dimension)))
+            original = native(6, *coordinates)
+            self.assertAlmostEqual(getattr(compact[-1], length), sum(original[:2]))
+
+    def test_original_system_volume_rounds_components_then_adds(self):
+        cylinder = NativeHornSegment('Cyl', 50, 50, 4)
+        chambers = (1.1234, 2.3455, .0005, .0015)
+        for infinite in (False, True):
+            result = schematic_system_volume(cylinder, chamber_litres=chambers, infinite=infinite)
+            original = native(13, *chambers, .2, 0, 0, 0, int(infinite))
+            self.assertEqual(result.component_litres, original[1:6])
+            if infinite:
+                self.assertEqual(result.total_litres, float('inf'))
+                self.assertTrue(result.title.endswith('Volume Infinite'))
+                self.assertEqual(original[0], -1)
+            else:
+                self.assertAlmostEqual(result.total_litres, original[0])
+                self.assertTrue(result.title.endswith('Volume 3.671 Litres'))
+        self.assertTrue(schematic_system_volume(chamber_litres=(1,)).title.endswith('Volume 1.000 Litre'))

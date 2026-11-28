@@ -8,7 +8,7 @@ from hornresp_chambers import port_end_corrections
 from hornresp_design import ReflexPortTuning, find_reflex_port_tuning
 from hornresp_driver_conversion import _canonical_decimal
 from hornresp_geometry import degrees_to_radians
-from hornresp_profiles import le_cleach_profile, profile_radius
+from hornresp_profiles import le_cleach_profile, profile_radius, profile_volume
 from hornresp_rounding import round_r8
 
 
@@ -85,13 +85,13 @@ def _export_rows(header, rows, delimiter, decimal):
     return '\r\n'.join(lines)+'\r\n'
 
 
-def _construction_decimal(value, decimal):
+def _construction_decimal(value, decimal, digits=6):
     if value == 0:
-        return '0'+decimal+'000000'
+        return '0'+decimal+'0'*digits
     canonical = _canonical_decimal(abs(value))
     with localcontext() as context:
-        context.prec = max(32, canonical.adjusted()+9)
-        rounded = canonical.quantize(Decimal('.000001'), rounding=ROUND_HALF_UP)
+        context.prec = max(32, canonical.adjusted()+digits+3)
+        rounded = canonical.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
     sign = '-' if value < 0 and rounded else ''
     return sign+format(rounded, 'f').replace('.', decimal)
 
@@ -259,6 +259,44 @@ class HornSchematicPanel:
     label: str
     horizontal_label: str
     sections: tuple[tuple[tuple[float, float], ...], ...]
+
+
+@dataclass(frozen=True)
+class HornSystemVolume:
+    component_litres: tuple[float, ...]
+    total_litres: float
+
+    @property
+    def title(self):
+        detail = 'Infinite' if self.total_litres == inf else (
+            _construction_decimal(self.total_litres, '.', 3)+' '+('Litre' if self.total_litres == 1 else 'Litres'))
+        return 'Schematic Diagram   System Volume '+detail
+
+
+def schematic_system_volume(segments=(), *, chamber_litres=(), infinite=False,
+                            sound_speed_cm_s=34400., integration_step_cm=1.):
+    """Physical section volumes and the native schematic caption total.
+
+    Supply prepared cabinet or duct chamber volumes separately in their
+    display order. Each horn segment occupies its own original volume slot.
+    """
+    segments = (segments,) if hasattr(segments, 'profile') else tuple(segments)
+    chambers = tuple(chamber_litres)
+    if (len(chambers)+len(segments) > 8 or any(not isfinite(v) or v < 0 for v in chambers)
+            or not all(isfinite(v) and v > 0 for v in (sound_speed_cm_s, integration_step_cm))):
+        raise ValueError('System volume needs at most eight physical sections and positive preparation constants')
+    volumes = []
+    for segment in segments:
+        flare = 'Con' if segment.profile == 'Cyl' else segment.profile
+        parameter = getattr(segment, 'parameter', getattr(segment, 'profile_parameter', None))
+        cutoff = getattr(segment, 'cutoff_hz', None)
+        volume, _ = profile_volume(flare, segment.throat_area_cm2, segment.mouth_area_cm2, segment.length_cm,
+                                   parameter=parameter, cutoff_hz=cutoff, sound_speed=sound_speed_cm_s,
+                                   integration_step=integration_step_cm)
+        volumes.append(volume)
+    prepared = tuple(round_r8(v, 3) for v in chambers+tuple(volumes))
+    total = inf if infinite else round_r8(sum(prepared), 3)
+    return HornSystemVolume(prepared, total)
 
 
 @dataclass(frozen=True)
@@ -608,8 +646,9 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
         profile = 'Con' if segment.profile == 'Cyl' else segment.profile
         if not isfinite(length) or length <= 0:
             raise ValueError('Construction profile length must be positive and finite')
-        points = _construction_rows(segment, profile, length/40 if increment is None else increment,
-                                    sound_speed_cm_s, endpoint_angles_degrees)
+        two_rows = increment == length
+        step = (length/40 if increment is None else length/2 if two_rows else increment)
+        points = _construction_rows(segment, profile, step, sound_speed_cm_s, endpoint_angles_degrees)
         rows = []
         for x, area, radius, angle in points:
             half_width = half_height = None
@@ -637,6 +676,8 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
             top = (_develop_wall([(r.x_cm, r.half_height_cm) for r in rows]) if shape == 'rectangular'
                    else (None,)*len(rows))
             rows = [replace(row, side_length_cm=a, top_length_cm=b) for row, a, b in zip(rows, side, top)]
+        if two_rows:
+            rows = rows[:3:2]
         profiles.append(tuple(rows))
     return HornSchematic(shape, tuple(profiles), height_flare, sides, tapers)
 

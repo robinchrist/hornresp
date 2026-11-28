@@ -1,9 +1,9 @@
 {
-  "tests": 14,
+  "tests": 16,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "native_calls": 163,
+  "native_calls": 168,
   "cases": [
     {
       "operation": 9,
@@ -2759,6 +2759,40 @@
       "exit_code": 0
     },
     {
+      "operation": 13,
+      "values": [
+        1.1234,
+        2.3455,
+        0.0005,
+        0.0015,
+        0.2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "input_sha256": "b589f9bd2ca5bf50535a366624da4eba1e19e1b4eaaed2646d7a5537b987b92e",
+      "output_sha256": "67cbda50c7e90ef9fe2394d4847384f875870b090c58c78911df83efbd18aa05",
+      "exit_code": 0
+    },
+    {
+      "operation": 13,
+      "values": [
+        1.1234,
+        2.3455,
+        0.0005,
+        0.0015,
+        0.2,
+        0,
+        0,
+        0,
+        1
+      ],
+      "input_sha256": "65fd4d75df9d99d1f0d0b6720953f4738c7957e6678bac927e9425aa11053579",
+      "output_sha256": "79ade66c5922e9f87e252ad060d18ebad1ea48255f5011eebd20e4f8d2eea39b",
+      "exit_code": 0
+    },
+    {
       "operation": 1,
       "values": [
         40,
@@ -2816,6 +2850,53 @@
       ],
       "input_sha256": "22c17c31f231b7999cd07385d4107cd8d5e95ac7f457753e8ed248c3944aa11d",
       "output_sha256": "71c0289d53ca2c64a06fa440f1640c93518385ba187f9582cd46cf14a0dec8c1",
+      "exit_code": 0
+    },
+    {
+      "operation": 10,
+      "values": [
+        8,
+        12,
+        25,
+        100,
+        12,
+        0,
+        0,
+        34400,
+        1,
+        0,
+        0
+      ],
+      "input_sha256": "a2e2c4824b1f175311c0acc13abd835be21a0dadba5a185161a56d2e9642eb33",
+      "output_sha256": "a8f002f0d84a37cf1d6671f58f46297b9c8710d89a3303d5133024b90c602c28",
+      "exit_code": 0
+    },
+    {
+      "operation": 6,
+      "values": [
+        0,
+        2.5,
+        6,
+        4.330127018922193,
+        12,
+        7.5
+      ],
+      "input_sha256": "5176b8e0bca41e5b9638b66abb660c759a2e0b19f16330561e678e1e96cb6a66",
+      "output_sha256": "ef292f6d62124ade457dc8574d76c31a6961368d26c9362d35c46d88f8d76fd1",
+      "exit_code": 0
+    },
+    {
+      "operation": 6,
+      "values": [
+        0,
+        2.5,
+        6,
+        2.886751345948129,
+        12,
+        3.3333333333333335
+      ],
+      "input_sha256": "02c892b8213089516afba12278ed36649f81bcbe6b2af0f47667de294933126f",
+      "output_sha256": "956ab6e7ef227c1b1c45e46bcc7975bc5a8fc089469080360c3dcc211bb8e005",
       "exit_code": 0
     },
     {
@@ -3030,13 +3111,13 @@
     }
   ],
   "sha256": {
-    "hornresp_geometry_tools.py": "938dde5622dd1b95d15ebb7fd8d13728f91bf77b10b06ad72ee38d86925ed590",
+    "hornresp_geometry_tools.py": "4f5194be4ca8b5664aa0f63c8b7b9d461e49a1cfd14f1454a85d9f62c349d4b9",
     "hornresp_geometry.py": "af5808fec7980b66b2389b0d9c4fa960c12528a99fd8c7cefbd6ef24f8361265",
     "hornresp_profiles.py": "9dda06215e656e134a7d9abee2c0f3ef89e518e869a445780826b289129f681d",
     "hornresp_chambers.py": "f1b460348f25c3333d3f8d4eb5467815be26b4ff15b61cdcbcb80eeb57c9c173",
     "hornresp_design.py": "e005c04c45662f66de5b18b2b57b3e4e7242b87a4193c02f3cbed2449a19b71c",
     "hornresp_rounding.py": "2d8c25e3bb908344bbb2dc076c138924dbf7f2c99d7fe823851c10c2e49fe319",
-    "tests/test_geometry_tools.py": "f771261702f8ec0dfaac4ce41b858ed6522adb5f18d06c042567da27037a31d3",
+    "tests/test_geometry_tools.py": "9aea50d76638235cf84afecac781f2d0f34ee753c6a41c87d5879cc6338d38ac",
     "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
     "analysis/initial/extracted/Hornresp.hlp": "0e7a692d9543550e33ea6fc5e141fc03361fba54962caa492ce0d3f2f3436cb3",
     "analysis/recovery/topologies/build_native.py": "0e9302543da49d9c2ac7fcbef4e95680c9efdb291f9a44df95e1a977501ae70d",
@@ -3049,11 +3130,11 @@
     "analysis/runtime/kb924053/members/oa2k.dll": "bcfca1877e73f270cd6e55522fc9fe7f146a2bc327e6d3a1909fd099ffe9f71f",
     "hornresp_driver_conversion.py": "11eebe8044c06ef3e174126f40d2785b019b3970e9d2bde57f2f7258b27f4311",
     "analysis/recovery/geometry-tools/build_native.py": "b4463c47dfb40936aa627a7a64bd03192f009b250588ca2c8382f71a1452df1a",
-    "analysis/recovery/geometry-tools/native_oracle.c": "033a0a038a9521f78ed0741fae904ff25446fe59fae09a60e2996a6069f53471",
+    "analysis/recovery/geometry-tools/native_oracle.c": "bfaa327796f34321c71302bc38e8ada55a198dd65996d6585ffb71fff2e2c035",
     "analysis/recovery/geometry-tools/construction_fixture.inc": "dff4094d887fab3bf32632a27f51df47065c450217ce44fd4e3fca353e0dcb11",
     "analysis/recovery/geometry-tools/native/oracle": "a3026e9e01c99f259f703757302869058baf92d9e7d91561a4e521de1a2248cd",
     "analysis/recovery/geometry-tools/native/image.bin": "ec891483c16a25dc716a8df7ee5a0c30a823d8104278a72da57e242ba04f5a25",
-    "analysis/recovery/geometry-tools/native/helpers.bin": "c91d60b3073a481085189d0ae019b61822ff60df3205fc4b7fdda8b70745603a",
+    "analysis/recovery/geometry-tools/native/helpers.bin": "fbb5a759d92497eb91a6a4e395af6b702b096ee4ed2db39c39c02fe0ed0398ae",
     "analysis/recovery/geometry-tools/formatting/build.py": "e91f7cb96302c5d903621d99f97317ad361256bb335d068f742093b3bce806f7",
     "analysis/recovery/geometry-tools/formatting/print_fixture.inc": "b8125a36342290151eb7888ca1ca56c4b3f275590a88cf5926b39e17d3259be8",
     "analysis/recovery/geometry-tools/formatting/native/oracle": "fdfe5959ddc3292d070d6bfd582b07303e40ead28d133c55d273a1cc82827ed0",
