@@ -81,7 +81,7 @@ paths += [str(p.relative_to(root)) for p in sorted(root.glob('hornresp*.py'))]
 paths += [str(p.relative_to(root)) for p in sorted((root / 'tests').glob('test_*.py'))]
 for pattern in ('dat/prepare_legacy.py', 'dat/native-*.*', 'dat/native-migrations/*.dat',
                 'dat/examples/*.txt', 'dat/examples/*.dat', 'record-exchange/native-*.*',
-                'room-gain/native-*.tsv', 'multiple-entry/native-*-record.txt'):
+                'room-gain/native-*.tsv', 'chart-export/native-*.txt', 'multiple-entry/native-*.*'):
     paths.extend(str(p.relative_to(root)) for p in sorted((root / 'analysis/recovery').glob(pattern)))
 for fixture in sorted((root / 'analysis/recovery').iterdir()):
     if not (fixture / 'native/image.bin').is_file() and not (fixture / 'native/oracle').is_file():

@@ -3,4 +3,5 @@ analysis/recovery/dat/native-*.txt -text whitespace=cr-at-eol
 analysis/recovery/record-exchange/native-*.txt -text whitespace=cr-at-eol
 analysis/recovery/**/*.dat binary
 analysis/recovery/record-exchange/native-apr-*.txt -text whitespace=-trailing-space,cr-at-eol
-analysis/recovery/multiple-entry/native-*-record.txt -text whitespace=-trailing-space,cr-at-eol
+analysis/recovery/multiple-entry/native-*.txt -text whitespace=-trailing-space,cr-at-eol
+analysis/recovery/chart-export/native-*.txt -text whitespace=cr-at-eol
