@@ -737,12 +737,12 @@ class ParaflexHornLoad:
     driver_impedance: complex
     first_face_load: complex
     second_face_load: complex
-    throat_flow_ratio: complex
-    throat_pressure_per_driver_volume_velocity: complex
     mouth_path: HornLoad
     mouth_path_flow_fraction: complex
     mouth_volume_velocity_ratio: complex
     mouth_pressure_per_driver_volume_velocity: complex
+    throat_flow_ratio: complex = 0j
+    throat_pressure_per_driver_volume_velocity: complex = 0j
 
 
 def _matrix_product(first, second):
@@ -835,6 +835,7 @@ def paraflex_horn_load(segments, loop_segments, frequency_hz: float,
         if mode == "PH4":
             upstream_flow, throat_pressure = propagate_pair(second,throat_flow,throat_pressure)
             throat_flow = upstream_flow-throat_pressure/right
-    return ParaflexHornLoad(first_face+second_face, first_face, second_face, throat_flow, throat_pressure, mouth_path,
+    return ParaflexHornLoad(first_face+second_face, first_face, second_face, mouth_path,
                             mouth_flow, mouth_flow*mouth_path.volume_velocity_ratios[output_index],
-                            mouth_pressure)
+                            mouth_pressure, throat_flow_ratio=throat_flow,
+                            throat_pressure_per_driver_volume_velocity=throat_pressure)

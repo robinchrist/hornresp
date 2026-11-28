@@ -450,7 +450,8 @@ def _throat_impedance(horn, geometry, topology, driver_area, rho_c):
     elif isinstance(horn, RipoleHornLoad):
         load,area = horn.second_radiating_path.throat_impedance,geometry[-1].throat_area_cm2
     elif isinstance(horn, ParaflexHornLoad):
-        load,area = horn.throat_pressure_per_driver_volume_velocity/horn.throat_flow_ratio,geometry[1].throat_area_cm2
+        q, p = horn.throat_flow_ratio, horn.throat_pressure_per_driver_volume_velocity
+        load,area = p/q if q else complex(1e99,1e99),geometry[1].throat_area_cm2
     else:
         path = horn.front_path if isinstance(horn,CompoundHornLoad) else horn
         if isinstance(path,OffsetHornLoad):
