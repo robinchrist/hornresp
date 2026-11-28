@@ -1178,6 +1178,7 @@ def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
 
 def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format='txt', decimal='.',
                                      frequency_scale=10, radiation='front', driver_index=None,
+                                     room_gain=None,
                                      rear_chamber=None, committed=False, driver_controls=None,
                                      chamber_controls=None, chamber_tuning_hz=None, chamber_compliance_native=None,
                                      front_chamber=None, stub=None, **options):
@@ -1196,6 +1197,8 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
 
     if chart not in ('spl', 'ze', 'displacement'):
         raise ValueError('Select spl, ze or displacement')
+    if room_gain is not None and frequency_scale != 10 and chart == 'spl':
+        raise ValueError('Room gain requires the 10 Hz frequency scale')
     if not isfinite(frequency_scale) or frequency_scale <= 0:
         raise ValueError('Frequency scale must be positive and finite')
     file_format, separator = _export_settings(chart, file_format, decimal)
@@ -1224,7 +1227,7 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
     width = 0 if file_format == 'csv' else 8
     point_separator = decimal if file_format == 'csv' else '.'
     rows = [_HEADERS[chart]]
-    for frequency in (*frequencies, upper):
+    for index, frequency in enumerate((*frequencies, upper)):
         if dual:
             point = calculate_dual_offset_tl(frequency, wizard, driver, rear_chamber=rear_chamber,
                                              committed=committed, **options)
@@ -1252,6 +1255,9 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
                 data = _ze(point)
             else:
                 data = (point.main_driver.peak_displacement_mm,)
+        if chart == 'spl' and baffle_angle is None and room_gain is not None:
+            # The F9 writer adds every stored slot, including zero outside the profile.
+            data = (data[0] + room_gain.gain_db[index], data[1])
         rows.append(tuple(_chart_decimal(value, point_separator, precision, width)
                           for value, precision in zip((frequency, *data), digits)))
     return _ascii_rows(separator, rows)

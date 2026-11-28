@@ -186,8 +186,12 @@ def plot_curve(curve, *, ax=None):
         quantity, unit = curve.quantity, ''
     selected_angle = getattr(curve, 'angle_degrees', None)
     angle = '' if selected_angle is None else f', {selected_angle:g}°'
-    _sample_cursor(ax, curve.frequencies_hz, lambda i, _: f'{curve.frequencies_hz[i]:.2f} Hz{angle}, '
-                   f'{quantity} {curve.values[i]:.2f}{unit}')
+    frequencies, values = curve.frequencies_hz, curve.values
+    if hasattr(curve, 'valid'):
+        frequencies = tuple(f for f, valid in zip(frequencies, curve.valid) if valid)
+        values = tuple(v for v, valid in zip(values, curve.valid) if valid)
+    _sample_cursor(ax, frequencies, lambda i, _: f'{frequencies[i]:.2f} Hz{angle}, '
+                   f'{quantity} {values[i]:.2f}{unit}')
     return ax
 
 

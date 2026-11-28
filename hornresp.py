@@ -24,6 +24,7 @@ from hornresp_power_sample import (MaximumOutputSample, PowerSampleReport, Secon
                                  power_sample_report, second_harmonic_distortion)
 from hornresp_chart_export import export_chart_data, export_directivity_index, export_displacement_chart
 from hornresp_chart_sample import ChartSample, calculate_chart_sample, response_phase
+from hornresp_room_gain import RoomGainChart, RoomGainProfile, room_gain_chart
 from hornresp_stations import AcousticStation, DiaphragmReport, ThroatImpedance, mechanical_chart, plot_port_velocity_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, HornSchematicPanel, HornSystemVolume, HornWireframe, RectangularPortTube,
@@ -1381,6 +1382,13 @@ class HornSweep:
 
     def export(self, chart='all', **options) -> bytes:
         return export_chart_data(self,chart,**options)
+
+    def room_gain_chart(self, profile=None, *, mode='included', export_grid=False):
+        """Select the acoustic power level, with the optional right-hand export bin."""
+        points = self.responses[11:-1 if export_grid else -2]
+        return room_gain_chart((p.frequency_hz for p in points),
+                               (p.spl - p.directivity_correction_db for p in points),
+                               profile=profile, mode=mode, frequency_scale=points[0].frequency_hz)
 
     def mechanical_chart(self, quantity, **options):
         return mechanical_chart(self, quantity, **options)

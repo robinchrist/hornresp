@@ -72,10 +72,10 @@ def _ze(point):
     return abs(impedance), complex_phase(impedance)/pi*180
 
 
-def _export_values(point, chart, wrapped, unwrapped, delay, valid):
+def _export_values(point, chart, wrapped, unwrapped, delay, spl):
     f = point.frequency_hz
     if chart == 'spl':
-        return f, point.spl, unwrapped
+        return f, spl, unwrapped
     if chart == 'ze':
         return f, *_ze(point)
     za = _za(point)
@@ -87,14 +87,15 @@ def _export_values(point, chart, wrapped, unwrapped, delay, valid):
     main = point.main_driver
     efficiency = point.power_report.efficiency_percent if point.power_report is not None else None
     # The original Print File argument order differs from several heading slots.
-    return (f, za.imag, za.real, magnitude, point.spl if valid else ' '*8, ze,
+    return (f, za.imag, za.real, magnitude, spl, ze,
             main.peak_displacement_mm, unwrapped, -unwrapped, wrapped, delay,
             0 if efficiency is None else efficiency, main.terminal_voltage_magnitude,
             main.electrical_power, abs(main.system_current), ze_phase)
 
 
 def export_chart_data(sweep, chart: Literal['all', 'spl', 'ze', 'za', 'displacement'] = 'all', *,
-                      file_format='txt', decimal='.', valid_samples=None) -> bytes:
+                      file_format='txt', decimal='.', valid_samples=None, room_gain=None,
+                      room_gain_mode='included') -> bytes:
     """Render a HornSweep in the original main chart file layout.
 
     Chart samples include native right+1. An optional visibility mask spans
@@ -111,6 +112,11 @@ def export_chart_data(sweep, chart: Literal['all', 'spl', 'ze', 'za', 'displacem
     mask = (True,)*len(points) if valid_samples is None else tuple(valid_samples)
     if len(mask) != len(points) or any(type(valid) is not bool for valid in mask):
         raise ValueError('SPL mask must contain one Boolean per exported sample')
+    levels = tuple(p.spl for p in points)
+    if chart in ('all', 'spl') and (room_gain is not None or room_gain_mode == 'profile'):
+        view = sweep.room_gain_chart(room_gain, mode=room_gain_mode, export_grid=True)
+        levels = view.values
+        mask = tuple(user and measured for user, measured in zip(mask, view.valid))
     rows = [_HEADERS[chart]]
     if chart == 'all':
         rows.append(())
@@ -121,7 +127,8 @@ def export_chart_data(sweep, chart: Literal['all', 'spl', 'ze', 'za', 'displacem
         if chart == 'spl' and not valid:
             continue
         values = _export_values(point, chart, sweep.phase_degrees[i+11],
-                                sweep.unwrapped_phase_degrees[i+9], sweep.group_delay_ms[i+11], valid)
+                                sweep.unwrapped_phase_degrees[i+9], sweep.group_delay_ms[i+11],
+                                levels[i] if valid else ' '*8)
         rows.append(tuple(value if isinstance(value, str)
                           else _chart_decimal(value, printed_decimal, precision, width)
                           for value, precision in zip(values, digits)))

@@ -16,6 +16,7 @@ from hornresp_math import complex_phase
 from hornresp_wizard_baffle import wizard_baffle_source
 from hornresp_phase import frequency_grid
 from hornresp_resize import _format_parameter
+from hornresp_room_gain import RoomGainProfile
 
 if TYPE_CHECKING:
     from hornresp import DriverParameters
@@ -44,7 +45,7 @@ class _Design:
 class LoudspeakerWizardSession:
     """Edit prepared designs and keep the baseline, four memories and power capture."""
 
-    def __init__(self, wizard, driver, *, frequency_scale=10, **options):
+    def __init__(self, wizard, driver, *, frequency_scale=10, room_gain=None, **options):
         self.design = self.baseline = self._design(wizard, driver, options)
         self.previous = None
         self._slots = {}
@@ -53,6 +54,10 @@ class LoudspeakerWizardSession:
         if frequency_scale not in (1, 10):
             raise ValueError('Select a 1 or 10 Hz sweep')
         self.frequency_scale = frequency_scale
+        if room_gain is not None and not isinstance(room_gain, RoomGainProfile):
+            raise ValueError('Supply an imported room gain profile')
+        self.room_gain = room_gain
+        self.include_room_gain = False
         self.upper_frequency_window = False
         self.spl_step_db = 5
 
@@ -209,9 +214,29 @@ class LoudspeakerWizardSession:
         if (not frequencies or not all(isfinite(f) and f > 0 for f in frequencies)
                 or any(a >= b for a,b in zip(frequencies,frequencies[1:]))):
             raise ValueError('Supply ascending positive chart frequencies')
-        return _calculate_chart(design, frequencies, kind, output, driver_index, angle_degrees)
+        chart = _calculate_chart(design, frequencies, kind, output, driver_index, angle_degrees)
+        if not self.include_room_gain or kind != 'power':
+            return chart
+        gains = tuple(self.room_gain.gain_at(f) for f in frequencies)
+        visible = [(i, gain) for i, gain in enumerate(gains) if gain is not None]
+        def corrected(values):
+            return tuple(values[i] + gain for i, gain in visible)
+        return LoudspeakerWizardChart(tuple(frequencies[i] for i, _ in visible), corrected(chart.values),
+                                      'Acoustical Power with Room Gain (dB)',
+                                      tuple(chart.phase_degrees[i] for i, _ in visible),
+                                      tuple((name, corrected(values)) for name, values in chart.components))
+
+    def toggle_room_gain(self):
+        """Include or exclude the imported profile on the Wizard power chart (F7)."""
+        if self.room_gain is None or self.frequency_scale != 10:
+            raise ValueError('F7 requires an imported room profile and the 10 Hz frequency scale')
+        self.include_room_gain = not self.include_room_gain
+        self.show_capture = False
+        return self.include_room_gain
 
     def capture(self, *, output='front', frequencies_hz=None):
+        if self.include_room_gain:
+            raise ValueError('Exclude room gain before capturing a power chart')
         self.captured = self.chart(output=output, frequencies_hz=frequencies_hz)
         self.show_capture = False
         return self.captured
@@ -222,10 +247,11 @@ class LoudspeakerWizardSession:
         radiation = 'combined' if output == 'combined_1' else output
         scale = prepared.pop('frequency_scale', self.frequency_scale)
         return export_loudspeaker_wizard_chart(self.wizard, self.design.driver,
-            frequency_scale=scale, radiation=radiation, **prepared)
+            frequency_scale=scale, radiation=radiation,
+            room_gain=self.room_gain if self.include_room_gain else None, **prepared)
 
     def toggle_capture(self):
-        self.show_capture = self.captured is not None and not self.show_capture
+        self.show_capture = self.captured is not None and not self.include_room_gain and not self.show_capture
         return self.show_capture
 
 
@@ -332,7 +358,7 @@ def plot_loudspeaker_wizard(session, kind='power', *, output='front', driver_ind
         ax.autoscale(enable=True)
         if frequencies is None:
             ax.set_xlim(session.frequency_bounds_hz)
-        if kind in ('power', 'pressure'):
+        if kind in ('power', 'pressure') and data.values:
             lower = max(-995, min(945, 5*floor((max(data.values)+15)/5)-50))
             step = session.spl_step_db
             ticks = tuple(lower+i*step for i in range({3:17, 5:11, 6:9}[step]))
@@ -359,7 +385,9 @@ def plot_loudspeaker_wizard(session, kind='power', *, output='front', driver_ind
     def key(event):
         if event.inaxes not in (None, ax):
             return
-        if event.key == 'ctrl+c' and kind == 'power':
+        if event.key == 'f7' and kind == 'power' and session.room_gain is not None and session.frequency_scale == 10:
+            session.toggle_room_gain()
+        elif event.key == 'ctrl+c' and kind == 'power' and not session.include_room_gain:
             session.capture(output=output, frequencies_hz=frequencies)
         elif event.key == 'ctrl+v' and kind == 'power':
             session.toggle_capture()

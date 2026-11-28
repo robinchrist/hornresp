@@ -69,3 +69,14 @@ Three additional comparisons cover the chart mode loops.
 File parsing is traced to the original line scanner and tested
 through the portable loader. The fixture executes a private PE
 image and modeled VB6 Variant helpers.
+
+### Complete application export
+
+Hornresp 60.60 under Wine loaded its default DAT record and an FRD with
+the measurements (20 Hz, −3 dB), (100 Hz, 6 dB), (1000 Hz, 0 dB) and
+(5000 Hz, −2 dB). With chamber resonances unmasked and Room Gain Included,
+File → Export → All Chart Data produced a TXT file with SHA256
+`55b3fd81084b9f39e5ea5f6e8be97754de77dec30f9dcf8944442ca8b0c74526`.
+`native-included-spl.tsv` retains its frequency and SPL columns. A dash
+represents an eight-space SPL field. The integration test compares all 533
+rows, including their frequency, mask and numeric level.
