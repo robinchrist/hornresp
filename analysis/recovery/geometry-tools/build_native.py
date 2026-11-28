@@ -16,13 +16,14 @@ with TemporaryDirectory(prefix='hornresp-geometry-') as directory:
         *(double *)0x30010108=(u32)v;
         *(u32 *)0x30010110=(u32)__builtin_return_address(1);
         fail(90);''')
+    copy2(HERE / 'construction_fixture.inc', work / 'construction_fixture.inc')
     source = work / 'helpers.c'
     source.write_text(support + '\n' + (HERE / 'native_oracle.c').read_text())
     builder = (BASE / 'build_native.py').read_text()
     builder = builder.replace("out = root / 'analysis/recovery/topologies/native'", f'out = Path({str(native)!r})')
     builder = builder.replace('for start, end in [',
                               'for start, end in [(0x1180330,0x1180d26), (0xfca120,0xfcac60), '
-                              '(0xfbb420,0xfbba50), (0xff0f80,0xff1530), (0xfccc90,0xfce789), ')
+                              '(0xfbb420,0xfbba50), (0xff0f80,0xff1530), (0xfccc90,0xfce789), (0xfaea90,0xfb9650), ')
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(source)))
     builder = builder.replace("print(out / 'oracle')", "")
     builder = builder.replace("'-fno-builtin', '-nostdlib'", "'-fno-builtin', '-fno-omit-frame-pointer', '-nostdlib'")

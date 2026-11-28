@@ -64,11 +64,19 @@ plots both walls in physical coordinates. The original column layouts
 are circular at `0xfb5c11`, rectangular height and width flare at
 `0xfb7996` and `0xfb7a17`, and petal at `0xfb8b31`. The petal
 radius is the polygon circumradius and the last column is the number
-of petals. Circular Exp and Par use the analytic tangent.
+of petals.
+
+The standard rows use the native flare slopes from `0xfaea90`.
+Sph uses a 0.000001 cm backwards secant in the internal generatrix
+coordinate. Rad and Tra can take the two already prepared endpoint
+angles with `endpoint_angles_degrees=(throat, mouth)`. Standard Le
+Cléac’h interpolates the stored radii and slopes separately and follows
+the native search on the returning lip. The standard grid accepts a
+user-selected axial increment, including for Le Cléac’h.
 
 `exact_le_cleach_profile` and the `schematic_profile(..., exact_le_cleach=True)`
 selection run the separate `0xfccc90` Exact Profile construction. The
-axial step along the wall is one 2000th of the cutoff wavelength.
+step along the wall is one 2000th of the cutoff wavelength.
 Each turn solves for the target hyperbolic-exponential area by
 bisection over a half-turn. The growing prior-arc contributions
 are accumulated from their length and squared-length terms. Native
@@ -76,10 +84,8 @@ reported tangents look one row ahead and the last length, radius
 and area are independently interpolated to 360 degrees. Entered
 mouth area and axial length do not enter this calculation.
 
-The standard Le Cléac’h route reuses the profile sampler already
-qualified in the profile fixture. Standard nonconical angle columns
-outside Exp and Par use the local sampled slope. Intermediate spline
-or export helper operations outside the tested routes, application
+The standard Le Cléac’h route reuses the underlying profile sampler
+already qualified in the profile fixture. Application
 schematic panels, original naming and output dialogs, and transfer
 form byte parity remain open.
 
@@ -102,6 +108,10 @@ Operation 9 executes the full original Exact Le Cléac’h callback and
 captures the count and four numeric columns before VB array cleanup.
 Three profiles cover T=0, T=.5, and T=1 with first, interior, and
 interpolated terminal rows, within 1e-8 in their physical units.
+Operation 10 executes the original standard construction row branches
+with prepared form fields. It covers first, interior and last rows
+for Bes, Hyp, Obl, Rad, Sph, Tra, Con, Par and Exp, and also forward
+and returning Lec interpolation with prepared sample geometry.
 The private fixture replaces Windows SEH and the necessary VB form/API
 boundaries. It uses the original executable arithmetic directly and
 leaves the executable and IDB unchanged.

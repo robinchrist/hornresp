@@ -1,12 +1,12 @@
 """Geometry and construction rows from the Hornresp 60.60 design tools."""
 
 from dataclasses import dataclass, replace
-from math import atan, ceil, cos, dist, exp, hypot, isfinite, log, pi, sin, sqrt, tan
+from math import atan, ceil, copysign, cos, dist, exp, floor, hypot, inf, isfinite, log, pi, sin, sqrt, tan
 
 from hornresp_chambers import port_end_corrections
 from hornresp_design import ReflexPortTuning, find_reflex_port_tuning
 from hornresp_geometry import degrees_to_radians
-from hornresp_profiles import profile_coordinates, profile_radius
+from hornresp_profiles import le_cleach_profile, profile_radius
 from hornresp_rounding import round_r8
 
 
@@ -366,9 +366,150 @@ def _develop_wall(points):
     return tuple(developed)
 
 
+def _standard_le_cleach_rows(segment, step, sound_speed):
+    """0xfaea90 interpolates the stored wall radius and slope separately."""
+    throat, mouth, length = segment.throat_area_cm2, segment.mouth_area_cm2, segment.length_cm
+    model = le_cleach_profile(throat, mouth, segment.cutoff_hz, segment.parameter,
+                              mouth_tangent_angle=getattr(segment, 'mouth_tangent_angle', 90),
+                              sound_speed=sound_speed)
+    points, slopes = model['coordinates'], model['slopes']
+    end, maximum = model['mouth_index']-1, model['maximum_x_index']-1
+    span_end = min(end, maximum)
+
+    def interpolate(x, indices, returning=False):
+        for i in indices:
+            if (returning and x > points[i][0]) or (not returning and x < points[i][0]):
+                x0, r0 = points[i-1]
+                x1, r1 = points[i]
+                portion = (x-x0)/(x1-x0)
+                return r0+portion*(r1-r0), slopes[i-1]+portion*(slopes[i]-slopes[i-1]), i
+        return points[span_end][1], slopes[span_end], span_end
+
+    for x in _positions(length, step):
+        if x == length:
+            radius = sqrt(mouth/pi) if end <= maximum and mouth else points[span_end][1]
+            slope = slopes[span_end]
+        else:
+            radius, slope, _ = interpolate(x, range(1, span_end+1))
+        yield x, pi*radius**2, radius, atan(slope)*180/pi
+
+    if end > maximum:
+        tip_x = points[end][0]
+        # Resume on the original axial grid after the clamped forward sample.
+        index = ceil(length/step)
+        x = length if index*step == length else (index-1)*step
+        cursor = maximum
+        while True:
+            x = max(x, tip_x)
+            if x == tip_x:
+                radius = sqrt(mouth/pi) if mouth else points[end][1]
+                slope = slopes[end]
+            else:
+                # Original return scans from one row before its saved bracket.
+                radius, slope, index = interpolate(x, range(max(1, cursor-1), end+1), True)
+                cursor = index-1
+            yield x, pi*radius**2, radius, 180+atan(slope)*180/pi
+            if x == tip_x:
+                break
+            x -= step
+
+
+def _spherical_row(throat, cutoff, parameter, sound_speed, x):
+    """The native Sph tangent uses a 1e-6 cm backwards generatrix secant."""
+    rate = 4*pi*cutoff/sound_speed
+    sphere = 4/rate*parameter
+    sag = sphere-sqrt(sphere**2-throat/pi)
+    low, high = x, log(1/(rate*sag))/rate
+    for _ in range(256):
+        u = (low+high)/2
+        q = sag*exp(rate*u)
+        axial = u+sag-q
+        if abs(axial-x) < 1e-6:
+            q0 = sag*exp(rate*(u-1e-6))
+            radius, r0 = sqrt(q*(2*sphere-q)), sqrt(q0*(2*sphere-q0))
+            dx = axial-(u-1e-6+sag-q0)
+            slope = (radius-r0)/dx if dx else copysign(inf, radius-r0)
+            return pi*radius**2, radius, atan(slope)*180/pi
+        if axial < x:
+            low = u
+        else:
+            high = u
+    raise ValueError('Spherical profile has no convergent native axial solution')
+
+
+def _construction_rows(segment, profile, step, sound_speed, endpoint_angles):
+    throat, mouth, length = segment.throat_area_cm2, segment.mouth_area_cm2, segment.length_cm
+    parameter = getattr(segment, 'parameter', getattr(segment, 'profile_parameter', None))
+    cutoff = getattr(segment, 'cutoff_hz', None)
+    if profile == 'Lec':
+        yield from _standard_le_cleach_rows(segment, step, sound_speed)
+        return
+    r1, r2 = sqrt(throat/pi), sqrt(mouth/pi)
+    if profile == 'Bes' and parameter in (0, 1, 2, 99999):
+        profile = {0: 'Cyl', 1: 'Par', 2: 'Con', 99999: 'Exp'}[parameter]
+    if profile == 'Hyp' and parameter == 99999.99:
+        profile = 'Con'
+    if profile in ('Sph', 'Tra') and (cutoff is None or cutoff <= 0 or not isfinite(cutoff)):
+        raise ValueError(f'{profile} construction requires a positive cutoff')
+    if profile == 'Sph' and (parameter is None or not isfinite(parameter) or parameter <= 0):
+        raise ValueError('Sph construction requires a positive T')
+    if profile == 'Cyl':
+        for x in _positions(length, step):
+            yield x, throat, r1, 0.
+        return
+
+    for x in _positions(length, step):
+        if profile == 'Sph':
+            yield x, *_spherical_row(throat, cutoff, parameter, sound_speed, x)
+            continue
+        radius = profile_radius(profile, throat, mouth, length, x, parameter=parameter,
+                                cutoff_hz=cutoff, sound_speed=sound_speed)
+        area = pi*radius**2
+        if profile == 'Exp':
+            rate = log(mouth/throat)/length
+            area = throat*exp(x*rate)
+            slope = radius*rate/2
+        elif profile == 'Par':
+            area_rate = (mouth-throat)/length
+            area = throat+x*area_rate
+            slope = area_rate/(2*pi*radius)
+        elif profile == 'Con':
+            slope = (r2-r1)/length
+        elif profile == 'Bes':
+            origin = length/((mouth/throat)**(1/parameter)-1)
+            slope = radius*parameter/(2*(origin+x))
+        elif profile == 'Hyp':
+            a, b, c = parameter+1, -sqrt(4*mouth/throat), 1-parameter
+            rate = log((-b+sqrt(b*b-4*a*c))/(2*a))/length
+            slope = r1*rate/2*(a*exp(rate*x)-c*exp(-rate*x))
+        elif profile == 'Obl':
+            entry = tan(degrees_to_radians(parameter))
+            coverage_squared = (mouth-throat-2*pi*r1*length*entry)/(pi*length**2)
+            slope = (coverage_squared*x+r1*entry)/radius
+        elif profile == 'Rad':
+            half_chord = hypot(r2-r1, length)/2
+            offset = sqrt(parameter**2-half_chord**2)
+            center_x = length/2-offset*(r2-r1)/(2*half_chord)
+            root = sqrt(max(0, parameter**2-(x-center_x)**2))
+            slope = (x-center_x)/root if root else inf
+        elif profile == 'Tra':
+            rmax = sqrt(floor(pi*(sound_speed/(2*pi*cutoff))**2*100)/100/pi)
+            if x == length and mouth > 0:
+                area, radius = mouth, r2
+            root = sqrt(max(0, rmax**2-radius**2))
+            slope = radius/root if root else inf
+        else:
+            raise ValueError(f'Unknown construction flare {profile}')
+        angle = atan(slope)*180/pi
+        if endpoint_angles is not None and x in (0, length):
+            angle = endpoint_angles[x == length]
+        yield x, area, radius, angle
+
+
 def schematic_profile(segments, *, shape='circular', increment_cm=None,
                       end_widths_cm=None, taper='Con', height_flare=False,
-                      petals=None, sound_speed_cm_s=34400., exact_le_cleach=False):
+                      petals=None, sound_speed_cm_s=34400., exact_le_cleach=False,
+                      endpoint_angles_degrees=None):
     """Sample the horn wall profiles and the flat-panel construction coordinates.
 
     Accepts the calculator's NativeHornSegment or ProfileHorn records. Widths
@@ -376,6 +517,7 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
     A numeric increment applies to each segment, and a sequence selects one
     increment per segment. The default is the 40-interval profile grid.
     Exact Le Cléac’h uses the cutoff-derived native increment and full lip.
+    Rad and Tra may supply the two prepared record endpoint angles.
     """
     if hasattr(segments, 'profile'):
         segments = (segments,)
@@ -383,6 +525,13 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
         segments = tuple(segments)
     if not segments or shape not in ('circular', 'rectangular', 'petal'):
         raise ValueError('Choose a circular, rectangular or petal horn with at least one segment')
+    if not isfinite(sound_speed_cm_s) or sound_speed_cm_s <= 0:
+        raise ValueError('Construction sound speed must be positive and finite')
+    if endpoint_angles_degrees is not None:
+        endpoint_angles_degrees = tuple(endpoint_angles_degrees)
+        if (len(segments) != 1 or segments[0].profile not in ('Rad', 'Tra')
+                or len(endpoint_angles_degrees) != 2 or not all(map(isfinite, endpoint_angles_degrees))):
+            raise ValueError('Prepared endpoint angles require one Rad or Tra segment and two finite angles')
     if exact_le_cleach:
         if len(segments) != 1 or segments[0].profile != 'Lec' or shape != 'circular' or increment_cm is not None:
             raise ValueError('Exact Le Cléac’h requires one circular Le Cléac’h segment and its native interval')
@@ -411,27 +560,12 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
     for i, (segment, increment) in enumerate(zip(segments, increments)):
         area_in, area_out, length = segment.throat_area_cm2, segment.mouth_area_cm2, segment.length_cm
         profile = 'Con' if segment.profile == 'Cyl' else segment.profile
-        parameter = getattr(segment, 'parameter', getattr(segment, 'profile_parameter', None))
-        cutoff = getattr(segment, 'cutoff_hz', None)
-        args = (profile, area_in, area_out, length)
-        options = dict(parameter=parameter, cutoff_hz=cutoff, sound_speed=sound_speed_cm_s)
-        if increment is None:
-            points = profile_coordinates(*args, **options)
-        else:
-            if profile == 'Lec':
-                raise ValueError('The standard Le Cléac’h lip export uses the native profile interval')
-            points = tuple((x, profile_radius(*args, x, **options)) for x in _positions(length, increment))
+        if not isfinite(length) or length <= 0:
+            raise ValueError('Construction profile length must be positive and finite')
+        points = _construction_rows(segment, profile, length/40 if increment is None else increment,
+                                    sound_speed_cm_s, endpoint_angles_degrees)
         rows = []
-        for j, (x, radius) in enumerate(points):
-            area = pi*radius**2
-            x0, r0 = points[max(0, j-1)]
-            x1, r1 = points[min(len(points)-1, j+1)]
-            if profile == 'Exp':
-                angle = atan(radius*log(area_out/area_in)/(2*length))*180/pi
-            elif profile == 'Par':
-                angle = atan((area_out-area_in)/(2*pi*radius*length))*180/pi
-            else:
-                angle = atan((r1-r0)/(x1-x0))*180/pi if x0 != x1 else 90.
+        for x, area, radius, angle in points:
             half_width = half_height = None
             if shape == 'rectangular':
                 first, last = dimensions[i:i+2]

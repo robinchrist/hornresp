@@ -19,7 +19,8 @@ paths = (
     'analysis/recovery/topologies/build_native.py', 'analysis/recovery/topologies/native_oracle.c',
     'analysis/recovery/topologies/native_oracle_host.c',
     *(str((HERE / name).relative_to(ROOT)) for name in
-      ('build_native.py', 'native_oracle.c', 'native/oracle', 'native/image.bin', 'native/helpers.bin')),
+      ('build_native.py', 'native_oracle.c', 'construction_fixture.inc',
+       'native/oracle', 'native/image.bin', 'native/helpers.bin')),
 )
 receipt = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
     skipped=len(result.skipped), native_calls=len(test_geometry_tools.CALLS), cases=test_geometry_tools.CALLS,

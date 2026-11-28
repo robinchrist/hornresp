@@ -139,6 +139,8 @@ static Variant *FAST tube_move(Variant *out, Variant *value) {
     return out;
 }
 
+#include "construction_fixture.inc"
+
 void run(void) {
     setup();
     u16 control;
@@ -265,5 +267,6 @@ void run(void) {
                                Variant *, Variant *, Variant *, Variant *);
         ((Fn)0xfccc90)(geometry_form,input,input+1,input+2,&count_arg,arrays,arrays+1,arrays+2,arrays+3);
     }
+    if (request.operation == 10) construction_run(request);
     fail(86);
 }

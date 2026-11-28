@@ -211,3 +211,35 @@ class GeometryTests(unittest.TestCase):
         x, area, radius, inradius, side, half_width, sides = map(float, first.split('\t'))
         self.assertEqual((x, area, side, sides), (0, 25, 0, 5))
         self.assertAlmostEqual(radius, hypot(inradius, half_width), places=5)
+
+    def test_original_standard_construction_rows_and_endpoints(self):
+        profiles = (
+            ('Bes', 2.5), ('Hyp', .6), ('Obl', 5), ('Rad', 30),
+            ('Sph', 1), ('Tra', 0), ('Con', 0), ('Par', 0), ('Exp', 0),
+        )
+        for index, (flare, parameter) in enumerate(profiles):
+            with self.subTest(flare=flare):
+                segment = ProfileHorn(flare, 50, 200, 10, parameter, 100)
+                options = {'endpoint_angles_degrees': (5, 45)} if flare in ('Rad', 'Tra') else {}
+                rows = schematic_profile(segment, increment_cm=2, **options).profiles[0]
+                for point in (0, 2, len(rows)-1):
+                    original = native(10, index, 2, 50, 200, 10, parameter, 100, 34400, point, 45, 5)
+                    row = rows[point]
+                    for actual, expected in zip((row.x_cm, row.area_cm2, row.radius_cm, row.angle_degrees), original):
+                        self.assertAlmostEqual(actual, expected, delta=2e-7)
+
+    def test_original_standard_le_cleach_tangent_interpolation(self):
+        model = {
+            'coordinates': tuple(zip((0, 1, 2, 3, 4, 5, 6, 5, 4, 3),
+                                     (2, 2.3, 2.7, 3.2, 4, 5, 7, 8, 8.5, 9))),
+            'slopes': (0, .12, .15, .28, .5, 1, 2, -5, -1, -.25),
+            'mouth_index': 10, 'maximum_x_index': 7,
+        }
+        segment = ProfileHorn('Lec', 4*pi, 81*pi, 6, .5, 100)
+        with patch('hornresp_geometry_tools.le_cleach_profile', return_value=model):
+            rows = schematic_profile(segment, increment_cm=2.5).profiles[0]
+        self.assertEqual(tuple(row.x_cm for row in rows), (0, 2.5, 5, 6, 5, 3))
+        for i, row in enumerate(rows):
+            original = native(10, 9, 2.5, 4*pi, 81*pi, 6, .5, 100, 34400, i, 0, 0)
+            for actual, expected in zip((row.x_cm, row.area_cm2, row.radius_cm, row.angle_degrees), original):
+                self.assertAlmostEqual(actual, expected, delta=1e-10)
