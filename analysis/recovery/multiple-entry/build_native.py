@@ -10,7 +10,8 @@ with TemporaryDirectory() as temp:
     host = Path(temp)/'host.c'
     host.write_text((base/'native_oracle_host.c').read_text().replace(
         '0x30010000, 1, 100, stdin) != 100', '0x30011000, 1, 260, stdin) != 260').replace(
-        '    enter_compat();', '''    if (*(uint32_t *)0x30011000 == 377 &&
+        '    enter_compat();', '''    const unsigned op = *(uint32_t *)0x30011000;
+    if ((op == 377 || op == 380) &&
         fread((void *)0x30011104, 1, 64, stdin) != 64) return 96;
     enter_compat();''').replace('    if (fwrite', '''    if (*(uint32_t *)0x30011000 == 377)
         return fwrite((void *)0x30012000, 1, 96, stdout) == 96 ? 0 : 98;
@@ -19,7 +20,17 @@ with TemporaryDirectory() as temp:
                               f"out = Path({str(here/'native')!r})")
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(here/'native_oracle.c')))
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle_host.c')", repr(str(host)))
-    builder = builder.replace('for start, end in [', 'for start, end in [(0xb0e620, 0xb10e70),', 1)
+    builder = builder.replace('for start, end in [', 'for start, end in [(0xb0e620, 0xb10e70), (0xafd9f0, 0xafee04),', 1)
+    builder = builder.replace("(out / 'image.bin').write_bytes(image)", '''
+duct_stop = 0xafedfe - 0x400000
+before, after = bytes.fromhex('8b4508508b10'), bytes.fromhex('ff25f8124000')
+assert image[duct_stop:duct_stop+6] == before
+image[duct_stop:duct_stop+6] = after
+(out/'multiple-entry-medium-stop.json').write_text(json.dumps({
+    'address':'0xafedfe', 'before':before.hex(), 'after':after.hex(),
+    'scope':'capture both offset propagation media before form UI calls'},indent=2)+'\\n')
+(out / 'image.bin').write_bytes(image)
+''')
     exec(compile(builder, str(base/'build_native.py'), 'exec'), {'__file__': str(base/'build_native.py')})
 
 # The wizard exports use VB's actual VarFormat on a numeric value and two BSTRs.

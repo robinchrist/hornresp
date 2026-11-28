@@ -12,12 +12,15 @@ NATIVE = Path(__file__).resolve().parents[1]/'analysis/recovery/multiple-entry/n
 IDENTITY = ((1, 0j), (0j, 1))
 
 
-def original(sources, impedances, main, sides, tail):
+def original(sources, impedances, main, sides, tail, *, filled=False):
     count = len(sources)
     values = [part for z in (*sources, *impedances, tail) for part in (z.real,z.imag)]
-    for (a,b),(c,d) in (*main,*sides):
+    for (a,b),(c,d) in main if filled else (*main,*sides):
         values.extend((a.real,b.imag,c.imag,d.real))
-    packet = struct.pack('<I32d', 370+count, *values, *([0.]*(32-len(values))))
+    if filled:
+        values.extend(part for matrix in sides for row in matrix for z in row for part in (z.real,z.imag))
+    size = 40 if filled and count == 3 else 32
+    packet = struct.pack(f'<I{size}d', 370+count+7*filled, *values, *([0.]*(size-len(values))))
     reply = subprocess.run([str(NATIVE/p) for p in ('oracle','image.bin','helpers.bin')],
                            input=packet, capture_output=True, check=True, timeout=5)
     numbers = struct.unpack('<10d',reply.stdout)
@@ -49,6 +52,16 @@ def original_sources(wizard, f):
     count = len(entries)
     return (tuple(complex(*raw[2*i:2*i+2]) for i in range(count)),
             tuple(complex(*raw[2*i:2*i+2]) for i in range(count,2*count)))
+
+
+def original_filled_duct(section, f, airflow, entry, count):
+    profile = {'Cyl':0,'Con':0,'Exp':1,'Par':2}[section.profile]
+    packet = struct.pack('<I32d',378,f,34400,.001205,section.throat_area_cm2,
+                         section.mouth_area_cm2,section.length_cm,profile,airflow,entry,count,*([0.]*22))
+    reply = subprocess.run([NATIVE/p for p in ('oracle','image.bin','helpers.bin')],
+                           input=packet,capture_output=True,timeout=5,check=True)
+    a,b,c,d, = (complex(x,y) for x,y in struct.iter_unpack('<2d',reply.stdout[:64]))
+    return ((a,b),(c,d))
 
 
 class MultipleEntryTests(unittest.TestCase):
@@ -171,6 +184,37 @@ class MultipleEntryWizardTests(unittest.TestCase):
             MultipleEntryWizard((line[0],line[2]),(driver,)*2)
         with self.assertRaises(ValueError):
             MultipleEntryWizard(line,(driver,)*3,(0,2,2))
+
+    def test_native_filled_offset_ducts(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryWizard
+        from hornresp_topologies import _matrix_product, horn_load
+        from dataclasses import replace
+
+        driver = DriverParameters(180,65,.0002,5.4,15,1.9,.45)
+        start = NativeHornSegment('Cyl',85,85,1.6)
+        ducts = (NativeHornSegment('Con',85,120,4),NativeHornSegment('Exp',85,160,6),
+                 NativeHornSegment('Par',85,140,9))
+        line = (NativeHornSegment('Con',52,200,23),NativeHornSegment('Exp',200,530,32),
+                NativeHornSegment('Par',530,1200,22))
+        for count, profiles, f in ((2,(0,),85),(2,(2,),720),(3,(0,1),550),(3,(2,1),1300)):
+            with self.subTest(count=count,profiles=profiles,f=f):
+                entries = (EntryDriver(driver), *(EntryDriver(driver,1.5,.3,6.,-1,duct=(start,ducts[p]),
+                                                               airflow_resistivity_mks=12000+800*p) for p in profiles))
+                wizard = MultipleEntryWizard(line,entries)
+                sources, z = original_sources(wizard,f)
+                k,rhoc = 2*pi*f/34400,34400*.001205
+                sides = [_matrix_product(segment_transfer(start,k,rhoc),
+                                         original_filled_duct(e.duct[-1],f,e.airflow_resistivity_mks,i+2,count))
+                         for i,e in enumerate(entries[1:])]
+                main = [segment_transfer(s,k,rhoc) for s in line[:count-1]]
+                tail = horn_load(line[count-1:],f)
+                native = original(sources,z,main,sides,tail.throat_impedance,filled=True)
+                actual = wizard.calculate(f)
+                for got,wanted in zip(actual.network.driver_flows,native[:count]):
+                    self.assertTrue(cmath.isclose(got,wanted,rel_tol=1e-9), (got,wanted))
+                self.assertTrue(cmath.isclose(actual.network.downstream_flow,native[3],rel_tol=1e-9))
+                unfilled = replace(wizard,entries=tuple(replace(e,airflow_resistivity_mks=0.) for e in entries))
+                self.assertNotEqual(actual.mouth_power_w,unfilled.calculate(f).mouth_power_w)
 
     def test_export_against_original_vb_field_formatter(self):
         from hornresp import MultipleEntryChart

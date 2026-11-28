@@ -1,0 +1,6 @@
+{
+  "address": "0xafedfe",
+  "before": "8b4508508b10",
+  "after": "ff25f8124000",
+  "scope": "capture both offset propagation media before form UI calls"
+}

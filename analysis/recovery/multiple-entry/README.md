@@ -60,6 +60,16 @@ source. The force balance at that calculated flow yields the throat driver's
 electrical impedance. The fixture checks both forced branches at two
 frequencies in each solver.
 
+`EntryDriver(..., airflow_resistivity_mks=...)` fills the terminal duct
+section of an offset entry. Its upstream chamber/neck sections retain their
+ordinary propagation. The original switches the second and third media
+independently with words at form +836 and +838. It reads the resistivity
+from the matching array element at form +2824 and passes medium 2 or 3
+through the full complex Con, Exp or Par matrix, including the cylindrical
+limit. Operation 378 executes each propagation prefix and the selected
+original matrix. Operations 379/380 pass those complete complex duct
+matrices through the original two- and three-way simultaneous solvers.
+
 The chart selector supports power, impedance and displacement. Use
 `wizard.chart('power', entry=1)` for the first offset driver or omit the
 entry for total power. Pass a chart directly to `plot_curve`, or write

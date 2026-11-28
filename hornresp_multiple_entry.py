@@ -8,8 +8,10 @@ from typing import TYPE_CHECKING
 from hornresp_drivers import mechanical_impedance
 from hornresp_driver_conversion import _canonical_decimal
 from hornresp_filter_settings import ActiveFilter
+from hornresp_losses import propagation_values
 from hornresp_math import complex_phase
 from hornresp_phase import frequency_grid, phase_outputs
+from hornresp_segments import conical_transfer, exponential_transfer, parabolic_transfer
 from hornresp_topologies import NativeHornSegment, _matrix_product, horn_load, segment_transfer
 
 if TYPE_CHECKING:
@@ -78,6 +80,7 @@ class EntryDriver:
     rear_chamber: 'RearChamber | RearAirLoad | None' = None
     duct: tuple[NativeHornSegment, ...] = ()
     active_filter: ActiveFilter | None = None
+    airflow_resistivity_mks: float = 0.
 
     def __post_init__(self):
         from hornresp import DriverParameters, RearChamber, RearAirLoad
@@ -96,6 +99,10 @@ class EntryDriver:
         object.__setattr__(self, 'duct', tuple(self.duct))
         if any(not isinstance(s, NativeHornSegment) for s in self.duct):
             raise ValueError('Supply prepared acoustic sections from the diaphragm to its entry')
+        if not isfinite(self.airflow_resistivity_mks) or self.airflow_resistivity_mks < 0:
+            raise ValueError('Duct airflow resistivity must be nonnegative and finite')
+        if self.airflow_resistivity_mks and (not self.duct or self.duct[-1].profile not in ('Cyl','Con','Exp','Par')):
+            raise ValueError('Filling requires a tapered or cylindrical offset duct')
 
 
 @dataclass(frozen=True)
@@ -183,6 +190,8 @@ class MultipleEntryWizard:
             raise ValueError('Place the first driver at the throat and each offset at a later internal junction')
         if entries[0].delay_cm != 0:
             raise ValueError('The throat driver is the delay reference')
+        if entries[0].airflow_resistivity_mks:
+            raise ValueError('The native filling control applies to offset entries')
         if self.drive_mode not in ('voltage','velocity','acceleration'):
             raise ValueError('Select voltage, velocity or acceleration for the throat drive')
         if not all(isfinite(x) and x > 0 for x in (self.space_factor, self.sound_speed_cm_s, self.density_g_cm3)):
@@ -234,7 +243,20 @@ class MultipleEntryWizard:
             return result
 
         main = [path(self.segments[a:b]) for a, b in zip(indices, indices[1:])]
-        ducts = [path(entry.duct) for entry in self.entries]
+        ducts = []
+        for entry in self.entries:
+            if not entry.airflow_resistivity_mks:
+                ducts.append(path(entry.duct))
+                continue
+            material_wave, material_impedance = propagation_values(
+                frequency_hz,self.sound_speed_cm_s,self.density_g_cm3,1000*self.density_g_cm3,
+                entry.airflow_resistivity_mks,True)
+            section = entry.duct[-1]
+            transfer = {'Con':conical_transfer,'Cyl':conical_transfer,
+                        'Exp':exponential_transfer,'Par':parabolic_transfer}[section.profile]
+            filled = transfer(section.throat_area_cm2,section.mouth_area_cm2,section.length_cm,
+                              material_wave,material_impedance)
+            ducts.append(_matrix_product(path(entry.duct[:-1]),filled))
         main[0] = _matrix_product(ducts[0], main[0])
         sources, impedances, amplifiers = [], [], []
         for i, entry in enumerate(self.entries):

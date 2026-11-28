@@ -8,6 +8,27 @@ static char *const locals = (char *)frame + 0x1100;
 static int ways;
 static Variant amps[5][3];
 static int polarity[2];
+static double *packet_values;
+static Variant duct_material[3];
+static Variant media[4][4];
+
+static void STD duct_prefix_array(void *descriptor, void *template_data, u32 type) {
+    if (template_data == (void *)0x480474 && type == 12) return;
+    array_construct(descriptor,template_data,type);
+}
+
+static void filled_duct(void) {
+    int profile=(int)packet_values[6], entry=(int)packet_values[8];
+    Variant areas[2], length, index, out[8];
+    put(areas,packet_values[3]); put(areas+1,packet_values[4]);
+    put(&length,packet_values[5]); put(&index,entry);
+    const u32 curves[]={0x110f950,0x11116a0,0x1112b30};
+    typedef void (STD *Fn)(Variant *,Variant *,Variant *,Variant *,Variant *,Variant *,
+                           Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
+    ((Fn)curves[profile])(areas,areas+1,&length,out,out+1,out+2,out+3,out+4,out+5,out+6,out+7,&index);
+    for (int i=0;i<8;++i) ((double *)0x30010080)[i]=number(out+i);
+    fail(0);
+}
 static double STD decimal_power(double base,double exponent) {
     if (base==10 && exponent==-5) return 1e-5;
     if (base==10 && exponent==11) return 1e11;
@@ -59,6 +80,24 @@ void run(void) {
     *(void **)(locals+8)=form;
     install(0x401018,store_result);
     double *input=(double *)0x30011004;
+    if (ways==8) {
+        int entry=input[8];
+        if (input[6]<0 || input[6]>2 || (entry!=2 && entry!=3) || (entry==3 && input[9]!=3)) fail(96);
+        packet_values=input;
+        put((Variant *)0x1187320,input[0]); put((Variant *)0x1187024,input[1]);
+        put((Variant *)0x1187044,input[2]); put((Variant *)0x1187054,1000*input[2]);
+        if (input[7]>0) {
+            put(duct_material+entry-1,input[7]);
+            *(u16 *)(form+836+(entry-2)*2)=0xffff;
+        }
+        *(Variant **)(form+2824)=duct_material;
+        *(Variant **)0x11874c8=media[0]; *(Variant **)0x11874e4=media[1];
+        *(Variant **)0x1187c30=media[2]; *(Variant **)0x1187c4c=media[3];
+        install(0x40114c,duct_prefix_array);
+        install(0x4012f8,filled_duct);
+        ((void (STD *)(void *))(input[9]==3?0xafd9f0:0xaee890))(form);
+        fail(99);
+    }
     if (ways==4 || ways==7) {
         /* 0xaee890 after the crossover and equalizer, through the SI to cgs writes. */
         double omega=6.2831853071795864769*input[0];
@@ -83,10 +122,20 @@ void run(void) {
             __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x401018,%%esi\n mov 0x4011a0,%%edi\n mov $0xafeff7,%%eax\n jmp *%%eax" :: "r"(locals) : "memory");
         __builtin_unreachable();
     }
+    int complex_ducts=ways==9 || ways==10;
+    if (complex_ducts) ways-=7;
     if (ways!=2 && ways!=3) fail(96);
     const unsigned short *offsets=ways==2?two:three;
     for(unsigned i=0;i<(ways==2?sizeof(two):sizeof(three))/sizeof(*offsets);++i)
         put((Variant *)(locals-offsets[i]),input[i]);
+    if (complex_ducts) {
+        const unsigned short two_sides[]={0x38c,0x25c,0x848,0x7b8,0x24c,0x130,0x7a8,0x628};
+        const unsigned short three_sides[]={0x4cc,0x30c,0xbfc,0xa9c,0x2fc,0x140,0xa8c,0x8cc,
+                                           0x5a0,0x3dc,0xcac,0xb5c,0x3cc,0x200,0xb4c,0x99c};
+        const unsigned short *sides=ways==2?two_sides:three_sides;
+        int offset=8*ways-2;
+        for(int i=0;i<8*(ways-1);++i) put((Variant *)(locals-sides[i]),input[offset+i]);
+    }
     if (ways==2)
         __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x4011a0,%%esi\n mov 0x401018,%%edi\n mov $0xaf3255,%%eax\n jmp *%%eax" :: "r"(locals) : "memory");
     else
