@@ -32,6 +32,15 @@ undefined efficiency (`None` in the report and a gap in the chart).
 `sweep.power_chart()` returns efficiency in percent. Its other quantities
 are `driver_power`, `electrical_power` and `acoustic_power`.
 
+The Band Pass form has a separate driver-power convention. It multiplies
+its input-power display by the filter magnitude once. The point report
+preserves that displayed wattage and its ratio to radiated watts. The
+Efficiency chart follows the help's filter-independent definition, using
+terminal current squared times the real part of the array impedance.
+At a gain of 0.25 the Band Pass driver-power chart falls by four, terminal
+and acoustic watts fall by sixteen, and the Efficiency chart holds its value.
+[Original Band Pass power stores](../enclosures/README.md)
+
 Operations 381–384 enter the shipped front, rear, combined and exact-cancel
 power branches of 0x10d8070 at 0x10e2382, 0x10e1f5c, 0x10e1ade and
 0x10e14ac. They stop after the original efficiency store. Operation 381 also

@@ -98,7 +98,16 @@ def power_chart(sweep, quantity='efficiency'):
         raise ValueError('Choose efficiency, driver_power, electrical_power or acoustic_power')
     field, label = fields[quantity]
     points = sweep.responses[11:-2]
-    values = (getattr(point.power_report, field) for point in points)
+    def chart_value(point):
+        if quantity == 'efficiency':
+            # Efficiency excludes filter gain. The Band Pass driver-power display
+            # applies gain once, while terminal watts and radiated watts scale together.
+            driver = point.main_driver
+            terminal_watts = abs(driver.system_current)**2 * driver.system_electrical_impedance.real
+            return 100*point.power_report.acoustic_output_w/terminal_watts if terminal_watts else None
+        return getattr(point.power_report, field)
+
+    values = (chart_value(point) for point in points)
     return DerivedChart(tuple(point.frequency_hz for point in points),
                         tuple(nan if value is None else value for value in values), label)
 

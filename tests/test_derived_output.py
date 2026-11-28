@@ -114,6 +114,17 @@ class PowerTests(unittest.TestCase):
             sample = calculate_horn(100,design,DRIVER,radiation=selector)
             powers = [r.acoustic_power for r in sample.radiators]
             self.assertEqual(sample.power_report.acoustic_output_w,sum(powers) if i==3 else powers[i])
+        # frmBandPass uses a single gain for displayed driver watts. Efficiency
+        # uses the terminal current, so its chart is invariant under the filter.
+        bp = selection('BP4', parameters(100))
+        dry = calculate_sweep(bp, DRIVER)
+        wet = calculate_sweep(bp, DRIVER, filter_response=.25j)
+        for i in (0, 192, 531):
+            self.assertAlmostEqual(wet.power_chart().values[i], dry.power_chart().values[i])
+            self.assertAlmostEqual(wet.power_chart('driver_power').values[i],
+                                   .25*dry.power_chart('driver_power').values[i])
+            wet_sample = wet.responses[i+11].power_report
+            self.assertAlmostEqual(wet_sample.efficiency_percent, .25*wet.power_chart().values[i])
         sweep = calculate_sweep(horn,DRIVER)
         for name in ('efficiency','acoustic_power','electrical_power','driver_power'):
             chart = sweep.power_chart(name)
