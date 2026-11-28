@@ -90,6 +90,21 @@ class DatStorageTests(unittest.TestCase):
         with self.assertRaises(UnicodeEncodeError):
             record.with_comment('😊')
 
+    def test_transfer_preserves_design_bytes_and_the_two_library_headers(self):
+        target = DatDatabase.new()
+        first = target.record(1).with_comment('Design one').with_fields({2: '    0.00'})
+        second = first.with_comment('Design two')
+        source = DatDatabase.new().append(first).append(second).append(first).delete(4)
+        copied, copy_target = source.transfer_to(target, (3, 2))
+        self.assertIs(copied, source)
+        self.assertEqual(copy_target.records, (target.record(1), second, first))
+        moved, move_target = source.transfer_to(target, (2,), move=True)
+        self.assertEqual(move_target.records, (target.record(1), first))
+        self.assertEqual(moved.records, (source.record(1), second, source.record(4)))
+        for invalid in ((1,), (4,), (2, 2)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                source.transfer_to(target, invalid, move=True)
+
     def test_original_application_migrates_each_legacy_layout(self):
         prepare = runpy.run_path(str(PREPARE_LEGACY))['legacy_inputs']
         with tempfile.TemporaryDirectory() as temporary:

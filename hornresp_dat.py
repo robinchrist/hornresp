@@ -388,6 +388,21 @@ class DatDatabase:
     def compact(self):
         return DatDatabase((self.records[0], *self.designs))
 
+    def transfer_to(self, destination, numbers, *, move=False):
+        """Append selected designs to another library and return both edited libraries."""
+        if not isinstance(destination, DatDatabase) or destination is self:
+            raise ValueError('Select another DAT library as the destination')
+        numbers = tuple(numbers)
+        selected = tuple(self.record(n) for n in numbers)
+        if 1 in numbers or any(record.deleted for record in selected) or len(set(numbers)) != len(numbers):
+            raise ValueError('Select each live design once, excluding the reserved first record')
+        target = DatDatabase((*destination.records, *selected))
+        if not move:
+            return self, target
+        moved = set(numbers)
+        source = DatDatabase(tuple(record for n, record in enumerate(self.records, 1) if n not in moved))
+        return source, target
+
     def upgrade(self, *, decimal='.'):
         """Apply the original historical migrations and return a current DAT library."""
         if decimal not in ('.', ','):

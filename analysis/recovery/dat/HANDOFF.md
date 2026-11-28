@@ -124,3 +124,10 @@ in an SH1 stub, and Sp1/Sp9 boundaries. Run
 `python -m unittest discover -s tests -p test_record_ports.py` to verify
 both directions. The fixture uses the topology captions already produced
 by the native mode and verifies the port/drive subset.
+
+For a cross-library copy, call `source, target = source.transfer_to(target,
+numbers)` with the physical design numbers in the desired destination order.
+Use `move=True` to remove those designs from the returned source. Both
+libraries retain their own reserved record. Save the target successfully
+before saving the source of a move. Each file save is atomic individually.
+For transfers across schema versions, upgrade both libraries first.
