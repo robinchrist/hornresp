@@ -377,7 +377,9 @@ class LoudspeakerWizard:
                        rear_volume_litres=volume, _width_reference=reference)
 
 
-def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, committed=False):
+def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, committed=False,
+                                        driver_controls=None, chamber_controls=None,
+                                        chamber_tuning_hz=None, chamber_compliance_native=None):
     """Return shared calculate_horn/calculate_sweep inputs for the selected design."""
     from hornresp import DistributedRearChamber, RearChamber
 
@@ -388,11 +390,17 @@ def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, c
             raise ValueError('Supply the rear chamber whose volume the Wizard edits')
         volume = wizard.record_values[28] if committed else wizard.rear_volume_litres
         rear_chamber = replace(rear_chamber, volume_litres=volume)
+    if chamber_controls is not None:
+        rear_chamber = chamber_controls.prepare_chamber(rear_chamber, tuning_hz=chamber_tuning_hz,
+                                                        compliance_native=chamber_compliance_native)
     segments = wizard.committed_geometry if committed else wizard.geometry
     if isinstance(segments, DirectRadiator):
         segments = wizard._direct_geometry()
     inputs = dict(segments=segments,
                   driver=driver, topology=wizard.topology, rear_chamber=rear_chamber)
+    if driver_controls is not None:
+        inputs.update(driver=driver_controls.prepare_driver(driver), voltage=driver_controls.level,
+                      drive_mode=driver_controls.drive_mode)
     if wizard.filling_enabled and _has_filling(wizard.fillings):
         if wizard.topology != 'normal':
             raise ValueError('The ordinary filling binder requires serial geometry')
@@ -1032,7 +1040,9 @@ def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
 
 def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format='txt', decimal='.',
                                      frequency_scale=10, radiation='front', driver_index=None,
-                                     rear_chamber=None, committed=False, **options):
+                                     rear_chamber=None, committed=False, driver_controls=None,
+                                     chamber_controls=None, chamber_tuning_hz=None, chamber_compliance_native=None,
+                                     **options):
     """Return the F9 chart as ASCII with the original header, grid and formatting."""
     from hornresp import calculate_horn
     from hornresp_chart_export import _HEADERS, _ascii_rows, _chart_decimal, _export_settings, _ze
@@ -1051,7 +1061,11 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
         raise ValueError('Driver selection applies to Dual Offset TL displacement')
     if not dual:
         options = {**loudspeaker_wizard_calculator_inputs(
-            wizard, driver, rear_chamber=rear_chamber, committed=committed), **options}
+            wizard, driver, rear_chamber=rear_chamber, committed=committed, driver_controls=driver_controls,
+            chamber_controls=chamber_controls, chamber_tuning_hz=chamber_tuning_hz,
+            chamber_compliance_native=chamber_compliance_native), **options}
+    elif driver_controls is not None or chamber_controls is not None:
+        raise ValueError('Use the Dual Offset TL driver and chamber options')
     if not dual and isinstance(options['segments'], DirectRadiator):
         direct = options['segments']
         filled = _has_filling((direct.front_filling, direct.rear_filling))

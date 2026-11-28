@@ -247,5 +247,30 @@ all seven driver sliders. The slice starts after native text validation and
 ends before UI recalculation. Text parsing and boundary behavior are tested
 by Python tests.
 
+### Driver and Chamber labels
+
+`WizardDriverControls` retains the ordinary Wizard's drive mode and level,
+dual voice-coil selection, isobaric arrangement and selected Thiele-Small
+display. Changing Eg to Vel resets the level to 0.10 m/s. The next click
+selects Acc at 100 m/s², and the following click selects Eg at 2.83 V.
+These clicks are disabled while Pmax is visible. The Bl label switches
+through Bl, Bls and Blp. Nd Series switches No → 2s through 9s → 2p through
+9p → No. The displayed T/S values are prepared from the entered driver
+parameters. The Re display clicks cycle fs, Qes, Qms, Qts and Vas.
+
+`WizardChamberControls` rotates Sp1 through Sp9 and edits either the nominal
+moving mass or the additional mass per diaphragm. The QL reset writes
+slider position 70 for QL 7. Tick 201 selects Lossless. Provide the prepared
+vent tuning frequency and native chamber compliance when applying a finite
+QL setting. The calculator binder and F9 chart export accept both control
+objects with the prepared Wizard. Closed-box Qtc is available with the
+existing `closed_box_resonance` calculation.
+
+The fixture calls original handlers `0xDBF490`, `0xDBFBB0`, `0xDC8F30`,
+`0xDC8980`, `0xDD0830`, `0xDCBCC0`, `0xDC58E0` and `0xDC8560`. It captures
+the drive default, coil index, fixed-area driver counts, T/S selector,
+passive count, QL reset tick and passive mass mode. Python tests run the
+prepared calculator through the resulting changed acoustic and driver state.
+
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

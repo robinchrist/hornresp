@@ -7,11 +7,12 @@ import struct
 import subprocess
 import unittest
 
-from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, calculate_sweep)
+from hornresp import (DriverParameters, HornDuct, PassiveRadiator, RearChamber, calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator, baffle_spacing
 from hornresp_chart_sample import response_phase
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
 from hornresp_loudspeaker_boxplan import import_boxplan_wizard
+from hornresp_loudspeaker_controls import WizardChamberControls, WizardDriverControls
 from hornresp_loudspeaker_wizard import (
     DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
     calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep, export_loudspeaker_wizard_chart,
@@ -162,6 +163,73 @@ class BoxplanWizardTests(unittest.TestCase):
             import_boxplan_wizard(boxplan_record(joint='S2S'), wizard)
         with self.assertRaisesRegex(ValueError, '45'):
             import_boxplan_wizard(text + '\nextra\nextra', wizard)
+
+
+class WizardLabelTests(unittest.TestCase):
+    def test_driver_label_cycles_execute_the_native_handlers(self):
+        labels = WizardDriverControls(level=4.)
+        modes = ('voltage', 'velocity', 'acceleration')
+        for previous in (1, 2, 3):
+            original = native(18, 1, (previous, labels.level))
+            labels = labels.cycle_drive()
+            self.assertEqual((modes.index(labels.drive_mode)+1, labels.level), original[:2])
+        limited = replace(labels, pmax_visible=True)
+        self.assertIs(limited, limited.cycle_drive())
+        self.assertEqual(native(18, 9, (1, limited.level))[:2], (1., limited.level))
+
+        coils = ('Bl', 'Bls', 'Blp')
+        for index, coil in enumerate(coils):
+            labels = replace(labels, coil=coil).cycle_coils()
+            self.assertEqual(labels.coil, coils[int(native(18, 0, (index,))[0])])
+
+        for label, original_counts in (('No', (1, 1)), ('2s', (2, 1)), ('9s', (9, 1)),
+                                       ('2p', (1, 2)), ('9p', (1, 9))):
+            labels = replace(labels, isobaric=label).cycle_isobaric()
+            series, parallel = native(18, 2, original_counts)[:2]
+            expected = f'{int(series)}s' if series > 1 else f'{int(parallel)}p' if parallel > 1 else 'No'
+            self.assertEqual(labels.isobaric, expected)
+
+        display = ('fs', 'Qes', 'Qms', 'Qts', 'Vas')
+        driver = DriverParameters(530, 80, .0005, 6, 15, 2, .7)
+        for index, name in enumerate(display):
+            labels = replace(labels, display=name).cycle_display()
+            self.assertEqual(labels.display, display[int(native(18, 3, (index,))[0])])
+            self.assertGreater(labels.displayed_thiele_small(driver), 0)
+
+    def test_native_chamber_labels_and_calculator_binding(self):
+        passive = PassiveRadiator(350, 85, .00025, 3, 8)
+        controls = WizardChamberControls(passive)
+        for count in range(1, 10):
+            new = replace(controls, passive_radiator=replace(passive, count=count)).cycle_passive_count()
+            self.assertEqual(new.passive_radiator.count, native(18, 4, (count,))[0])
+        self.assertEqual(native(18, 7, ())[0], 1)
+        self.assertEqual(native(18, 6, ())[0], 0)
+        controls = controls.toggle_passive_mass().edit_passive_mass(23.125).cycle_passive_count()
+        self.assertEqual(controls.passive_mass_caption, 'Added Mass')
+        self.assertEqual(controls.passive_radiator.added_mass_g, 23.13)
+        self.assertEqual(controls.passive_radiator.moving_mass_g, 85)
+        self.assertEqual(controls.toggle_passive_mass().passive_mass_caption, 'Mmp')
+        self.assertEqual(controls.reset_ql().ql_slider, native(18, 5, ())[0])
+        self.assertEqual(controls.reset_ql().leakage_q, 7)
+
+        chamber = RearChamber(45, passive_radiator=passive)
+        driver = DriverParameters(530, 80, .0005, 6, 15, 2, .7)
+        wizard = LoudspeakerWizard(DirectRadiator())
+        driver_labels = WizardDriverControls(coil='Bls', isobaric='3s')
+        kwargs = loudspeaker_wizard_calculator_inputs(wizard, driver, rear_chamber=chamber,
+            driver_controls=driver_labels, chamber_controls=controls)
+        effective = kwargs['driver']
+        self.assertEqual((effective.area_cm2, effective.moving_mass_g, effective.resistance,
+                          effective.force_factor, effective.effective_driver_counts),
+                         (530, 240, 36, 90, (3, 1, 1, 1)))
+        self.assertEqual(kwargs['rear_chamber'].passive_radiator, controls.passive_radiator)
+        self.assertGreater(calculate_horn(75, **kwargs).spl, 0.)
+        port = RearChamber(45, 55, 20, leakage_resistance=.1)
+        lossless = WizardChamberControls(ql_slider=201)
+        self.assertEqual(lossless.leakage_caption, 'Lossless')
+        self.assertEqual(lossless.prepare_chamber(port).leakage_resistance, 0.)
+        new = lossless.reset_ql().prepare_chamber(port, tuning_hz=45, compliance_native=.022)
+        self.assertAlmostEqual(new.leakage_resistance, 7/(2*pi*45*.022))
 
 
 def native_export_row(kind, values, *, decimal='.', filled=False):

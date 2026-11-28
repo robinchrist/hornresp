@@ -3,7 +3,7 @@
 
 static unsigned char editor[6200] __attribute__((used));
 static unsigned char frame[4096] __attribute__((used));
-static u32 editor_methods[932], main_methods[207], collection_methods[17], control_methods[64];
+static u32 editor_methods[932], main_methods[207], collection_methods[17], control_methods[80];
 static u32 *main_object=main_methods, *collection=collection_methods, *control=control_methods;
 static const struct {u32 bytes; u16 text[5];} decimal_pattern={8,{'0','.','0','0',0}};
 static double saved[29];
@@ -22,6 +22,10 @@ static double boxplan_numbers[45];
 static double *boxplan_rows[45];
 static const u16 *boxplan_labels[45] __attribute__((used));
 static const u16 *boxplan_profiles[6];
+static unsigned label_kind, label_slider_position, label_strings_used;
+static const u16 *label_caption;
+static u16 label_strings[16][48];
+static const u32 label_ts[]={0x456F00,0x456F18,0x456F24,0x456F30,0x456F0C};
 static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
 static const u32 flare_buttons[]={0x4522a0,0x4586ec,0x458588,0x45cff0,
                                   0x45d0c0,0x45d230,0x45d248};
@@ -67,10 +71,52 @@ static double boxplan_value(unsigned offset) {
     Variant *value=field(offset);
     return value->type==8?boxplan_number(value->value.p):number(value);
 }
+static u16 *label_buffer(void) {
+    if(label_strings_used>=16) finish(97);
+    return label_strings[label_strings_used++];
+}
+static const u16 *STD label_integer(int number) {
+    if(number<0 || number>9) finish(97);
+    u16 *result=label_buffer(); *result='0'+number; return result;
+}
+static const u16 *STD label_cat(const u16 *right,const u16 *left) {
+    u16 *result=label_buffer(), *next=result;
+    while(*left) *next++=*left++;
+    while(*right) *next++=*right++;
+    return result;
+}
+static const u16 *FAST label_move(const u16 **dest,const u16 *source) {return *dest=source;}
+static u32 STD label_get(void *self,const u16 **dest) {*dest=label_caption;return 0;}
+static u32 STD label_set(void *self,const u16 *new_caption) {label_caption=new_caption;return 0;}
+static u32 STD label_tick(void *self,u32 value) {label_slider_position=value;return 0;}
+static u32 STD label_already_visible(void *self,short *dest) {*dest=-1;return 0;}
+static u32 STD label_noop(void *self) {return 0;}
+static Variant *STD label_right(Variant *out,Variant *value,unsigned chars) {
+    if(chars!=1 || value->type!=9) finish(97);
+    const u16 *end=label_caption;
+    while(*(end+1)) ++end;
+    out->type=8; out->value.p=(void *)end; return out;
+}
+static double STD label_digit(Variant *value) {
+    if(value->type!=8) finish(97);
+    return *(u16 *)value->value.p-'0';
+}
 static void capture(void) {
     if(operation==16) {
         out[0]=number(field(856)); out[1]=number(field(888));
         out[2]=number(frame_fr+frame_side); out[3]=number(frame_tal+frame_side);
+    } else if(operation==18) {
+        switch(label_kind) {
+            case 0: out[0]=*(int *)(editor+196); break;
+            case 1: out[0]=*(int *)(editor+216); out[1]=number(field(1888)); break;
+            case 2: out[0]=*(int *)(editor+448); out[1]=*(int *)(editor+456); break;
+            case 3: for(unsigned i=0;i<5;++i)
+                        if(*(u32 *)(editor+1236)==label_ts[i]) out[0]=i;
+                    break;
+            case 4: out[0]=number((Variant *)0x1188514); break;
+            case 5: out[0]=label_slider_position; break;
+            case 6: case 7: out[0]=*(short *)(editor+3528)!=0; break;
+        }
     } else if(operation==17) {
         if(drive_flags&4) {
             const unsigned offsets[]={2744,1760,1840,2696,2264,2136,2616};
@@ -756,6 +802,47 @@ void run(void) {
             boxplan_numbers[(flags&4?driver_rows:geometry_rows)[i]]=r->input[i];
         install(0x401214,boxplan_number); install(0x40122c,boxplan_copy);
         boxplan_enter();
+    } else if(operation==18) {
+        typedef void (STD *Handler)(void *);
+        static const u32 entries[]={0xdbf490,0xdbfbb0,0xdc8f30,0xdc8980,0xdd0830,0xdcbcc0,0xdc58e0,0xdc8560};
+        static const u32 coil_captions[]={0x456c9c,0x45cfa8,0x45cfb4};
+        const unsigned input=(unsigned)r->input[0];
+        label_kind=flags&7;
+        for(unsigned i=0;i<4;++i) editor_methods[i]=(u32)label_noop;
+        const unsigned getters[]={792,812,896,912,1084,1200,1224,1240,1368,1400};
+        for(unsigned i=0;i<sizeof(getters)/sizeof(getters[0]);++i) editor_methods[getters[i]/4]=(u32)get_control;
+        editor_methods[3044/4]=(u32)label_noop;
+        control_methods[80/4]=(u32)label_get;
+        control_methods[84/4]=(u32)label_set;
+        control_methods[120/4]=(u32)pmax_visibility;
+        control_methods[136/4]=(u32)label_already_visible;
+        control_methods[168/4]=(u32)label_get;
+        control_methods[188/4]=(u32)label_tick;
+        control_methods[292/4]=(u32)label_noop;
+        install(0x401014,label_integer); install(0x401084,label_cat); install(0x4012a8,label_move);
+        install(0x40122c,boxplan_copy); install(0x401238,release_list);
+        install(0x401048,release_list); install(0x4012bc,label_right); install(0x4011c4,label_digit);
+        switch(label_kind) {
+            case 0: label_caption=(void *)coil_captions[input]; *(int *)(editor+196)=input; break;
+            case 1: pmax_visible=flags&8?-1:0; *(int *)(editor+216)=input; put(field(1888),r->input[1]); break;
+            case 2: {
+                const unsigned parallel=(unsigned)r->input[1];
+                *(int *)(editor+448)=input; *(int *)(editor+456)=parallel;
+                const u16 s[]={'s',0}, p[]={'p',0};
+                label_caption=(void *)0x485edc;
+                if(input>1 || parallel>1)
+                    label_caption=label_cat(input>1?s:p,label_integer(input>1?input:parallel));
+                break;
+            }
+            case 3: label_caption=(void *)0x455998; *(u32 *)(editor+1236)=label_ts[input]; break;
+            case 4: {
+                static const u32 sp_captions[]={0x4625a4,0x4627bc,0x466ca4,0x466cb0,0x466cbc,0x466cc8,0x466cd4,0x466ce0,0x466cec};
+                label_caption=(void *)sp_captions[input-1];
+                break;
+            }
+        }
+        ((Handler)entries[label_kind])(editor);
+        capture();
     }
     finish(97);
 }

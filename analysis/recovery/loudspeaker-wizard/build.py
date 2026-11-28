@@ -31,7 +31,10 @@ for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280),
                    (0xDF99B0, 0xDFA7F0), (0x11644C0, 0x1166650),
                    (0x10BFCD0, 0x10BFFB3), (0x10C0550, 0x10C0833),
                    (0x10F55E0, 0x10F58C3), (0x1114A80, 0x11169B0),
-                   (0x110F950, 0x1114A80), (0x11169B0, 0x111B4A0), (0x1134280, 0x1134A00)):
+                   (0x110F950, 0x1114A80), (0x11169B0, 0x111B4A0), (0x1134280, 0x1134A00),
+                   (0xDBF490, 0xDBF790), (0xDBFBB0, 0xDC05F0), (0xDC58E0, 0xDC5BA0),
+                   (0xDC8560, 0xDC8980), (0xDC8980, 0xDC8B50), (0xDC8F30, 0xDC93C0),
+                   (0xDCBCC0, 0xDCBD80), (0xDD0830, 0xDD0E40)):
     for before, after in (('64a100000000', '31c090909090'),
                           ('64892500000000', '90909090909090'),
                           ('64890d00000000', '90909090909090')):
@@ -57,7 +60,8 @@ for address, before, target in ((0xDB758C, '8b0656ff9050', 0xDB7693),
     patch(address, bytes.fromhex(before), b'\xe9' + struct.pack('<i', target-address-5) + b'\x90')
 for address, before in ((0xDB7A89, '6683be200300'), (0xDB8DE2, '6683be200300'),
                         (0xDB8507, '8d8d80fdffff'), (0xDB9855, '8d8d80fdffff'),
-                        (0xE02864, '66c786780100')):
+                        (0xE02864, '66c786780100'), (0xDBFF1B, '8d4584535066'),
+                        (0xDC592F, 'ff9238030000'), (0xDC85C3, 'ff9234030000')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
@@ -77,6 +81,9 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
                 'cycle_flare': '0xe4e200', 'automatic_areas': '0xe4c2b0',
                 'export_spl_row': '0xe10c2c', 'export_ze_row': '0xe12086',
                 'export_displacement_txt_row': '0xe134f7', 'export_displacement_csv_row': '0xe13f8b',
-                'u_frame_cardioid': '0xdb74df', 'boxplan_writeback': '0xe01b08'},
+                'u_frame_cardioid': '0xdb74df', 'boxplan_writeback': '0xe01b08',
+                'coils_label': '0xdbf490', 'drive_label': '0xdbfbb0', 'isobaric_label': '0xdc8f30',
+                'driver_display_label': '0xdc8980', 'passive_count_label': '0xdd0830',
+                'ql_label': '0xdcbcc0', 'passive_mass_labels': ['0xdc58e0', '0xdc8560']},
     'patches': patches,
 }, indent=2) + '\n')

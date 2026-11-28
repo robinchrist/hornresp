@@ -14,7 +14,9 @@ ORACLE = RUNTIME / 'oracle'
 sys.path[:0] = [str(ROOT / 'tests'), str(ROOT)]
 sources = [ROOT / name for name in (
     'hornresp.py', 'hornresp_loudspeaker_wizard.py', 'hornresp_loudspeaker_boxplan.py',
+    'hornresp_loudspeaker_controls.py', 'hornresp_driver_conversion.py', 'hornresp_design.py',
     'tests/test_loudspeaker_wizard.py', 'analysis/vb6-current/011262b0.c',
+    'analysis/vb6-current/00dcbcc0.c',
     'hornresp_chambers.py', 'hornresp_drivers.py', 'hornresp_multiple_entry.py',
     'hornresp_radiation.py', 'hornresp_segments.py', 'hornresp_topologies.py',
     'hornresp_filter_settings.py', 'hornresp_filters.py', 'hornresp_phase.py',
@@ -26,6 +28,7 @@ sources += [ROOT / f'analysis/vb6-current/pass-6/{address:08x}.c' for address in
     0xE4C2B0, 0xE4DC90, 0xDA86D0, 0xDF0B10, 0xE802F0, 0xE7BF90, 0xE7F280,
     0xE98100, 0x1164AF0, 0x10D78C0, 0x10FCA10, 0xCEF970, 0xDF99B0, 0x1165810, 0x1165F30, 0x631AA0,
     0xE4D490, 0xE4E200, 0xE10590, 0xE11A30, 0xE12E40, 0xE14750, 0xE011E0,
+    0xDBF490, 0xDBFBB0, 0xDC58E0, 0xDC8560, 0xDC8980, 0xDC8F30, 0xDD0830, 0xD83FC0,
 )]
 sources += [HERE / name for name in (
     'build.py', 'native_oracle.c', 'validate.py', 'HANDOFF.md', 'native/manifest.json',
@@ -56,7 +59,7 @@ with patch('subprocess.run', record):
     suite = unittest.defaultTestLoader.loadTestsFromName('test_loudspeaker_wizard')
     result = unittest.TextTestRunner(verbosity=2).run(suite)
 unchanged = before == hashes()
-success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 166
+success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 195
 receipt = dict(success=success, tests=result.testsRun, native_calls=len(calls), skipped=len(result.skipped),
                source_and_binary_hashes_match_after_test=unchanged, sha256=before, calls=calls)
 (HERE / 'validation.json').write_text(json.dumps(receipt, indent=2) + '\n')
