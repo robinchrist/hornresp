@@ -37,9 +37,19 @@ class ChartSample:
     delay_wavelengths: float
 
 
-def calculate_chart_sample(frequency_hz, segments, driver, rear_chamber=None, *, frequency_scale=10, **options):
-    """Run the point and the original two delay offsets at the requested frequency."""
+def _require_dry_room_gain(mode, tool):
+    if mode not in ('excluded', 'included', 'profile'):
+        raise ValueError('Select excluded, included or profile room gain')
+    if mode != 'excluded':
+        raise ValueError(f'Select Room Gain Excluded to use {tool}')
+
+
+def calculate_chart_sample(frequency_hz, segments, driver, rear_chamber=None, *,
+                           frequency_scale=10, room_gain_mode='excluded', **options):
+    """Run the point and delay offsets on a chart with room gain excluded."""
     from hornresp import _repeatable_geometry, calculate_horn
+
+    _require_dry_room_gain(room_gain_mode, 'Sample')
     if not (isfinite(frequency_scale) and frequency_scale > 0 and
             isfinite(frequency_hz) and frequency_scale/10 <= frequency_hz <= 2000*frequency_scale):
         raise ValueError('Choose a frequency in the active sample range')

@@ -56,6 +56,30 @@ and uses NaN at masked positions for plotting. For a native subrange,
   pressure in Pa and reference phase remain separate from the SPL
   room-gain store. Gain-only mode disables the Filter Wizard.
 
+
+### Main Sample and time-domain tools
+
+Room Gain Included and Room Gain Profile disable the main Sample
+and Impulse menu controls. The original setters at `0x850f80`
+and `0x851a70` pass 0 to property slot 116 for frmMain getters
+1080 (`mnuToolsSample`) and 1128 (`mnuToolsImpulse`). Impulse Response
+and Impulse Spectrogram are the latter menu's child items at 1132
+and 1136. The gain coverage mask applies to the level chart.
+
+`calculate_chart_sample(..., room_gain_mode='excluded')`,
+`HornSweep.impulse_response(room_gain_mode='excluded')` and
+`HornSweep.spectrogram(room_gain_mode='excluded')` use that same
+available mode. Sample runs the center-frequency solver and its
+standard group-delay offsets. The main impulse at `0xca7290` scans
+the dry chart SPL to select its alignment frequency and synthesizes
+the waveform from the separate pressure and phase arrays. The
+angular pressure chart uses its saved SPL ratios as before.
+The spectrogram at `0xca5c70` uses the main impulse waveform.
+
+`test_room_gain_main.py` covers both disabled display modes,
+the masked plot and subsequent dry impulse, angular magnitudes,
+and exact-frequency samples on both frequency scales.
+
 ## Verification
 
 Run `python analysis/recovery/room-gain/build_native.py` then

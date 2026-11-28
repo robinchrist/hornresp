@@ -1376,8 +1376,11 @@ class HornSweep:
     sound_speed_cm_s: float = 34400
     final_special_offset: SpecialOffsetOutput | None = None
 
-    def impulse_response(self) -> ImpulseResponse:
-        """Use the current acoustic-power or angular-pressure chart and its delay guard."""
+    def impulse_response(self, *, room_gain_mode='excluded') -> ImpulseResponse:
+        """Use the acoustic-power or angular-pressure chart with room gain excluded."""
+        from hornresp_chart_sample import _require_dry_room_gain
+
+        _require_dry_room_gain(room_gain_mode, 'Impulse Response')
         chart = self.responses[11:-2]
         levels = tuple(point.spl for point in chart)
         # Recalculating the angular chart at 0xc67020 writes ratios, not Pa.
@@ -1386,8 +1389,10 @@ class HornSweep:
         return impulse_response((point.frequency_hz for point in chart), magnitudes,
             self.reference_phase_radians[11:-2], self.reference_group_delay_ms[11:-1], spl_db=levels)
 
-    def spectrogram(self) -> ImpulseSpectrogram:
-        return impulse_spectrogram(self.impulse_response(), frequency_scale=self.responses[11].frequency_hz)
+    def spectrogram(self, *, room_gain_mode='excluded') -> ImpulseSpectrogram:
+        return impulse_spectrogram(
+            self.impulse_response(room_gain_mode=room_gain_mode), frequency_scale=self.responses[11].frequency_hz,
+        )
 
     def export(self, chart='all', **options) -> bytes:
         return export_chart_data(self,chart,**options)
