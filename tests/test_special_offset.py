@@ -9,7 +9,7 @@ import unittest
 from hornresp import PassiveRadiator
 from hornresp_drivers import DriveLimits, lossy_inductance_factor, main_driver_network
 from hornresp_special_offset import (
-    SpecialOffset, SpecialOffsetPort, special_offset_load, special_offset_output,
+    SpecialOffset, SpecialOffsetOutput, SpecialOffsetPort, special_offset_load, special_offset_output,
 )
 from hornresp_topologies import NativeHornSegment
 
@@ -191,6 +191,31 @@ class SpecialOffsetTests(unittest.TestCase):
                         (result.spl_db, result.phase_degrees, result.reference_phase_radians), expected[1:4],
                     ):
                         self.assertClose(actual, reference)
+
+    def test_cancelled_and_zero_drive_chart_latches(self):
+        previous = SpecialOffsetOutput(.125, 86.25, 13.5, -.5)
+        cancelled = special_offset_output(100, 1, 2, 1+2j, 1+2j, radiation='combined',
+                                          previous=previous)
+        original = native(346, (3, 0, 1, 2, 1, 2, 1, 0, 1, 2, 0, -.5))
+        self.assertEqual((cancelled.pressure, cancelled.spl_db, cancelled.phase_degrees,
+                          cancelled.reference_phase_radians), original[:4])
+        self.assertTrue(cancelled.cancelled)
+        self.assertFalse(cancelled.zero_drive)
+
+        cases = ((1, 'front', 0, 0x113fc7c), (2, 'rear', 0, 0x113f87f),
+                 (3, 'combined', 0, 0x113ec94), (3, 'combined', 175, 0x113f3a9))
+        for termination in (1, 2, 3):
+            for selector, radiation, spacing, call_site in cases:
+                with self.subTest(termination=termination, radiation=radiation, spacing=spacing):
+                    original = native(347, (.125, 86.25, 13.5, -.5, selector, termination,
+                                            spacing, 0, 0, 0, 0, 0))
+                    result = special_offset_output(100, 0, 0, 0j, 0j, 0j, radiation=radiation,
+                                                   spacing_cm=spacing, previous=previous, zero_drive=True)
+                    self.assertEqual((result.pressure, result.spl_db, result.phase_degrees,
+                                      result.reference_phase_radians), original[:4])
+                    self.assertEqual(original[6], call_site)
+                    self.assertEqual(result.cancelled, bool(original[7]))
+                    self.assertTrue(result.zero_drive)
 
     def test_contract_guards(self):
         s=selection((100,2,1,0,0,0,0,0,0,80,10,0))

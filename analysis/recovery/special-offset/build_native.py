@@ -12,6 +12,14 @@ s=s.replace('double x = number(value);\n    if ((capture_paraflex_source', 'doub
 s=s.replace('static int capture_compound_prefix;','static int capture_compound_prefix;\nstatic int capture_special_offset;')
 s=s.replace('    if (r == 0) fail(93);', '''    if (r == 0) {
         *(u32 *)0x30010110=(u32)__builtin_return_address(0);
+        if (((Request *)0x30010000)->operation==347) {
+            double *answer=(double *)0x30010080;
+            u32 globals[]={0x118744c,0x11879a8,0x1187740,0x118745c,0x11877a4,0x11877b4};
+            for(int i=0;i<6;i++) answer[i]=number((Variant *)globals[i]);
+            answer[6]=(u32)__builtin_return_address(0);
+            answer[7]=*(u16 *)0x11871e8!=0;
+            fail(0);
+        }
         fail(93);
     }''',1)
 copy_hook="""    if(capture_special_offset==340) {
@@ -73,18 +81,20 @@ hook='''
 assert needle in s;s=s.replace(needle,needle+hook,1)
 addition='''if(request.operation==320 || request.operation==321 || request.operation==324 ||
        request.operation==325 || (request.operation>=330 && request.operation<=335) ||
-       (request.operation>=340 && request.operation<=346)) {
+       (request.operation>=340 && request.operation<=347)) {
         /* f,terminationMode,driverEntry,lineProfile,portProfile,Vrc,Lrc,Rleak,extra,Ap,Lp,Atc */
         int output_packet=request.operation>=340;
         int selector_packet=request.operation==346;
+        int zero_packet=request.operation==347;
         capture_special_offset=output_packet?340:request.operation>=330?324:request.operation;
         int source_packet=request.operation>=330;
         Request driver=request;
         if(source_packet) {
-            int code=selector_packet?1:request.operation-(output_packet?340:330);
-            double f=selector_packet?100:request.input[0];
+            int code=selector_packet?1:zero_packet?request.input[5]-1:request.operation-(output_packet?340:330);
+            double f=selector_packet || zero_packet?100:request.input[0];
             request=(Request){324,{f,1+code%3,1+code/3,0,0,0,0,0,0,80,10,0}};
             if(selector_packet) driver=(Request){0,{f,80,.0003,6,15,2,.5,2.83,.1,0,1,0}};
+            if(zero_packet) driver=(Request){0,{f,80,.0003,6,15,2,.5,0,.1,0,1,0}};
             if(output_packet) driver.input[9]=(int)driver.input[9]|8192;
         }
         capture_compound_prefix=1;
@@ -101,6 +111,12 @@ addition='''if(request.operation==320 || request.operation==321 || request.opera
                 spacing=packet->input[1];
                 put((Variant *)0x118745c,packet->input[11]);
                 put((Variant *)0x118744c,.125);
+            }
+            if(zero_packet) {
+                *(int *)0x1187cf4=(int)packet->input[4];
+                spacing=packet->input[6];
+                u32 globals[]={0x118744c,0x11879a8,0x1187740,0x118745c};
+                for(int i=0;i<4;i++) put((Variant *)globals[i],packet->input[i]);
             }
             put((Variant *)0x118772c,spacing);
         }

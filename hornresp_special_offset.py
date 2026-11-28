@@ -120,6 +120,7 @@ class SpecialOffsetOutput:
     phase_degrees: float
     reference_phase_radians: float
     cancelled: bool = False
+    zero_drive: bool = False
 
 
 def special_offset_output(frequency_hz: float, front_power: float, side_power: float,
@@ -128,14 +129,23 @@ def special_offset_output(frequency_hz: float, front_power: float, side_power: f
                           *, radiation: str = 'front', spacing_cm: float = 0,
                           space_factor: float = 2, sound_speed_cm_s: float = 34400,
                           density_g_cm3: float = .001205,
-                          diaphragm_flow: complex | None = None) -> SpecialOffsetOutput:
+                          diaphragm_flow: complex | None = None,
+                          previous: SpecialOffsetOutput | None = None,
+                          zero_drive: bool = False) -> SpecialOffsetOutput:
     """Original 0x1135b80 output selector. Powers are W and pressure is Pa RMS.
 
     Flow units must agree. On the coupled-front route, supply diaphragm_flow
-    separately for the exact cancellation check. In that branch the original
-    leaves the pressure and reference globals untouched. A stateless result
-    supplies zero for both.
+    separately for the exact cancellation check. Pass the prior solver chart
+    output to retain the pressure and reference on cancellation. Zero drive
+    reaches the native division by zero after writing the SPL sentinel.
     """
+    if radiation not in ('front', 'rear', 'combined'):
+        raise ValueError('Offset radiation output must be front, rear or combined')
+    history = previous if previous is not None else SpecialOffsetOutput(0, -990, 0, 0)
+    if zero_drive:
+        cancelled = radiation == 'combined' and spacing_cm == 0
+        return SpecialOffsetOutput(history.pressure, -990, 0 if cancelled else history.phase_degrees,
+                                   history.reference_phase_radians, cancelled=cancelled, zero_drive=True)
     spreading = density_g_cm3*1000*(sound_speed_cm_s/100)/(pi*space_factor)
     if radiation == 'front':
         pressure = sqrt(spreading*front_power)
@@ -143,9 +153,10 @@ def special_offset_output(frequency_hz: float, front_power: float, side_power: f
     elif radiation == 'rear':
         pressure = sqrt(spreading*side_power)
         flow = -side_flow
-    elif radiation == 'combined':
+    else:
         if spacing_cm == 0 and side_flow == (front_flow if diaphragm_flow is None else diaphragm_flow):
-            return SpecialOffsetOutput(0, -990, 0, 0, cancelled=True)
+            return SpecialOffsetOutput(history.pressure, -990, 0, history.reference_phase_radians,
+                                       cancelled=True)
         front = sqrt(spreading*front_power)
         side = sqrt(spreading*side_power)
         phase_difference = complex_phase(-1j*side_flow)-complex_phase(1j*front_flow)
@@ -155,8 +166,6 @@ def special_offset_output(frequency_hz: float, front_power: float, side_power: f
             cross *= sin(kd)/kd
         pressure = sqrt(abs(front*front+side*side+cross))
         flow = front_flow-side_flow
-    else:
-        raise ValueError('Offset radiation output must be front, rear or combined')
     spl = 20*real_log10(pressure/.00002) if pressure > 0 else -990
     if spl < -200 or (radiation == 'combined' and spacing_cm == 0 and pressure < 2e-12):
         spl = -990
