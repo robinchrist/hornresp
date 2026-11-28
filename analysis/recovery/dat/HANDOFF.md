@@ -85,3 +85,42 @@ pristine Hornresp 60.60 executable. SHA-256
 The tests decode and regenerate this exact file and verify all eight field
 tables independently against the PE descriptors. Run
 `python -m unittest discover -s tests -p test_dat.py`.
+
+## Port and driver selectors
+
+The DAT writers `0x9040b0` and `0x980650` and recall handler `0x8b2f40`
+store the drive caption in byte field 106. Codes 1–3 select Eg, Vel, and Acc.
+The final quartet begins at field 120. Its codes 1–2, 3–4, and 5–6 select Bl,
+Bls, and Blp. The paired code preserves the Calculate button state. The
+55.30 text writer carries the Bl caption and the DAT encoder preserves the
+state from the destination DAT template.
+
+| DAT field 121 | Exchange captions 38 and 39 |
+| --- | --- |
+| 1 | Fr and Tal |
+| 2, V | Ap and Lpt |
+| S, T, U | Ap and Con, Exp, Par |
+| 3, J, K, L, M | Ap1 and Lp, Con, Exp, Par, Cyl |
+| N, O, P, Q, R | Ap2 and Lp, Con, Exp, Par, Cyl |
+| A–I | Sp1–Sp9 and Cmp |
+
+Cmp changes captions 40 and 41 to Mmp and Rmp. Shaped rear ports change
+caption 41 to Apt and disable end correction. V is the cylindrical rear
+port with correction disabled. For the external Lp1 control, physical
+Vrc −100 disables end correction. The recall handler clears the textbox
+for this sentinel. The public Transfer export routine `0xfd6080` writes
+it as `-100.00` with the End Correction Flag set to zero.
+
+Tapped horns keep both ports in the DAT. Physical fields 29 and 32 always
+store the rear port and fields 36 and 37 store the front port. The active
+port occupies exchange rows 38 and 39. The other port appears on rows 35
+and 42, which otherwise hold added mass and acoustic path length.
+
+`native-port-exports.tsv` records the altered DAT fields and corresponding
+public File Export rows from 21 cases in the pristine 60.60 executable in
+an isolated Wine prefix. These cover all six coil states, three drive
+captions, both tapped views, both correction states, the five Ap2 shapes
+in an SH1 stub, and Sp1/Sp9 boundaries. Run
+`python -m unittest discover -s tests -p test_record_ports.py` to verify
+both directions. The fixture uses the topology captions already produced
+by the native mode and verifies the port/drive subset.
