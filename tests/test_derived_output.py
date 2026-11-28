@@ -168,3 +168,27 @@ class LocalChartTests(unittest.TestCase):
         limits={v for line in ax.lines[-2:] for v in line.get_ydata() if v==v}
         self.assertEqual(limits,{2.})
         pyplot.close(ax.figure)
+
+
+class ImpedanceSampleTests(unittest.TestCase):
+    def test_original_outward_impedance_and_normalization(self):
+        from hornresp import calculate_horn
+        from test_topologies import native
+        from math import sqrt
+        sections = [NativeHornSegment('Con',a,b,l) for a,b,l in
+                    zip((100,200,400,500),(200,400,500,600),(30,25,50,40))]
+        split = (sqrt(150)+(sqrt(300)-sqrt(150))*20/45)**2
+        loop = [NativeHornSegment('Con',150,split,20),NativeHornSegment('Con',split,300,25),
+                NativeHornSegment('Con',300,250,35)]
+        driver = DriverParameters(100,80,.00025,6.25,15,2,.5)
+        for f in (40,100,400):
+            for i,mode in enumerate(('normal','OD','OD1','OD2')):
+                expected = native(111,i,100,200,400,500,600,30,25,50,40,f,2)
+                point = calculate_horn(f,sections,driver,topology=mode)
+                self.assertLess(abs(point.throat_impedance.normalized-complex(*expected[2:4])),1e-10)
+            for i,mode in enumerate(('PH1','PH2','PH3','PH4','OD3')):
+                expected = original(386+i,f,80,.00025,6.25,15,2,.5,2.83,.1,0,1,0)
+                point = calculate_horn(f,sections,driver,topology=mode,loop_segments=loop if i<4 else None)
+                self.assertLess(abs(point.throat_impedance.normalized-complex(*expected[:2])),1e-10)
+                self.assertLess(abs(point.station('throat').pressure_rms_pa/
+                                    point.station('throat').flow_rms_m3_s-point.throat_impedance.acoustic_ohms),1e-7)

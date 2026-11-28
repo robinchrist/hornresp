@@ -8,14 +8,15 @@ from dataclasses import dataclass, replace
 from math import cos, isfinite, log10, pi, sin, sqrt
 
 from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, MultipleEntryChart, MultipleEntryMemory,
-                                     MultipleEntryPoint, MultipleEntryWizard, solve_entry_network)
+                                     MultipleEntryPoint, MultipleEntryRecords, MultipleEntryWizard, solve_entry_network)
 from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetDriveLimits, DualOffsetTLChart, DualOffsetTLResponse, DualOffsetTLWizard,
                                          LoudspeakerWizard, WizardFilterOverlay, wizard_filter_available, loudspeaker_wizard_filter_overlay,
                                          calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          calculate_dual_offset_tl_chart, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)
 from hornresp_derived import DerivedChart, Loudness, PowerReport, loudness, loudness_chart, plot_derived_chart, power_chart, power_report
-from hornresp_power_sample import MaximumOutputSample, PowerSampleReport, calculate_power_sample, power_sample_report
-from hornresp_stations import AcousticStation, DiaphragmReport, mechanical_chart, plot_port_velocity_chart
+from hornresp_power_sample import (MaximumOutputSample, PowerSampleReport, SecondHarmonicDistortion, calculate_power_sample,
+                                 power_sample_report, second_harmonic_distortion)
+from hornresp_stations import AcousticStation, DiaphragmReport, ThroatImpedance, mechanical_chart, plot_port_velocity_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, HornSchematicPanel, HornSystemVolume, HornWireframe, RectangularPortTube,
                                      ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
@@ -52,7 +53,10 @@ from hornresp_design import (
 from hornresp_tl_design import TransmissionLineDesign, TransmissionLineDesignError, design_transmission_line
 from hornresp_hypex_approximator import HypexApproximation, approximate_hypex
 from hornresp_hypex_design import HypexDesign, design_hypex_from_specifications, design_hypex_with_driver
-from hornresp_enclosures import EnclosureChamber, EnclosurePort, EnclosureLoad, EnclosureRadiator, enclosure_load
+from hornresp_enclosures import (
+    EnclosureChamber, EnclosurePort, EnclosureLoad, EnclosureRadiator, enclosure_load,
+    bandpass_lossy_inductance_display, bandpass_lossy_inductance_factor, bandpass_radiation_driver_flow,
+)
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand, LinkwitzTransform
 from hornresp_math import complex_phase
 from hornresp_radiation import piston_radiation_impedance
@@ -405,6 +409,7 @@ class HornResponse:
     special_offset_output: SpecialOffsetOutput | None = None
     power_reference_pressure: float | None = None  # Pa before selecting the angular chart
     power_report: PowerReport | None = None
+    throat_impedance: ThroatImpedance | None = None
     diaphragm: DiaphragmReport | None = None
     acoustic_stations: tuple[AcousticStation, ...] = ()
 
@@ -426,6 +431,35 @@ def _mouth_ratios(path):
     if isinstance(path, StubbedHornLoad):
         return path.main_volume_velocity_ratios[-1], path.main_pressure_per_driver_volume_velocity[-1]
     return path.volume_velocity_ratios[-1], path.pressure_per_throat_volume_velocity[-1]
+
+
+def _throat_impedance(horn, geometry, topology, driver_area, rho_c):
+    # The OD chart samples the outgoing horn at the entry, after the branch split.
+    if isinstance(horn, SpecialOffsetLoad):
+        index = getattr(geometry,'entry_index',1)
+        load,area = horn.downstream_impedance,geometry.segments[index].throat_area_cm2
+    elif isinstance(horn, EnclosureLoad):
+        load,area = horn.input_impedance,driver_area
+    elif isinstance(horn, DirectRadiatorLoad):
+        load,area = horn.front_impedance,driver_area
+    elif isinstance(horn, TappedHornLoad):
+        q,p = horn.inter_entry_volume_velocity_ratios[0],horn.inter_entry_pressure_per_driver_volume_velocity[0]
+        load,area = p/q if q else complex(1e99,1e99),geometry[1].throat_area_cm2
+    elif isinstance(horn, RipoleHornLoad):
+        load,area = horn.second_radiating_path.throat_impedance,geometry[-1].throat_area_cm2
+    elif isinstance(horn, ParaflexHornLoad):
+        load,area = horn.throat_pressure_per_driver_volume_velocity/horn.throat_flow_ratio,geometry[1].throat_area_cm2
+    else:
+        path = horn.front_path if isinstance(horn,CompoundHornLoad) else horn
+        if isinstance(path,OffsetHornLoad):
+            i = {'OD1':2,'OD2':3}.get(topology,1)
+            load,area = path.mouth_path.throat_impedance,geometry[i].throat_area_cm2
+        else:
+            load = path.driver_impedance if isinstance(path,StubbedHornLoad) else path.throat_impedance
+            section = geometry.segment if isinstance(geometry,_SampledHypex) else (
+                geometry if isinstance(geometry,ProfileHorn) else geometry[0])
+            area = section.throat_area_cm2
+    return ThroatImpedance(load*1e5,load*area/rho_c)
 
 
 def _port_stations(area, length, flow, pressure, k, rho_c, throat_area=None, matrix=None):
@@ -525,7 +559,9 @@ def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_rati
                         drive_flow*horn.first_radiating_flow_fraction,-drive_flow*horn.first_face_load*1e5),
                     AcousticStation('mouth',segments[0].throat_area_cm2,flow,pressure))
     elif isinstance(path,ParaflexHornLoad):
-        segments,path,fraction = segments[-1:],horn.mouth_path,horn.mouth_path_flow_fraction
+        return (AcousticStation('throat',segments[1].throat_area_cm2,drive_flow*horn.throat_flow_ratio,
+                                drive_flow*horn.throat_pressure_per_driver_volume_velocity*1e5),
+                AcousticStation('mouth',segments[-1].mouth_area_cm2,flow,pressure))
     if isinstance(path,StubbedHornLoad):
         flows,pressures = path.main_volume_velocity_ratios,path.main_pressure_per_driver_volume_velocity
     else:
@@ -833,8 +869,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     if is_enclosure and (topology != 'normal' or rear_chamber is not None or front_chamber is not None
             or infinite or fillings is not None or series_count != 1 or parallel_count != 1
             or drive_mode != 'voltage' or drive_limits is not None or passive_branches is not None
-            or le_cleach_components is not None or temperature_c is not None
-            or driver.loss_compliance is not None or driver.lossy_coil is not None or driver.lossy_inductance):
+            or le_cleach_components is not None or temperature_c is not None):
         raise ValueError('Enclosure models require their own geometry and the qualified voltage-source driver path')
     is_open_baffle = is_direct and segments.mode != 'infinite_baffle'
     if not (is_direct or is_enclosure or is_special_offset or
@@ -1046,6 +1081,8 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
             2*pi*frequency_hz/sound_speed_cm_s, sound_speed_cm_s, density_g_cm3)
         rear_radiation_fraction = radiation_load.real / passive.impedance(
             frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3).real
+    inductance_factor = bandpass_lossy_inductance_factor if is_enclosure else lossy_inductance_factor
+    bl_multiplier = inductance_factor(driver.resistance, driver.inductance_mh, driver.lossy_inductance)
     main = main_driver_network(frequency_hz, driver.area_cm2, driver.moving_mass_g,
                                 driver.compliance, resistance, driver.force_factor,
                                 driver.mechanical_resistance, driver.inductance_mh,
@@ -1054,11 +1091,15 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                                 filter_response=filter_response, filter_phase_radians=filter_phase,
                                 drive_mode=drive_mode, drive_limits=drive_limits,
                                 passive_branches=passive_branches, le_cleach_components=le_cleach_components,
-                                bl_multiplier=lossy_inductance_factor(driver.resistance, driver.inductance_mh,
-                                                                     driver.lossy_inductance),
+                                bl_multiplier=bl_multiplier,
                                 loss_compliance=driver.loss_compliance, lossy_coil=lossy_coil,
                                 rear_radiation_fraction=rear_radiation_fraction,
                                 leakage_resistance=rear_chamber.leakage_resistance if isinstance(rear_chamber, RearChamber) else 0)
+    if is_enclosure and driver.lossy_inductance:
+        display_impedance = bandpass_lossy_inductance_display(frequency_hz, horn, driver.area_cm2,
+            driver.moving_mass_g, driver.compliance, resistance, driver.force_factor,
+            driver.mechanical_resistance, driver.inductance_mh)
+        main = replace(main, input_electrical_impedance=display_impedance)
     diaphragm_front, diaphragm_rear = front_load, rear
     if is_tapped or is_paraflex:
         diaphragm_front, diaphragm_rear = horn.first_face_load, horn.second_face_load
@@ -1066,6 +1107,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         diaphragm_front, diaphragm_rear = rear, front_load
     diaphragm = DiaphragmReport(frequency_hz,driver.area_cm2,main.velocity,main.volume_velocity*diaphragm_front*1e5,
                                 -main.volume_velocity*diaphragm_rear*1e5,main.input_electrical_impedance)
+    throat = _throat_impedance(horn,segments,topology,driver.area_cm2,sound_speed_cm_s*density_g_cm3)
     angular_correction = 0.0
     if angle_degrees is not None:
         source = _angular_source(segments, driver, rear_chamber, radiation, topology, infinite,
@@ -1074,7 +1116,13 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         angular_correction = index - 10 * log10(4 / space_factor)
     if is_enclosure or is_special_offset:
         flow = main.volume_velocity
-        if horn.radiation_face_impedances is not None:
+        if is_enclosure:
+            flow = bandpass_radiation_driver_flow(frequency_hz, horn, driver.area_cm2,
+                driver.moving_mass_g, driver.compliance, resistance, driver.force_factor,
+                driver.mechanical_resistance, driver.inductance_mh, voltage, source_resistance,
+                filter_response=filter_response, filter_phase_radians=filter_phase,
+                bl_multiplier=bl_multiplier, loss_compliance=driver.loss_compliance, lossy_coil=lossy_coil)
+        elif horn.radiation_face_impedances is not None:
             early_front, early_rear = horn.radiation_face_impedances
             flow = main_driver_network(frequency_hz, driver.area_cm2, driver.moving_mass_g,
                 driver.compliance, resistance, driver.force_factor, driver.mechanical_resistance,
@@ -1086,7 +1134,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                               series_count*parallel_count, driver.effective_driver_counts)
         stations = _outlet_stations(segments,response,radiation,2*pi*frequency_hz/sound_speed_cm_s,
                                     density_g_cm3*sound_speed_cm_s)
-        response = replace(response, power_report=report,diaphragm=diaphragm,acoustic_stations=stations)
+        response = replace(response, power_report=report,throat_impedance=throat,diaphragm=diaphragm,acoustic_stations=stations)
         if angle_degrees is not None:
             pressure = response.pressure * 10**(angular_correction/20)
             spl = response.spl + angular_correction
@@ -1158,7 +1206,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     return HornResponse(frequency_hz, result, horn, rear, mouth_flow, mouth_pressure,
                         rear_flow, rear_pressure, pressure, spl, main, angular_correction,
                         power_reference_pressure=baseline if angle_degrees is not None else None,
-                        diaphragm=diaphragm,acoustic_stations=stations,
+                        throat_impedance=throat,diaphragm=diaphragm,acoustic_stations=stations,
                         power_report=power_report(main, (front_power, main.rear_acoustic_power), radiation,
                                                   series_count*parallel_count, driver.effective_driver_counts))
 

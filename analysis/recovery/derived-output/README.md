@@ -49,3 +49,13 @@ two physical face pressure phasors before taking the magnitude. Use
 `sweep.mechanical_chart(quantity, location=..., side=...)` for these charts,
 passive displacement, particle velocity or Strouhal number. Locations use the
 names in `point.acoustic_stations`.
+
+`point.throat_impedance` reports complex MKS acoustic ohms and native
+normalized impedance, Z S / (rho c). The offset and coupled paths distinguish
+the outward branch impedance from the load across the driver. For PH1–PH4 the
+throat plane is S2. In PH2 the native program derives throat flow from the
+propagated mouth pressure and the main transfer matrix. The original arithmetic
+is covered at three frequencies for all four PH layouts and OD3 by operations
+386–390. These execute the original topology/source/pressure calculation up
+to the normalized reactance store. Conventional and OD–OD2 tests compare
+the two normalized fields from the independent topology fixture.

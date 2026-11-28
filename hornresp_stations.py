@@ -7,6 +7,12 @@ from hornresp_math import complex_phase
 
 
 @dataclass(frozen=True)
+class ThroatImpedance:
+    acoustic_ohms: complex  # MKS acoustic ohms (Pa s/m³)
+    normalized: complex      # Z S / (rho c)
+
+
+@dataclass(frozen=True)
 class AcousticStation:
     name: str
     area_cm2: float

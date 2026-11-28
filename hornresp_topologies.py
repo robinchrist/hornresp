@@ -737,6 +737,8 @@ class ParaflexHornLoad:
     driver_impedance: complex
     first_face_load: complex
     second_face_load: complex
+    throat_flow_ratio: complex
+    throat_pressure_per_driver_volume_velocity: complex
     mouth_path: HornLoad
     mouth_path_flow_fraction: complex
     mouth_volume_velocity_ratio: complex
@@ -818,6 +820,21 @@ def paraflex_horn_load(segments, loop_segments, frequency_hz: float,
     mouth_input_pressure = first_face*mouth_coefficient+mouth_constant
     mouth_flow = mouth_input_pressure/mouth
     output_index = 0 if infinite else -1
-    return ParaflexHornLoad(first_face+second_face, first_face, second_face, mouth_path,
+    mouth_pressure = mouth_flow*mouth_path.pressure_per_throat_volume_velocity[output_index]
+    # S2 is the inlet of the main middle duct in every PH orientation.
+    if mode == "PH1":
+        throat_pressure = first_face
+        throat_flow = 1-first_face/left
+    elif mode == "PH2":
+        upstream_flow, throat_pressure = propagate_pair(first,1-first_face/left,first_face)
+        # PH2 uses propagated OUTLET pressure to recover Qin through the main B coefficient.
+        throat_flow = (mouth_pressure-main[1][1]*throat_pressure)/(main[0][1] or 1e-99)
+    else:
+        upstream_flow, throat_pressure = propagate_pair(first,1,first_face)
+        throat_flow = upstream_flow-throat_pressure/left
+        if mode == "PH4":
+            upstream_flow, throat_pressure = propagate_pair(second,throat_flow,throat_pressure)
+            throat_flow = upstream_flow-throat_pressure/right
+    return ParaflexHornLoad(first_face+second_face, first_face, second_face, throat_flow, throat_pressure, mouth_path,
                             mouth_flow, mouth_flow*mouth_path.volume_velocity_ratios[output_index],
-                            mouth_flow*mouth_path.pressure_per_throat_volume_velocity[output_index])
+                            mouth_pressure)

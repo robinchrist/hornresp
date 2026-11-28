@@ -41,6 +41,13 @@ static __attribute__((naked,noreturn)) void report_entry(u32 address) {
 void run(void) {
     Request *req=(Request *)0x30010000;
     setup();
+    if (req->operation>=386 && req->operation<=390) {
+        derived_throat=req->operation;
+        req->operation=req->operation==390 ? 211 : req->operation-196;
+        /* Let the already qualified original source continue past its mouth fixture. */
+        req->input[9]=(int)req->input[9] | 8192;
+        unused_topology_run();
+    }
     if (req->operation==385) {
         for (int i=0;i<4;i++) {
             put(station_values+i,req->input[i]);
