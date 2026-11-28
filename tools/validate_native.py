@@ -26,17 +26,20 @@ def recorded(command, *args, **kwargs):
     payload = kwargs.get('input')
     if executable is None or executable.name != 'oracle' or not isinstance(payload, bytes):
         return original(command, *args, **kwargs)
-    is_time_domain = executable.parent.parent.name == 'time-domain'
-    if len(payload) not in (100,260) and not (is_time_domain and len(payload) >= 100):
+    if len(payload) < 4:
         return original(command, *args, **kwargs)
-    header = payload[:100] if is_time_domain else payload
-    operation, *values = struct.unpack(f'<I{(len(header)-4)//8}d', header)
+    operation, = struct.unpack_from('<I', payload)
+    streamed = len(payload) > 512 or executable.parent.parent.name == 'time-domain'
+    header = payload[:100] if streamed else payload
+    # Record mixed-layout packets verbatim. Their trailing flags are not doubles.
+    values = (struct.unpack_from(f'<{(len(header)-4)//8}d', header, 4)
+              if len(header) % 8 == 4 else ())
     arguments = [str(Path(arg).relative_to(root)) if str(arg).startswith(str(root) + '/') else str(arg)
                  for arg in command[1:]]
     case = {'oracle': str(executable.relative_to(root)), 'operation': operation,
             'arguments': arguments, 'input_hex': header.hex(),
             'inputs': [value if math.isfinite(value) else str(value) for value in values]}
-    if is_time_domain:
+    if streamed:
         case['input_bytes'] = len(payload)
         case['input_sha256'] = hashlib.sha256(payload).hexdigest()
     cases.append(case)
@@ -47,7 +50,7 @@ def recorded(command, *args, **kwargs):
         raise
     else:
         case['exit_code'] = result.returncode
-        if len(result.stdout) == 80:
+        if len(result.stdout) == 80 and executable.parent.parent.name != 'formatting':
             outputs = struct.unpack('<10d', result.stdout)
             # Native exceptional-domain tests deliberately return NaNs; retain exact bits.
             case['outputs'] = [value if math.isfinite(value) else str(value) for value in outputs]
@@ -76,8 +79,7 @@ for fixture in sorted((root / 'analysis/recovery').iterdir()):
     if not (fixture / 'native/image.bin').is_file() and not (fixture / 'native/oracle').is_file():
         continue
     paths += [str(p.relative_to(root)) for p in sorted(fixture.iterdir())
-              if p.suffix in ('.c', '.py', '.inc')
-              and p != root / 'analysis/recovery/wavefront/native_oracle.c']
+              if p.suffix in ('.c', '.py', '.inc')]
     for native in sorted(fixture.rglob('native*')):
         # Some forms share the runtime host but supply their own private image.
         if not (native / 'image.bin').is_file() and not (native / 'oracle').is_file():
