@@ -81,7 +81,7 @@ class PositionalExchangeTest(TestCase):
         for version, count in (("23.40", 34), ("26.50", 36), ("33.90", 36)):
             with self.subTest(version=version):
                 rows = [f"ID={version}", *(f"field{i}={i}" for i in range(count))]
-                rows.append(("Co=" if count == 34 else "Comment=") + "Saved design")
+                rows.append(("Co= " if count == 34 else "Comment=") + "Saved design")
                 record = parse_record_exchange("\r".join(rows))
                 self.assertIsInstance(record, LegacyHornrespRecord)
                 self.assertEqual(record.version, Decimal(version))
@@ -168,7 +168,7 @@ class RecordTransferTest(TestCase):
         old_order = (*range(21), 22, 24, 26, 21, 23, 25, 27, 36, 38, 40, 37, 39, 41)
         original = "\n".join(("ID=25.00",
                              *(f"{current.fields[i][0]}={current.fields[i][1]}" for i in old_order),
-                             "Co=Old amplified example"))
+                             "Co= Old amplified example"))
         legacy = parse_record_exchange(original)
         upgraded = upgrade_legacy_record(legacy, template=current)
         self.assertEqual(upgraded.fields[:28], current.fields[:28])
@@ -179,15 +179,15 @@ class RecordTransferTest(TestCase):
         self.assertEqual(parse_record_exchange(export_record_exchange(upgraded)), upgraded)
 
 
-class OriginalLabelledReaderTest(TestCase):
-    def read_original(self, text, locale):
+class OriginalExchangeReaderTest(TestCase):
+    def read_original(self, text, locale, version=None):
         import struct
         import subprocess
 
         native = FIXTURES / "native"
         if not (native / "oracle").exists():
             self.skipTest("Build the private record-exchange oracle with analysis/recovery/record-exchange/build.py")
-        packet = struct.pack("<I12d", 1, 0, 0, locale, *([0] * 9))
+        packet = struct.pack("<I12d", 1 if version is None else 2, version or 0, 0, locale, *([0] * 9))
         packet += text.encode("utf-16-le").ljust(8192, b"\0")
         output = subprocess.run(
             [native / name for name in ("oracle", "vb-image.bin", "oa2k.image.bin",
@@ -201,6 +201,9 @@ class OriginalLabelledReaderTest(TestCase):
             offset += 2
             fields.append(output[offset:offset + 2*count].decode("utf-16-le"))
             offset += 2*count
+        if version is not None:
+            return (fields[0][8:], tuple((caption or None, value) for caption, value in
+                                         zip(fields[1:-1:2], fields[2:-1:2])), fields[-1] or None)
         return fields[0], tuple(zip(fields[1::2], fields[2::2]))
 
     def test_original_native_loop_reads_full_fixture_and_defaults_early_flag(self):
@@ -213,3 +216,44 @@ class OriginalLabelledReaderTest(TestCase):
         record = parse_record_exchange(early)
         localized = tuple((caption, value.replace(".", ",", 1)) for caption, value in record.fields)
         self.assertEqual(self.read_original(early, 0x407), (record.comment, localized))
+
+
+    def test_original_legacy_loops_follow_each_old_layout(self):
+        widths = ((12, 7), (12, 7), (4, 5), (4, 3), (4, 3), *((4, 1),)*5, (3, 1), (3, 1))
+        packed = [
+            "".join(str((group+index) % 10).rjust(width) for index in range(count)) +
+            ("7" if group == 10 else "")
+            for group, (count, width) in enumerate(widths)
+        ]
+        for version, count, extended in (
+            (25.0, 34, False), (26.5, 36, False), (34.0, 36, True), (34.1, 37, True),
+            (39.8, 38, True), (43.0, 53, False), (54.09, 53, False), (0, 45, False),
+        ):
+            with self.subTest(version=version or "BOXPLAN"):
+                indices = (*range(count), *range(45, 53)) if extended else range(count)
+                comment_prefix = "Co= " if 0 < version < 26.5 else "Comment="
+                source = "\n".join([f"ID={version or 'BOXPLAN'}", *(f"x{i}={i}" for i in indices),
+                                    comment_prefix + "Legacy", "", "", *packed])
+                record = parse_record_exchange(source)
+                self.assertEqual(self.read_original(source, 0x409, version),
+                                 (record.comment, record.fields, record.meh_configuration))
+
+
+class DefaultTransferTest(TestCase):
+    def test_fresh_dat_design_and_reserved_template_match_native(self):
+        from hornresp_dat import DatRecord
+        from hornresp_record_exchange import (
+            default_exchange_record, record_exchange_from_dat, record_exchange_to_dat,
+        )
+
+        text = load_record_exchange(FIXTURES / "native-default.txt")
+        self.assertEqual(default_exchange_record(), text)
+        for name, dat_source, reserved in (
+            ("native-default.txt", FIXTURES.parent / "dat/native-default.dat", True),
+            ("native-edited.txt", FIXTURES / "native-edited.dat", False),
+        ):
+            with self.subTest(name=name):
+                record = load_record_exchange(FIXTURES / name)
+                dat = DatRecord.from_bytes(dat_source.read_bytes())
+                self.assertEqual(record_exchange_to_dat(record, reserved_template=reserved), dat)
+                self.assertEqual(record_exchange_from_dat(dat, reserved_template=reserved), record)

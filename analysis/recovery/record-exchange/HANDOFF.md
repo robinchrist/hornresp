@@ -60,12 +60,13 @@ slot and width schedule.
 
 ## Transfer and upgrade
 
-`record_exchange_from_dat(record, template=labelled_record)` transfers
-a current 734-byte DAT design into a labelled text record.
-`record_exchange_to_dat(record, template=dat_record)` updates the
-associated fixed fields and retains the destination's other native
-storage. Use an active design from the database. The database's first
-reserved slot stores the version in place of Rg.
+`record_exchange_from_dat(record)` transfers a current 734-byte DAT
+design into a labelled text record. `record_exchange_to_dat(record)`
+creates the corresponding DAT record. A supplied template retains its
+form captions or otherwise untouched DAT state. Use `reserved_template=True`
+for the first database slot, which stores the version in place of Rg.
+`default_exchange_record()` supplies the original default design, as
+verified against the native text and both fresh DAT record formats.
 
 The main DAT writers at `0x9040b0` and `0x98d040` use the fixed
 descriptor at `0x458cb4`. The saved filter state writer around
@@ -88,7 +89,7 @@ native text export and the reconstructed DAT record to all 734
 original bytes. A mixed control edit exercises reordered driver,
 damping, limit, crossover, EQ, end correction and filter-index slots.
 
-## Original labelled reader execution
+## Original reader execution
 
 `python analysis/recovery/record-exchange/build.py` builds an isolated x86
 oracle from the original 60.60 executable image used by the other
@@ -99,3 +100,12 @@ original loop selects headings, slices each pair, handles the inserted
 correction flag and normalizes its locale decimal. The test compares
 all 114 ordered pairs and Comment from both live exports, and verifies
 the missing End Correction case with decimal comma localization.
+
+The same fixture enters the older dispatcher at `0xfbe933` with the
+selected version or BOXPLAN discriminator and a stream positioned after
+ID. It stops at FileClose (`0xfbf0d8`), preserving the parser's raw
+115 positional slots, comment and optional MEH staging string. Tests
+compare every slot for seven representative version stamps and a
+Boxplan input. The native two-stage early comment handling consumes
+`Co= ` and the native Boxplan input rewrites the inductance caption
+to `Le` after testing its original suffix.
