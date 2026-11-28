@@ -36,6 +36,7 @@ static double STD decimal_power(double base,double exponent) {
 }
 static double local(unsigned offset) { return number((Variant *)(locals-offset)); }
 static double member(unsigned offset) { return number((Variant *)(form+offset)); }
+#include "record_fixture.inc"
 static Variant *FAST store_result(Variant *out, Variant *source) {
     copy(out,source);
     if (ways==4 && (u32)__builtin_return_address(0)==0xaf102f) {
@@ -80,6 +81,7 @@ void run(void) {
     *(void **)(locals+8)=form;
     install(0x401018,store_result);
     double *input=(double *)0x30011004;
+    if (ways==11 || ways==12) record_fixture(370+ways,input);
     if (ways==8) {
         int entry=input[8];
         if (input[6]<0 || input[6]>2 || (entry!=2 && entry!=3) || (entry==3 && input[9]!=3)) fail(96);

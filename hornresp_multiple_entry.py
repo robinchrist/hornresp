@@ -18,6 +18,16 @@ if TYPE_CHECKING:
     from hornresp import DriverParameters, RearAirLoad, RearChamber
 
 
+_ENTRY_PLACEMENTS = {
+    'Entry S2': (0,1),
+    'Entry S3': (0,2),
+    'Entry S4': (0,3),
+    'Entries S2 & S3': (0,1,2),
+    'Entries S2 & S4': (0,1,3),
+    'Entries S3 & S4': (0,2,3),
+}
+
+
 @dataclass(frozen=True)
 class EntryNetworkResponse:
     driver_flows: tuple[complex, ...]  # cm³/s at each diaphragm
@@ -224,6 +234,42 @@ class MultipleEntryWizard:
         object.__setattr__(self, 'entries', entries)
         object.__setattr__(self, 'entry_indices', indices)
 
+    @property
+    def available_entry_placements(self):
+        """Native junction choices for the current section and active driver counts."""
+        return tuple(name for name,indices in _ENTRY_PLACEMENTS.items()
+                     if len(indices) == len(self.entries) and indices[-1] < len(self.segments))
+
+    @property
+    def entry_placement(self):
+        return next(name for name in self.available_entry_placements
+                    if _ENTRY_PLACEMENTS[name] == self.entry_indices)
+
+    @property
+    def native_entry_selector(self):
+        """The original propagation selector prepared by the entry menu."""
+        sections = len(self.segments)
+        if sections == 2:
+            return 0
+        if len(self.entries) == 2:
+            return self.entry_indices[-1]+(3 if sections == 4 else 0)
+        if sections == 3:
+            return 3
+        return 7+self.available_entry_placements.index(self.entry_placement)
+
+    def with_entry_placement(self, selection):
+        if selection not in self.available_entry_placements:
+            raise ValueError('Select an entry placement available for this record')
+        return replace(self,entry_indices=_ENTRY_PLACEMENTS[selection])
+
+    def with_entry(self, index, **changes):
+        """Update one assembly's polarity, delay, filter, chamber or duct settings."""
+        if type(index) is not int or not 0 <= index < len(self.entries):
+            raise ValueError('Select an active driver')
+        entries = list(self.entries)
+        entries[index] = replace(entries[index],**changes)
+        return replace(self,entries=tuple(entries))
+
     def calculate(self, frequency_hz, *, driven_entry=None):
         """Return the coupled terminal and mouth responses. A solo drive retains all loads."""
         if not isfinite(frequency_hz) or frequency_hz <= 0:
@@ -384,6 +430,37 @@ class MultipleEntryWizard:
         sections = list(self.segments)
         sections[section] = replace(sections[section], profile=profile)
         return replace(self, segments=tuple(sections))
+
+
+@dataclass(frozen=True)
+class MultipleEntryRecords:
+    """Activated offset assemblies for opening the wizard on a prepared Nd record."""
+
+    me1: EntryDriver | None = None
+    me2: EntryDriver | None = None
+
+    def __post_init__(self):
+        if any(entry is not None and not isinstance(entry,EntryDriver) for entry in (self.me1,self.me2)):
+            raise ValueError('Activate prepared ME1 and ME2 driver assemblies')
+
+    def activate(self, role, entry):
+        if role not in ('ME1','ME2') or not isinstance(entry,EntryDriver):
+            raise ValueError('Activate an EntryDriver as ME1 or ME2')
+        return replace(self,**{role.lower():entry})
+
+    def deactivate(self, role):
+        if role not in ('ME1','ME2'):
+            raise ValueError('Select the ME1 or ME2 record')
+        return replace(self,**{role.lower():None})
+
+    def open(self, segments, nd, *, editable=True, placement=None, **options):
+        """Open an editable forward Nd model using the currently activated records."""
+        segments = tuple(segments)
+        if not editable or not isinstance(nd,EntryDriver) or len(segments) < 2 or self.me1 is None:
+            raise ValueError('Open an editable Nd record with at least two sections and active ME1')
+        entries = (nd,self.me1,self.me2) if self.me2 is not None and len(segments) > 2 else (nd,self.me1)
+        wizard = MultipleEntryWizard(segments,entries,**options)
+        return wizard if placement is None else wizard.with_entry_placement(placement)
 
 
 class MultipleEntryMemory:

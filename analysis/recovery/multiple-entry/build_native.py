@@ -20,7 +20,9 @@ with TemporaryDirectory() as temp:
                               f"out = Path({str(here/'native')!r})")
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(here/'native_oracle.c')))
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle_host.c')", repr(str(host)))
-    builder = builder.replace('for start, end in [', 'for start, end in [(0xb0e620, 0xb10e70), (0xafd9f0, 0xafee04),', 1)
+    builder = builder.replace('for start, end in [',
+                              'for start, end in [(0xb0e620, 0xb10e70), (0xafd9f0, 0xafee04),'
+                              ' (0xa317c0, 0xa31ab0),', 1)
     builder = builder.replace("(out / 'image.bin').write_bytes(image)", '''
 duct_stop = 0xafedfe - 0x400000
 before, after = bytes.fromhex('8b4508508b10'), bytes.fromhex('ff25f8124000')
@@ -29,6 +31,13 @@ image[duct_stop:duct_stop+6] = after
 (out/'multiple-entry-medium-stop.json').write_text(json.dumps({
     'address':'0xafedfe', 'before':before.hex(), 'after':after.hex(),
     'scope':'capture both offset propagation media before form UI calls'},indent=2)+'\\n')
+record_stop = 0x922df6 - 0x400000
+before, after = bytes.fromhex('a1b876180183'), bytes.fromhex('ff25f8124000')
+assert image[record_stop:record_stop+6] == before
+image[record_stop:record_stop+6] = after
+(out/'multiple-entry-record-stop.json').write_text(json.dumps({
+    'address':'0x922df6', 'before':before.hex(), 'after':after.hex(),
+    'scope':'capture original Nd and ME1/ME2 record eligibility'},indent=2)+'\\n')
 (out / 'image.bin').write_bytes(image)
 ''')
     exec(compile(builder, str(base/'build_native.py'), 'exec'), {'__file__': str(base/'build_native.py')})

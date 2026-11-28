@@ -94,3 +94,21 @@ the surrounding manual endpoints. Operation 376 runs the original
 `0xb0e620` geometry and VB two-decimal formatting through the chart refresh
 callback. Tests cover all eight S2/S3/S4 masks with expanding, contracting
 and equal-endpoint spans.
+
+Activate prepared offset assemblies using `MultipleEntryRecords().activate('ME1', entry)`
+and optionally add ME2. Each activation returns a new record set.
+`records.open(segments, nd, placement='Entry S3')` opens an editable Nd record.
+The original enable guard reads the Nd caption, edit state, the active ME1
+and ME2 slots and the four entered section lengths. ME2 stays stored when
+opening a two-section Nd. At least two sections and ME1 are needed to open.
+Operation 381 executes this guard at `0x9228bb` through `0x922df6`; the caller's
+prepared status and edit-state fields mark the start of the fixture.
+
+Active layouts determine the S2/S3/S4 menu. The default is the first
+available layout. `wizard.with_entry_placement(label)` applies a menu choice
+and `wizard.native_entry_selector` gives the original propagation selector.
+Operation 382 checks the original menu handler at `0xa317c0`. The two-section
+layout has fixed selector 0. The three-driver, three-section layout has
+fixed selector 3. Use `with_entry(index, ...)` to change polarity, delay,
+crossover, chamber, duct or filling in an active assembly. The activation
+layer consumes prepared records.

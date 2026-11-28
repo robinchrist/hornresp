@@ -64,6 +64,13 @@ def original_filled_duct(section, f, airflow, entry, count):
     return ((a,b),(c,d))
 
 
+def original_record_number(op, *values):
+    packet = struct.pack('<I32d',op,*values,*([0.]*(32-len(values))))
+    call = subprocess.run([NATIVE/p for p in ('oracle','image.bin','helpers.bin')],
+                          input=packet,capture_output=True,timeout=5,check=True)
+    return int(struct.unpack_from('<d',call.stdout)[0])
+
+
 class MultipleEntryTests(unittest.TestCase):
     def test_assembled_acoustic_network_against_original_solvers(self):
         for count in (2,3):
@@ -215,6 +222,45 @@ class MultipleEntryWizardTests(unittest.TestCase):
                 self.assertTrue(cmath.isclose(actual.network.downstream_flow,native[3],rel_tol=1e-9))
                 unfilled = replace(wizard,entries=tuple(replace(e,airflow_resistivity_mks=0.) for e in entries))
                 self.assertNotEqual(actual.mouth_power_w,unfilled.calculate(f).mouth_power_w)
+
+    def test_original_record_activation_and_entry_menu(self):
+        from hornresp import DriverParameters
+        from hornresp_multiple_entry import EntryDriver, MultipleEntryRecords
+        driver = EntryDriver(DriverParameters(180,65,.0002,5.4,15,1.9,.45))
+        areas = (75,100,130,200,355)
+        line = tuple(NativeHornSegment('Con',first,last,length) for first,last,length in
+                     zip(areas,areas[1:],(17,19,26,41)))
+        me2 = MultipleEntryRecords().activate('ME2',driver)
+        both = me2.activate('ME1',driver)
+        only_me1 = both.deactivate('ME2')
+        for count, records, editable in ((1,both,True),(2,both,True),(3,both,True),(4,both,True),
+                                          (4,me2,True),(4,only_me1,True),(4,both,False)):
+            with self.subTest(count=count, records=(bool(records.me1),bool(records.me2)), editable=editable):
+                lengths = [s.length_cm for s in line[:count]]
+                active = original_record_number(381,*lengths,*([0.]*(4-count)),
+                                                bool(records.me1),bool(records.me2),1,editable,0,1)
+                if active:
+                    self.assertEqual(len(records.open(line[:count],driver).entries),active)
+                else:
+                    with self.assertRaisesRegex(ValueError,'at least two sections and active ME1'):
+                        records.open(line[:count],driver,editable=editable)
+        self.assertIs(both.me2,driver)
+        for nd, importing, valid in ((0,0,1),(1,1,1),(1,0,0)):
+            self.assertEqual(original_record_number(381,17,19,26,41,1,2,nd,1,importing,valid),0)
+        menus = ('Entry S2','Entry S3','Entry S4',
+                 'Entries S2 & S3','Entries S2 & S4','Entries S3 & S4')
+        for count, activated in ((2,only_me1),(3,only_me1),(4,only_me1),(3,both),(4,both)):
+            wizard = activated.open(line[:count],driver)
+            for placement in wizard.available_entry_placements:
+                selected = wizard.with_entry_placement(placement)
+                menu = menus.index(placement) if len(wizard.available_entry_placements) > 1 else 6
+                expected = original_record_number(382,count,menu,wizard.native_entry_selector)
+                self.assertEqual((selected.entry_placement,selected.native_entry_selector),(placement,expected))
+        edited = both.open(line,driver,placement='Entries S3 & S4').with_entry(2,delay_cm=12,polarity=-1)
+        self.assertEqual(edited.entry_indices,(0,2,3))
+        self.assertEqual((edited.entries[2].delay_cm,edited.entries[2].polarity),(12,-1))
+        self.assertEqual(both.me2.delay_cm,0)
+        self.assertGreater(edited.calculate(160).mouth_power_w,0)
 
     def test_export_against_original_vb_field_formatter(self):
         from hornresp import MultipleEntryChart
