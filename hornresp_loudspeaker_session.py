@@ -13,6 +13,7 @@ from hornresp_loudspeaker_wizard import (DualOffsetTLWizard, LoudspeakerWizard,
     _has_filling, calculate_dual_offset_tl, export_loudspeaker_wizard_chart,
     loudspeaker_wizard_calculator_inputs)
 from hornresp_math import complex_phase
+from hornresp_wizard_baffle import wizard_baffle_source
 from hornresp_phase import frequency_grid
 from hornresp_resize import _format_parameter
 
@@ -193,7 +194,8 @@ class LoudspeakerWizardSession:
         self.spl_step_db = {5: 6, 6: 3, 3: 5}[self.spl_step_db]
         return self.spl_step_db
 
-    def chart(self, kind='power', *, output='front', driver_index=0, frequencies_hz=None, reference='current'):
+    def chart(self, kind='power', *, output='front', driver_index=0, frequencies_hz=None, reference='current',
+              angle_degrees=None):
         if reference not in ('current', 'baseline', 'previous'):
             raise ValueError('Select current, baseline or previous')
         design = self.design if reference == 'current' else getattr(self, reference)
@@ -207,7 +209,7 @@ class LoudspeakerWizardSession:
         if (not frequencies or not all(isfinite(f) and f > 0 for f in frequencies)
                 or any(a >= b for a,b in zip(frequencies,frequencies[1:]))):
             raise ValueError('Supply ascending positive chart frequencies')
-        return _calculate_chart(design, frequencies, kind, output, driver_index)
+        return _calculate_chart(design, frequencies, kind, output, driver_index, angle_degrees)
 
     def capture(self, *, output='front', frequencies_hz=None):
         self.captured = self.chart(output=output, frequencies_hz=frequencies_hz)
@@ -227,10 +229,10 @@ class LoudspeakerWizardSession:
         return self.show_capture
 
 
-def _calculate_chart(design, frequencies, kind, output, driver_index):
+def _calculate_chart(design, frequencies, kind, output, driver_index, angle_degrees):
     from hornresp import calculate_horn
-    if kind not in ('power', 'impedance', 'displacement'):
-        raise ValueError('Select power, impedance or displacement')
+    if kind not in ('power', 'pressure', 'impedance', 'displacement'):
+        raise ValueError('Select power, pressure, impedance or displacement')
     wizard, driver, options = design.wizard, design.driver, dict(design.options)
     dual = isinstance(wizard, DualOffsetTLWizard)
     outlets = ('front', 'rear1', 'rear2') if dual else ('front', 'rear')
@@ -253,6 +255,19 @@ def _calculate_chart(design, frequencies, kind, output, driver_index):
                 inputs_by_outlet[outlet] = {**loudspeaker_wizard_calculator_inputs(
                     wizard, driver, radiation=outlet, **prepared), **options}
             return calculate_horn(frequency, **inputs_by_outlet[outlet])
+    if kind == 'pressure':
+        if dual or not isinstance(wizard.geometry, DirectRadiator):
+            raise ValueError('Pressure requires a finite open baffle')
+        stored_angle = options.pop('angle_degrees', 0)
+        angle = stored_angle if angle_degrees is None else angle_degrees
+        points = tuple(at(f, 'combined') for f in frequencies)
+        inputs = inputs_by_outlet['combined']
+        air = {key: inputs[key] for key in ('space_factor','sound_speed_cm_s','density_g_cm3') if key in inputs}
+        levels = tuple(wizard_baffle_source(p, inputs['driver'].area_cm2, **air).spl(angle) for p in points)
+        phases = tuple(response_phase(p, 'front', False)[0] for p in points)
+        return LoudspeakerWizardChart(frequencies, levels, f'SPL at {angle:g}° (dB)', phases)
+    if angle_degrees is not None:
+        raise ValueError('Select Pressure to enter a baffle angle')
     samples = tuple(at(f, selected if kind == 'power' else 'front') for f in frequencies)
     if kind == 'impedance':
         impedances = tuple(p.electrical_impedance if dual else p.driver.electrical_impedance for p in samples)
@@ -273,7 +288,7 @@ def _calculate_chart(design, frequencies, kind, output, driver_index):
 
 
 def plot_loudspeaker_wizard(session, kind='power', *, output='front', driver_index=0,
-                            frequencies_hz=None, previous_visible=False, ax=None):
+                            frequencies_hz=None, previous_visible=False, angle_degrees=None, ax=None):
     """Draw current results, selected outlet traces and session comparisons."""
     from matplotlib.ticker import AutoLocator, FixedLocator
     from hornresp_charts import _axes, _sample_cursor
@@ -299,7 +314,7 @@ def plot_loudspeaker_wizard(session, kind='power', *, output='front', driver_ind
         nonlocal data
         def view(reference):
             return session.chart(kind, output=output, driver_index=driver_index,
-                                 frequencies_hz=frequencies, reference=reference)
+                                 frequencies_hz=frequencies, reference=reference, angle_degrees=angle_degrees)
         data = view('current')
         line_values(current, data)
         line_values(baseline, view('baseline'))
@@ -317,7 +332,7 @@ def plot_loudspeaker_wizard(session, kind='power', *, output='front', driver_ind
         ax.autoscale(enable=True)
         if frequencies is None:
             ax.set_xlim(session.frequency_bounds_hz)
-        if kind == 'power':
+        if kind in ('power', 'pressure'):
             lower = max(-995, min(945, 5*floor((max(data.values)+15)/5)-50))
             step = session.spl_step_db
             ticks = tuple(lower+i*step for i in range({3:17, 5:11, 6:9}[step]))
@@ -372,7 +387,7 @@ def plot_loudspeaker_wizard(session, kind='power', *, output='front', driver_ind
                 session.toggle_frequency_range()
             except ValueError:
                 return
-        elif kind == 'power' and ax.yaxis.get_tightbbox(renderer).contains(event.x, event.y):
+        elif kind in ('power','pressure') and ax.yaxis.get_tightbbox(renderer).contains(event.x, event.y):
             session.cycle_spl_scale()
         else:
             return

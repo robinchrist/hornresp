@@ -154,6 +154,14 @@ class WizardBafflePolarTests(unittest.TestCase):
         frequency, level, phase = map(float, output.splitlines()[1].split())
         expected = calculate_wizard_baffle_pressure(frequency, wizard, DRIVER)
         self.assertAlmostEqual(level, expected.spl(60), delta=.005)
+        from hornresp import LoudspeakerWizardSession, plot_loudspeaker_wizard
+        from matplotlib import pyplot
+        session = LoudspeakerWizardSession(wizard, DRIVER)
+        view = session.chart('pressure', angle_degrees=60, frequencies_hz=(frequency,))
+        self.assertAlmostEqual(view.values[0], expected.spl(60))
+        ax = plot_loudspeaker_wizard(session, 'pressure', angle_degrees=60, frequencies_hz=(frequency, 137))
+        self.assertAlmostEqual(ax.lines[0].get_ydata()[0], expected.spl(60))
+        pyplot.close(ax.figure)
         point = calculate_horn(frequency, geometry, DRIVER, radiation='combined')
         self.assertAlmostEqual(phase, phase_outputs(point.mouth_volume_velocity,
             point.main_driver.drive_reference)[0], delta=.005)

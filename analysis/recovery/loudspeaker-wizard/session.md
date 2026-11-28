@@ -49,3 +49,11 @@ or down a decade. The 100–20000 Hz window is disabled for active filling.
 The SPL scale cycles 5 → 6 → 3 → 5 dB with vertical spans of 50, 48 and 48 dB.
 The plotted controls use Matplotlib. Windows control focus, position and
 the original schematic, chart and file dialogs remain separate workflows.
+
+The open-baffle Pressure view is available as
+`session.chart('pressure', angle_degrees=60)` or
+`plot_loudspeaker_wizard(session, 'pressure', angle_degrees=60)`. Its current,
+previous and baseline traces all use the selected angle and the original
+two-source calculation. To write the corresponding file, call
+`session.export(chart='pressure', angle_degrees=60, file_format='frd')`.
+[Original angular response](../frame-filling/HANDOFF.md)
