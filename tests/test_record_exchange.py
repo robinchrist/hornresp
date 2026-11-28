@@ -161,6 +161,23 @@ class RecordTransferTest(TestCase):
         self.assertEqual(encoded.fields[110], dat.fields[110])
         self.assertEqual(record_exchange_from_dat(encoded, template=text), changes)
 
+    def test_passive_dat_filters_retain_their_bank_and_connection_modes(self):
+        from hornresp_record_exchange import record_exchange_from_dat, record_exchange_to_dat
+
+        template = load_record_exchange(FIXTURES / "native-default.txt")
+        labelled = tuple((caption or old, value) for caption, (old, value) in
+                         zip(record_exchange_captions("passive"), template.fields))
+        passive = replace(template, fields=labelled).with_values({
+            74: "P", 76: "P", 77: "4.70", 80: "2.35", 96: "1.820", 111: "3",
+        })
+        saved = record_exchange_to_dat(passive)
+        self.assertEqual(saved.fields[89:93], ("S", "P", "S", "P"))
+        self.assertEqual(saved.fields[53], "   4.70")
+        self.assertEqual(saved.fields[56], "   2.35")
+        self.assertEqual(record_exchange_from_dat(saved), passive)
+        with self.assertRaisesRegex(ValueError, "saved filter values"):
+            record_exchange_to_dat(passive.with_values({80: "-1"}))
+
     def test_legacy_upgrade_reorders_old_driver_and_uses_legacy_defaults(self):
         from hornresp_record_exchange import upgrade_legacy_record
 

@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
 
-from hornresp_dat import CURRENT_DAT_LAYOUT, DatRecord
+from hornresp_dat import CURRENT_DAT_LAYOUT, DatRecord, _upgrade_driver_count
 
 
 RECORD_EXCHANGE_VERSION = Decimal("55.30")
@@ -395,6 +395,9 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
     _check_dat_transfer(template, record)
     decimal = "," if template.fields[0][1:2] == "," else "."
     values = record.values
+    equaliser = record.filter_variant == "equaliser"
+    if (_decimal_text(values[80] or "0") < 0) != equaliser:
+        raise ValueError("The saved filter values do not match the record's filter layout")
     widths = template.layout.field_widths
     changes = {}
     for index, dat_index in enumerate(_DAT_SLOTS):
@@ -402,7 +405,7 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
             continue
         if index == 2 and reserved_template:
             value = str(RECORD_EXCHANGE_VERSION)
-        elif index in range(73, 77) and record.filter_variant == "equaliser":
+        elif 73 <= index <= 76 and equaliser:
             value = "\0"
         elif index == 3 and record.fields[3][0] == "QL":
             value = format(-100 - 10 * _decimal_text(values[3]), ".2f")
@@ -424,16 +427,6 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
     return template.with_fields(changes)
 
 
-def _legacy_driver_number(value: str) -> str:
-    """Restore the packed pre-29 driver-group count notation."""
-    padded = value.ljust(8)
-    if padded[2] == "s" and padded[7] in "SP" and padded[6] in "23456789":
-        return padded[6] + padded[7].lower()
-    if padded[2] == "S" and padded[7] == "P" and padded[1] in "23456789" and padded[6] in "23456789":
-        return padded[6] + "P " + padded[1] + "S"
-    return value
-
-
 def upgrade_legacy_record(record: LegacyHornrespRecord, *,
                           template: HornrespRecord | None = None) -> HornrespRecord:
     """Prepare a labelled design from the historic positional import fields.
@@ -448,7 +441,7 @@ def upgrade_legacy_record(record: LegacyHornrespRecord, *,
     values = [value.strip().replace(",", ".", 1) for value in record.values]
     old_captions = list(record.captions)
     if not boxplan and record.version < 29:
-        values[27] = _legacy_driver_number(record.values[27]).strip()
+        values[27] = _upgrade_driver_count(record.values[27].ljust(8)).strip()
     if not boxplan and record.version < 33 and old_captions[30] == "Fr":
         values[30] = format(min(_decimal_text(values[30]) * 1000, Decimal("99999.99")), "f")
     if not boxplan and record.version < 48 and old_captions[27] == "ABC":
@@ -465,6 +458,8 @@ def upgrade_legacy_record(record: LegacyHornrespRecord, *,
         values[77], values[78], values[81] = "100", "25", "4"
     if _decimal_text(values[82] or "0.5") == Decimal("0.5"):
         values[82] = "3"
+    if not boxplan and record.version < 46:
+        values[102] = "0"
     if not boxplan and record.version < Decimal("42.1"):
         try:
             _decimal_text(values[97])
