@@ -11,7 +11,7 @@ class DriverFrontVolume:
 
     @property
     def volume_litres(self):
-        """Driver front volume for manual addition to the chamber's Vtc."""
+        """Volume in litres. The calculator's FrontChamber takes volume_cm3."""
         return self.volume_cm3/1000
 
 

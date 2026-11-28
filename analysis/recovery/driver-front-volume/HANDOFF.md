@@ -8,9 +8,10 @@ from the mounting plane to the cap edge and center.
 
 `driver_front_volume(d1_mm, d2_mm, d3_mm, h1_mm, h2_mm, h3_mm)`
 returns `DriverFrontVolume(volume_cm3, cross_section_cm2)`. The area
-is the profile cut through the driver axis. The `volume_litres`
-property supplies the quantity the help directs the user to add to
-Vtc manually. The function also accepts fractional millimetres.
+is the profile cut through the driver axis. Add `volume_cm3` manually
+to the calculator's Vtc in cm³. The `volume_litres` property converts
+the result for records displayed in litres. The function accepts
+fractional millimetres.
 
 The original `frmVolume` draw callback at `0xffdd70` divides diameters
 by two before the numerical mode selector at `0x1000aba`. Both modes
