@@ -49,6 +49,57 @@ def endpoints(segments):
 
 
 class LoudspeakerWizardTests(unittest.TestCase):
+    def test_original_flare_events_and_save_transaction(self):
+        names = ('Con', 'Exp', 'Par', 'Cyl')
+        for profile_ids, selection, stepped, closed, ctrl, automatic in (
+                ((0,), 0, False, False, False, ()), ((0,), 0, False, True, False, ()),
+                ((3,), 0, True, False, False, ()), ((0, 1), 0, True, False, False, (False,)),
+                ((0, 1), 0, True, False, False, (True,)), ((0, 1, 2), 1, False, False, True, (False, False)),
+                ((0, 1, 2, 3), 2, True, False, True, (False, False, False)),
+        ):
+            with self.subTest(profile_ids=profile_ids, selection=selection, stepped=stepped, ctrl=ctrl):
+                count = len(profile_ids)
+                active = tuple(NativeHornSegment(names[choice], 100+i*100, 100+i*100 if choice == 3 else 200+i*100,
+                                                 10+i*10) for i, choice in enumerate(profile_ids))
+                editor = LoudspeakerWizard(active, stepped_segments=stepped, automatic_junctions=automatic,
+                                           closed_mouth=closed, path_length_cm=12.3, rear_volume_litres=30.123)
+                flags = stepped + 2*closed + 4*ctrl + sum(8 << i for i, flag in enumerate(automatic) if flag)
+                result = native(13, flags, (selection+1, *profile_ids, *range(count+3, 7)))
+                updated = editor.cycle_flare(selection, all_segments=ctrl)
+                self.assertEqual(tuple(names.index(seg.profile) for seg in updated.geometry), result[:count])
+                saved = updated.save()
+                self.assertEqual(saved.values[28], 30.12)
+                self.assertEqual(saved.path_length_cm, 12.3)
+                self.assertEqual(tuple(saved.captions.values()),
+                                 tuple('Con' if s.profile == 'Cyl' else s.profile for s in updated.geometry))
+                if updated.geometry[selection].profile == 'Cyl':
+                    self.assertEqual(updated.geometry[selection].throat_area_cm2,
+                                     updated.geometry[selection].mouth_area_cm2)
+
+    def test_original_auto_area_flags_and_stepped_boundaries(self):
+        areas = 100., 200., 210., 300., 310., 400., 410., 500.
+        lengths = 10., 20., 30., 40.
+        for profile, auto_flags, stepped in (
+                ('Con', 1, False), ('Con', 5, False), ('Con', 7, False), ('Con', 3, True),
+                ('Exp', 2, False), ('Exp', 3, False), ('Par', 4, False), ('Par', 6, True),
+        ):
+            flags = tuple(bool(auto_flags & (1 << i)) for i in range(3))
+            raw = tuple(NativeHornSegment(profile, areas[i*2], areas[i*2+1], length)
+                        for i, length in enumerate(lengths))
+            original = LoudspeakerWizard(raw, stepped_segments=stepped, automatic_junctions=flags)
+            selected = flags.index(True)
+            actual = original.set_auto_junction(selected, True)
+            native_flags = stepped + 8*auto_flags + 256*PROFILES.index(profile)
+            expected = native(14, native_flags, (*areas, *lengths))
+            self.assertEqual(endpoints(actual.geometry), expected[:8])
+        original = LoudspeakerWizard(geometry((20., 30., 40.)))
+        edited = original.edit_area(0, 223.456)
+        self.assertEqual((edited.geometry[0].mouth_area_cm2, edited.geometry[1].throat_area_cm2), (223.46, 223.46))
+        automatic = edited.set_auto_junction(0, True)
+        with self.assertRaisesRegex(ValueError, 'Manual'):
+            automatic.edit_area(0, 200.)
+        self.assertEqual(automatic.set_auto_junction(0, False).geometry, automatic.geometry)
+
     def test_original_filter_gate_and_power_overlay(self):
         for native_mode, drive_mode in enumerate(('voltage', 'voltage', 'velocity', 'acceleration')):
             for pmax_visible in (False, True):

@@ -17,6 +17,9 @@ static unsigned operation, count, last_save, drive_flags;
 static u32 writes;
 static double *const out=(double *)0x30010080;
 static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
+static const u32 flare_buttons[]={0x4522a0,0x4586ec,0x458588,0x45cff0,
+                                  0x45d0c0,0x45d230,0x45d248};
+static u16 *flare_captions[5];
 typedef Variant *(STD *Format)(Variant *,Variant *,Variant *,int,int);
 
 static double *area(unsigned i) {return (double *)(editor+1424+8*i);}
@@ -67,7 +70,13 @@ static void capture(void) {
         out[4]=number(field(116));
     }
     else if(operation==9) out[0]=number((Variant *)(frame+3500-0x48));
-    else if(operation==12) {
+    else if(operation==13) {
+        for(unsigned i=1;i<=4;++i)
+            for(unsigned j=0;j<sizeof(flare_buttons)/sizeof(flare_buttons[0]);++j)
+                if(flare_captions[i]==(void *)flare_buttons[j]) out[i-1]=j;
+    } else if(operation==14) {
+        for(unsigned i=0;i<8;++i) out[i]=*area(i);
+    } else if(operation==12) {
         if(filter_probes!=2) finish(97);
         for(unsigned i=0;i<7;++i) out[i]=number(overlay_chart+i);
         out[7]=number((Variant *)0x11873ac);
@@ -123,6 +132,13 @@ static __attribute__((naked,noreturn)) void filter_enable(void) {
 static __attribute__((naked,noreturn)) void filter_overlay(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi; mov 0x401120,%ebx;"
                      "xor %edi,%edi; mov $0x634121,%eax; jmp *%eax");
+}
+static Variant *FAST wizard_varg_move(Variant *destination, Variant *source) {
+    if(destination->type==0x4005) {
+        *(double *)destination->value.p=full_number(source);
+        return destination;
+    }
+    return full_copy(destination,source);
 }
 static u32 STD filter_probe(void *self, Variant *frequency, Variant *gain, Variant *angle) {
     Request *r=(Request *)0x30010000;
@@ -568,6 +584,31 @@ void run(void) {
         put((Variant *)(frame+3500-0x78),r->input[2]);
         editor_methods[1808/4]=(u32)filter_probe;
         filter_overlay();
+    } else if(operation==13 || operation==14) {
+        typedef void (STD *Cycle)(void *,Variant *);
+        typedef void (STD *Auto)(void *);
+        *(void **)(editor+320)=flare_captions;
+        *(short *)0x1187204=(flags&1)?0:-1;
+        *(short *)0x1187662=(flags&2)?-1:0;
+        *(short *)(editor+206)=(flags&4)?-1:0;
+        for(unsigned i=0;i<3;++i) *(short *)(editor+1116+4*i)=(flags&(8<<i))?-1:0;
+        for(unsigned i=0;i<4;++i) {
+            unsigned profile=(unsigned)(operation==13?r->input[i+1]:flags>>8);
+            if(profile>=sizeof(flare_buttons)/sizeof(flare_buttons[0])) finish(97);
+            flare_captions[i+1]=(void *)flare_buttons[profile];
+        }
+        if(operation==13) {
+            Variant index; put(&index,r->input[0]);
+            install(0x40122c,profile_string_move);
+            ((Cycle)0xe4e200)(editor,&index);
+        }
+        for(unsigned i=0;i<8;++i) *area(i)=r->input[i];
+        for(unsigned i=0;i<4;++i) *length(i)=r->input[i+8];
+        install(0x401120,wizard_varg_move);
+        editor_methods[3636/4]=0xe4d490;
+        editor_methods[3640/4]=0xe4dc90;
+        editor_methods[1280/4]=(u32)capture;
+        ((Auto)0xe4c2b0)(editor);
     }
     finish(97);
 }

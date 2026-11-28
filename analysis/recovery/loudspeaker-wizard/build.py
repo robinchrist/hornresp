@@ -21,6 +21,7 @@ def patch(address, before, after):
 
 
 for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280),
+                   (0xE4C2B0, 0xE4C800), (0xE4D490, 0xE4DC90), (0xE4E320, 0xE4EA70),
                    (0xE7F280, 0xE802F0), (0xE98100, 0xE98A00),
                    (0x10EE450, 0x10EE710), (0x10D78C0, 0x10D7FC0),
                    (0x10B25E0, 0x10B2760), (0x10FCA10, 0x10FCCE0),
@@ -44,6 +45,8 @@ for address, before in ((0xCF2CA8, '66833d1084'), (0xDA8D81, '66391dd87c'),
                         (0xE898B2, '8b83bc0300'), (0xCF0500, 'c745fc4800'), (0xE8154C, '8d9574f7ff'),
                         (0x634851, '8b86340500')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
+for address, before in ((0xE4E448, '8b0656ff90'), (0xE4EA22, '6850eae400')):
+    patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
 subprocess.run([
@@ -58,6 +61,7 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
                 'dual_l23': '0xd59074', 'dual_auto_path': '0xda8c89',
                 'interpolated_area': '0xe4dc90', 'save_volume': '0xcf3af3',
                 'dual_acoustic': '0xe7bf90', 'dual_voltage': '0xe8377f',
-                'filter_enable': '0xdbbf16', 'filter_import': '0x634121'},
+                'filter_enable': '0xdbbf16', 'filter_import': '0x634121',
+                'cycle_flare': '0xe4e200', 'automatic_areas': '0xe4c2b0'},
     'patches': patches,
 }, indent=2) + '\n')

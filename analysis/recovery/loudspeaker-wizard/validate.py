@@ -23,6 +23,7 @@ sources += [ROOT / f'analysis/vb6-current/pass-6/{address:08x}.c' for address in
     0x854590, 0x838E30, 0xD80AA0, 0xD81970, 0xCF0FF0, 0xD57E10,
     0xE4C2B0, 0xE4DC90, 0xDA86D0, 0xDF0B10, 0xE802F0, 0xE7BF90, 0xE7F280,
     0xE98100, 0x1164AF0, 0x10D78C0, 0x10FCA10, 0xCEF970, 0xDF99B0, 0x1165810, 0x1165F30, 0x631AA0,
+    0xE4D490, 0xE4E200,
 )]
 sources += [HERE / name for name in (
     'build.py', 'native_oracle.c', 'validate.py', 'HANDOFF.md', 'native/manifest.json',
@@ -53,7 +54,7 @@ with patch('subprocess.run', record):
     suite = unittest.defaultTestLoader.loadTestsFromName('test_loudspeaker_wizard')
     result = unittest.TextTestRunner(verbosity=2).run(suite)
 unchanged = before == hashes()
-success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 124
+success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 139
 receipt = dict(success=success, tests=result.testsRun, native_calls=len(calls), skipped=len(result.skipped),
                source_and_binary_hashes_match_after_test=unchanged, sha256=before, calls=calls)
 (HERE / 'validation.json').write_text(json.dumps(receipt, indent=2) + '\n')

@@ -26,7 +26,8 @@ currents, diaphragm velocities, acoustic pressures, outlet flow, electrical
 impedance, peak displacements, and the front, individual rear and combined
 power-derived SPL. Physical results use SI.
 
-Both editors expose numeric `record_values` and `record_captions` keyed by
+Both editors expose `save()` to return the prepared update with the path,
+filling state and pairs, and numeric `record_values` and `record_captions` keyed by
 the main input controls. Active segment triplets are 4/5/6 through 16/17/18.
 Areas and lengths use the original two-decimal Save format. Vrc uses the
 physical litres Variant at field 28. The Width tool displays cc optionally.
@@ -35,6 +36,19 @@ lengths. The exposed Width operation covers regular serial geometry. Native
 special flags suppress the last area write. The editor's Cyl caption is
 saved as Con. Direct radiator selections retain their supplied calculator
 geometry because multiple native record forms can represent one selection.
+
+The ordinary editor exposes the Con/Cyl/Exp/Par flare cycle through
+`cycle_flare`, including the Ctrl-all behavior. Cyl is selectable for stepped
+geometry with all junctions in Manual. A single open-mouth segment alternates
+Con and Par, with an Exp choice for a closed-mouth segment. A cylindrical area
+edit changes both endpoints. `set_auto_junction` controls each S2, S3 or S4
+junction. The original two-adjacent-Auto branches interpolate across three
+sections with the first segment's flare, then format both junctions to two
+decimals. The original first pair takes precedence if all three flags are
+present. Shared Manual junctions keep the downstream throat equal to the
+upstream mouth. Stepped geometry preserves separate Manual endpoints.
+The Auto and flare fixtures run the original `0xE4C2B0`, `0xE4D490`,
+`0xE4DC90` and `0xE4E200` handlers.
 
 ## Original entry points
 

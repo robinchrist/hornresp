@@ -67,6 +67,61 @@ def _filling_record_values(fillings):
     return tuple(result)
 
 
+def _cycle_segment_flare(segments, index, all_segments, stepped, automatic, closed_mouth):
+    if not isinstance(index, int) or not 0 <= index < len(segments):
+        raise ValueError('The flare segment index is inactive')
+    profile = segments[index].profile
+    if profile == 'Con' and stepped and not any(automatic):
+        next_profile = 'Cyl'
+    elif profile in ('Con', 'Cyl'):
+        next_profile = 'Exp' if len(segments) > 1 or closed_mouth else 'Par'
+    elif profile in ('Exp', 'Par'):
+        next_profile = 'Par' if profile == 'Exp' else 'Con'
+    else:
+        raise ValueError('The Wizard flare cycle applies to Con, Cyl, Exp and Par')
+    return tuple(replace(s, profile=next_profile,
+                         mouth_area_cm2=s.throat_area_cm2 if next_profile == 'Cyl' else s.mouth_area_cm2)
+                 if all_segments or i == index else s for i, s in enumerate(segments))
+
+
+def _update_automatic_areas(segments, automatic, stepped):
+    """Use the first flare in an Auto run between its Manual endpoints."""
+    if not stepped:
+        for i in range(1, len(segments)):
+            previous = segments[i - 1].mouth_area_cm2
+            if segments[i].throat_area_cm2 != previous:
+                segments[i] = replace(segments[i], throat_area_cm2=previous)
+    if len(automatic) == 3 and all(automatic):
+        # The first two Auto flags take the first branch in 0xE4C2B0.
+        automatic = (True, True, False)
+    lengths = tuple(s.length_cm for s in segments)
+    for start in range(len(automatic)):
+        if not automatic[start] or start and automatic[start - 1]:
+            continue
+        end = start + 1
+        while end < len(automatic) and automatic[end]:
+            end += 1
+        throat, mouth = segments[start].throat_area_cm2, segments[end].mouth_area_cm2
+        profile = segments[start].profile
+        for joint in range(start, end):
+            area = _wizard_junction_area(throat, mouth, sum(lengths[start:joint+1]),
+                                        sum(lengths[joint+1:end+1]), profile)
+            segments[joint] = replace(segments[joint], mouth_area_cm2=area)
+            segments[joint+1] = replace(segments[joint+1], throat_area_cm2=area)
+    return tuple(segments)
+
+
+@dataclass(frozen=True)
+class WizardRecordUpdate:
+    """Main parameter fields and auxiliary state written by the Wizard."""
+
+    values: dict[int, float]
+    captions: dict[int, str]
+    fillings: tuple[tuple[float, int | str], ...]
+    path_length_cm: float | None
+    filling_enabled: bool
+
+
 @dataclass(frozen=True)
 class LoudspeakerWizard:
     """Prepared serial, single-offset or direct-radiator editor state.
@@ -83,6 +138,9 @@ class LoudspeakerWizard:
     volume_in_cc: bool = False
     fillings: tuple[HornFilling | None, ...] | None = None
     filling_enabled: bool = True
+    stepped_segments: bool = False
+    automatic_junctions: tuple[bool, ...] | None = None
+    closed_mouth: bool = False
     _width_reference: tuple[tuple[tuple[float, float], ...], float | None] | None = field(default=None, repr=False)
 
     def __post_init__(self):
@@ -93,6 +151,11 @@ class LoudspeakerWizard:
             object.__setattr__(self, 'geometry', _segments(self.geometry))
         count = 0 if isinstance(self.geometry, DirectRadiator) else len(self.geometry)
         object.__setattr__(self, 'fillings', _prepare_fillings(self.fillings, count))
+        automatic = ((False,) * max(0, count - 1) if self.automatic_junctions is None
+                     else tuple(self.automatic_junctions))
+        if len(automatic) != max(0, count - 1) or any(type(value) is not bool for value in automatic):
+            raise ValueError('Supply one Manual or Auto flag per active junction')
+        object.__setattr__(self, 'automatic_junctions', automatic)
         if self.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3'):
             raise ValueError('Use a normal or single-driver offset Wizard geometry')
         for value in (self.rear_volume_litres, self.path_length_cm):
@@ -118,12 +181,64 @@ class LoudspeakerWizard:
             return {}
         return {6 + 4*i: s.profile for i, s in enumerate(self.committed_geometry)}
 
+    def save(self):
+        return WizardRecordUpdate(self.record_values, self.record_captions,
+                                  self.filling_record_values, self.path_length_cm, self.filling_enabled)
+
     def edit_segment(self, index, segment):
         """Apply one prepared serial segment update and invalidate the Width reference."""
         if isinstance(self.geometry, DirectRadiator) or not 0 <= index < len(self.geometry):
             raise ValueError('The segment index is inactive')
         segments = self.geometry[:index] + (segment,) + self.geometry[index+1:]
+        if any(self.automatic_junctions):
+            segments = _update_automatic_areas(list(segments), self.automatic_junctions, self.stepped_segments)
         return replace(self, geometry=segments, _width_reference=None)
+
+    def cycle_flare(self, index, *, all_segments=False):
+        """Apply the segment length-label double-click, with the Ctrl option."""
+        if isinstance(self.geometry, DirectRadiator):
+            raise ValueError('Direct radiators have no horn flare slider')
+        segments = _cycle_segment_flare(self.geometry, index, all_segments, self.stepped_segments,
+                                        self.automatic_junctions, self.closed_mouth)
+        if any(self.automatic_junctions):
+            segments = _update_automatic_areas(list(segments), self.automatic_junctions, self.stepped_segments)
+        return replace(self, geometry=segments, _width_reference=None)
+
+    def set_auto_junction(self, index, enabled):
+        """Toggle S2 through S4 between the calculated and retained area."""
+        if not isinstance(index, int) or not 0 <= index < len(self.automatic_junctions):
+            raise ValueError('The area junction index is inactive')
+        if type(enabled) is not bool:
+            raise ValueError('Use True for Auto or False for Manual')
+        automatic = self.automatic_junctions[:index] + (enabled,) + self.automatic_junctions[index+1:]
+        segments = _update_automatic_areas(list(self.geometry), automatic, self.stepped_segments)
+        return replace(self, geometry=segments, automatic_junctions=automatic, _width_reference=None)
+
+    def edit_area(self, index, area_cm2, *, endpoint='mouth'):
+        """Apply an entered area and mirror the adjoining Manual junction."""
+        if isinstance(self.geometry, DirectRadiator) or not 0 <= index < len(self.geometry):
+            raise ValueError('The segment index is inactive')
+        if endpoint not in ('throat', 'mouth'):
+            raise ValueError('Select throat or mouth')
+        if not isfinite(area_cm2) or not .01 <= area_cm2 <= 99999.99:
+            raise ValueError('Area must be in [0.01, 99999.99] cm²')
+        area = _format_parameter(area_cm2, 2)
+        segments = list(self.geometry)
+        current = segments[index]
+        adjacent = index + (1 if endpoint == 'mouth' else -1)
+        if 0 <= adjacent < len(segments) and self.automatic_junctions[min(index, adjacent)]:
+            raise ValueError('Select Manual before editing this junction')
+        if current.profile == 'Cyl':
+            segments[index] = replace(current, throat_area_cm2=area, mouth_area_cm2=area)
+        else:
+            segments[index] = replace(current, **{endpoint + '_area_cm2': area})
+        if not self.stepped_segments and 0 <= adjacent < len(segments):
+            neighbor = segments[adjacent]
+            other = 'mouth' if endpoint == 'throat' else 'throat'
+            segments[adjacent] = replace(neighbor, **{other + '_area_cm2': area})
+        return replace(self, geometry=_update_automatic_areas(segments, self.automatic_junctions,
+                                                               self.stepped_segments),
+                       _width_reference=None)
 
     @property
     def filling_record_values(self):
@@ -226,6 +341,7 @@ class DualOffsetTLWizard:
     manual_path_cm: float = 0.
     fillings: tuple[HornFilling | None, ...] | None = None
     filling_enabled: bool = True
+    stepped_segments: bool = False
     _total_length_cm: float | None = field(default=None, repr=False)
     _centre_cm: float | None = field(default=None, repr=False)
 
@@ -271,6 +387,22 @@ class DualOffsetTLWizard:
     @property
     def record_captions(self):
         return {6 + 4*i: s.profile for i, s in enumerate(self.committed_geometry)}
+
+    def save(self):
+        return WizardRecordUpdate(self.record_values, self.record_captions,
+                                  self.filling_record_values, self.path_length_cm, self.filling_enabled)
+
+    def cycle_flare(self, index, *, all_segments=False):
+        """Change an active line segment flare and refresh Auto S3."""
+        segments = _cycle_segment_flare(self.segments, index, all_segments,
+                                        self.stepped_segments, (self.auto_s3,), False)
+        return replace(self, segments=segments)
+
+    def set_fixed_centre(self, enabled):
+        """Switch the L23 adjustment between a fixed midpoint and fixed L12."""
+        if type(enabled) is not bool:
+            raise ValueError('Use True for fixed centre or False for fixed L12')
+        return replace(self, fixed_centre=enabled)
 
     def edit_l23(self, length_cm):
         """Redistribute L12/L34 while holding the prepared total length constant."""
