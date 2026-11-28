@@ -403,17 +403,20 @@ class LoudspeakerWizard:
                              tal_percent=tal_percent, all_segments=all_segments)
 
     def with_width(self, width_cm, *, initial_width_cm=None):
-        """Apply the normal serial Width tool to the original captured heights."""
-        if self.topology != 'normal' or isinstance(self.geometry, DirectRadiator):
-            raise ValueError('Width scaling requires a serial horn geometry')
+        """Apply Width to the captured horn heights or direct enclosure volume."""
+        direct = isinstance(self.geometry, DirectRadiator)
+        if self.topology != 'normal' or (direct and (self.geometry.mode != 'infinite_baffle'
+                                                     or self.rear_volume_litres is None)):
+            raise ValueError('Width scaling requires a serial horn or direct radiator enclosure')
         if not isfinite(width_cm):
             raise ValueError('Width must be finite')
         width = min(300., max(1., _format_parameter(width_cm, 1)))
         if self._width_reference is None:
             if initial_width_cm is None or not isfinite(initial_width_cm) or not 1 <= initial_width_cm <= 300:
                 raise ValueError('Supply the original width in [1, 300] cm on the first edit')
-            heights = tuple((s.throat_area_cm2 / initial_width_cm, s.mouth_area_cm2 / initial_width_cm)
-                            for s in self.geometry)
+            heights = () if direct else tuple(
+                (s.throat_area_cm2 / initial_width_cm, s.mouth_area_cm2 / initial_width_cm)
+                for s in self.geometry)
             volume_height = None
             if self.rear_volume_litres is not None:
                 volume = self.rear_volume_litres * (1000 if self.volume_in_cc else 1)
@@ -430,9 +433,9 @@ class LoudspeakerWizard:
             raise ValueError('Width exceeds the original geometry limit')
         if volume is not None and self.volume_in_cc:
             volume /= 1000
-        return replace(self, geometry=tuple(replace(s, throat_area_cm2=a, mouth_area_cm2=b)
-                                            for s, (a, b) in zip(self.geometry, areas)),
-                       rear_volume_litres=volume, _width_reference=reference)
+        geometry = self.geometry if direct else tuple(replace(s, throat_area_cm2=a, mouth_area_cm2=b)
+                                                       for s, (a, b) in zip(self.geometry, areas))
+        return replace(self, geometry=geometry, rear_volume_litres=volume, _width_reference=reference)
 
 
 def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, committed=False,
