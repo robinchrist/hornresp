@@ -198,5 +198,27 @@ the original Power heading, and the original two-stage numeric and width
 formatting in SPL, Ze and displacement output. Python tests compare
 first and last rows on calculated ordinary and filled Dual Offset TL systems.
 
+### Direct U-frame Cardioid Auto
+
+`u_frame_cardioid(geometry, effective_sd)` implements the coefficient update
+in `0xDA86D0`. The target Ra is the ratio of 80 percent of the rounded
+dipole spacing divided by sound speed to the frame compliance
+`frame_volume/(air_density*sound_speed²)` in SI units. Rs is Ra times
+the frame area. On entry to Auto the native loop increases the fill percentage
+one point at a time. It uses thickness rounded to a hundredth of a centimetre
+when finding the first Fr that fits the control. Entering an actual material
+computes the required thickness to a whole centimetre, then the percentage
+of the frame depth to a whole percent. The displayed final thickness follows
+the retained percentage. The original reverse orientation stores an opposite
+Tal sign.
+
+`LoudspeakerWizard.set_cardioid_auto` and `.fit_cardioid_material` retain
+the result in the editor, including upon return to Manual. Save exposes the
+prepared long-face Fr/Tal record. The native fixture enters the air and geometry
+calculation at `0xDB74DF`, skips slider access, then captures Ra, Rs, Fr and
+internal Tal from both original orientation branches in both modes. Ten
+original calls cover zero material, full and partial fill, and the Fr cap.
+The direct-radiator calculator currently models dry frames.
+
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

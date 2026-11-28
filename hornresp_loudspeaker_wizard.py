@@ -9,7 +9,7 @@ from math import cos, exp, isfinite, log, log10, pi, sin, sqrt
 
 from hornresp_math import complex_phase
 
-from hornresp_direct_radiators import DirectRadiator
+from hornresp_direct_radiators import DirectRadiator, baffle_spacing
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
 from hornresp_topologies import HornFilling, NativeHornSegment
@@ -123,6 +123,56 @@ class WizardRecordUpdate:
 
 
 @dataclass(frozen=True)
+class UFrameCardioid:
+    """Native Auto filling result for the long face of an open U-frame."""
+
+    face: str
+    filling: HornFilling
+    thickness_cm: float
+    specific_resistance_mks: float
+    acoustic_resistance_mks: float
+
+
+def u_frame_cardioid(geometry, driver_area_cm2, *, airflow_resistivity_mks=None,
+                     space_factor=2, sound_speed_cm_s=34400, density_g_cm3=.001205):
+    """Prepare FrmSpeaker's Auto transition or adjust it for an entered material."""
+    if not isinstance(geometry, DirectRadiator) or geometry.mode != 'u_frame':
+        raise ValueError('Cardioid Auto requires a direct radiator in an open U-frame')
+    if (driver_area_cm2 is None or not isfinite(driver_area_cm2) or not 0 < driver_area_cm2 <= geometry.area_cm2
+            or not all(isfinite(value) and value > 0 for value in (sound_speed_cm_s, density_g_cm3))):
+        raise ValueError('Use positive air constants and effective Sd within the baffle area')
+    front = geometry.front_depth_cm > .1
+    depth = geometry.front_depth_cm if front else geometry.rear_depth_cm
+    area = geometry.area_cm2
+    spacing, _, _ = baffle_spacing(area, driver_area_cm2, geometry.front_depth_cm,
+                                   geometry.rear_depth_cm, space_factor)
+    speed, density = sound_speed_cm_s / 100, density_g_cm3 * 1000
+    time = .8 * (spacing / 100) / speed
+    compliance = (depth * area / 1e6) / (speed**2 * density)
+    resistance = time / compliance
+    specific = resistance * area / 1e4
+    if airflow_resistivity_mks is None:
+        for percent in range(1, 101):
+            thickness = round_r8(percent * depth / 100, 2)
+            if thickness == 0:
+                raise ValueError('U-frame is too shallow for native Auto filling')
+            resistivity = round_r8(specific / (thickness / 100), 2)
+            if resistivity <= 99999.99:
+                break
+        else:
+            raise ValueError('Cardioid resistance exceeds the native filling range')
+    else:
+        if not isfinite(airflow_resistivity_mks) or not 0 <= airflow_resistivity_mks <= 99999.99:
+            raise ValueError('Airflow resistivity must be in [0, 99999.99] mks rayls/m')
+        resistivity = round_r8(airflow_resistivity_mks, 2)
+        required = round_r8(specific / resistivity * 100, 0) if resistivity else depth
+        percent = 100 - int(round_r8(100 - 100 * min(depth, required) / depth, 0))
+    thickness = percent * depth / 100
+    return UFrameCardioid('front' if front else 'rear', HornFilling(resistivity, percent),
+                          thickness, specific, resistance)
+
+
+@dataclass(frozen=True)
 class LoudspeakerWizard:
     """Prepared serial, single-offset or direct-radiator editor state.
 
@@ -142,6 +192,8 @@ class LoudspeakerWizard:
     automatic_junctions: tuple[bool, ...] | None = None
     closed_mouth: bool = False
     _width_reference: tuple[tuple[tuple[float, float], ...], float | None] | None = field(default=None, repr=False)
+    cardioid: UFrameCardioid | None = None
+    cardioid_auto: bool = False
 
     def __post_init__(self):
         if isinstance(self.geometry, DirectRadiator):
@@ -243,7 +295,31 @@ class LoudspeakerWizard:
     @property
     def filling_record_values(self):
         """The four saved Fr and Tal pairs, including the native no-fill string."""
+        if self.cardioid is not None:
+            index = 0 if self.cardioid.face == 'front' else 3
+            values = [None] * 4
+            values[index] = self.cardioid.filling if index == 0 else replace(
+                self.cardioid.filling, tal_percent=-self.cardioid.filling.tal_percent)
+            return _filling_record_values(values)
         return _filling_record_values(self.fillings)
+
+    def set_cardioid_auto(self, enabled, driver_area_cm2=None, **air):
+        """Toggle U-frame Auto, retaining the prepared filling on return to Manual."""
+        if type(enabled) is not bool:
+            raise ValueError('Use True for Auto or False for Manual')
+        if (not self.filling_enabled or not isinstance(self.geometry, DirectRadiator)
+                or self.geometry.mode != 'u_frame'):
+            raise ValueError('Enable Filling on a direct radiator in an open U-frame')
+        cardioid = u_frame_cardioid(self.geometry, driver_area_cm2, **air) if enabled else self.cardioid
+        return replace(self, cardioid=cardioid, cardioid_auto=enabled)
+
+    def fit_cardioid_material(self, driver_area_cm2, airflow_resistivity_mks, **air):
+        """Change Fr in Auto and retain the material thickness calculated by the Wizard."""
+        if not self.filling_enabled or not self.cardioid_auto:
+            raise ValueError('Select Cardioid Auto before fitting a material')
+        cardioid = u_frame_cardioid(self.geometry, driver_area_cm2,
+                                    airflow_resistivity_mks=airflow_resistivity_mks, **air)
+        return replace(self, cardioid=cardioid)
 
     def set_filling_enabled(self, enabled):
         """Toggle all filling while keeping the entered values."""

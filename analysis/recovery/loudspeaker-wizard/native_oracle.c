@@ -16,6 +16,8 @@ static unsigned filter_probes;
 static unsigned operation, count, last_save, drive_flags;
 static u32 writes;
 static double *const out=(double *)0x30010080;
+static Variant frame_fr[5], frame_tal[5];
+static unsigned frame_side;
 static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
 static const u32 flare_buttons[]={0x4522a0,0x4586ec,0x458588,0x45cff0,
                                   0x45d0c0,0x45d230,0x45d248};
@@ -56,7 +58,10 @@ static Variant *STD absolute_numeric(Variant *out,Variant *value) {
     double n=full_number(value); return put(out,n<0?-n:n);
 }
 static void capture(void) {
-    if(operation==1) {
+    if(operation==16) {
+        out[0]=number(field(856)); out[1]=number(field(888));
+        out[2]=number(frame_fr+frame_side); out[3]=number(frame_tal+frame_side);
+    } else if(operation==1) {
         for(unsigned i=0;i<8;++i) out[i]=*area(i);
         out[8]=number(field(2896));
     } else if(operation==2) {
@@ -185,6 +190,22 @@ static void export_print(void *descriptor,int file,...) {
 static __attribute__((naked,noreturn)) void export_enter(u32 address) {
     __asm__ volatile("lea frame+3500,%ebp; mov 4(%esp),%eax; jmp *%eax");
 }
+static __attribute__((naked,noreturn)) void frame_enter(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi;"
+                     "lea 2520(%esi),%ebx; lea 1424(%esi),%edi;"
+                     "mov $0xdb74df,%eax; jmp *%eax");
+}
+static Variant *STD square_air_speed(Variant *out, Variant *exponent, Variant *base) {
+    if(number(exponent)!=2) finish(97);
+    double c=number(base);
+    return put(out,c*c);
+}
+static short STD test_greater(Variant *right,Variant *left) {
+    return full_number(left)>full_number(right)?-1:0;
+}
+static short STD test_less(Variant *right,Variant *left) {
+    return full_number(left)<full_number(right)?-1:0;
+}
 static u32 STD filter_probe(void *self, Variant *frequency, Variant *gain, Variant *angle) {
     Request *r=(Request *)0x30010000;
     if(filter_probes>=2) finish(97);
@@ -288,6 +309,8 @@ static double _Complex impedance(Matrix m,double _Complex load) {
     return (m.a*load-m.b)/(m.d-m.c*load);
 }
 static double STD powers(double base,double exponent) {
+    if(base==100 && exponent==2) return 1e4;
+    if(base==100 && exponent==3) return 1e6;
     if(base==10 && exponent==5) return 1e5;
     if(base==10 && exponent==-5) return 1e-5;
     if(base==10 && exponent==-7) return 1e-7;
@@ -672,6 +695,22 @@ void run(void) {
         install(0x4011f8,export_file); install(0x4011ac,export_print);
         install(0x4011e0,export_find_decimal); install(0x4012b8,export_replace_decimal);
         export_enter(starts[export_kind]);
+    } else if(operation==16) {
+        frame_side=flags&1?4:1;
+        *(short *)0x11873e2=flags&1?-1:0;
+        *(short *)(editor+60)=flags&2?-1:0;
+        *(Variant **)0x1188950=frame_tal;
+        *(Variant **)(editor+1952)=frame_fr;
+        put(frame_fr+frame_side,r->input[5]);
+        *area(0)=r->input[0];
+        *length(flags&1?3:0)=r->input[1];
+        put(field(2520),r->input[2]);
+        put((Variant *)0x1187034,r->input[3]);
+        put((Variant *)0x1187054,r->input[4]);
+        install(0x401000,test_greater); install(0x40110c,test_less);
+        install(0x4010d0,square_air_speed);
+        install(0x401024,release); install(0x401048,release_list);
+        frame_enter();
     }
     finish(97);
 }

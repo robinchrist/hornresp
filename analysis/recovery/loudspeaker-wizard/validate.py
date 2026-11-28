@@ -17,7 +17,7 @@ sources = [ROOT / name for name in (
     'hornresp_chambers.py', 'hornresp_drivers.py', 'hornresp_multiple_entry.py',
     'hornresp_radiation.py', 'hornresp_segments.py', 'hornresp_topologies.py',
     'hornresp_filter_settings.py', 'hornresp_filters.py', 'hornresp_phase.py',
-    'hornresp_chart_export.py', 'hornresp_chart_sample.py',
+    'hornresp_chart_export.py', 'hornresp_chart_sample.py', 'hornresp_direct_radiators.py',
     'analysis/initial/extracted/Hornresp.exe', 'analysis/initial/extracted/Hornresp.hlp',
 )]
 sources += [ROOT / f'analysis/vb6-current/pass-6/{address:08x}.c' for address in (
@@ -55,7 +55,7 @@ with patch('subprocess.run', record):
     suite = unittest.defaultTestLoader.loadTestsFromName('test_loudspeaker_wizard')
     result = unittest.TextTestRunner(verbosity=2).run(suite)
 unchanged = before == hashes()
-success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 153
+success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 163
 receipt = dict(success=success, tests=result.testsRun, native_calls=len(calls), skipped=len(result.skipped),
                source_and_binary_hashes_match_after_test=unchanged, sha256=before, calls=calls)
 (HERE / 'validation.json').write_text(json.dumps(receipt, indent=2) + '\n')

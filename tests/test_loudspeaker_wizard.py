@@ -8,14 +8,14 @@ import subprocess
 import unittest
 
 from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, calculate_sweep)
-from hornresp_direct_radiators import DirectRadiator
+from hornresp_direct_radiators import DirectRadiator, baffle_spacing
 from hornresp_chart_sample import response_phase
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
 from hornresp_loudspeaker_wizard import (
     DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
     calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep, export_loudspeaker_wizard_chart,
     loudspeaker_wizard_calculator_inputs, loudspeaker_wizard_filter_overlay,
-    solve_dual_offset_acoustics, wizard_filter_available, _wizard_group_delay,
+    solve_dual_offset_acoustics, u_frame_cardioid, wizard_filter_available, _wizard_group_delay,
 )
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_profile_losses import normal_filled_segment_transfer, tal_percent_to_native
@@ -47,6 +47,42 @@ def geometry(lengths=(40., 20., 30., 15.), *, profile='Con'):
 
 def endpoints(segments):
     return tuple(a for segment in segments for a in (segment.throat_area_cm2, segment.mouth_area_cm2))
+
+
+class UFrameCardioidTests(unittest.TestCase):
+    def test_original_auto_and_material_fit_for_both_orientations(self):
+        for rear in (False, True):
+            geometry = DirectRadiator('u_frame', 1000, 0 if rear else 20, 20 if rear else 0)
+            spacing, _, _ = baffle_spacing(1000, 530, geometry.front_depth_cm, geometry.rear_depth_cm)
+            source = (1000, 20, spacing, 344, 1.205)
+            for resistivity in (None, 0, 5000, 20000, 99999.99):
+                self.subTest(rear=rear, resistivity=resistivity)
+                native_ra, native_rs, native_fr, native_tal, *_ = native(
+                    16, rear + 2*(resistivity is None), (*source, resistivity or 0))
+                result = u_frame_cardioid(geometry, 530, airflow_resistivity_mks=resistivity)
+                self.assertAlmostEqual(result.acoustic_resistance_mks, native_ra, places=9)
+                self.assertAlmostEqual(result.specific_resistance_mks, native_rs, places=10)
+                self.assertEqual(result.filling.tal_percent, 100-abs(native_tal))
+                self.assertEqual(result.filling.airflow_resistivity_mks, native_fr)
+                self.assertEqual(result.thickness_cm, (100-abs(native_tal))*20/100)
+
+    def test_cardioid_record_and_manual_transition(self):
+        geometry = DirectRadiator('u_frame', 1000, 0, 20)
+        initial = LoudspeakerWizard(geometry)
+        auto = initial.set_cardioid_auto(True, 530)
+        fit = auto.fit_cardioid_material(530, 80000)
+        manual = fit.set_cardioid_auto(False)
+        self.assertTrue(auto.cardioid_auto)
+        self.assertFalse(manual.cardioid_auto)
+        self.assertEqual(manual.save(), fit.save())
+        self.assertEqual(manual.save().fillings[3],
+                         (80000, -manual.cardioid.filling.tal_percent))
+        with self.assertRaisesRegex(ValueError, 'Enable Filling'):
+            initial.set_filling_enabled(False).set_cardioid_auto(True, 530)
+        with self.assertRaisesRegex(ValueError, 'open U-frame'):
+            u_frame_cardioid(DirectRadiator(), 530)
+        with self.assertRaisesRegex(ValueError, 'too shallow'):
+            u_frame_cardioid(DirectRadiator('u_frame', 1000, .11, 0), 530)
 
 
 def native_export_row(kind, values, *, decimal='.', filled=False):
