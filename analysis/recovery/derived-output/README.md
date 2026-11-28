@@ -33,3 +33,19 @@ Operations 381–384 enter the shipped front, rear, combined and exact-cancel
 power branches of 0x10d8070 at 0x10e2382, 0x10e1f5c, 0x10e1ade and
 0x10e14ac. They stop after the original efficiency store. Operation 381 also
 exercises the original division call at zero electrical input.
+
+Use `point.station(name)` to read local complex RMS pressure and flow and
+their peak pressure/particle velocity. The solver retains the selected
+throat, mouth, diaphragm, passive radiator, port inlet/outlet, unstepped
+minimum area and CH2 S4 as applicable. Port inlet values undo the original
+outlet transfer at the effective port length. Combined radiation exposes
+diaphragm states and power. The native local output branch at 0x10bfa04
+(operation 385) converts cgs complex flow and pressure to SI peak values.
+The port Strouhal number is the port radius divided by peak particle displacement.
+
+`point.diaphragm` gives front/rear/total peak pressure, force, peak velocity,
+acceleration and electrical impedance phase. For the total it subtracts the
+two physical face pressure phasors before taking the magnitude. Use
+`sweep.mechanical_chart(quantity, location=..., side=...)` for these charts,
+passive displacement, particle velocity or Strouhal number. Locations use the
+names in `point.acoustic_stations`.

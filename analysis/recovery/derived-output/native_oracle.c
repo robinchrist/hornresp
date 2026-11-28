@@ -13,8 +13,18 @@ static double STD contour_power(double b,double e) {
     put(&a,b); put(&t,e);
     return number(variant_power(&r,&t,&a));
 }
+static Variant station_values[6];
+static __attribute__((naked,noreturn)) void station_entry(void) {
+    __asm__ volatile("mov $radiation_frame+0x2000,%ebp; mov $2,%edi; mov 0x401020,%esi;"
+                     "mov 0x4010d0,%ebx; jmp 0x10bfa04");
+}
 static Variant *FAST report_move(Variant *out, Variant *value) {
     copy(out,value);
+    if (out==station_values+5) {
+        ((double *)0x30010080)[0]=number(station_values+4);
+        ((double *)0x30010080)[1]=number(out);
+        fail(0);
+    }
     if (out==(Variant *)0x11887a0) {
         double *result=(double *)0x30010080;
         result[0]=number((Variant *)0x1187064);
@@ -31,6 +41,17 @@ static __attribute__((naked,noreturn)) void report_entry(u32 address) {
 void run(void) {
     Request *req=(Request *)0x30010000;
     setup();
+    if (req->operation==385) {
+        for (int i=0;i<4;i++) {
+            put(station_values+i,req->input[i]);
+            *(Variant **)(radiation_frame+0x2020+4*i)=station_values+i;
+        }
+        put((Variant *)0x1187950,req->input[4]);
+        *(Variant **)0x118873c=station_values+4;
+        *(Variant **)0x1188720=station_values+5;
+        install(0x401018,report_move);
+        station_entry();
+    }
     if (req->operation>=381 && req->operation<=384) {
         const u32 entries[]={0x10e2382,0x10e1f5c,0x10e1ade,0x10e14ac};
         const u32 globals[]={0x11877a4,0x11877b4,0x1187970,0x1187714};

@@ -103,7 +103,7 @@ def loudness_chart(sweep, unit='phon'):
     if unit not in ('phon', 'sone'):
         raise ValueError('Choose phon or sone')
     points = tuple(p for p in sweep.responses if 20 <= p.frequency_hz <= 10000)
-    levels = tuple(loudness(p.frequency_hz, p.spl) for p in points)
+    levels = tuple(loudness(p.frequency_hz, p.spl - p.directivity_correction_db) for p in points)
     return DerivedChart(tuple(p.frequency_hz for p in points), tuple(getattr(x, unit) for x in levels),
                         f'Loudness ({unit})', tuple(not x.within_contour_limits for x in levels))
 

@@ -98,3 +98,53 @@ class PowerTests(unittest.TestCase):
             chart = sweep.power_chart(name)
             self.assertEqual(len(chart.values),532)
             self.assertEqual(chart.frequencies_hz[0],sweep.responses[11].frequency_hz)
+
+
+class LocalChartTests(unittest.TestCase):
+    def test_peak_pressure_velocity_at_native_planes(self):
+        from hornresp import DriverParameters, RearChamber, calculate_horn
+        driver = DriverParameters(200,65,.00023,6.4,15,3,.9)
+        segments = [NativeHornSegment('Con',200,100,22),NativeHornSegment('Con',100,450,33)]
+        chamber = RearChamber(18,port_area_cm2=22,port_length_cm=16,depth_cm=24)
+        for radiation in ('front','rear'):
+            point = calculate_horn(137,segments,driver,chamber,radiation=radiation)
+            names = ('throat','minimum_area','mouth') if radiation == 'front' else ('port_inlet','port_outlet')
+            for name in names:
+                s = point.station(name)
+                flow, pressure = s.flow_rms_m3_s*1e6, s.pressure_rms_pa*10
+                velocity, pascal = original(385,flow.real,flow.imag,pressure.real,pressure.imag,s.area_cm2)[:2]
+                self.assertAlmostEqual(velocity,s.peak_velocity_m_s)
+                self.assertAlmostEqual(pascal,s.peak_pressure_pa)
+            if radiation=='front':
+                self.assertEqual(point.station('minimum_area').area_cm2,100)
+            else:
+                from hornresp_chambers import rear_chamber_output
+                flow,pressure = rear_chamber_output(137,point.main_driver.volume_velocity,point.rear_impedance,
+                                                     18,depth_cm=24,lumped=False)
+                self.assertAlmostEqual(point.station('port_inlet').pressure_rms_pa,pressure)
+                self.assertAlmostEqual(point.station('port_inlet').flow_rms_m3_s,flow)
+                self.assertGreater(point.station('port_outlet').strouhal(137),0)
+        combined=calculate_horn(137,segments,driver,chamber,radiation='combined')
+        with self.assertRaises(ValueError):
+            combined.station('mouth')
+        self.assertAlmostEqual(combined.diaphragm.peak_force_n(),combined.diaphragm.peak_pressure_pa()*.02)
+
+    def test_mechanical_sweeps_and_ch2_location(self):
+        from hornresp import calculate_horn
+        from math import pi, sqrt
+        driver = DriverParameters(200,65,.00023,6.4,15,3,.9)
+        segments = [NativeHornSegment('Con',a,b,20) for a,b in zip((100,125,200,180),(125,200,180,450))]
+        point = calculate_horn(230,segments,driver,topology='CH2',radiation='rear')
+        self.assertEqual(point.station('S4').area_cm2,180)
+        sweep = calculate_sweep(segments,driver)
+        p = sweep.responses[11]
+        for name,expected in (('velocity',sqrt(2)*abs(p.driver.velocity)),
+                ('acceleration',2*pi*p.frequency_hz*sqrt(2)*abs(p.driver.velocity)),
+                ('impedance_phase',p.diaphragm.impedance_phase_degrees),
+                ('diaphragm_pressure',p.diaphragm.peak_pressure_pa()),
+                ('diaphragm_force',p.diaphragm.peak_force_n()),
+                ('sound_pressure',p.station().peak_pressure_pa),
+                ('particle_velocity',p.station().peak_velocity_m_s)):
+            chart = sweep.mechanical_chart(name)
+            self.assertEqual(len(chart.values),532)
+            self.assertAlmostEqual(chart.values[0],expected)
