@@ -453,16 +453,7 @@ def _rear_chamber(fields, volume, depth, topology, lumped, leakage_q, space_fact
                        lining_flow_resistivity_native=resistivity if thickness and not lumped else 0)
 
 
-def prepare_record_calculator(record, *, template=None, radiation=None, lumped=False,
-                              leakage_q=7, curved_wavefront=False, maximum_output=False):
-    """Bind a current exchange record or an older record with its current template.
-
-    Radiation, resonance masking, and the volume-resonance controls belong to
-    the chart or application session. Use the corresponding keyword to select
-    a saved session option separately from the text record.
-    """
-    from hornresp import DirectRadiator, DriveLimits, FrontChamber, HornDuct, NativeHornSegment, RearAirLoad, RearChamber
-
+def _current_record(record, template):
     if isinstance(record, LegacyHornrespRecord):
         from hornresp_record_exchange import upgrade_legacy_record
 
@@ -473,21 +464,157 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
         record = record_exchange_from_dat(record, template=template)
     if not isinstance(record, HornrespRecord):
         raise TypeError('Supply a parsed HornrespRecord')
-    if any(type(option) is not bool for option in (lumped, curved_wavefront, maximum_output)):
-        raise ValueError('The chamber, wavefront and maximum-output options are boolean')
-    fields = _Fields(record)
-    mode = fields.names[27]
-    topology = 'normal' if mode == 'Nd' else mode
-    if topology not in ('normal', 'OD3', *_COMPOUND, *_OFFSET, *_TAPPED, *_STUBBED, *_PARAFLEX, *_ENCLOSURES):
-        raise ValueError(f'Unsupported record topology {mode!r}')
-    if fields.integer(112, 0):
-        raise ValueError('Multiple-entry record requires its other driver records')
-    closed_mouth = fields.flag(105)
+    return record
+
+
+def _record_angle(fields):
     angle = re.fullmatch(r'([0-9]+(?:[.,][0-9]+)?)(?:\s*[x×]\s*Pi)?',
                         fields.values[0], flags=re.IGNORECASE)
     space = float(angle[1].replace(',', '.')) if angle else -1
     if fields.names[0] != 'Ang' or space not in (0, .5, 1, 2, 4):
         raise ValueError('Ang must be 0, 0.5, 1, 2 or 4 times Pi')
+    return space
+
+
+def _entry_assembly(fields, role, space, lumped, *, ignore_port=False):
+    from hornresp import NativeHornSegment, RearAirLoad, RearChamber
+    from hornresp_multiple_entry import EntryDriver
+
+    offset = role != 'Nd'
+    if fields.names[27] != role or fields.flag(105):
+        raise ValueError(f'Supply an open {role} record for this assembly')
+    if fields.names[36:38] != ('Vrc','Lrc') or fields.names[40:42] != ('Vtc','Atc'):
+        raise ValueError(f'{role} requires rear and throat chamber fields')
+    if offset and fields.names[1] != 'Eg':
+        raise ValueError(f'{role} requires a voltage drive')
+    units = fields.integer(102)
+    if units not in (0, 2) or (offset and units):
+        raise ValueError('Multiple Entry records require the standard inductance model and litre offset volumes')
+    driver = _driver(fields, _driver_counts(fields.values[27]), False)
+    volume, depth = fields.number(36)/(1000 if units & 2 else 1), fields.number(37)
+    if min(volume, depth) < 0:
+        raise ValueError('Rear chamber volume and depth must be nonnegative')
+    if not volume or not depth:
+        rear = RearAirLoad()
+    elif ignore_port and fields.names[38:40] == ('Ap', 'Lpt'):
+        rear = RearChamber(volume, depth_cm=0 if lumped else depth)
+    else:
+        rear = _rear_chamber(fields, volume, depth, 'normal', lumped, None, space)
+
+    throat_volume, throat_area = (fields.number(i) for i in (40,41))
+    if min(throat_volume, throat_area) < 0:
+        raise ValueError('Throat chamber volume and area must be nonnegative')
+    duct = []
+    filling = 0.
+    if throat_volume and throat_area:
+        duct.append(NativeHornSegment('Cyl', throat_area, throat_area, throat_volume/throat_area))
+        if offset:
+            if fields.names[4:6] != ('Ap1','Ap2'):
+                raise ValueError(f'{role} requires the saved Ap1 and Ap2 duct sections')
+            first, last, length = (fields.number(i) for i in (4,5,6))
+            profile = 'Con' if fields.names[6] == 'Lp' else fields.names[6]
+        elif fields.names[38] == 'Ap1':
+            first, length = (fields.number(i) for i in (38,39))
+            profile = 'Cyl' if fields.names[39] == 'Lp' else fields.names[39]
+            last = first if profile == 'Cyl' else fields.number(4)
+        else:
+            first = last = length = 0.
+            profile = 'Cyl'
+        if min(first,last,length) < 0:
+            raise ValueError('Duct areas and length must be nonnegative')
+        if first and last and length:
+            if profile not in _SERIAL_FLARES:
+                raise ValueError(f'Unsupported {role} port profile {profile!r}')
+            duct.append(NativeHornSegment(profile, first, last, length))
+            if offset and fields.names[38:40] == ('Fr','Tal') and not fields.number(39):
+                filling = fields.number(38)
+    # The Wizard reuses the fourth filling resistivity field for delay in cm.
+    delay = fields.number(52, 0) if offset else 0.
+    polarity = -1 if offset and fields.integer(113,1) != 1 else 1
+    voltage = fields.number(1)
+    if offset and voltage == 0:
+        voltage = 2.83
+    return EntryDriver(driver, voltage, fields.number(2), delay if delay <= 200 else 0.,
+                       polarity, rear, tuple(duct), _entry_filter(fields), filling)
+
+
+def _entry_filter(fields):
+    from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
+
+    crossover = None
+    if fields.integer(72) == 3:
+        alignment = fields.integer(71)
+        if alignment not in (1,2):
+            raise ValueError('Multiple Entry supports Butterworth and Linkwitz–Riley crossovers')
+        parameter = 61 + (alignment-1)*2
+        crossover = Crossover(alignment, fields.number(57), fields.number(59),
+                              fields.number(parameter), fields.number(parameter+1))
+    bands = []
+    if fields.variant == 'equaliser':
+        for i in range(77, 93, 4):
+            kind, frequency = fields.integer(i+3), fields.number(i)
+            if kind > -7 or frequency == 0:
+                continue
+            if kind not in (-11,-12,-13,-14,-15):
+                raise ValueError('Multiple Entry supports peaking, shelf, low-pass and high-pass EQ')
+            bands.append(EqualizerBand(kind, frequency, fields.number(i+1), fields.number(i+2)))
+    return ActiveFilter(crossover, tuple(bands)) if crossover or bands else None
+
+
+def _multiple_entry_arguments(nd, me1, me2, lumped, auto_junctions):
+    if type(lumped) is not bool:
+        raise ValueError('The chamber selector is boolean')
+    throat = _Fields(_current_record(nd, None))
+    space = _record_angle(throat)
+    drive = _NORMAL_DRIVE.get(throat.names[1])
+    if not space or drive is None or throat.names[27] != 'Nd':
+        raise ValueError('Multiple Entry requires a finite Nd record and source setting')
+    if not throat.flag(106):
+        raise ValueError('The Nd record must use continuous junction areas')
+    if any(_filling(throat, i) is not None for i in range(4)):
+        raise ValueError('The Multiple Entry horn path must have dry main sections')
+    raw = _sections(throat, infinite=False, curved_wavefront=False)
+    segments = tuple(s for s in raw if s is not None)
+    section_count = len(segments)
+    if section_count < 2 or segments != raw[:section_count]:
+        raise ValueError('The Nd record requires two or more contiguous horn sections')
+    if me1 is None:
+        raise ValueError('Supply the active ME1 companion record')
+    records = (me1, me2) if me2 is not None and section_count > 2 else (me1,)
+    entries = [_entry_assembly(throat, 'Nd', space, lumped)]
+    for i, record in enumerate(records, 1):
+        entries.append(_entry_assembly(_Fields(_current_record(record, None)), f'ME{i}',
+                                       space, lumped, ignore_port=i == 1 and len(records) == 2))
+    selector = throat.integer(112,0)
+    indices = {
+        (3,2,2): (0,2), (4,2,5): (0,2), (4,2,6): (0,3),
+        (4,3,8): (0,1,3), (4,3,9): (0,2,3),
+    }.get((section_count,len(entries),selector))
+    return dict(segments=segments, entries=tuple(entries), entry_indices=indices,
+                space_factor=space, auto_junctions=auto_junctions, drive_mode=drive)
+
+
+def prepare_record_calculator(record, *, template=None, radiation=None, lumped=False,
+                              leakage_q=7, curved_wavefront=False, maximum_output=False):
+    """Bind a current exchange record or an older record with its current template.
+
+    Radiation, resonance masking, and the volume-resonance controls belong to
+    the chart or application session. Use the corresponding keyword to select
+    a saved session option separately from the text record.
+    """
+    from hornresp import DirectRadiator, DriveLimits, FrontChamber, HornDuct, NativeHornSegment, RearAirLoad, RearChamber
+
+    if any(type(option) is not bool for option in (lumped, curved_wavefront, maximum_output)):
+        raise ValueError('The chamber, wavefront and maximum-output options are boolean')
+    fields = _Fields(_current_record(record, template))
+    mode = fields.names[27]
+    topology = 'normal' if mode == 'Nd' else mode
+    if topology not in ('normal', 'OD3', *_COMPOUND, *_OFFSET, *_TAPPED, *_STUBBED, *_PARAFLEX, *_ENCLOSURES):
+        raise ValueError(f'Unsupported record topology {mode!r}')
+    if fields.integer(112, 0):
+        raise ValueError('Use MultipleEntryWizard.from_records with the companion driver records')
+    closed_mouth = fields.flag(105)
+    space = _record_angle(fields)
     infinite = space == 0
     drive = _NORMAL_DRIVE.get(fields.names[1])
     if drive is None:

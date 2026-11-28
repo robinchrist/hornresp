@@ -81,7 +81,8 @@ requires separate prepared path geometry.
   or three. OD through OD2 and SH1 through SH4 accept the saved Fr/Tal
   rear-chamber lining controls.
 
-Multiple entry requires its companion driver records. The binder also
+Use `MultipleEntryWizard.from_records(nd, me1, me2=None)` for a forward
+Nd record and its active Multiple Entry companions. The ordinary binder
 reports missing or unsupported geometry for closed records outside the
 recovered selectors and legacy captions whose required settings are absent.
 Automatic spacing and the nondefault ABC source grouping remain prepared
@@ -113,6 +114,9 @@ calculator accepts voltage drive with active filters and distributed chambers.
   All 1,066 rows match frequency, SPL and wrapped phase at the
   two-decimal export precision. The capture also checks the physical
   mass and compliance binding independently of the numeric fixture.
+- The paired native augmented passive radiator DAT and labelled exports in
+  `../record-exchange/` bind both diaphragm areas and reproduce the same
+  prepared response for added masses of 0 and 500 g.
 - `native-{ch,od,sh1,bessel,ph1,th}-acoustic.tsv` retain the first eight
   columns and the final electrical phase column of the original
   unmasked All Charts exports `NativeCH.txt`, `NativeOD.txt`,

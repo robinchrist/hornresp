@@ -8,8 +8,8 @@ import unittest
 
 from hornresp import DirectRadiator, DistributedRearChamber, DriverParameters, FrontChamber, HornDuct
 from hornresp import EnclosureSelection, HornFilling, NativeHornSegment, RearAirLoad, RearChamber
-from hornresp import calculate_power_sample
-from hornresp_dat import DatRecord
+from hornresp import EntryDriver, MultipleEntryWizard, calculate_power_sample
+from hornresp_dat import DatDatabase, DatRecord
 from hornresp_record_calculator import prepare_record_calculator
 from hornresp_record_exchange import load_record_exchange, parse_record_exchange
 from hornresp_special_offset import SpecialOffset
@@ -31,6 +31,57 @@ def record(**updates):
 
 
 class RecordCalculatorTests(unittest.TestCase):
+    def test_multiple_entry_uses_native_companion_fields(self):
+        folder = FIXTURES/'multiple-entry'
+        me1, me2 = (load_record_exchange(folder/f'native-me{i}-record.txt') for i in (1,2))
+        two = MultipleEntryWizard.from_records(record(), me1, me2)
+        self.assertEqual(len(two.entries), 2)
+        self.assertEqual(two.entry_indices, (0,1))
+        nd = load_record_exchange(folder/'native-nd-record.txt')
+        three = MultipleEntryWizard.from_records(nd, me1, me2)
+        self.assertEqual(three.native_entry_selector, 8)
+        self.assertEqual(three.entry_indices, (0,1,3))
+        driver = DriverParameters(350,20,.0004,6,18,4,1)
+        expected = MultipleEntryWizard(three.segments, (
+            EntryDriver(driver, rear_chamber=RearChamber(14, depth_cm=16,
+                        lining_thickness_cm=4, lining_flow_resistivity_native=40000),
+                        duct=(NativeHornSegment('Cyl',350,350,900/350),)),
+            EntryDriver(driver, 1.75,.21,13.5,1,RearChamber(14,depth_cm=24),
+                        (NativeHornSegment('Cyl',108,108,200/108),
+                         NativeHornSegment('Exp',26,34,8)), airflow_resistivity_mks=8400),
+            EntryDriver(driver, 3.5,.42,27,-1,RearChamber(28,depth_cm=48),
+                        (NativeHornSegment('Cyl',216,216,400/216),
+                         NativeHornSegment('Par',52,68,16))),
+        ), (0,1,3), space_factor=.5)
+        self.assertEqual(three, expected)
+        bank = DatDatabase.load(folder/'native-entry-records.dat')
+        self.assertEqual(three, MultipleEntryWizard.from_records(*bank.records[1:]))
+        for name, entry in (('total',None), ('nd',0), ('me1',1), ('me2',2)):
+            with self.subTest(name=name):
+                chart = three.chart('power', entry=entry)
+                rows = (folder/f'native-entry-{name}-power.txt').read_text().splitlines()[1:]
+                self.assertEqual(len(rows), 533)
+                for values, row in zip(zip(chart.frequencies_hz, chart.values, chart.phase_degrees),
+                                       rows, strict=True):
+                    frequency, spl, native_phase = map(float,row.split())
+                    self.assertLessEqual(abs(values[0]-frequency), .005)
+                    self.assertLessEqual(abs(values[1]-spl), .005)
+                    self.assertLessEqual(abs((values[2]-native_phase+180)%360-180), .005)
+        with self.assertRaisesRegex(ValueError, 'open ME1 record'):
+            MultipleEntryWizard.from_records(nd, me2)
+        with self.assertRaisesRegex(ValueError, 'active ME1'):
+            MultipleEntryWizard.from_records(nd, None, me2)
+
+    def test_original_augmented_passive_radiator(self):
+        bank = DatDatabase.load(RECORDS/'native-apr.dat')
+        for index, mass in enumerate((500, 0), 1):
+            with self.subTest(mass=mass):
+                by_text = prepare_record_calculator(load_record_exchange(RECORDS/f'native-apr-{mass}.txt'))
+                by_dat = prepare_record_calculator(bank.records[index])
+                self.assertEqual(by_text.at(70), by_dat.at(70))
+                self.assertEqual(by_text.segments.augmented_area_cm2, 127.8)
+                self.assertEqual(by_text.segments.passive_radiator.added_mass_g, mass)
+
     def assert_original_chart(self, inputs, filename, phase_column):
         sweep = inputs.sweep()
         native = (FIXTURES/'dat'/filename).read_text().splitlines()[1:]

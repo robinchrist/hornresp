@@ -12,7 +12,7 @@ from hornresp_filters import biquad_coefficients, biquad_response
 from hornresp_losses import propagation_values
 from hornresp_math import complex_phase
 from hornresp_phase import frequency_grid, phase_outputs
-from hornresp_segments import conical_transfer, exponential_transfer, parabolic_transfer
+from hornresp_segments import conical_transfer, exponential_transfer, parabolic_transfer, propagate_pair
 from hornresp_topologies import NativeHornSegment, _matrix_product, horn_load, segment_transfer
 
 if TYPE_CHECKING:
@@ -282,6 +282,15 @@ class MultipleEntryWizard:
     auto_junctions: tuple[int, ...] = ()
     drive_mode: str = 'voltage'
 
+    @classmethod
+    def from_records(cls, nd, me1, me2=None, *, placement=None, lumped=False,
+                     auto_junctions=()):
+        """Open the wizard from a saved Nd record and explicit ME1/ME2 companions."""
+        from hornresp_record_calculator import _multiple_entry_arguments
+
+        wizard = cls(**_multiple_entry_arguments(nd, me1, me2, lumped, auto_junctions))
+        return wizard if placement is None else wizard.with_entry_placement(placement)
+
     def __post_init__(self):
         segments, entries = tuple(self.segments), tuple(self.entries)
         indices = tuple(range(len(entries))) if self.entry_indices is None else tuple(self.entry_indices)
@@ -493,8 +502,14 @@ class MultipleEntryWizard:
         power = abs(mouth)**2 * tail.mouth_radiation_impedance.real * 1e-7
         pressure = sqrt(10*rho_c*power/(pi*self.space_factor))
         level = 20*log10(pressure/.00002) if pressure else -990.
+        phase_flow = mouth
+        if indices[-1] != len(self.entries)-1:
+            # 0xad6ac0 / 0xb0a030 use fixed section two / three onward for phase.
+            last_entry_flow = network.downstream_flow
+            phase_flow, _ = propagate_pair(path(self.segments[len(self.entries)-1:]),
+                                            last_entry_flow, last_entry_flow*tail.throat_impedance)
         return MultipleEntryPoint(frequency_hz, network, mouth, power, level if level >= -200 else -990.,
-                                  phase_outputs(mouth)[0], tuple(terminal), tuple(excursions))
+                                  phase_outputs(phase_flow)[0], tuple(terminal), tuple(excursions))
 
     def sweep(self, frequencies_hz=None, *, driven_entry=None, frequency_scale=10):
         """Calculate the 10–20000 or 1–2000 Hz chart, or an explicit frequency list."""

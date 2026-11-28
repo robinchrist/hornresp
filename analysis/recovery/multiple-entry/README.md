@@ -98,6 +98,40 @@ and equal-endpoint spans.
 Activate prepared offset assemblies using `MultipleEntryRecords().activate('ME1', entry)`
 and optionally add ME2. Each activation returns a new record set.
 `records.open(segments, nd, placement='Entry S3')` opens an editable Nd record.
+`MultipleEntryWizard.from_records(nd, me1, me2=None)` opens the same solver
+from labelled exchange records or individual current DAT records. Pass the
+active companions explicitly. When using a DAT bank, skip its reserved
+template record. `placement=` overrides the saved entry selection and
+`lumped=` controls the rear-chamber approximation. Supply transient Auto
+junctions through `auto_junctions=`.
+
+The original activation methods `0x9ee470` and `0x9ef490` and the Wizard's
+opening method `0xad6e80` supply the companion's Eg, Rg, driver assembly,
+rear chamber and throat chamber. The latter is a cylinder of length
+Vtc/Atc followed by the Ap1→Ap2 duct and its saved flare and length. Fr
+with Tal zero fills that duct. The ME1 vent is disregarded in a three-way
+system. The portable power chart follows the horn mouth; a vented
+companion's separate radiated rear-port chart is outside this binding.
+
+The offset delay is stored in Fr4 in centimetres. The activation methods
+copy `1187380+64` into companion offset +768. The Wizard copies it into
+its delay array, using zero for an initial value above 200 cm. `0xadf6a0`
+maps amplifier polarity value 1 to positive and other values to negative.
+The original opening method `0xa49e60` reads the saved MEH Configuration.
+An unavailable entry layout falls back to the first available layout for
+the active section and driver counts. The BPF on/off switch and first four
+EQ controls are read separately from the ordinary filter type at opening.
+
+`native-entry-records.dat` contains a seeded four-section Nd and the
+activated ME1 and ME2. The three `native-*-record.txt` files are their
+original 60.60 File Export results. `native-entry-*-power.txt` are F9
+exports from the unmasked original Wizard in a private Wine prefix. The
+retained layouts cover the three solo amplifiers and the total output.
+Each 533-row curve matches frequency, SPL and WPhase at the two-decimal
+export precision. The WPhase helpers `0xad6ac0` and `0xb0a030` propagate
+the solved last-entry Q/P from fixed section two or three onward. The
+reference applies even if the selected last entry is farther downstream.
+
 The original enable guard reads the Nd caption, edit state, the active ME1
 and ME2 slots and the four entered section lengths. ME2 stays stored when
 opening a two-section Nd. At least two sections and ME1 are needed to open.
