@@ -46,7 +46,14 @@ def decode_dat_controls(dat, *, captions=None, values=None):
     for i, profile in enumerate(dat.profiles):
         names[6 + 4*i] = profile
     auxiliary = dat.fields[110]
-    if system in _ENCLOSURES:
+    if system == 'APR':
+        names[3] = 'Cir'
+        names[4:6] = 'Vc1', 'Lc1'
+        names[8:10] = 'Vc2', 'Sp2'
+        # The APR form always restores the first diaphragm's controls.
+        if dat.fields[121] != 'A':
+            dat = dat.with_fields({121: 'A'})
+    elif system in _ENCLOSURES:
         _enclosure_captions(system, names, auxiliary)
     else:
         if dat.fields[105] == '0' and numbers[106] == '0':
@@ -95,7 +102,13 @@ def encode_dat_controls(record, template):
             updates[121] = template.fields[121]
     else:
         updates = encode_port_controls(record, template)
-        if names[36] == 'Ap2':
+        if system == 'APR':
+            if (names[4:6] != ('Vc1', 'Lc1') or names[8:10] != ('Vc2', 'Sp2')
+                    or names[38:42] != ('Sp1', 'Cmp', 'Mmp', 'Rmp')):
+                raise ValueError('APR requires its two chambers and augmented passive radiator controls')
+            if template.fields[122] == _SYSTEM_CODES[system]:
+                updates[121] = template.fields[121]
+        elif names[36] == 'Ap2':
             auxiliary = str(4 + _FLARES.index(names[37]))
         elif system in _ENCLOSURES:
             selected = [str(i) for i in (1, 2, 3) if names[2+4*i] == 'PR']

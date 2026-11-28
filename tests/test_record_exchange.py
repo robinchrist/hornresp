@@ -233,7 +233,7 @@ class OriginalExchangeTest(TestCase):
         return fields[0], tuple(zip(fields[1::2], fields[2::2]))
 
     def test_original_native_loop_reads_full_fixture_and_defaults_early_flag(self):
-        for name in ("native-default.txt", "native-edited.txt"):
+        for name in ("native-default.txt", "native-edited.txt", "native-apr-500.txt", "native-apr-0.txt"):
             with self.subTest(name=name):
                 text = (FIXTURES / name).read_bytes().decode("cp1252")
                 record = parse_record_exchange(text)
@@ -315,3 +315,23 @@ class DefaultTransferTest(TestCase):
         self.assertEqual({index: record.fields[int(index)] for index in loads(values)},
                          {index: tuple(pair) for index, pair in loads(values).items()})
         self.assertEqual(record_exchange_to_dat(record), designed)
+
+
+class AugmentedPassiveRadiatorTransferTest(TestCase):
+    def test_original_apr_export_preserves_two_chambers_and_passive_diaphragm_fields(self):
+        from hornresp_dat import DatDatabase
+        from hornresp_record_exchange import record_exchange_from_dat, record_exchange_to_dat
+
+        database = DatDatabase.load(FIXTURES / "native-apr.dat")
+        for number, mass, port in ((2, "500", "A"), (3, "0", "1")):
+            with self.subTest(mass=mass):
+                original = database.record(number)
+                self.assertEqual(original.fields[121], port)
+                native_file = FIXTURES / f"native-apr-{mass}.txt"
+                labelled = record_exchange_from_dat(original)
+                self.assertEqual(labelled, load_record_exchange(native_file))
+                self.assertEqual(export_record_exchange(labelled).encode("cp1252"), native_file.read_bytes())
+                self.assertEqual(record_exchange_to_dat(labelled, template=original), original)
+                new = record_exchange_to_dat(labelled)
+                self.assertEqual(new.fields[121:123], ("A", "V"))
+                self.assertEqual(record_exchange_from_dat(new), labelled)

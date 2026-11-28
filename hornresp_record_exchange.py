@@ -362,7 +362,11 @@ def record_exchange_from_dat(record: DatRecord, *, template: HornrespRecord | No
     for index, dat_index in enumerate(_DAT_SLOTS):
         if dat_index is not None and (not reserved_template or index not in (2, 106)):
             value = raw[dat_index].replace(decimal, ".", 1)
-            fields[index] = captions[index] or fields[index][0], value or fields[index][1]
+            # Saved designs can carry an empty MEH value. The reserved
+            # template instead opens with the default MEH control state.
+            if not value and (index != 112 or reserved_template):
+                value = fields[index][1]
+            fields[index] = captions[index] or fields[index][0], value
     fields[101] = fields[101][0], str(int(_decimal_text(raw[85] or "0") == 1))
     if variant == "equaliser":
         fields[73:77] = [(captions[index], "S") for index in range(73, 77)]
