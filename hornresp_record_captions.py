@@ -125,7 +125,8 @@ def encode_dat_controls(record, template):
     raw = Decimal(record.values[3].replace(',', '.'))
     if system in _ENCLOSURES or raw < -100:
         if raw < -100:
-            number = format(raw, '.0f')
+            current = template.fields[3].strip().replace(',', '.')
+            number = current if current and Decimal(current) == raw else format(raw.normalize(), 'f')
         else:
             number = record.values[3]
         if ',' in template.fields[0]:
