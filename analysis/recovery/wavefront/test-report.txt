@@ -1,0 +1,11 @@
+test_original_walls_sweeps_absorption_and_sources (test_wavefront.WavefrontTests.test_original_walls_sweeps_absorption_and_sources) ... ok
+test_public_frame_aliasing_and_reset (test_wavefront.WavefrontTests.test_public_frame_aliasing_and_reset) ... ok
+test_public_source_layout_file_and_legacy_numeric_delay (test_wavefront.WavefrontTests.test_public_source_layout_file_and_legacy_numeric_delay) ... ok
+test_matplotlib_edit_navigation_and_wfs_load (test_wavefront_view.WavefrontViewTests.test_matplotlib_edit_navigation_and_wfs_load) ... ok
+test_native_import_dimension_branches_and_piston_preset (test_wavefront_view.WavefrontViewTests.test_native_import_dimension_branches_and_piston_preset) ... ok
+test_render_palette_equals_original_256_rgb_entries (test_wavefront_view.WavefrontViewTests.test_render_palette_equals_original_256_rgb_entries) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 7.302s
+
+OK

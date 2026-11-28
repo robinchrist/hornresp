@@ -1,0 +1,82 @@
+{
+  "tests": 6,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "native_calls": 5,
+  "cases": [
+    {
+      "operation": 360,
+      "input_hex": "68010000000000000000f03f00000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000594000000000000000007b14ae47e17a943f000000000000f03f0000000000003740000000000000f03f",
+      "output_hex": "a7b2a762c9a680bff97771292de2abbf3a77232a135ebc3f66589a253e34ab3f43074ab1e64994bf16ccc540c3e2b33f025295b2d495b8bf48409d238757bcbf000000000000d03f0000000000000000",
+      "exit_code": 0
+    },
+    {
+      "operation": 360,
+      "input_hex": "68010000000000000000f03f000000000000f03f0000000000000000000000000000000000000000000000000000000000000040000000000000594000000000000000007b14ae47e17a943f00000000000000000000000000002e409a9999999999e93f",
+      "output_hex": "65ff3f65f506adbf552ebe4a9810b6bf7b14ae47e17aa43f7b14ae47e17a94bf052a4cdd3710b6bf9078d156dfe2823fa6238cddb901a13f27de0beb8ff7bc3f000000000000d03f000000000000f03f",
+      "exit_code": 0
+    },
+    {
+      "operation": 360,
+      "input_hex": "6801000000000000000010400000000000000840000000000000f03f00000000000034c0dae6c6f484252e3f00000000000000400000000000e08540000000000000e0bf7b14ae47e17a943f000000000000f03f0000000000003740d7a3703d0ad7eb3f",
+      "output_hex": "00f3bfb39146a03ff0d55e5e7e62afbf0b1a53d6ea77b13f0000000000000000b561de2e169bb2bfa8e36f6efab7ac3f7ceb5db9fe64833fe14319c46a22c4bf000000000000f03f000000000000f03f",
+      "exit_code": 0
+    },
+    {
+      "operation": 360,
+      "input_hex": "680100000000000000001c400000000000000040000000000000f0bf0000000000000000e527d53e1d8f393f000000000000f83f0000000000e07540000000000000d03f000000000000000000000000000000000000000000003140c3f5285c8fc2ed3f",
+      "output_hex": "0000000000000080000000000000000070fb973e9dc57fbf96bcf120a793933f3c70ee64ff4537bf8a3c520ae0ed533f00000000000000000000000000000000000000000000fc3f000000000000f03f",
+      "exit_code": 0
+    },
+    {
+      "operation": 360,
+      "input_hex": "680100000000000000002840000000000000084000000000000000400000000000003440fca9f1d24d62503f00000000000004400000000000407f400000000000000000b81e85eb51b89e3f000000000000f03f0000000000003d40ae47e17a14aeef3f",
+      "output_hex": "d111ff0f23bfe53f8895eadb377beabf3788c3b9aa201140e6d5dd39e75cdabf1a04a6e9abd6224000000000000000000aa0e9491d3b10404291170cb82fdfbf0000000000000840000000000000f03f",
+      "exit_code": 0
+    }
+  ],
+  "sha256": {
+    "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+    "analysis/initial/extracted/Hornresp.hlp": "0e7a692d9543550e33ea6fc5e141fc03361fba54962caa492ce0d3f2f3436cb3",
+    "analysis/recovery/topologies/build_native.py": "0e9302543da49d9c2ac7fcbef4e95680c9efdb291f9a44df95e1a977501ae70d",
+    "analysis/recovery/topologies/native_oracle.c": "26ff4bddce0d9a591b985956470058705268751d184d6c546aa00a433336b24a",
+    "analysis/recovery/topologies/native_oracle_host.c": "522f535385bd298bd15436134a82102d0bfa9860b6c13b16076e5f6c85a31a5d",
+    "analysis/recovery/wavefront/HANDOFF.md": "087fbb5dd862bf4befc4a259289c7584a9d43ccd5bfae6848332b791bc4ae7b3",
+    "analysis/recovery/wavefront/build_native.py": "8bbae4403f9bea0278901ad055c5874cfc8e0af1bc274eb5f913f8ddeac0614a",
+    "analysis/recovery/wavefront/fixture.c": "9d43b0914629685da6c3aa6988666593115071d930c6238ba8418a9476e004e0",
+    "analysis/recovery/wavefront/native/helpers.bin": "b275c4b31a5b714a8bcc6170308d31203adcc2892a8d5e3e4315b826b3d1d8c4",
+    "analysis/recovery/wavefront/native/helpers.elf": "0e305c9765262f12817126255050af2caa184d52a0fa2a5b57f9597b16d47213",
+    "analysis/recovery/wavefront/native/image.bin": "97b28a227a5a3420bf9940505dcb44e1247ceea747d28866afc739e3b6e7a7bd",
+    "analysis/recovery/wavefront/native/layout.ld": "e83548c39130c74fa8f04f69a2ac3752dfc56128dc0fdc9804d3a0ad95df1cf9",
+    "analysis/recovery/wavefront/native/od3-source-bypass.json": "da6f78c1525501322b8ec56fc6ef1b42330a216ba84f0f5fa6d61cef5af2cd28",
+    "analysis/recovery/wavefront/native/od3-source-restore.json": "399dc5fbe1c04b6dc0cfe2a7df9509a150c520f324ba22029a3e948421ca647c",
+    "analysis/recovery/wavefront/native/oracle": "a3026e9e01c99f259f703757302869058baf92d9e7d91561a4e521de1a2248cd",
+    "analysis/recovery/wavefront/native/prefix-stop.json": "0ae09659f5560fa0940150470014287660febc3921aa76d66ea1f5caf2b265b1",
+    "analysis/recovery/wavefront/native/seh-patches.json": "9a3a6b0ad872951bf353a5b734519b79c76d2f5ae53d6d5dbf59be90af0323f9",
+    "analysis/recovery/wavefront/native/th-expansion-setup-stop.json": "22774f633b5641ed3ab62c2dffca156673a1aab0a1dcedf502061eecbb104371",
+    "analysis/recovery/wavefront/validate.py": "c525a17db09c61f16dcea9b31250e23f2779474eb8dea5f956b085e23e55d229",
+    "analysis/vb6-current/pass-6/00858080.c": "5ead1f71bb4ab1ef2866eb3c8e388f3d3126d615cfca95d59545b7558fb32495",
+    "analysis/vb6-current/pass-6/00fd06d0.c": "ed4018669b30f1179332087008823172fe5c7092c4c0131314592d0ecda3acc2",
+    "analysis/vb6-current/pass-6/00fd0a10.c": "6388eae38176d3aff2a00a93f104d09ca78af8140c5e05f58c11673284acf57b",
+    "analysis/vb6-current/pass-6/010049e0.c": "fc87f111aba64e683fd1da86fdc1ab4425a5a02427bce56e1dcc7b352948a79c",
+    "analysis/vb6-current/pass-6/01004eb0.c": "617618bb8b502e9cc3ed01bbea63879f72fecc931ddf378c27bfa161ff845276",
+    "analysis/vb6-current/pass-6/0100b830.c": "2d6fcbe9f249ea6d9fdc1a032993ed95d180f272e618ebd376d65c982234a00c",
+    "analysis/vb6-current/pass-6/01010eb0.c": "c8edc6f58e220b23d8c53ebee1828860927da8197c62eb6e436a6bf6b5e374f5",
+    "analysis/vb6-current/pass-6/01011b90.c": "06f62d1e0266a4324265e87b62e4688ff09373c0b68091b14b127fcae8e37b4b",
+    "analysis/vb6-current/pass-6/01012740.c": "f9f48e386672c744e72605f84f1590aba4db8745513b2793559aba156a83e3c9",
+    "analysis/vb6-current/pass-6/0101a9e0.c": "cd0ca8231de423f9dc36181deeebda114de6f6b9a78b3497a661c9a7f07b04b5",
+    "analysis/vb6-current/pass-6/0101b1b0.c": "5f6fcf85bc89fc21399fac3db43a19307878218b7fc6f8a96791576e93896a6e",
+    "analysis/vb6-current/pass-6/0101f3d0.c": "3f9d4cd3fb1c9a6f6c7104245c845d0bcb72582a07c8cdab277e2a13863ba102",
+    "analysis/vb6-current/pass-6/01028ef0.c": "19ae9eb6795aae503a740f816c4146e34a78f306c579e30f6c70b6f88479957c",
+    "analysis/vb6-current/pass-6/010295b0.c": "afb64e2aed62f28174f49f0c7570d8f4d5f3ebc0d75db412d7ba0aba3a4f29b5",
+    "analysis/vb6-current/pass-6/0102bdf0.c": "2dde015507b2fa1b67eb38b075236ca9f8f6c44c1d38c038a3c588b37a04c656",
+    "analysis/vb6-current/pass-6/0102d2d0.c": "fe1cdfc027b5110ef2c4e18c5e89214bab3bda9587dad64320b1e1f190274ffc",
+    "analysis/vb6-current/pass-6/0102ec60.c": "b7ac33b2bf3fd6f94f52b2d361dacc20cb95b1b696072d57fdb376988ab629a7",
+    "analysis/vb6-current/pass-6/010f2fc0.c": "0aa2decd896317aaf091b944bb14a7c99f4f65353df94633286374b1ad733063",
+    "hornresp_wavefront.py": "2445f019f3e4e482685d4a29efd0bb8e4d4979151dc938b58896056f47b966f3",
+    "hornresp_wavefront_view.py": "a2ff5afce1735b1f86290767df678c0ebcc33478dc7047d596b009ea0fa08e79",
+    "tests/test_wavefront.py": "f1d83059d966d5857d212ba9e16b940133fdfb9151ba10cd23f8993bfccb6608",
+    "tests/test_wavefront_view.py": "96d44d9df3a9714f7e5dc5003876ee01dc9344bea88d197bb606639e1fcd7997"
+  }
+}
