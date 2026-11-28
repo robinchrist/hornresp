@@ -272,5 +272,35 @@ the drive default, coil index, fixed-area driver counts, T/S selector,
 passive count, QL reset tick and passive mass mode. Python tests run the
 prepared calculator through the resulting changed acoustic and driver state.
 
+### Path and Lp/Lpt
+
+`LoudspeakerWizard.set_auto_path(True)` calculates the spacing between the
+offset vent or passive radiator and the diaphragm. The three-section path
+uses L23, the four-section path uses L23 + L34. The folded OD3 path uses
+the two apertures and exterior lengths in `0x1180330`. Switch to Manual to
+retain the current value or set a new value with `.edit_path(length_cm)`.
+Use `radiation='combined'` with the calculator binder to apply the spacing.
+The dual editor retains its own inter-driver path calculation and also
+accepts Manual path edits. Save reports the retained path.
+
+`WizardPortControl` captures the entered port area and length. A rear Lpt
+double-click toggles end correction. The offset Lpt cycle is Cyl with end
+correction, Cyl without it, Con, Exp, Par, and back to Cyl with correction.
+For a tapered offset port supply Apt as the other aperture. Lp cycles Con,
+Cyl, Exp and Par. The front adaptor and absorber use the adjoining horn or
+stub throat as their second aperture, and the offset throat adaptor uses
+Cyl. Both Wizard editors accept the appropriate `port_control=` selection,
+`cycle_port()`, and save the record values, captions and correction flag.
+The ordinary calculator binder accepts front chamber geometry and an SH stub
+when selected. Its vented OD/OD1 branch binds a typed offset vent and its
+one- or two-driver relative path. A separate prepared `offset_selection=`
+can carry a special-offset passive radiator.
+
+Native tests execute the accepted Lp and Lpt portions of `0xDC3BD0`,
+including the original cylindrical correction calculation. They cover
+native `0xDC95B0` Path mode flips and `0xDA86D0` recalculation for the
+three- and four-section offset routes. Public tests exercise prepared rear
+vent, SH absorber, OD/OD1 and dual offset ports.
+
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

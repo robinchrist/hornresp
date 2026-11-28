@@ -26,6 +26,7 @@ static unsigned label_kind, label_slider_position, label_strings_used;
 static const u16 *label_caption;
 static u16 label_strings[16][48];
 static const u32 label_ts[]={0x456F00,0x456F18,0x456F24,0x456F30,0x456F0C};
+static const u32 port_profiles[]={0x45CFF0,0x4522A0,0x4586EC,0x458588,0x45CFD8};
 static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
 static const u32 flare_buttons[]={0x4522a0,0x4586ec,0x458588,0x45cff0,
                                   0x45d0c0,0x45d230,0x45d248};
@@ -105,6 +106,14 @@ static void capture(void) {
     if(operation==16) {
         out[0]=number(field(856)); out[1]=number(field(888));
         out[2]=number(frame_fr+frame_side); out[3]=number(frame_tal+frame_side);
+    } else if(operation==19) {
+        if(drive_flags&2) {
+            out[0]=number(field(2520)); out[1]=*(short *)0x1188890!=0;
+        } else {
+            for(unsigned i=0;i<5;++i) if(boxplan_profiles[5]==(void *)port_profiles[i]) out[0]=i;
+            out[1]=*(short *)(editor+224)!=0;
+            out[2]=number((Variant *)0x11872dc);
+        }
     } else if(operation==18) {
         switch(label_kind) {
             case 0: out[0]=*(int *)(editor+196); break;
@@ -266,6 +275,10 @@ static __attribute__((naked,noreturn)) void boxplan_enter(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi;"
                      "mov %esi,8(%ebp); movl $boxplan_labels,-0x28(%ebp);"
                      "mov $0xe01b08,%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void prepared_label_enter(u32 address) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi; mov $0x4005,%edi;"
+                     "mov 4(%esp),%eax; jmp *%eax");
 }
 static Variant *STD square_air_speed(Variant *out, Variant *exponent, Variant *base) {
     if(number(exponent)!=2) finish(97);
@@ -843,6 +856,23 @@ void run(void) {
         }
         ((Handler)entries[label_kind])(editor);
         capture();
+    } else if(operation==19) {
+        drive_flags=flags;
+        static const u32 entries[]={0xdc414d,0xdc489a,0xdb13ab,0xdc9d66};
+        *(const u16 ***)(editor+320)=boxplan_profiles;
+        boxplan_profiles[5]=(void *)port_profiles[(unsigned)r->input[0]];
+        *(short *)(editor+224)=flags&4?-1:0;
+        *(short *)0x1188890=flags&4?-1:0;
+        *(int *)(editor+956)=(int)r->input[0];
+        *(int *)0x11876b8=2;
+        *length(1)=r->input[1]; *length(2)=r->input[2];
+        put(field(2520),r->input[3]);
+        put(field(1648),r->input[1]); put(field(1680),r->input[2]);
+        *(double *)0x1187760=3.141592653589793;
+        editor_methods[1260/4]=(u32)get_control;
+        control_methods[84/4]=(u32)label_set;
+        install(0x401024,release); install(0x401048,release_list); install(0x40122c,boxplan_copy);
+        prepared_label_enter(entries[flags&3]);
     }
     finish(97);
 }

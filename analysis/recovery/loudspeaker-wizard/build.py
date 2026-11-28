@@ -56,12 +56,18 @@ for address, before in ((0xE10A06, 'c745fc120000'), (0xE11141, 'c745fc2f0000')):
 for address, before, target in ((0xDB758C, '8b0656ff9050', 0xDB7693),
                                 (0xDB88EC, '66833de47318', 0xDB8A01),
                                 (0xE01C2A, '8b4dd88b516c', 0xE01D49),
-                                (0xE01EBD, 'a14c7218018b', 0xE0265B)):
+                                (0xE01EBD, 'a14c7218018b', 0xE0265B),
+                                (0xDC4CC9, '8b0e56ff91ec', 0xDC4DC5)):
     patch(address, bytes.fromhex(before), b'\xe9' + struct.pack('<i', target-address-5) + b'\x90')
 for address, before in ((0xDB7A89, '6683be200300'), (0xDB8DE2, '6683be200300'),
                         (0xDB8507, '8d8d80fdffff'), (0xDB9855, '8d8d80fdffff'),
                         (0xE02864, '66c786780100'), (0xDBFF1B, '8d4584535066'),
                         (0xDC592F, 'ff9238030000'), (0xDC85C3, 'ff9234030000')):
+    patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
+for address, before in ((0xDC41A8, '8b0e56ff91ec'), (0xDC4913, 'ff90f4040000'),
+                        (0xDC497E, '8b0656ff90ec'), (0xDC4A35, '8b0e56ff91ec'),
+                        (0xDC4AEC, '8b1656ff92ec'), (0xDC4DCE, '56ff90f40400'),
+                        (0xDB147A, '66833d1e8418'), (0xDC9D76, '0f8418040000')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
@@ -84,6 +90,8 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
                 'u_frame_cardioid': '0xdb74df', 'boxplan_writeback': '0xe01b08',
                 'coils_label': '0xdbf490', 'drive_label': '0xdbfbb0', 'isobaric_label': '0xdc8f30',
                 'driver_display_label': '0xdc8980', 'passive_count_label': '0xdd0830',
-                'ql_label': '0xdcbcc0', 'passive_mass_labels': ['0xdc58e0', '0xdc8560']},
+                'ql_label': '0xdcbcc0', 'passive_mass_labels': ['0xdc58e0', '0xdc8560'],
+                'lp_profile': '0xdc414d', 'lpt_profile': '0xdc489a',
+                'path_mode': '0xdc9d66', 'offset_auto_path': '0xdb13ab'},
     'patches': patches,
 }, indent=2) + '\n')

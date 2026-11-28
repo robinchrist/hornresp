@@ -8,6 +8,8 @@ from hornresp_driver_conversion import electromechanical_to_thiele_small_numeric
 from hornresp_drivers import scale_driver_parameters
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
+from hornresp_special_offset import SpecialOffsetPort
+from hornresp_topologies import NativeHornSegment
 
 if TYPE_CHECKING:
     from hornresp import PassiveRadiator
@@ -178,3 +180,94 @@ class WizardChamberControls:
                 resistance = leakage_resistance_from_ql(self.leakage_q, tuning_hz, compliance_native)
             chamber = replace(chamber, leakage_resistance=resistance)
         return chamber
+
+
+@dataclass(frozen=True)
+class WizardPortControl:
+    """Lp or Lpt control state with the entered primary and secondary apertures.
+
+    For Lpt, area_cm2 is the outlet (Ap) and other_area_cm2 is the tapered
+    inlet (Apt). For Lp, area_cm2 is the entry (Ap1 or Ap2) and
+    other_area_cm2 is the adjoining horn or stub area.
+    """
+
+    kind: str
+    area_cm2: float
+    length_cm: float
+    other_area_cm2: float | None = None
+    profile: str = 'Cyl'
+    end_correction: bool | None = None
+
+    def __post_init__(self):
+        if self.kind not in ('rear_vent', 'offset_vent', 'throat_adaptor', 'absorber'):
+            raise ValueError('Select a rear vent, offset vent, throat adaptor or absorber port')
+        if not all(isfinite(v) and v > 0 for v in (self.area_cm2, self.length_cm)):
+            raise ValueError('Port area and length must be positive and finite')
+        if self.other_area_cm2 is not None and not (isfinite(self.other_area_cm2) and self.other_area_cm2 > 0):
+            raise ValueError('The other aperture area must be positive and finite')
+        if self.profile not in ('Cyl', 'Con', 'Exp', 'Par') or self.kind == 'rear_vent' and self.profile != 'Cyl':
+            raise ValueError('Select an eligible cylindrical, conical, exponential or parabolic port')
+        enabled = (self.kind.endswith('_vent') and self.profile == 'Cyl'
+                   if self.end_correction is None else self.end_correction)
+        if type(enabled) is not bool or enabled and (not self.kind.endswith('_vent') or self.profile != 'Cyl'):
+            raise ValueError('Extra end correction applies to a cylindrical vent')
+        object.__setattr__(self, 'end_correction', enabled)
+
+    @property
+    def profile_caption(self):
+        if self.kind.endswith('_vent'):
+            return 'Lpt' if self.profile == 'Cyl' else self.profile
+        return self.profile
+
+    @property
+    def record_values(self):
+        area, length = _format_parameter(self.area_cm2, 2), _format_parameter(self.length_cm, 2)
+        result = {29: area, 32: length}
+        if self.kind == 'offset_vent' and self.profile != 'Cyl':
+            result[33] = _format_parameter(self.segment().throat_area_cm2, 2)
+        return result
+
+    @property
+    def record_captions(self):
+        area = {'throat_adaptor': 'Ap1', 'absorber': 'Ap2'}.get(self.kind, 'Ap')
+        result = {29: area, 32: self.profile_caption}
+        if self.kind == 'offset_vent' and self.profile != 'Cyl':
+            result[33] = 'Apt'
+        return result
+
+    def cycle(self):
+        """Apply the original double-click on the active Lp or Lpt label."""
+        if self.kind == 'rear_vent':
+            return replace(self, end_correction=not self.end_correction)
+        if self.kind == 'offset_vent':
+            if self.profile == 'Cyl' and self.end_correction:
+                return replace(self, end_correction=False)
+            profile = _next(self.profile, ('Cyl', 'Con', 'Exp', 'Par'))
+            return replace(self, profile=profile, end_correction=profile == 'Cyl')
+        return replace(self, profile=_next(self.profile, ('Con', 'Cyl', 'Exp', 'Par')))
+
+    def segment(self, adjoining_area_cm2=None):
+        """Build the prepared acoustic segment for the active profile."""
+        other = self.other_area_cm2 if adjoining_area_cm2 is None else adjoining_area_cm2
+        if self.profile == 'Cyl':
+            other = self.area_cm2
+        if other is None:
+            raise ValueError('Supply the other aperture area for the tapered port')
+        inlet, outlet = (other, self.area_cm2) if self.kind.endswith('_vent') else (self.area_cm2, other)
+        return NativeHornSegment(self.profile, inlet, outlet, self.length_cm)
+
+    def offset_port(self):
+        if self.kind != 'offset_vent':
+            raise ValueError('Select an offset vent')
+        segment = self.segment()
+        return SpecialOffsetPort(segment.mouth_area_cm2, segment.length_cm,
+                                 segment.throat_area_cm2 if self.profile != 'Cyl' else 0.,
+                                 segment.profile, self.end_correction)
+
+    def prepare_rear_chamber(self, chamber):
+        from hornresp import RearChamber
+
+        if self.kind != 'rear_vent' or not isinstance(chamber, RearChamber) or chamber.port_area_cm2 is None:
+            raise ValueError('Supply a prepared vented RearChamber')
+        return replace(chamber, port_area_cm2=self.area_cm2, port_length_cm=self.length_cm,
+                       port_added_length_cm=0., port_extra_correction=self.end_correction)

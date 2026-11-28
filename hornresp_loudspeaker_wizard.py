@@ -10,8 +10,11 @@ from math import cos, exp, isfinite, log, log10, pi, sin, sqrt
 from hornresp_math import complex_phase
 
 from hornresp_direct_radiators import DirectRadiator, baffle_spacing
+from hornresp_geometry_tools import dipole_path_length, offset_path_length
+from hornresp_loudspeaker_controls import WizardPortControl
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
+from hornresp_special_offset import SpecialOffset
 from hornresp_topologies import HornFilling, NativeHornSegment
 
 
@@ -124,6 +127,7 @@ class WizardRecordUpdate:
     fillings: tuple[tuple[float, int | str], ...]
     path_length_cm: float | None
     filling_enabled: bool
+    port_end_correction: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -198,6 +202,10 @@ class LoudspeakerWizard:
     _width_reference: tuple[tuple[tuple[float, float], ...], float | None] | None = field(default=None, repr=False)
     cardioid: UFrameCardioid | None = None
     cardioid_auto: bool = False
+    port_control: WizardPortControl | None = None
+    path_auto: bool = False
+    path_space_factor: float = 2.
+    offset_selection: SpecialOffset | None = None
 
     def __post_init__(self):
         if isinstance(self.geometry, DirectRadiator):
@@ -212,11 +220,20 @@ class LoudspeakerWizard:
         if len(automatic) != max(0, count - 1) or any(type(value) is not bool for value in automatic):
             raise ValueError('Supply one Manual or Auto flag per active junction')
         object.__setattr__(self, 'automatic_junctions', automatic)
-        if self.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3'):
-            raise ValueError('Use a normal or single-driver offset Wizard geometry')
+        if self.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3', 'CH', 'CH1', 'SH1', 'SH2', 'SH3', 'SH4'):
+            raise ValueError('Use a topology supported by the ordinary Loudspeaker Wizard')
         for value in (self.rear_volume_litres, self.path_length_cm):
             if value is not None and (not isfinite(value) or value < 0):
                 raise ValueError('Rear volume and acoustic path must be nonnegative and finite')
+        if self.port_control is not None and not isinstance(self.port_control, WizardPortControl):
+            raise TypeError('Expected a WizardPortControl')
+        if self.offset_selection is not None and (not isinstance(self.offset_selection, SpecialOffset)
+                or self.topology not in ('OD', 'OD1') or not self.closed_mouth or self.port_control is not None):
+            raise ValueError('Use a prepared special offset termination on a closed OD or OD1 Wizard')
+        if type(self.path_auto) is not bool:
+            raise ValueError('Path Auto must be boolean')
+        if self.path_auto:
+            object.__setattr__(self, 'path_length_cm', self._calculate_path())
 
     @property
     def committed_geometry(self):
@@ -232,22 +249,63 @@ class LoudspeakerWizard:
             return replace(geometry, **{self.cardioid.face + '_filling': self.cardioid.filling})
         return geometry
 
+    def _calculate_path(self):
+        if isinstance(self.geometry, tuple):
+            if self.topology == 'OD3' and len(self.geometry) == 4:
+                near, far = self.geometry[0], self.geometry[-1]
+                return dipole_path_length(near.throat_area_cm2, far.mouth_area_cm2,
+                    near.length_cm, far.length_cm, space_factor=self.path_space_factor,
+                    folded_baffle=True).length_cm
+            if (self.topology in ('OD', 'OD1') and self.closed_mouth and len(self.geometry) >= 3
+                    and ((self.port_control is not None and self.port_control.kind == 'offset_vent')
+                         or (self.offset_selection is not None and
+                             self.offset_selection.mode in ('vented', 'passive_radiator')))):
+                return offset_path_length(self.geometry[1].length_cm,
+                                          self.geometry[2].length_cm if len(self.geometry) == 4 else 0)
+        raise ValueError('Path Auto requires a folded baffle or a closed offset vent')
+
+    def set_auto_path(self, enabled, *, space_factor=None):
+        """Change the Path label and retain the live value when switching to Manual."""
+        return replace(self, path_auto=enabled,
+                       path_space_factor=self.path_space_factor if space_factor is None else space_factor)
+
+    def edit_path(self, length_cm):
+        """Set the ordinary Wizard's prepared Manual path in cm."""
+        if self.path_auto:
+            raise ValueError('Select Manual before editing Path')
+        self._calculate_path()
+        if not isfinite(length_cm) or not 0 <= length_cm <= 999.9:
+            raise ValueError('Path must be within [0, 999.9] cm')
+        return replace(self, path_length_cm=round_r8(length_cm, 1))
+
+    def cycle_port(self):
+        if self.port_control is None:
+            raise ValueError('The Wizard has no active Lp or Lpt control')
+        if self.port_control.kind == 'throat_adaptor' and self.topology in ('OD', 'OD1', 'OD2', 'CH1'):
+            raise ValueError('This offset throat adaptor uses a cylindrical port')
+        return replace(self, port_control=self.port_control.cycle())
+
     @property
     def record_values(self):
         values = {} if isinstance(self.geometry, DirectRadiator) else _record_values(self.committed_geometry)
         if self.rear_volume_litres is not None:
             values[28] = _format_parameter(self.rear_volume_litres, 2)
+        if self.port_control is not None:
+            values.update(self.port_control.record_values)
         return values
 
     @property
     def record_captions(self):
-        if isinstance(self.geometry, DirectRadiator):
-            return {}
-        return {6 + 4*i: s.profile for i, s in enumerate(self.committed_geometry)}
+        values = ({} if isinstance(self.geometry, DirectRadiator) else
+                  {6 + 4*i: s.profile for i, s in enumerate(self.committed_geometry)})
+        if self.port_control is not None:
+            values.update(self.port_control.record_captions)
+        return values
 
     def save(self):
         return WizardRecordUpdate(self.record_values, self.record_captions,
-                                  self.filling_record_values, self.path_length_cm, self.filling_enabled)
+                                  self.filling_record_values, self.path_length_cm, self.filling_enabled,
+                                  self.port_control.end_correction if self.port_control else None)
 
     def edit_segment(self, index, segment):
         """Apply one prepared serial segment update and invalidate the Width reference."""
@@ -379,7 +437,8 @@ class LoudspeakerWizard:
 
 def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, committed=False,
                                         driver_controls=None, chamber_controls=None,
-                                        chamber_tuning_hz=None, chamber_compliance_native=None):
+                                        chamber_tuning_hz=None, chamber_compliance_native=None,
+                                        front_chamber=None, stub=None, radiation=None):
     """Return shared calculate_horn/calculate_sweep inputs for the selected design."""
     from hornresp import DistributedRearChamber, RearChamber
 
@@ -401,16 +460,60 @@ def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, c
     if driver_controls is not None:
         inputs.update(driver=driver_controls.prepare_driver(driver), voltage=driver_controls.level,
                       drive_mode=driver_controls.drive_mode)
+    if radiation is not None:
+        inputs['radiation'] = radiation
+    if front_chamber is not None:
+        inputs['front_chamber'] = front_chamber
+    if stub is not None:
+        inputs['stub'] = stub
     if wizard.filling_enabled and _has_filling(wizard.fillings):
         if wizard.topology != 'normal':
             raise ValueError('The ordinary filling binder requires serial geometry')
         inputs['fillings'] = tuple(value if value and value.tal_percent and value.airflow_resistivity_mks
                                   else None for value in wizard.fillings)
-    if wizard.path_length_cm is not None:
+    if wizard.path_length_cm is not None and radiation in (None, 'combined'):
         inputs['spacing_cm'] = wizard.path_length_cm
     return inputs
 
 
+        if wizard.path_auto and wizard.topology == 'OD3':
+            inputs['space_factor'] = wizard.path_space_factor
+    if wizard.offset_selection is not None:
+        if rear_chamber is not None or front_chamber is not None:
+            raise ValueError('Use the chambers included in the prepared special offset selection')
+        inputs.update(segments=replace(wizard.offset_selection, segments=segments), topology='normal')
+    control = wizard.port_control
+    if control is not None:
+        if committed:
+            values = control.record_values
+            control = replace(control, area_cm2=values[29], length_cm=values[32],
+                              other_area_cm2=values.get(33, control.other_area_cm2))
+        if control.kind == 'rear_vent':
+            inputs['rear_chamber'] = control.prepare_rear_chamber(rear_chamber)
+        elif control.kind == 'offset_vent':
+            if not wizard.closed_mouth or wizard.topology not in ('OD', 'OD1'):
+                raise ValueError('An offset vent requires a closed OD or OD1 Wizard')
+            sealed = None
+            if rear_chamber is not None:
+                if (not isinstance(rear_chamber, RearChamber) or not rear_chamber.depth_cm
+                        or rear_chamber.port_area_cm2 is not None or rear_chamber.passive_radiator is not None
+                        or rear_chamber.lining_thickness_cm):
+                    raise ValueError('Use a prepared distributed sealed chamber on the opposite face')
+                sealed = rear_chamber.volume_litres, rear_chamber.depth_cm
+            inputs.update(segments=SpecialOffset(segments, control.offset_port(),
+                entry_index=2 if wizard.topology == 'OD1' else 1, sealed_front_chamber=sealed),
+                topology='normal', rear_chamber=None)
+        elif control.kind == 'throat_adaptor':
+            if not isinstance(segments, tuple) or front_chamber is None:
+                raise ValueError('A throat adaptor requires a prepared horn and front chamber')
+            if control.profile != 'Cyl' and wizard.topology in ('OD', 'OD1', 'OD2', 'CH1'):
+                raise ValueError('This offset throat adaptor uses a cylindrical port')
+            index = {'OD': 1, 'OD1': 2, 'OD2': 3, 'CH1': 1}.get(wizard.topology, 0)
+            inputs['front_neck'] = control.segment(segments[index].throat_area_cm2)
+        else:
+            if not wizard.topology.startswith('SH') or not isinstance(stub, NativeHornSegment):
+                raise ValueError('An absorber port requires an SH Wizard and prepared stub')
+            inputs['stub_neck'] = control.segment(stub.throat_area_cm2)
 def _wizard_junction_area(s2, s4, l23, l34, profile):
     total = l23 + l34
     if profile == 'Con':
@@ -445,6 +548,7 @@ class DualOffsetTLWizard:
 
     def __post_init__(self):
         segments = _segments(self.segments)
+    port_control: WizardPortControl | None = None
         object.__setattr__(self, 'fillings', _prepare_fillings(self.fillings, len(segments)))
         if self.termination not in ('open', 'mass_load', 'port'):
             raise ValueError('Select open, mass_load or port termination')
@@ -453,6 +557,9 @@ class DualOffsetTLWizard:
         if not isfinite(self.manual_path_cm) or self.manual_path_cm < 0:
             raise ValueError('Manual path must be nonnegative and finite')
         if self.auto_s3:
+        if self.port_control is not None and (self.termination != 'port' or
+                not isinstance(self.port_control, WizardPortControl) or self.port_control.kind != 'offset_vent'):
+            raise ValueError('Use an offset Lpt control only on a dual offset-port line')
             second, third = segments[1:3]
             area = _wizard_junction_area(second.throat_area_cm2, third.mouth_area_cm2, second.length_cm,
                             third.length_cm, second.profile)
@@ -480,15 +587,22 @@ class DualOffsetTLWizard:
 
     @property
     def record_values(self):
-        return _record_values(self.committed_geometry)
+        values = _record_values(self.committed_geometry)
+        if self.port_control is not None:
+            values.update(self.port_control.record_values)
+        return values
 
     @property
     def record_captions(self):
-        return {6 + 4*i: s.profile for i, s in enumerate(self.committed_geometry)}
+        values = {6 + 4*i: s.profile for i, s in enumerate(self.committed_geometry)}
+        if self.port_control is not None:
+            values.update(self.port_control.record_captions)
+        return values
 
     def save(self):
         return WizardRecordUpdate(self.record_values, self.record_captions,
-                                  self.filling_record_values, self.path_length_cm, self.filling_enabled)
+                                  self.filling_record_values, self.path_length_cm, self.filling_enabled,
+                                  self.port_control.end_correction if self.port_control else None)
 
     def cycle_flare(self, index, *, all_segments=False):
         """Change an active line segment flare and refresh Auto S3."""
@@ -565,6 +679,18 @@ class DualOffsetTLWizard:
 
 @dataclass(frozen=True)
 class DualOffsetAcousticResponse:
+    def edit_path(self, length_cm):
+        if self.auto_path:
+            raise ValueError('Select Manual before editing Path')
+        if not isfinite(length_cm) or not 0 <= length_cm <= 999.9:
+            raise ValueError('Path must be within [0, 999.9] cm')
+        return replace(self, manual_path_cm=round_r8(length_cm, 1))
+
+    def cycle_port(self):
+        if self.port_control is None:
+            raise ValueError('The Wizard has no active Lpt control')
+        return replace(self, port_control=self.port_control.cycle())
+
     """Prepared acoustic states in dyn/cm² and cm³/s."""
 
     driver_flows: tuple[complex, complex]
@@ -729,6 +855,13 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
         if not isinstance(offset_port, NativeHornSegment) or offset_port.profile not in ('Con', 'Exp', 'Par', 'Cyl'):
             raise ValueError('Supply the offset-port tube at S4')
         if rear_chamber is not None:
+        if wizard.port_control is not None:
+            if offset_port is not None or port_end_correction:
+                raise ValueError('Port settings are already supplied by the Wizard control')
+            offset_port = wizard.port_control.segment()
+            if committed:
+                offset_port, = _saved_segments((offset_port,))
+            port_end_correction = wizard.port_control.end_correction
             raise ValueError('Use the offset port with exposed driver backs')
     elif offset_port is not None or port_end_correction:
         raise ValueError('Offset port settings require port termination')
@@ -1042,7 +1175,7 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
                                      frequency_scale=10, radiation='front', driver_index=None,
                                      rear_chamber=None, committed=False, driver_controls=None,
                                      chamber_controls=None, chamber_tuning_hz=None, chamber_compliance_native=None,
-                                     **options):
+                                     front_chamber=None, stub=None, **options):
     """Return the F9 chart as ASCII with the original header, grid and formatting."""
     from hornresp import calculate_horn
     from hornresp_chart_export import _HEADERS, _ascii_rows, _chart_decimal, _export_settings, _ze
@@ -1063,7 +1196,8 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
         options = {**loudspeaker_wizard_calculator_inputs(
             wizard, driver, rear_chamber=rear_chamber, committed=committed, driver_controls=driver_controls,
             chamber_controls=chamber_controls, chamber_tuning_hz=chamber_tuning_hz,
-            chamber_compliance_native=chamber_compliance_native), **options}
+            chamber_compliance_native=chamber_compliance_native, front_chamber=front_chamber,
+            stub=stub, radiation=radiation), **options}
     elif driver_controls is not None or chamber_controls is not None:
         raise ValueError('Use the Dual Offset TL driver and chamber options')
     if not dual and isinstance(options['segments'], DirectRadiator):
@@ -1089,7 +1223,7 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
             else:
                 data = (point.driver_peak_displacements_mm[driver_index],)
         else:
-            point = calculate_horn(frequency, radiation=radiation, **options)
+            point = calculate_horn(frequency, **options)
             if chart == 'spl':
                 phase, _ = response_phase(point, radiation, wizard.topology == 'OD3')
                 data = point.spl, phase

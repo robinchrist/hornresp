@@ -114,7 +114,8 @@ def import_boxplan_wizard(text, wizard, driver=None, *, import_driver=True):
     mapping retains the imported chamber, drive and limit entries for callers
     that hold those prepared settings outside the Wizard geometry.
     """
-    if not isinstance(wizard, LoudspeakerWizard) or not isinstance(wizard.geometry, tuple):
+    if (not isinstance(wizard, LoudspeakerWizard) or not isinstance(wizard.geometry, tuple)
+            or wizard.topology not in ('normal', 'OD', 'OD1', 'OD2', 'OD3')):
         raise ValueError('Boxplan requires an open ordinary serial or single-offset Wizard')
     if type(import_driver) is not bool or not import_driver and driver is None:
         raise ValueError('Supply the current driver when retaining its parameters')

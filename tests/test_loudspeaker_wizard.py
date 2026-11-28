@@ -7,12 +7,13 @@ import struct
 import subprocess
 import unittest
 
-from hornresp import (DriverParameters, HornDuct, PassiveRadiator, RearChamber, calculate_horn, calculate_sweep)
+from hornresp import (DriverParameters, FrontChamber, HornDuct, PassiveRadiator, RearChamber,
+                      calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator, baffle_spacing
 from hornresp_chart_sample import response_phase
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
 from hornresp_loudspeaker_boxplan import import_boxplan_wizard
-from hornresp_loudspeaker_controls import WizardChamberControls, WizardDriverControls
+from hornresp_loudspeaker_controls import WizardChamberControls, WizardDriverControls, WizardPortControl
 from hornresp_loudspeaker_wizard import (
     DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
     calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep, export_loudspeaker_wizard_chart,
@@ -20,6 +21,7 @@ from hornresp_loudspeaker_wizard import (
     solve_dual_offset_acoustics, u_frame_cardioid, wizard_filter_available, _wizard_group_delay,
 )
 from hornresp_radiation import piston_radiation_impedance
+from hornresp_chambers import port_end_corrections
 from hornresp_profile_losses import normal_filled_segment_transfer, tal_percent_to_native
 from hornresp_segments import cylindrical_transfer, transform_impedance
 from hornresp_topologies import HornFilling, NativeHornSegment
@@ -230,6 +232,83 @@ class WizardLabelTests(unittest.TestCase):
         self.assertEqual(lossless.prepare_chamber(port).leakage_resistance, 0.)
         new = lossless.reset_ql().prepare_chamber(port, tuning_hz=45, compliance_native=.022)
         self.assertAlmostEqual(new.leakage_resistance, 7/(2*pi*45*.022))
+
+    def test_native_port_label_cycles_and_saved_parameters(self):
+        profiles = ('Cyl', 'Con', 'Exp', 'Par')
+        for name in ('throat_adaptor', 'absorber'):
+            for i, profile in enumerate(profiles):
+                selected = WizardPortControl(name, 60, 22.115, 110, profile).cycle()
+                self.assertEqual(selected.profile, profiles[int(native(19, 0, (i,))[0])])
+                self.assertEqual(selected.record_values, {29: 60, 32: 22.12})
+
+        selected = WizardPortControl('offset_vent', 60, 22.115, 110)
+        for _ in range(5):
+            code = 4 if selected.profile == 'Cyl' else profiles.index(selected.profile)
+            original = native(19, 1 + 4*selected.end_correction, (code, 2, selected.area_cm2))
+            selected = selected.cycle()
+            expect = ('Cyl' if original[0] == 4 else profiles[int(original[0])])
+            self.assertEqual((selected.profile, selected.end_correction), (expect, bool(original[1])))
+            self.assertEqual(selected.record_values.get(33), None if expect == 'Cyl' else 110)
+            if selected.end_correction:
+                correction = port_end_corrections(selected.area_cm2, 2, True)[1]
+                self.assertEqual(f'{correction:.2f}', f'{original[2]:.2f}')
+
+    def test_native_path_for_three_and_four_segment_offset_vents(self):
+        port = WizardPortControl('offset_vent', 60, 15, 85)
+        driver = DriverParameters(530, 80, .0005, 6, 15, 2, .7)
+        for count, topology in ((3, 'OD'), (4, 'OD1')):
+            segments = geometry((40, 20.35, 17.13, 15))[:count]
+            manual = LoudspeakerWizard(segments, topology, closed_mouth=True, port_control=port,
+                                       path_length_cm=60)
+            auto = manual.set_auto_path(True)
+            original = native(19, 6, (count, 20.35, 17.13, 60))
+            self.assertEqual((auto.path_length_cm, auto.path_auto), original[:2])
+            toggled = auto.set_auto_path(False)
+            original = native(19, 7, (count, 20.35, 17.13, auto.path_length_cm))
+            self.assertEqual((toggled.path_length_cm, toggled.path_auto), original[:2])
+            edited = toggled.edit_path(52.37)
+            self.assertEqual(edited.save().path_length_cm, 52.4)
+            changed = edited.cycle_port().cycle_port()
+            kw = loudspeaker_wizard_calculator_inputs(changed, driver, radiation='combined', committed=True)
+            self.assertEqual(kw['spacing_cm'], 52.4)
+            self.assertEqual(kw['segments'].port.profile, 'Con')
+            self.assertEqual(changed.save().captions[33], 'Apt')
+            self.assertGreater(calculate_horn(100, **kw).spl, 0)
+            front = loudspeaker_wizard_calculator_inputs(changed, driver, radiation='front')
+            self.assertNotIn('spacing_cm', front)
+        started = native(19, 3, (3, 20.35, 17.13, 60))
+        self.assertEqual(started[:2], (60., 1.))
+
+    def test_port_editors_bind_their_prepared_acoustic_geometry(self):
+        driver = DriverParameters(530, 80, .0005, 6, 15, 2, .7)
+        direct = LoudspeakerWizard(DirectRadiator(), port_control=WizardPortControl('rear_vent', 60, 22))
+        chamber = RearChamber(45, 55, 20)
+        before = loudspeaker_wizard_calculator_inputs(direct, driver, rear_chamber=chamber)
+        after = loudspeaker_wizard_calculator_inputs(direct.cycle_port(), driver, rear_chamber=chamber)
+        self.assertNotEqual(calculate_horn(75, **before).spl, calculate_horn(75, **after).spl)
+
+        front = FrontChamber(1800, 120)
+        serial = LoudspeakerWizard(geometry()[:2],
+            port_control=WizardPortControl('throat_adaptor', 60, 22, profile='Par'))
+        kw = loudspeaker_wizard_calculator_inputs(serial, driver, front_chamber=front)
+        self.assertEqual(kw['front_neck'], NativeHornSegment('Par', 60, serial.geometry[0].throat_area_cm2, 22))
+
+        stub = NativeHornSegment('Cyl', 110, 110, 16)
+        sh = LoudspeakerWizard(geometry()[:2], topology='SH2',
+                             port_control=WizardPortControl('absorber', 60, 22, profile='Exp'))
+        kw = loudspeaker_wizard_calculator_inputs(sh, driver, stub=stub)
+        self.assertEqual(kw['stub_neck'], NativeHornSegment('Exp', 60, 110, 22))
+        self.assertGreater(calculate_horn(75, **kw).spl, 0)
+
+        dual = DualOffsetTLWizard(geometry(), 'port',
+                                port_control=WizardPortControl('offset_vent', 70, 14, 55))
+        tapered = dual.cycle_port().cycle_port()
+        explicit = calculate_dual_offset_tl(85, replace(tapered, port_control=None),
+                                            driver, offset_port=NativeHornSegment('Con', 55, 70, 14))
+        self.assertEqual(calculate_dual_offset_tl(85, tapered, driver), explicit)
+        self.assertEqual(tapered.save().captions[32], 'Con')
+        manual = tapered.set_auto_path(False).edit_path(31.61)
+        self.assertEqual(manual.save().path_length_cm, 31.6)
 
 
 def native_export_row(kind, values, *, decimal='.', filled=False):

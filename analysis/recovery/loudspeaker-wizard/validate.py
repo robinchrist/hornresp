@@ -16,7 +16,9 @@ sources = [ROOT / name for name in (
     'hornresp.py', 'hornresp_loudspeaker_wizard.py', 'hornresp_loudspeaker_boxplan.py',
     'hornresp_loudspeaker_controls.py', 'hornresp_driver_conversion.py', 'hornresp_design.py',
     'tests/test_loudspeaker_wizard.py', 'analysis/vb6-current/011262b0.c',
-    'analysis/vb6-current/00dcbcc0.c',
+    'analysis/vb6-current/00dcbcc0.c', 'analysis/vb6-current/00dc3bd0.c',
+    'analysis/vb6-current/00dc95b0.c', 'hornresp_geometry_tools.py',
+    'hornresp_special_offset.py',
     'hornresp_chambers.py', 'hornresp_drivers.py', 'hornresp_multiple_entry.py',
     'hornresp_radiation.py', 'hornresp_segments.py', 'hornresp_topologies.py',
     'hornresp_filter_settings.py', 'hornresp_filters.py', 'hornresp_phase.py',
@@ -59,7 +61,7 @@ with patch('subprocess.run', record):
     suite = unittest.defaultTestLoader.loadTestsFromName('test_loudspeaker_wizard')
     result = unittest.TextTestRunner(verbosity=2).run(suite)
 unchanged = before == hashes()
-success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 195
+success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 213
 receipt = dict(success=success, tests=result.testsRun, native_calls=len(calls), skipped=len(result.skipped),
                source_and_binary_hashes_match_after_test=unchanged, sha256=before, calls=calls)
 (HERE / 'validation.json').write_text(json.dumps(receipt, indent=2) + '\n')
