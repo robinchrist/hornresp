@@ -30,6 +30,10 @@ uses chart SPL to choose the frequency for its alignment/envelope window.
   `0x6c02f0` reads those prepared arrays and repeats the impulse kernel.
   `calculate_filter_impulse` accepts typed active, passive ladder, or
   Le Cléac’h settings and runs the dry sweep before assembling this spectrum.
+  The Filter Wizard output-selector builder at `0x6261e0` enables Impulse
+  only when room gain is excluded and the Filter Wizard was opened from the
+  main chart. With room gain included, the filtered power chart uses the
+  corrected SPL array and the Impulse command is unavailable.
 
 The original sums a weighted cosine for each frequency across the
 20,001-sample, 48 kHz source record. For a particular frequency `f`, it

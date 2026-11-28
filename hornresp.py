@@ -1485,14 +1485,13 @@ def calculate_filter_impulse(segments, driver, rear_chamber=None, *, active_filt
     passive_branches, le_cleach_components = _filter_components(active_filter, passive_branches, le_cleach_components)
 
     if room_gain is not None:
-        if not isinstance(room_gain, RoomGainProfile) or options.get('frequency_scale', 10) != 10:
-            raise ValueError('Filter Wizard room gain requires a profile and the 10–20000 Hz scale')
+        raise ValueError('Exclude room gain to enable the Filter Wizard impulse response')
     base = calculate_sweep(segments, driver, rear_chamber, **options)
     chart = base.responses[11:-2]
     voltage = options.get('voltage', 2.83)
     rg = options.get('source_resistance', 0)
     phases, levels = [], []
-    for index, (point, phase) in enumerate(zip(chart, base.reference_phase_radians[11:-2])):
+    for point, phase in zip(chart, base.reference_phase_radians[11:-2]):
         f = point.frequency_hz
         gain, shift = 1.0, 0.0
         if active_filter is not None:
@@ -1509,8 +1508,7 @@ def calculate_filter_impulse(segments, driver, rear_chamber=None, *, active_filt
                 shift = complex_phase(-rect(1, shift)) - complex_phase(-dry_transfer)
             else:
                 shift -= complex_phase(dry_transfer)
-        level = point.spl + (room_gain.gain_db[index] if room_gain is not None else 0)
-        levels.append(level + 20*real_log10(gain))
+        levels.append(point.spl + 20*real_log10(gain))
         phases.append(phase + shift)
     return impulse_response((point.frequency_hz for point in chart), (10**(v/20) for v in levels),
                             phases, base.reference_group_delay_ms[10:-2], spl_db=levels)
