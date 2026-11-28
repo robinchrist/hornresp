@@ -1,64 +1,15 @@
 """Current-record raster geometry and Matplotlib controls for frmWavefront."""
 
-from math import exp, isfinite, pi, sqrt
+from math import exp
 
-from hornresp_topologies import NativeHornSegment
 from hornresp_wavefront import (
     WAVEFRONT_RESOLUTIONS, WavefrontDesign, WavefrontSimulation, WavefrontSource, _line,
 )
 from hornresp_wavefront_preset_data import WAVEFRONT_RASTERS
+from hornresp_wavefront_record import wavefront_from_horn
 
 WAVEFRONT_FREQUENCIES = tuple(range(100,1100,100))+tuple(range(2000,21000,1000))
 WAVEFRONT_PRESET_NAMES = tuple(WAVEFRONT_RASTERS)
-
-
-def wavefront_from_horn(segments, *, resolution=135, driver_area_cm2=None, closed_mouth=False):
-    """Raster the native Current Record axial view for continuous Con/Exp/Par/Cyl."""
-    segments = tuple(segments)
-    if (not 1 <= len(segments) <= 4 or any(not isinstance(s, NativeHornSegment)
-            or s.profile not in ('Con','Exp','Par','Cyl') for s in segments)):
-        raise ValueError('Current Record needs one to four Con/Exp/Par/Cyl segments')
-    if any(left.mouth_area_cm2 != right.throat_area_cm2 for left,right in zip(segments,segments[1:])):
-        raise ValueError('Current Record cannot open stepped segments')
-    if resolution not in (81, 135):
-        raise ValueError('Current Record uses 81 or 135 elements')
-    if driver_area_cm2 is not None and (not isfinite(driver_area_cm2) or driver_area_cm2 <= 0):
-        raise ValueError('Driver area must be positive and finite')
-    radii = [sqrt(s.throat_area_cm2/pi) for s in segments]
-    radii.append(sqrt(segments[-1].mouth_area_cm2/pi))
-    length = sum(s.length_cm for s in segments)
-    radius = max(radii)
-    longitudinal_limit, radial_limit = (51,25) if resolution == 81 else (85,42)
-    cell = length/longitudinal_limit if length > radius*2 else radius/radial_limit
-    design = WavefrontDesign(resolution, cell)
-    center = resolution//2
-    start, axial_length = 0, 0.
-    previous = max(1, round(radii[0]/cell))
-    for index, segment in enumerate(segments):
-        r1, r2 = (max(1, round(r/cell)) for r in radii[index:index+2])
-        axial_length += max(1., segment.length_cm/cell)
-        stop = round(axial_length)
-        count = max(1, stop-start)
-        for offset in range(1,count+1):
-            t = offset/count
-            if segment.profile == 'Exp':
-                current = round(r1*(r2/r1)**t)
-            elif segment.profile == 'Par':
-                current = round(sqrt(r1*r1+(r2*r2-r1*r1)*t))
-            else:
-                current = round(r1+(r2-r1)*t)
-            x = start+offset-1
-            for y in range(min(previous,current),max(previous,current)+1):
-                design.walls.update(((x,center-y),(x,center+y)))
-            previous = current
-        start = stop
-    if closed_mouth:
-        design.wall_line((start-1,center-previous), (start-1,center+previous))
-    drive_radius = radii[0] if driver_area_cm2 is None else max(radii[0],sqrt(driver_area_cm2/pi))
-    drive_radius = max(1, round(drive_radius/cell))
-    for y in range(max(0,center-drive_radius), min(resolution,center+drive_radius+1)):
-        design.sources[0,y] = WavefrontSource()
-    return design
 
 
 def wavefront_piston_in_baffle(resolution=81):

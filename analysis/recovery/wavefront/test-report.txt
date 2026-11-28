@@ -6,8 +6,10 @@ test_native_import_dimension_branches_and_piston_preset (test_wavefront_view.Wav
 test_render_palette_equals_original_256_rgb_entries (test_wavefront_view.WavefrontViewTests.test_render_palette_equals_original_256_rgb_entries) ... ok
 test_every_supplied_raster_and_resolution_against_x86 (test_wavefront_presets.WavefrontPresetTests.test_every_supplied_raster_and_resolution_against_x86) ... ok
 test_matplotlib_preset_picker_rebuilds_geometry (test_wavefront_presets.WavefrontPresetTests.test_matplotlib_preset_picker_rebuilds_geometry) ... ok
+test_original_basic_profiles_grid_scale_and_mouth_closure (test_wavefront_record.WavefrontRecordTests.test_original_basic_profiles_grid_scale_and_mouth_closure) ... ok
+test_original_topology_and_chamber_source_placement (test_wavefront_record.WavefrontRecordTests.test_original_topology_and_chamber_source_placement) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 8.707s
+Ran 10 tests in 8.215s
 
 OK

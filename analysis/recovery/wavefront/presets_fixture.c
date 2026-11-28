@@ -139,15 +139,11 @@ static void STD preset_finish(void *self) {
     fail(0);
 }
 
-static void preset_fixture(Request *request) {
+static void raster_setup(int size) {
     const u16 control_word = 0x027f;
     __asm__ volatile("fldcw %0" : : "m"(control_word));
-    static const u32 entries[] = {0x101e0c0,0x101f3d0,0x101fa90,0x1020640,0x1021010,0x1021a60,
-        0x1025660,0x1026950,0x1027460,0x1027fe0,0x10240d0,0x1022820,0x101e5c0};
-    preset_kind = request->input[0];
-    preset_size = request->input[1];
-    if (preset_kind < 0 || preset_kind >= sizeof(entries)/sizeof(entries[0]) ||
-        (preset_size != 27 && preset_size != 45 && preset_size != 81 && preset_size != 135)) fail(95);
+    preset_size = size;
+    if (size != 27 && size != 45 && size != 81 && size != 135) fail(95);
     preset_stride = preset_size+40;
     int count = preset_stride*preset_stride;
     u16 *arrays[] = {preset_walls,preset_wall_copy,preset_markers};
@@ -188,6 +184,14 @@ static void preset_fixture(Request *request) {
     install(0x4012e4, preset_to_int);
     install(0x401288, preset_fp_i4);
     put((Variant *)0x1187024,34400);
+}
+
+static void preset_fixture(Request *request) {
+    static const u32 entries[] = {0x101e0c0,0x101f3d0,0x101fa90,0x1020640,0x1021010,0x1021a60,
+        0x1025660,0x1026950,0x1027460,0x1027fe0,0x10240d0,0x1022820,0x101e5c0};
+    preset_kind = request->input[0];
+    if (preset_kind < 0 || preset_kind >= sizeof(entries)/sizeof(entries[0])) fail(95);
+    raster_setup(request->input[1]);
     if (preset_kind == 6) {
         horn_install_text(1);
         install(0x401018, preset_copy);
