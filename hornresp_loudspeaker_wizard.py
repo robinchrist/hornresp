@@ -11,7 +11,7 @@ from hornresp_math import complex_phase
 
 from hornresp_special_offset_coupled import SpecialOffsetCoupled
 from hornresp_direct_radiators import DirectRadiator, baffle_spacing
-from hornresp_geometry_tools import dipole_path_length, offset_path_length
+from hornresp_geometry_tools import dipole_path_length, offset_path_length, schematic_profile
 from hornresp_loudspeaker_controls import WizardPortControl
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
@@ -119,6 +119,46 @@ def _update_automatic_areas(segments, automatic, stepped):
     return tuple(segments)
 
 
+def _refresh_saved_flares(fields, sound_speed):
+    """Refresh the ordinary Wizard's analytic flare readouts (frmMain 0x909df0)."""
+    from hornresp_record_profiles import _AUXILIARY_FOURTH_SECTION
+    if not isfinite(sound_speed) or sound_speed <= 0:
+        raise ValueError('Sound speed must be positive and finite')
+    sections = {}
+    for start in range(4, 20, 4):
+        flare = fields[start+2][0]
+        if flare not in ('Con', 'Exp', 'Par', 'Cyl'):
+            continue
+        throat, mouth, length = (float(fields[i][1]) for i in range(start, start+3))
+        if min(throat, mouth, length) <= 0:
+            continue
+        section = NativeHornSegment(flare, throat, mouth, length)
+        cutoff = sound_speed*log(mouth/throat)/(4*pi*length) if flare == 'Exp' else 0.
+        index = start+3
+        label = fields[index][0]
+        fields[index] = ('F23' if label == 'AT' else label), f'{_format_parameter(cutoff, 2):.2f}'
+        sections[start] = section
+    if fields[27][0] in _AUXILIARY_FOURTH_SECTION:
+        sections.pop(16, None)
+    if not sections or fields[6][0] not in ('Con', 'Cyl', 'Exp', 'Par'):
+        return
+    last = max(sections)
+    section = sections[last]
+    throat, mouth = schematic_profile((section,), increment_cm=section.length_cm).profiles[0]
+    if fields[105][1] == '1':
+        fields[3] = 'Clo', '0.00'
+    elif section.profile == 'Exp':
+        space = float(fields[0][1].split()[0])
+        ratio = 4*float(fields[last+3][1])/sound_speed*sqrt(pi*section.mouth_area_cm2/space) if space else 0.
+        fields[3] = 'Cir', f'{_format_parameter(ratio, 2):.2f}'
+    else:
+        fields[3] = 'Fta', f'{_format_parameter(mouth.angle_degrees, 2):.2f}'
+    if last == 4 and section.profile in ('Par', 'Exp'):
+        fields[11] = 'AT', f'{_format_parameter(throat.angle_degrees, 2):.2f}'
+    elif fields[11][0] == 'AT':
+        fields[11] = 'F23', '0.00'
+
+
 @dataclass(frozen=True)
 class WizardRecordUpdate:
     """Main parameter fields and auxiliary state written by the Wizard."""
@@ -129,6 +169,45 @@ class WizardRecordUpdate:
     path_length_cm: float | None
     filling_enabled: bool
     port_end_correction: bool | None = None
+    auto_path: bool | None = None
+
+    def apply_to(self, record, *, sound_speed_cm_s=34400.):
+        """Apply Save to the current design's exchange record before storing it."""
+        from hornresp_record_exchange import HornrespRecord, _DAT_SLOTS
+        if not isinstance(record, HornrespRecord):
+            raise TypeError('Wizard Save requires a current exchange record')
+        fields = list(record.fields)
+        for native in self.values.keys() | self.captions.keys():
+            slot = _DAT_SLOTS.index(native)
+            caption, value = fields[slot]
+            if native in self.values:
+                number = self.values[native]
+                if native == 28 and caption == 'Vrc' and int(record.values[102]) & 2:
+                    number *= 1000
+                places = 1 if number > 99999.99 else 2
+                value = f'{number:.{places}f}'
+            fields[slot] = self.captions.get(native, caption), value
+        for i, (resistivity, percent) in enumerate(self.fillings):
+            fields[49+i] = fields[49+i][0], f'{resistivity:.2f}'
+            fields[53+i] = fields[53+i][0], str(int(percent)) if percent != ' -0' else '-0'
+        if self.path_length_cm is not None and fields[42][0] == 'Acoustic Path Length':
+            fields[42] = fields[42][0], f'{self.path_length_cm:.1f}'
+            if self.auto_path is not None:
+                fields[101] = fields[101][0], str(int(self.auto_path))
+        if self.port_end_correction is not None:
+            # The transfer flag stays enabled for absorbers and throat adaptors.
+            enabled = self.port_end_correction or fields[38][0] in ('Ap1', 'Ap2')
+            fields[107] = fields[107][0], str(int(enabled))
+            if fields[38][0] == 'Ap' and fields[39][0] == 'Lpt' and fields[41][0] == 'Apt':
+                fields[41] = 'Atc', fields[41][1]
+        if record.captions[27] in ('TH', 'TH1') and fields[38][0] in ('Ap', 'Ap1'):
+            other = ('Ap1', 'Lp') if fields[38][0] == 'Ap' else ('Ap', 'Lpt')
+            if fields[35][0] != other[0]:
+                fields[35] = other[0], record.values[38]
+                fields[42] = other[1], record.values[39]
+        if any(4 <= index <= 18 for index in self.values):
+            _refresh_saved_flares(fields, sound_speed_cm_s)
+        return replace(record, fields=tuple(fields))
 
 
 @dataclass(frozen=True)
@@ -307,7 +386,8 @@ class LoudspeakerWizard:
     def save(self):
         return WizardRecordUpdate(self.record_values, self.record_captions,
                                   self.filling_record_values, self.path_length_cm, self.filling_enabled,
-                                  self.port_control.end_correction if self.port_control else None)
+                                  self.port_control.end_correction if self.port_control else None,
+                                  self.path_auto)
 
     def edit_segment(self, index, segment):
         """Apply one prepared serial segment update and invalidate the Width reference."""
@@ -607,7 +687,8 @@ class DualOffsetTLWizard:
     def save(self):
         return WizardRecordUpdate(self.record_values, self.record_captions,
                                   self.filling_record_values, self.path_length_cm, self.filling_enabled,
-                                  self.port_control.end_correction if self.port_control else None)
+                                  self.port_control.end_correction if self.port_control else None,
+                                  self.auto_path)
 
     def cycle_flare(self, index, *, all_segments=False):
         """Change an active line segment flare and refresh Auto S3."""

@@ -312,3 +312,16 @@ vent, normal throat adaptor, SH absorber, OD/OD1 and dual offset ports.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.
+
+### Save to a design library
+
+`wizard.save().apply_to(existing_record)` writes the prepared main-control
+values into the labelled design. It preserves the stored rear-volume unit
+and the second tapped port, and writes the individual filling pairs, manual
+or automatic path and end-correction state. The filling preview switch
+retains the entered material. For changed ordinary Con/Exp/Par sections,
+the original main refresh at `0x909df0` updates the cutoff, mouth tangent
+or circumference ratio, and the single-section throat tangent. Supply
+`sound_speed_cm_s=` to reproduce a session using custom air constants.
+Use `record_exchange_to_dat(edited, template=original_raw)` to preserve
+storage-only information before replacing the library record.
