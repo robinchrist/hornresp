@@ -1,16 +1,19 @@
 """Construction geometry and original numeric callbacks."""
 
 from hashlib import sha256
-from math import hypot, pi
+from math import hypot, isnan, pi
 from pathlib import Path
 from struct import pack, unpack
 import subprocess
 import unittest
+from unittest.mock import patch
 
 from hornresp import DriverParameters, NativeHornSegment
+from hornresp_design import ReflexPortTuning
 from hornresp_geometry_tools import (acoustic_path_length, design_throat_adaptor, design_tube_length,
-                                     plot_horn_schematic, rectangular_port_tube, schematic_profile,
-                                     tube_tuning_frequency)
+                                     dipole_path_length, offset_path_length, plot_horn_schematic,
+                                     rectangular_port_tube, schematic_profile, tube_tuning_frequency,
+                                     _wall_arcs)
 
 NATIVE = Path(__file__).resolve().parents[1] / 'analysis/recovery/geometry-tools/native'
 CALLS = []
@@ -79,6 +82,52 @@ class GeometryTests(unittest.TestCase):
             self.assertEqual(tuning.extra_length_cm, 3.09)
         with self.assertRaisesRegex(ValueError, 'no positive'):
             design_tube_length(driver, 40, 80, 1000)
+
+    def test_native_inverse_tube_bracket_and_automatic_path(self):
+        driver = DriverParameters(500, 80, .0003, 6, 15, 2, .5)
+        for target, length in ((45, 15.092), (60, 10.317), (35, 24.251)):
+            with self.subTest(target=target):
+                def evaluate(_driver, _volume, _area, midpoint):
+                    return ReflexPortTuning(target*length/midpoint, 0)
+
+                with patch('hornresp_geometry_tools.tube_tuning_frequency', side_effect=evaluate):
+                    calculated = design_tube_length(driver, 40, 80, target)
+                self.assertEqual(calculated, native(7, target, 80, 40000, 34400, length)[0])
+        cases = (
+            (2, 300, 500, 8, 12, True, False, False),
+            (.5, 500, 20, 0, 20, False, True, False),
+            (4, 50, 100, 10, 1, False, True, True),
+            (1, 100, 100, 4, 0, True, False, True),
+        )
+        for space, first, second, depth1, depth2, folded, open1, open2 in cases:
+            with self.subTest(space=space, folded=folded):
+                expected = native(5, space, first, second, depth1, depth2, folded, open1, open2)
+                path = dipole_path_length(first, second, depth1, depth2, space_factor=space,
+                                          folded_baffle=folded, open_first=open1, open_second=open2)
+                self.assertEqual(path.length_cm, expected[0])
+                self.assertAlmostEqual(path.first_leg_cm, expected[1], places=12)
+                self.assertAlmostEqual(path.second_leg_cm, expected[2], places=12)
+        self.assertEqual(offset_path_length(22.24, 3.3), 25.5)
+
+    def test_original_schematic_wall_and_rectangular_dimensions(self):
+        for points in (((0, 2), (3, 2.5), (6, 4)), ((0, 2), (3, 2.5), (7, 4))):
+            with self.subTest(points=points):
+                actual = native(6, *(x for point in points for x in point))
+                for model, original in zip(_wall_arcs(*points), actual):
+                    self.assertAlmostEqual(model, original, places=12)
+        unsupported_circle = ((1, 2), (4, 3.1), (7, 3.8))
+        actual = native(6, *(x for point in unsupported_circle for x in point))
+        self.assertTrue(any(map(isnan, actual[:2])))
+        self.assertEqual(_wall_arcs(*unsupported_circle), (hypot(3, 1.1), hypot(3, .7)))
+        segments = NativeHornSegment('Exp', 175, 700, 40)
+        for code, taper in enumerate(('Con', 'Exp', 'Uni')):
+            with self.subTest(taper=taper):
+                section, = schematic_profile(segments, shape='rectangular', end_widths_cm=(15, 43),
+                                             taper=taper, increment_cm=4).profiles
+                for row in section[1::3]:
+                    a, b = native(8, code, 15, 43, 175, 700, 40, row.area_cm2, row.x_cm)[:2]
+                    self.assertAlmostEqual(row.half_height_cm*2, a, places=11)
+                    self.assertAlmostEqual(row.half_width_cm*2, b, places=11)
 
     def test_schematic_rows_and_construction_exports(self):
         segment = NativeHornSegment('Con', pi, 4*pi, 12)

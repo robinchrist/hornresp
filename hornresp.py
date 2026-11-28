@@ -10,9 +10,11 @@ from math import cos, isfinite, log10, pi, sin, sqrt
 from hornresp_multiple_entry import EntryNetworkResponse, solve_entry_network
 from hornresp_loudspeaker_wizard import (DualOffsetTLWizard, LoudspeakerWizard,
                                          loudspeaker_wizard_calculator_inputs)
-from hornresp_geometry_tools import (RectangularPortTube, ThroatAdaptor, acoustic_path_length,
-                                     design_throat_adaptor, design_tube_length,
-                                     rectangular_port_tube, tube_tuning_frequency)
+from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, RectangularPortTube,
+                                     ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
+                                     design_tube_length, dipole_path_length, offset_path_length,
+                                     plot_horn_schematic, rectangular_port_tube, schematic_profile,
+                                     tube_tuning_frequency)
 from hornresp_wavefront import WavefrontDesign, WavefrontFrame, WavefrontSimulation, WavefrontSource
 from hornresp_charts import (plot_curve, plot_delay, plot_hypex_approximation, plot_impulse,
                              plot_pattern, plot_polar_map, plot_spectrogram)

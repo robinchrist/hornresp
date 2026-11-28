@@ -1,7 +1,7 @@
 """Geometry and construction rows from the Hornresp 60.60 design tools."""
 
-from dataclasses import dataclass
-from math import atan, ceil, cos, dist, hypot, isfinite, log, pi, sin, sqrt, tan
+from dataclasses import dataclass, replace
+from math import atan, ceil, cos, dist, exp, hypot, isfinite, log, pi, sin, sqrt, tan
 
 from hornresp_chambers import port_end_corrections
 from hornresp_design import ReflexPortTuning, find_reflex_port_tuning
@@ -16,6 +16,51 @@ def acoustic_path_length(first_center_cm, second_center_cm):
     if len(first) != len(second) or len(first) not in (2, 3) or not all(map(isfinite, first+second)):
         raise ValueError('Use two finite acoustic centers with matching 2D or 3D coordinates')
     return dist(first, second)
+
+
+def offset_path_length(axial_gap_cm, extension_cm=0):
+    """0xc193b0 axial offset path, with its one-decimal chart setting."""
+    if not all(isfinite(v) and v >= 0 for v in (axial_gap_cm, extension_cm)):
+        raise ValueError('Offset lengths must be nonnegative and finite')
+    return round_r8(axial_gap_cm+extension_cm, 1)
+
+
+@dataclass(frozen=True)
+class DipolePath:
+    length_cm: float
+    first_leg_cm: float
+    second_leg_cm: float
+
+
+def dipole_path_length(first_area_cm2, second_area_cm2, first_depth_cm, second_depth_cm, *,
+                       space_factor=2, folded_baffle=False, open_first=False, open_second=False):
+    """0x1180330 automatic dipole path from prepared apertures and depths."""
+    factors = {.5: 1.8, 1: 1.6, 2: 1.2, 4: 1.}
+    if (space_factor not in factors or
+            not all(isfinite(v) and v > 0 for v in (first_area_cm2, second_area_cm2)) or
+            not all(isfinite(v) and v >= 0 for v in (first_depth_cm, second_depth_cm))):
+        raise ValueError('Use positive aperture areas, nonnegative depths and a native radiation factor')
+    factor = factors[space_factor]
+    r1 = sqrt(first_area_cm2/pi)*factor
+    r2 = sqrt(second_area_cm2/pi)
+    if folded_baffle:
+        r2 *= factor
+    else:
+        first_depth_cm = 0 if open_first else first_depth_cm
+        second_depth_cm = 0 if open_second else second_depth_cm
+    radius = max(r1, r2)
+    proximity = 1.136-.19/(1.14+(first_depth_cm+second_depth_cm)/radius)
+    threshold = radius*(proximity-.308*exp(.455*(r2/radius)**2))
+    full = radius*(proximity-.308*exp(.455))
+
+    def leg(depth):
+        total = depth+full
+        if depth > threshold:
+            return total
+        return threshold+(depth/threshold)*(total-threshold)
+
+    first, second = leg(first_depth_cm), leg(second_depth_cm)
+    return DipolePath(round_r8(first+second, 1), first, second)
 
 
 def _positions(length, increment):
@@ -219,6 +264,41 @@ class HornSchematic:
         return '\r\n'.join(sections)
 
 
+def _wall_arcs(first, middle, last):
+    """The two local arc estimates of 0xfca120."""
+    a, b = dist(first, middle), dist(middle, last)
+    x1, y1 = first
+    x2, y2 = middle
+    x3, y3 = last
+    dy = y2-y1
+    if not dy:
+        return a, b
+    ab = y2*y2-y1*y1
+    shift = (x3-x2) - (x2-x1)*(y3-y2)/dy
+    if abs(shift) <= 1e-14*max(a,b):
+        return a, b
+    center_x = ((y3*y3-y2*y2)-ab/dy)/(2*shift)
+    center_y = (ab-(2*center_x)*(x2-x1))/(2*dy)
+    radius = hypot(center_x-x1, center_y-y1)
+    if max(a,b) >= 2*radius:
+        return a, b
+    return tuple(2*atan(chord/(2*sqrt(radius**2-(chord/2)**2)))*radius for chord in (a,b))
+
+
+def _develop_wall(points):
+    """Average the overlapping estimates for each interior wall interval."""
+    if len(points) == 2:
+        return 0., dist(*points)
+    developed = [0.]
+    previous = None
+    for first, middle, last in zip(points, points[1:], points[2:]):
+        incoming, outgoing = _wall_arcs(first, middle, last)
+        developed.append(developed[-1]+(incoming if previous is None else (incoming+previous)/2))
+        previous = outgoing
+    developed.append(developed[-1]+previous)
+    return tuple(developed)
+
+
 def schematic_profile(segments, *, shape='circular', increment_cm=None,
                       end_widths_cm=None, taper='Con', height_flare=False,
                       petals=None, sound_speed_cm_s=34400.):
@@ -266,7 +346,6 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
                 raise ValueError('The standard Le Cléac’h lip export uses the native profile interval')
             points = tuple((x, profile_radius(*args, x, **options)) for x in _positions(length, increment))
         rows = []
-        side = top = 0.
         for j, (x, radius) in enumerate(points):
             area = pi*radius**2
             x0, r0 = points[max(0, j-1)]
@@ -290,13 +369,13 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
                 tangent = tan(pi/sides[i])
                 half_width = sqrt(area*tangent/sides[i])
                 half_height = half_width/tangent
-            if half_width is not None and rows:
-                dx = x-rows[-1].x_cm
-                side += hypot(dx, half_width-rows[-1].half_width_cm)
-                top += hypot(dx, half_height-rows[-1].half_height_cm)
-            rows.append(HornProfileRow(x, area, radius, angle, half_width, half_height,
-                                       side if half_width is not None else None,
-                                       top if half_width is not None else None))
+            rows.append(HornProfileRow(x, area, radius, angle, half_width, half_height))
+        if shape != 'circular':
+            side = _develop_wall([(r.x_cm, r.half_width_cm if shape == 'rectangular' else r.half_height_cm)
+                                  for r in rows])
+            top = (_develop_wall([(r.x_cm, r.half_height_cm) for r in rows]) if shape == 'rectangular'
+                   else (None,)*len(rows))
+            rows = [replace(row, side_length_cm=a, top_length_cm=b) for row, a, b in zip(rows, side, top)]
         profiles.append(tuple(rows))
     return HornSchematic(shape, tuple(profiles))
 

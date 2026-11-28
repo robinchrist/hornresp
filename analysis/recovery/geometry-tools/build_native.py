@@ -20,6 +20,9 @@ with TemporaryDirectory(prefix='hornresp-geometry-') as directory:
     source.write_text(support + '\n' + (HERE / 'native_oracle.c').read_text())
     builder = (BASE / 'build_native.py').read_text()
     builder = builder.replace("out = root / 'analysis/recovery/topologies/native'", f'out = Path({str(native)!r})')
+    builder = builder.replace('for start, end in [',
+                              'for start, end in [(0x1180330,0x1180d26), (0xfca120,0xfcac60), '
+                              '(0xfbb420,0xfbba50), (0xff0f80,0xff1530), ')
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(source)))
     builder = builder.replace("print(out / 'oracle')", "")
     builder = builder.replace("'-fno-builtin', '-nostdlib'", "'-fno-builtin', '-fno-omit-frame-pointer', '-nostdlib'")
