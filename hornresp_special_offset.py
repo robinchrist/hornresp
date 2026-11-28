@@ -4,8 +4,11 @@ Acoustic impedances are native cgs. Flows and pressures are normalized to the
 same diaphragm volume velocity; the side outlet retains its outward flow sign.
 The additional coupled-front route selected by11871b4 is a separate configuration.
 """
-from dataclasses import dataclass
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
 from math import cos, isfinite, pi, sin, sqrt
+from typing import TYPE_CHECKING
 
 from hornresp_enclosures import EnclosureRadiator
 from hornresp_math import complex_phase, real_log10
@@ -14,6 +17,10 @@ from hornresp_radiation import piston_radiation_impedance
 from hornresp_rounding import round_r8
 from hornresp_segments import cylindrical_transfer, propagate_pair, transform_impedance
 from hornresp_topologies import NativeHornSegment, HornLoad, segment_transfer
+
+if TYPE_CHECKING:
+    from hornresp import PassiveRadiator
+    from hornresp_special_offset_coupled import SpecialOffsetCoupled
 
 _CLOSED = complex(1e99, 1e99)
 _IDENTITY = ((1, 0), (0, 1))
@@ -30,6 +37,28 @@ class SpecialOffsetClassification:
     @property
     def mode(self):
         return (None, 'passive_radiator', 'vented', 'closed')[self.mode_code]
+
+
+@dataclass(frozen=True)
+class SpecialOffsetControls:
+    """Parsed control values and captions at the original dispatch boundary."""
+
+    topology: str
+    closed_mouth: bool
+    l34_cm: float
+    l45_cm: float
+    side_area_cm2: float
+    side_value: float
+    rear_volume_litres: float = 0
+    rear_length_cm: float = 0
+    side_caption: str = 'Lpt'
+    area_caption: str = 'Ap'
+    secondary_area_cm2: float = 0
+    secondary_value: float = 0
+    l34_caption: str = 'L34'
+
+    def classify(self):
+        return classify_special_offset_controls(**asdict(self))
 
 
 def classify_special_offset_controls(topology: str, *, closed_mouth: bool,
@@ -152,6 +181,45 @@ class SpecialOffset:
             if self.mode == 'closed':
                 raise ValueError('Original closed offset selector does not select a second sealed chamber')
             object.__setattr__(self, 'sealed_front_chamber', chamber)
+
+
+def prepare_special_offset_selection(
+    segments: tuple[NativeHornSegment, ...], controls: SpecialOffsetControls, *,
+    port: SpecialOffsetPort | None = None, passive_radiator: PassiveRadiator | None = None,
+    front_chamber: tuple[float, float] | None = None, front_chamber_lumped: bool = False,
+    leakage_resistance: float = 0,
+) -> tuple[SpecialOffset | SpecialOffsetCoupled | tuple[NativeHornSegment, ...], str]:
+    """Return the calculator geometry and topology for an already prepared record.
+
+    Pass a prepared port for a tapered or translated vent. Prepare the
+    acoustic segments separately from the raw classification fields.
+    """
+    from hornresp import PassiveRadiator
+    from hornresp_special_offset_coupled import SpecialOffsetCoupled
+
+    if not isinstance(controls, SpecialOffsetControls):
+        raise ValueError('Supply parsed SpecialOffsetControls')
+    classification = controls.classify()
+    geometry = tuple(segments)
+    mode = classification.mode
+    if mode is None and not classification.coupled_front:
+        return geometry, 'normal' if controls.topology == 'Nd' else controls.topology
+    if mode == 'passive_radiator':
+        if not isinstance(passive_radiator, PassiveRadiator):
+            raise ValueError('Supply the prepared side passive radiator')
+        if port is None:
+            port = SpecialOffsetPort(passive_radiator.area_cm2*passive_radiator.count, 0)
+    elif port is None:
+        if controls.side_caption not in ('Lpt', 'Lp'):
+            raise ValueError('Supply the prepared side port for these captions')
+        port = SpecialOffsetPort(controls.side_area_cm2, controls.side_value)
+    if classification.coupled_front:
+        return SpecialOffsetCoupled(geometry, port, front_chamber, front_chamber_lumped,
+                                    leakage_resistance), 'normal'
+    sealed = (controls.rear_volume_litres, controls.rear_length_cm) if classification.sealed_opposite_face else None
+    return SpecialOffset(geometry, port, entry_index=2 if controls.topology == 'OD1' else 1,
+                         mode=mode, passive_radiator=passive_radiator, sealed_front_chamber=sealed,
+                         leakage_resistance=leakage_resistance), 'normal'
 
 
 @dataclass(frozen=True)

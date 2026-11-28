@@ -4,6 +4,7 @@ from dataclasses import replace
 import unittest
 
 from hornresp import DriveLimits, DriverParameters, RearChamber, calculate_horn, calculate_sweep
+from hornresp_special_offset import SpecialOffsetControls, prepare_special_offset_selection
 from test_main_phase_reference import CLEACH, SERIES_BRANCHES
 from test_special_offset import native, selection
 from test_special_offset_coupled import native as native_coupled, selection as coupled_selection
@@ -15,6 +16,40 @@ DRIVER = DriverParameters(100, 80, .00025, 6.25, 15, 2, .5)
 class SpecialOffsetCalculatorTests(unittest.TestCase):
     def close(self, actual, expected):
         self.assertTrue(cmath.isclose(actual, expected, rel_tol=5e-10, abs_tol=2e-11), (actual, expected))
+
+    def test_prepared_controls_dispatch_to_native_geometry(self):
+        from hornresp import PassiveRadiator, SpecialOffset, SpecialOffsetCoupled
+        ordinary = SpecialOffsetControls('OD',True,50,40,80,10)
+        variants = ((ordinary,1,2,None),
+                    (replace(ordinary,topology='OD1'),2,2,None),
+                    (replace(ordinary,side_caption='Lp'),1,3,None),
+                    (replace(ordinary,side_caption='Cmp',area_caption='Sp1',side_value=.0003),
+                     1,1,PassiveRadiator(80,80,.0003,2)))
+        for controls, entry, mode, passive in variants:
+            expected_geometry = selection((137,mode,entry,0,0,0,0,0,0,80,10,0))
+            geometry, topology = prepare_special_offset_selection(expected_geometry.segments, controls,
+                                                                 passive_radiator=passive)
+            self.assertIsInstance(geometry,SpecialOffset)
+            self.assertEqual((geometry,topology),(expected_geometry,'normal'))
+            result = calculate_horn(137,geometry,DRIVER,topology=topology,source_resistance=.1)
+            original = native(340+(entry-1)*3+mode-1,(137,80,.00025,6.25,15,2,.5,2.83,.1,0,1,0))
+            self.close(result.spl,original[1])
+            self.close(result.mouth_volume_velocity,complex(*original[6:8])*1e-6)
+
+        sealed_controls = replace(ordinary,rear_volume_litres=30,rear_length_cm=45)
+        sealed, _ = prepare_special_offset_selection(geometry.segments,sealed_controls)
+        self.assertEqual(sealed.sealed_front_chamber,(30,45))
+
+        coupled = coupled_selection((100,2,0,0,500,600,40,30,45,0,0,0))
+        ch1 = replace(ordinary,topology='CH1',l34_caption='Con')
+        result, topology = prepare_special_offset_selection(coupled.segments,ch1,
+            port=coupled.port,front_chamber=coupled.front_chamber)
+        self.assertIsInstance(result,SpecialOffsetCoupled)
+        self.assertEqual((result,topology),(coupled,'normal'))
+        fallback = replace(ordinary,closed_mouth=False)
+        normal, topology = prepare_special_offset_selection(geometry.segments,fallback)
+        self.assertEqual((normal,topology),(geometry.segments,'OD'))
+        self.assertIsNone(calculate_horn(100,normal,DRIVER,topology=topology).special_offset_output)
 
     def test_native_selector_with_final_source_and_mouth_flows(self):
         cases = (

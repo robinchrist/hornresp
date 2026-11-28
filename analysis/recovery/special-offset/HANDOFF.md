@@ -33,6 +33,24 @@ the sealed opposite face flag, and whether to select the coupled CH1
 route. Earlier UI label parsing/topology validity checks and subsequent
 form actions remain outside this prepared-control entry.
 
+`prepare_special_offset_selection(segments, controls, ...)` connects parsed
+`SpecialOffsetControls` to the calculator. It returns `(geometry, topology)`.
+Vented, closed and passive-radiator OD/OD1 become `SpecialOffset`, and a
+classified CH1 becomes `SpecialOffsetCoupled`. Both typed choices use
+`topology='normal'` in the calculator. When neither special route is active,
+the original prepared segments and dispatcher topology pass through. The
+adapter creates an ordinary cylinder from the Lpt/Lp fields, or a zero-length
+mount for a prepared passive radiator. Supply a prepared `SpecialOffsetPort`
+when the port is tapered, end-corrected or translated from other captions.
+
+The raw L34/L45 fields control selection. The separate segment argument is the
+prepared acoustic path. This adapter does not translate a zero-length section
+into an analytic profile. Entering the native OD1 solver directly with zero L34
+and unequal S3/S4 produces a division by zero in its conical section helper
+0x10c9ec6 in the private fixture. The source test covers the three ordinary
+special terminations, two driver entry positions, the coupled CH1 branch and
+the normal OD fallback.
+
 `SpecialOffsetPort(mouth_area_cm2,length_cm,throat_area_cm2=0,profile='Con',end_correction=False)` describes the side termination. A zero/equal throat area selects a cylinder. A tapered branch uses its entered length without cylinder end correction. Closed mode uses only a cylinder and bypasses end correction. PR mode bypasses the tube, requires its length/throat/correction options zero, and uses the existing prepared `PassiveRadiator` object. The opposite driver face is piston(Sd), or a sealed cylindrical chamber from `(litres,depth_cm)` when explicitly selected for vented/PR. Positive leakage shunts the line only when that opposite sealed chamber is absent; zero/negative leakage bypasses the shunt.
 
 `special_offset_load(selection,f,Sd,space=2,c=34400,rho=.001205)` returns:
