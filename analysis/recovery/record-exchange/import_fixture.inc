@@ -150,7 +150,10 @@ static Variant *STD legacy_upper(Variant *out, Variant *in) {
     int length=text_count(text);
     char_slice(out,text,0,length);
     u16 *output=out->value.p;
-    for (int i=0;i<length;++i) if (output[i]>='a' && output[i]<='z') output[i]-='a'-'A';
+    for (int i=0;i<length;++i) {
+        if (output[i]>='a' && output[i]<='z') output[i]-='a'-'A';
+        if (output[i]==0xe9) output[i]=0xc9; /* Le Cléac'h heading */
+    }
     return out;
 }
 

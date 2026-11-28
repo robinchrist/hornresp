@@ -1,4 +1,4 @@
-"""Execute the original frmTransfer labelled reader in a private PE mapping."""
+"""Execute the original frmTransfer reader and frmMain writer in a private PE mapping."""
 from pathlib import Path
 from shutil import copy2
 from tempfile import TemporaryDirectory
@@ -9,12 +9,17 @@ BASE = HERE.parent / "runtime-formatting"
 with TemporaryDirectory(prefix="hornresp-record-exchange-") as directory:
     work = Path(directory)
     source = (BASE / "native_oracle.c").read_text()
-    source = source.replace("void run(void) {",
-                            (HERE / "import_fixture.inc").read_text() + "\nvoid run(void) {")
+    shared_print = (HERE.parent / "geometry-tools/formatting/print_fixture.inc").read_text()
+    print_adapter = shared_print.split("static const u16 fixed_pattern[]", 1)[0]
+    print_adapter = print_adapter.replace("print_file[2048]", "print_file[8192]").replace("text[i]>127", "text[i]>255")
+    source = source.replace("void run(void) {", "\n".join((
+        (HERE / "import_fixture.inc").read_text(), print_adapter,
+        (HERE / "export_fixture.inc").read_text(), "void run(void) {",
+    )))
     start = source.index("    if ((request->operation!=2")
     end = source.index("    u16 control", start)
     source = source[:start] + '    if (locale_id!=0x409 && locale_id!=0x407) finish(94);\n' + source[end:]
-    source = source.replace("    if(request->operation>=10) full_conversion(request);", "    import_exchange(request);")
+    source = source.replace("    if(request->operation>=10) full_conversion(request);", "    if(request->operation==3) export_saved_filters();\n    import_exchange(request);")
     (work / "native_oracle.c").write_text(source)
     host = (BASE / "native_host.c").read_text()
     host = host.replace("    enter_compat();",

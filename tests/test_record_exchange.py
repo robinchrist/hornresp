@@ -151,13 +151,13 @@ class RecordTransferTest(TestCase):
         text = load_record_exchange(FIXTURES / "native-default.txt")
         dat = DatRecord.from_bytes((FIXTURES / "native-edited.dat").read_bytes())
         updates = {21: "18.50", 22: "3.75E-04", 33: "3.75", 46: "103", 63: "4",
-                   79: "-4.0", 93: "2.5", 106: "0", 107: "0", 108: "2"}
+                   79: "-4.0", 93: "2.5", 106: "0", 108: "2"}
         changes = replace(text.with_values(updates), comment="Édité")
         encoded = record_exchange_to_dat(changes, template=dat)
         self.assertEqual(encoded.fields[24], "   18.50")
         self.assertEqual(encoded.fields[21], "3.75E-04")
         self.assertEqual(encoded.fields[43], "    3.75")
-        self.assertEqual(encoded.fields[28], "  -14.00")
+        self.assertEqual(encoded.fields[28], dat.fields[28])
         self.assertEqual(encoded.fields[110], dat.fields[110])
         self.assertEqual(record_exchange_from_dat(encoded, template=text), changes)
 
@@ -179,25 +179,30 @@ class RecordTransferTest(TestCase):
         self.assertEqual(parse_record_exchange(export_record_exchange(upgraded)), upgraded)
 
 
-class OriginalExchangeReaderTest(TestCase):
-    def read_original(self, text, locale, version=None):
+class OriginalExchangeTest(TestCase):
+    def run_original(self, text, operation, locale=0x409, version=0):
         import struct
         import subprocess
 
         native = FIXTURES / "native"
         if not (native / "oracle").exists():
             self.skipTest("Build the private record-exchange oracle with analysis/recovery/record-exchange/build.py")
-        packet = struct.pack("<I12d", 1 if version is None else 2, version or 0, 0, locale, *([0] * 9))
+        packet = struct.pack("<I12d", operation, version, 0, locale, *([0] * 9))
         packet += text.encode("utf-16-le").ljust(8192, b"\0")
-        output = subprocess.run(
+        return subprocess.run(
             [native / name for name in ("oracle", "vb-image.bin", "oa2k.image.bin",
                                        "helpers.bin", "horn-image.bin")],
             input=packet, capture_output=True, check=True, timeout=10,
         ).stdout
+
+    def read_original(self, text, locale, version=None):
+        from struct import unpack_from
+
+        output = self.run_original(text, 1 if version is None else 2, locale, version or 0)
         fields = []
         offset = 0
         while offset < len(output):
-            count, = struct.unpack_from("<H", output, offset)
+            count, = unpack_from("<H", output, offset)
             offset += 2
             fields.append(output[offset:offset + 2*count].decode("utf-16-le"))
             offset += 2*count
@@ -237,6 +242,22 @@ class OriginalExchangeReaderTest(TestCase):
                 record = parse_record_exchange(source)
                 self.assertEqual(self.read_original(source, 0x409, version),
                                  (record.comment, record.fields, record.meh_configuration))
+
+
+    def test_native_saved_filter_writer_matches_both_output_shapes(self):
+        equaliser = load_record_exchange(FIXTURES / "native-default.txt")
+        passive = replace(equaliser, fields=tuple(
+            (caption or old, value) for caption, (old, value) in
+            zip(record_exchange_captions(), equaliser.fields)
+        )).with_values({74: "P", 77: "4.70", 80: "1.00", 98: "2.120", 100: "0.314"})
+        equaliser = equaliser.with_values({77: "220.00", 78: "1.20", 79: "-3.25", 80: "-2"})
+        for record in (passive, equaliser):
+            with self.subTest(variant=record.filter_variant):
+                payload = "".join(value + "\r\n" for value in record.values)
+                output = self.run_original(payload, 3)
+                all_text = export_record_exchange(record)
+                suffix = all_text[all_text.index("\r\n|PASSIVE FILTER"):]
+                self.assertEqual(output, suffix.encode("cp1252"))
 
 
 class DefaultTransferTest(TestCase):

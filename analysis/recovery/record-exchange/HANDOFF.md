@@ -109,3 +109,11 @@ compare every slot for seven representative version stamps and a
 Boxplan input. The native two-stage early comment handling consumes
 `Co= ` and the native Boxplan input rewrites the inductance caption
 to `Le` after testing its original suffix.
+
+Operation 3 runs the frmMain writer from `0xa19a84` through FileClose,
+starting with prepared record values. It executes the original fixed
+field sign selection for EQ or passive components, the original
+labelled writer, and the VB6 Print File runtime worker. Each witness
+compares every output byte beginning with the saved-filter section.
+The passive witness includes the accented Le Cléac'h heading, branch
+labels and status rows.

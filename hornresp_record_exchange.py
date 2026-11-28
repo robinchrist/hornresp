@@ -369,10 +369,6 @@ def record_exchange_from_dat(record: DatRecord, *, template: HornrespRecord | No
     fields[101] = fields[101][0], str(int(_decimal_text(raw[85] or "0") == 1))
     if variant == "equaliser":
         fields[73:77] = [(captions[index], "S") for index in range(73, 77)]
-    if raw[121] == "1":
-        # A negative stored Vrc disables the end correction in this mode.
-        fields[36] = fields[36][0], fields[36][1].removeprefix("-")
-        fields[107] = fields[107][0], "0" if raw[28].startswith("-") else "1"
     if _decimal_text(raw[3]) < -100 and fields[3][0] == "QL":
         value = (-_decimal_text(raw[3]) - 100) / 10
         fields[3] = "QL", format(value, ".2f")
@@ -412,8 +408,6 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
             value = format(-100 - 10 * _decimal_text(values[3]), ".2f")
         else:
             value = values[index]
-        if index == 36 and template.fields[121] == "1" and _decimal_text(values[107]) == 0:
-            value = "-" + value.lstrip("-")
         current = template.fields[dat_index]
         value = value.replace(".", decimal, 1)
         if current.strip(" ") == value:
@@ -430,6 +424,16 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
     return template.with_fields(changes)
 
 
+def _legacy_driver_number(value: str) -> str:
+    """Restore the packed pre-29 driver-group count notation."""
+    padded = value.ljust(8)
+    if padded[2] == "s" and padded[7] in "SP" and padded[6] in "23456789":
+        return padded[6] + padded[7].lower()
+    if padded[2] == "S" and padded[7] == "P" and padded[1] in "23456789" and padded[6] in "23456789":
+        return padded[6] + "P " + padded[1] + "S"
+    return value
+
+
 def upgrade_legacy_record(record: LegacyHornrespRecord, *,
                           template: HornrespRecord | None = None) -> HornrespRecord:
     """Prepare a labelled design from the historic positional import fields.
@@ -443,6 +447,8 @@ def upgrade_legacy_record(record: LegacyHornrespRecord, *,
     boxplan = record.version == "BOXPLAN"
     values = [value.strip().replace(",", ".", 1) for value in record.values]
     old_captions = list(record.captions)
+    if not boxplan and record.version < 29:
+        values[27] = _legacy_driver_number(record.values[27]).strip()
     if not boxplan and record.version < 33 and old_captions[30] == "Fr":
         values[30] = format(min(_decimal_text(values[30]) * 1000, Decimal("99999.99")), "f")
     if not boxplan and record.version < 48 and old_captions[27] == "ABC":
