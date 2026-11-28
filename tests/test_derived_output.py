@@ -202,3 +202,24 @@ class ImpedanceSampleTests(unittest.TestCase):
                 self.assertLess(abs(point.throat_impedance.normalized-complex(*expected[:2])),1e-10)
                 self.assertLess(abs(point.station('throat').pressure_rms_pa/
                                     point.station('throat').flow_rms_m3_s-point.throat_impedance.acoustic_ohms),1e-7)
+
+
+class ChartSamplingTests(unittest.TestCase):
+    def test_point_and_delay_at_arbitrary_frequency(self):
+        from hornresp import calculate_chart_sample
+        from hornresp import calculate_horn, RearChamber
+        driver = DriverParameters(200,65,.00023,6.4,15,3,.9)
+        segments = [NativeHornSegment('Con',100,500,35)]
+        chamber = RearChamber(12,port_area_cm2=15,port_length_cm=12)
+        for output in ('front','rear','combined'):
+            sweep = calculate_sweep(segments,driver,chamber,radiation=output,frequency_scale=1)
+            i = 165
+            f = sweep.responses[i].frequency_hz
+            sample = calculate_chart_sample(f,iter(segments),driver,chamber,radiation=output,frequency_scale=1)
+            self.assertAlmostEqual(sample.phase_degrees,sweep.phase_degrees[i])
+            self.assertAlmostEqual(sample.group_delay_ms,sweep.group_delay_ms[i])
+            self.assertAlmostEqual(sample.reference_group_delay_ms,sweep.reference_group_delay_ms[i])
+            sample = calculate_chart_sample(157.364,segments,driver,chamber,radiation=output)
+            exact = calculate_horn(157.364,segments,driver,chamber,radiation=output)
+            self.assertEqual(sample.response.power_report,exact.power_report)
+            self.assertAlmostEqual(sample.delay_wavelengths,sample.delay_distance_cm*157.364/34400)

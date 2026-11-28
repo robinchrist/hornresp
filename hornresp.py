@@ -16,6 +16,7 @@ from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetD
 from hornresp_derived import DerivedChart, Loudness, PowerReport, loudness, loudness_chart, plot_derived_chart, power_chart, power_report
 from hornresp_power_sample import (MaximumOutputSample, PowerSampleReport, SecondHarmonicDistortion, calculate_power_sample,
                                  power_sample_report, second_harmonic_distortion)
+from hornresp_chart_sample import ChartSample, calculate_chart_sample, response_phase
 from hornresp_stations import AcousticStation, DiaphragmReport, ThroatImpedance, mechanical_chart, plot_port_velocity_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, HornSchematicPanel, HornSystemVolume, HornWireframe, RectangularPortTube,
@@ -1332,32 +1333,16 @@ def calculate_sweep(segments, driver: DriverParameters,
         history = result.special_offset_output
         return result
 
-    def phase(response):
-        if response.special_offset_output is not None:
-            selected = response.special_offset_output
-            return selected.phase_degrees, selected.reference_phase_radians
-        flow = response.mouth_volume_velocity
-        if response.radiators and radiation == 'combined':
-            flow = sum(r.volume_velocity * (1 if r.radiator.side == 'front' else -1) for r in response.radiators)
-        elif response.radiators and radiation in ('port1','port2'):
-            flow = -response.radiators[int(radiation[-1])].volume_velocity
-        elif radiation == 'rear':
-            flow = response.rear_mouth_volume_velocity * (1 if is_ripole else -1)
-        elif radiation == 'combined':
-            flow += response.rear_mouth_volume_velocity if is_ripole else -response.rear_mouth_volume_velocity
-        return phase_outputs(flow, response.main_driver.drive_reference,
-            zero_phase_reference=response.main_driver.filter_phase_radians if radiation == 'combined' else None)
-
     offset_impedances = []
     def phase_at_offset(frequency):
         point = response_at(frequency)
         offset_impedances.append(point.main_driver.system_electrical_impedance)
-        return phase(point)
+        return response_phase(point,radiation,is_ripole)
 
     def sample(f):
         # Native 0xc68600 mutates the output latches at center, low, then high.
         center = response_at(f)
-        return center, *phase(center), *group_delay(f, phase_at_offset, frequency_scale)
+        return center, *response_phase(center,radiation,is_ripole), *group_delay(f, phase_at_offset, frequency_scale)
 
     responses, phases, references, delays, reference_delays = zip(*(sample(f) for f in frequencies))
     extrapolated = processed = None
