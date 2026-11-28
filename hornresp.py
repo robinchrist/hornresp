@@ -9,10 +9,10 @@ from math import cos, isfinite, log10, pi, sin, sqrt
 
 from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, MultipleEntryChart, MultipleEntryMemory,
                                      MultipleEntryPoint, MultipleEntryWizard, solve_entry_network)
-from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetTLChart, DualOffsetTLResponse, DualOffsetTLWizard,
+from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetDriveLimits, DualOffsetTLChart, DualOffsetTLResponse, DualOffsetTLWizard,
                                          LoudspeakerWizard, calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          calculate_dual_offset_tl_chart, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)
-from hornresp_derived import DerivedChart, Loudness, loudness, loudness_chart, plot_derived_chart
+from hornresp_derived import DerivedChart, Loudness, PowerReport, loudness, loudness_chart, plot_derived_chart, power_chart, power_report
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, RectangularPortTube,
                                      ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
@@ -400,6 +400,7 @@ class HornResponse:
     radiators: tuple[EnclosureRadiatorResponse, ...] = ()
     special_offset_output: SpecialOffsetOutput | None = None
     power_reference_pressure: float | None = None  # Pa before selecting the angular chart
+    power_report: PowerReport | None = None
 
 
 def _mouth_ratios(path):
@@ -938,6 +939,9 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                 filter_response=filter_response).volume_velocity
         response = _enclosure_response(frequency_hz, segments, horn, main, flow, radiation,
             spacing_cm, space_factor, sound_speed_cm_s, density_g_cm3)
+        report = power_report(main, tuple(r.acoustic_power for r in response.radiators), radiation,
+                              series_count*parallel_count, driver.effective_driver_counts)
+        response = replace(response, power_report=report)
         if angle_degrees is not None:
             pressure = response.pressure * 10**(angular_correction/20)
             spl = response.spl + angular_correction
@@ -1004,7 +1008,9 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         spl += angular_correction
     return HornResponse(frequency_hz, result, horn, rear, mouth_flow, mouth_pressure,
                         rear_flow, rear_pressure, pressure, spl, main, angular_correction,
-                        power_reference_pressure=baseline if angle_degrees is not None else None)
+                        power_reference_pressure=baseline if angle_degrees is not None else None,
+                        power_report=power_report(main, (front_power, main.rear_acoustic_power), radiation,
+                                                  series_count*parallel_count, driver.effective_driver_counts))
 
 
 def _enclosure_response(frequency, selection, load, main, flow, radiation,
@@ -1086,6 +1092,9 @@ class HornSweep:
 
     def spectrogram(self) -> ImpulseSpectrogram:
         return impulse_spectrogram(self.impulse_response(), frequency_scale=self.responses[11].frequency_hz)
+
+    def power_chart(self, quantity='efficiency'):
+        return power_chart(self, quantity)
 
     def loudness_chart(self, unit='phon'):
         return loudness_chart(self, unit)

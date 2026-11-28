@@ -2,7 +2,7 @@
 from bisect import bisect_right
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
-from math import isfinite, log, nan
+from math import isfinite, log, nan, prod
 
 from hornresp_math import real_log10
 
@@ -58,6 +58,45 @@ class DerivedChart:
     values: tuple[float, ...]
     quantity: str
     informative_only: tuple[bool, ...] = ()
+
+
+@dataclass(frozen=True)
+class PowerReport:
+    electrical_input_w: float
+    acoustic_output_w: float
+    efficiency_percent: float | None
+    driver_input_w: float
+    driver_count: int
+    terminal_voltage_rms: float
+    limiting_constraint: int | None
+
+
+def power_report(main, outlet_watts, radiation, speaker_count, effective_counts):
+    """frmMain 0x10d8070. Combined watts sum before interference and spacing."""
+    if radiation == 'combined':
+        watts = sum(outlet_watts)
+    else:
+        index = int(radiation[-1]) if radiation in ('port1','port2') else int(radiation == 'rear')
+        watts = outlet_watts[index]
+    watts *= speaker_count
+    electrical = main.electrical_power
+    count = speaker_count * prod(effective_counts)
+    return PowerReport(electrical, watts, 100*watts/electrical if electrical else None,
+                       electrical/count, count, main.terminal_voltage_magnitude, main.limiting_constraint)
+
+
+def power_chart(sweep, quantity='efficiency'):
+    fields = {'efficiency': ('efficiency_percent', 'Efficiency (%)'),
+              'driver_power': ('driver_input_w', 'Driver power (W)'),
+              'electrical_power': ('electrical_input_w', 'Electrical input power (W)'),
+              'acoustic_power': ('acoustic_output_w', 'Acoustical output power (W)')}
+    if quantity not in fields:
+        raise ValueError('Choose efficiency, driver_power, electrical_power or acoustic_power')
+    field, label = fields[quantity]
+    points = sweep.responses[11:-2]
+    values = (getattr(point.power_report, field) for point in points)
+    return DerivedChart(tuple(point.frequency_hz for point in points),
+                        tuple(nan if value is None else value for value in values), label)
 
 
 def loudness_chart(sweep, unit='phon'):
