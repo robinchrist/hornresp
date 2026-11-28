@@ -11,7 +11,9 @@ from unittest.mock import patch
 from hornresp import DriverParameters, NativeHornSegment, ProfileHorn
 from hornresp_design import ReflexPortTuning
 from hornresp_geometry_tools import (acoustic_path_length, design_throat_adaptor, design_tube_length,
-                                     dipole_path_length, exact_le_cleach_profile, offset_path_length, plot_horn_schematic,
+                                     dipole_path_length, exact_le_cleach_profile, horn_wireframe, HornSchematic,
+                                     HornProfileRow, offset_path_length, plot_horn_panel, plot_horn_schematic,
+                                     plot_horn_wireframe,
                                      rectangular_port_tube, schematic_profile, tube_tuning_frequency,
                                      _wall_arcs)
 
@@ -243,3 +245,57 @@ class GeometryTests(unittest.TestCase):
             original = native(10, 9, 2.5, 4*pi, 81*pi, 6, .5, 100, 34400, i, 0, 0)
             for actual, expected in zip((row.x_cm, row.area_cm2, row.radius_cm, row.angle_degrees), original):
                 self.assertAlmostEqual(actual, expected, delta=1e-10)
+
+    def test_original_wireframe_vertices_edges_and_rotation(self):
+        for returning, rows in ((False, ((0, 2), (5, 3), (10, 4))),
+                                (True, ((0, 6), (5, 7), (4, 7.5)))):
+            profile = tuple(HornProfileRow(x, pi*r*r, r, 0) for x, r in rows)
+            wireframe = horn_wireframe(HornSchematic('circular', (profile,)))
+            geometry = tuple(value for row in rows for value in row)
+            for point, edge in ((1, 1), (4, 2), (93, 62), (94, 63), (186, 152)):
+                original = native(11, *geometry, int(returning), point, edge)
+                for actual, expected in zip(wireframe.vertices[point-1], original):
+                    self.assertAlmostEqual(actual, expected, delta=1e-10)
+                self.assertEqual(tuple(i+1 for i in wireframe.edges[edge-1]), original[3:5])
+                self.assertEqual((len(wireframe.vertices), len(wireframe.edges)), original[5:7])
+            for first, second in ((90, 90), (30, 65)):
+                matrix = native(12, first, second)
+                initial = wireframe.vertices[1]
+                transformed = wireframe.projected_vertices(first, second)[1]
+                for i, expected in enumerate(transformed):
+                    self.assertAlmostEqual(sum(a*b for a, b in zip(matrix[i*3:i*3+3], initial)),
+                                           expected, delta=1e-10)
+
+        import matplotlib
+        matplotlib.use('Agg')
+        from matplotlib import pyplot
+        axes = plot_horn_wireframe(wireframe)
+        try:
+            axes.figure.canvas.draw()
+            self.assertEqual(len(axes.collections), 1)
+        finally:
+            pyplot.close(axes.figure)
+
+    def test_schematic_preview_and_flat_panel_data(self):
+        source = NativeHornSegment('Con', 25, 200, 12)
+        rectangular = schematic_profile(source, shape='rectangular', end_widths_cm=(5, 16), height_flare=True)
+        height, width = rectangular.panels()
+        self.assertEqual((height.label, width.label), ('Height Profile', 'Width Profile'))
+        self.assertEqual((height.sections[0][-1], width.sections[0][-1]), ((12, 8), (12, 6.25)))
+        side, top = rectangular.panels(flat=True)
+        result = rectangular.profiles[0][-1]
+        self.assertEqual(side.sections[0][-1], (result.side_length_cm, result.half_height_cm))
+        self.assertEqual(top.sections[0][-1], (result.top_length_cm, result.half_width_cm))
+        petal = schematic_profile(source, shape='petal', petals=5)
+        panel, = petal.panels()
+        self.assertGreater(panel.sections[0][-1][0], 12)
+
+        import matplotlib
+        matplotlib.use('Agg')
+        from matplotlib import pyplot
+        ax = plot_horn_panel(panel)
+        try:
+            ax.figure.canvas.draw()
+            self.assertEqual(tuple(ax.lines[0].get_xdata()), tuple(x for x, _ in panel.sections[0]))
+        finally:
+            pyplot.close(ax.figure)

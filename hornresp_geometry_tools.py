@@ -242,11 +242,40 @@ class HornProfileRow:
 
 
 @dataclass(frozen=True)
+class HornSchematicPanel:
+    label: str
+    horizontal_label: str
+    sections: tuple[tuple[tuple[float, float], ...], ...]
+
+
+@dataclass(frozen=True)
 class HornSchematic:
     shape: str
     profiles: tuple[tuple[HornProfileRow, ...], ...]
     height_flare: bool = False
     petals_per_segment: tuple[int, ...] = ()
+
+    def panels(self, *, flat=False):
+        """Native sectional views and the optional flat construction panels."""
+        if self.shape == 'circular':
+            fields = (('Diameter Profile', 'x_cm', 'radius_cm'),)
+        elif self.shape == 'petal':
+            fields = (('Petal Flat Profile', 'side_length_cm', 'half_width_cm'),)
+        elif flat:
+            fields = (('Side Wall', 'side_length_cm', 'half_height_cm'),
+                      ('Top Wall', 'top_length_cm', 'half_width_cm'))
+        else:
+            fields = (('Width Profile', 'x_cm', 'half_width_cm'),
+                      ('Height Profile', 'x_cm', 'half_height_cm'))
+            if self.height_flare:
+                fields = fields[::-1]
+        panels = []
+        for label, x_field, y_field in fields:
+            sections = tuple(tuple((getattr(row, x_field), getattr(row, y_field)) for row in profile)
+                             for profile in self.profiles)
+            horizontal = 'Axial length (cm)' if x_field == 'x_cm' else 'Developed length (cm)'
+            panels.append(HornSchematicPanel(label, horizontal, sections))
+        return tuple(panels)
 
     def export(self, *, delimiter='tsv', decimal='.'):
         """One positional construction table per segment, with local axial length."""
@@ -593,6 +622,74 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
             rows = [replace(row, side_length_cm=a, top_length_cm=b) for row, a, b in zip(rows, side, top)]
         profiles.append(tuple(rows))
     return HornSchematic(shape, tuple(profiles), height_flare, sides)
+
+
+@dataclass(frozen=True)
+class HornWireframe:
+    vertices: tuple[tuple[float, float, float], ...]
+    edges: tuple[tuple[int, int], ...]
+
+    def projected_vertices(self, first_angle=90., second_angle=90.):
+        """Apply the original frmView rotation, with the default reset angles."""
+        angle1, angle2 = map(degrees_to_radians, (first_angle, second_angle))
+        c1, s1, c2, s2 = cos(angle1), sin(angle1), cos(angle2), sin(angle2)
+        return tuple((c2*x+s1*s2*y-c1*s2*z, c1*y+s1*z, s2*x-s1*c2*y+c1*c2*z)
+                     for x, y, z in self.vertices)
+
+
+def horn_wireframe(schematic):
+    """The 0xff4820 mesh in its centered, normalized viewer coordinates."""
+    if schematic.shape != 'circular' or len(schematic.profiles) != 1:
+        raise ValueError('The wireframe requires one circular horn segment')
+    profile = schematic.profiles[0]
+    span = max(row.x_cm for row in profile)
+    scale = 400/max(span, 2*max(row.radius_cm for row in profile))
+    sections = tuple((scale*(span/2-row.x_cm), scale*row.radius_cm) for row in profile)
+    azimuth = tuple((cos(i*(2*pi/30)), sin(i*(2*pi/30))) for i in range(31))
+    vertices, edges = [], []
+
+    def line(samples):
+        start = len(vertices)
+        vertices.extend(samples)
+        edges.extend((i, i-1) for i in range(start+1, len(vertices)))
+
+    for c, s in azimuth:
+        line((r*c, y, r*s) for y, r in sections)
+    for y, r in sections:
+        line((r*c, y, r*s) for c, s in azimuth)
+    return HornWireframe(tuple(vertices), tuple(edges))
+
+
+def plot_horn_wireframe(wireframe, *, ax=None):
+    """Draw the original mesh with an interactive 3D Matplotlib axes."""
+    from matplotlib import pyplot
+    from mpl_toolkits.mplot3d.art3d import Line3DCollection
+
+    if ax is None:
+        _, ax = pyplot.subplots(subplot_kw={'projection': '3d'})
+    vertices = wireframe.projected_vertices()
+    ax.add_collection3d(Line3DCollection([(vertices[a], vertices[b]) for a, b in wireframe.edges]))
+    ax.auto_scale_xyz(*zip(*vertices))
+    ax.set_box_aspect((1, 1, 1))
+    ax.set_axis_off()
+    return ax
+
+
+def plot_horn_panel(panel, *, ax=None):
+    """Draw a sectional or flat construction panel with physical dimensions."""
+    from hornresp_charts import _axes
+
+    ax = _axes(ax)
+    offset = 0.
+    for section in panel.sections:
+        x, y = zip(*section)
+        x = tuple(offset+v for v in x)
+        wall, = ax.plot(x, y)
+        ax.plot(x, tuple(-v for v in y), color=wall.get_color())
+        offset = max(x)
+    ax.axhline(0, color='0.6', linewidth=.7)
+    ax.set(title=panel.label, xlabel=panel.horizontal_label, ylabel='Transverse position (cm)', aspect='equal')
+    return ax
 
 
 def plot_horn_schematic(schematic, *, ax=None):

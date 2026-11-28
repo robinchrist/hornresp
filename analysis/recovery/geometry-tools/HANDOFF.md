@@ -85,9 +85,20 @@ and area are independently interpolated to 360 degrees. Entered
 mouth area and axial length do not enter this calculation.
 
 The standard Le Cléac’h route reuses the underlying profile sampler
-already qualified in the profile fixture. Application
-schematic panels, original naming and output dialogs, and transfer
-form byte parity remain open.
+already qualified in the profile fixture. Construction preview exposes
+the diameter, width, height and petal panels. The width/height order
+follows the chosen flare. The flat wall panels use the corresponding
+developed side/top lengths.
+
+`horn_wireframe()` implements the single circular horn viewer's
+`0xff4820` mesh. It uses 30 circumferential intervals, meridians and
+rings, an axial center at half the maximum forward extent, and a common
+scale of 400 divided by the larger full dimension. Returning Le
+Cléac’h rows use the maximum axial extent. The `0x10b0a30` projection
+consumes the two native angles, both 90 degrees on reset.
+
+System schematic topology panels, original naming and output dialogs,
+and transfer form byte parity remain open.
 
 ## Validation
 
@@ -112,6 +123,9 @@ Operation 10 executes the original standard construction row branches
 with prepared form fields. It covers first, interior and last rows
 for Bes, Hyp, Obl, Rad, Sph, Tra, Con, Par and Exp, and also forward
 and returning Lec interpolation with prepared sample geometry.
+Operation 11 captures the geometry and edge callbacks of the wireframe
+renderer for two prepared profiles. Operation 12 runs the original
+camera matrix at the reset and rotated angles.
 The private fixture replaces Windows SEH and the necessary VB form/API
 boundaries. It uses the original executable arithmetic directly and
 leaves the executable and IDB unchanged.

@@ -4,7 +4,7 @@ static u32 construction_arrays[9][6];
 static u32 **construction_bindings[9];
 static unsigned construction_array_count, construction_row;
 static void *construction_main, *construction_fields_object, *construction_field_object;
-static void *construction_main_slots[206], *construction_fields_slots[17], *construction_field_slots[41];
+static void *construction_main_slots[211], *construction_fields_slots[17], *construction_field_slots[41];
 static u16 construction_names[][4] = {
     {'B','e','s',0}, {'H','y','p',0}, {'O','b','l',0}, {'R','a','d',0},
     {'S','p','h',0}, {'T','r','a',0}, {'C','o','n',0}, {'P','a','r',0},
@@ -147,4 +147,68 @@ static void construction_run(Request request) {
     if (profile==9) construction_lec();
     typedef void (STD *Fn)(void *, Variant *, Variant *, Variant *, Variant *, Variant *, Variant *, Variant *);
     ((Fn)0xfaea90)(geometry_form,args,args+1,args+2,args+3,args+4,args+5,args+6);
+}
+
+static unsigned wire_vertex_count, wire_edge_count, wire_vertex_index, wire_edge_index;
+static unsigned wire_profile;
+
+static int STD wire_get_label(void *field, void **out) {
+    (void)field;
+    *out=construction_names[wire_profile];
+    return 0;
+}
+
+static int STD wire_compare(u16 *first, u16 *second) {
+    while (*first && *first==*second) { ++first; ++second; }
+    return *first-*second;
+}
+
+static void STD wire_vertex(void *form, double x, double y, double z) {
+    (void)form;
+    if (++wire_vertex_count == wire_vertex_index) {
+        double *out=(double *)0x30010080;
+        out[0]=x; out[1]=y; out[2]=z;
+    }
+}
+
+static void STD wire_edge(void *form, unsigned high, unsigned low) {
+    (void)form;
+    if (++wire_edge_count == wire_edge_index) {
+        double *out=(double *)0x30010080;
+        out[3]=(u16)high; out[4]=(u16)low;
+    }
+    if (wire_vertex_count==186 && wire_edge_count==152) {
+        ((double *)0x30010080)[5]=wire_vertex_count;
+        ((double *)0x30010080)[6]=wire_edge_count;
+        fail(0);
+    }
+}
+
+static void construction_wireframe(Request request) {
+    geometry_form[0]=(u32)geometry_vtable;
+    *(u16 *)((char *)geometry_form+516)=2;
+    geometry_vtable[457]=wire_edge;
+    geometry_vtable[458]=wire_vertex;
+    wire_vertex_index=request.input[7];
+    wire_edge_index=request.input[8];
+    construction_main=construction_main_slots;
+    construction_fields_object=construction_fields_slots;
+    construction_field_object=construction_field_slots;
+    construction_main_slots[210]=construction_get_fields;
+    construction_fields_slots[16]=construction_get_field;
+    wire_profile=request.input[6] ? 9 : 6;
+    construction_field_slots[20]=wire_get_label;
+    *(void **)0x11890b4=&construction_main;
+    unsigned locations[]={0x1188638,0x118863c};
+    for (int j=0;j<2;++j) {
+        construction_resize(0x880,16,(u32 **)locations[j],12,1,2,0);
+        for (int i=0;i<3;++i) put(construction_rows[j]+i,request.input[2*i+j]);
+    }
+    install(0x401018,geometry_copy);
+    install(0x4010e4,construction_set_object);
+    install(0x401060,release_list);
+    install(0x4012ec,construction_free_string);
+    install(0x4011f8,construction_int);
+    install(0x401144,wire_compare);
+    ((void (STD *)(void *))0xff4820)(geometry_form);
 }

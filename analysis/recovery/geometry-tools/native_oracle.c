@@ -4,7 +4,7 @@ static unsigned char geometry_frame[0x900] __attribute__((used));
 static u32 geometry_stack __attribute__((used));
 static Variant diameters[3], angles[2], tube[8];
 static u32 geometry_form[256];
-static void *geometry_vtable[457];
+static void *geometry_vtable[470];
 static double tube_crossover_view;
 
 static void STD geometry_on_error(unsigned mode) { (void)mode; }
@@ -268,5 +268,14 @@ void run(void) {
         ((Fn)0xfccc90)(geometry_form,input,input+1,input+2,&count_arg,arrays,arrays+1,arrays+2,arrays+3);
     }
     if (request.operation == 10) construction_run(request);
+    if (request.operation == 11) construction_wireframe(request);
+    if (request.operation == 12) {
+        double matrix[16];
+        typedef void (STD *Fn)(double *, const double *, const double *);
+        ((Fn)0x10b0a30)(matrix,request.input,request.input+1);
+        for (int y=0;y<3;++y)
+            for (int x=0;x<3;++x) out[y*3+x]=matrix[y*4+x];
+        fail(0);
+    }
     fail(86);
 }
