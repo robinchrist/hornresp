@@ -306,6 +306,18 @@ def solve_dual_offset_acoustics(source_pressures, source_impedances, closed_impe
 
 
 @dataclass(frozen=True)
+class DualOffsetDriveLimits:
+    """The Wizard's separate per-driver Pmax and Xmax controls."""
+
+    power_w: float
+    peak_displacement_mm: float
+
+    def __post_init__(self):
+        if not all(isfinite(value) and value > 0 for value in (self.power_w, self.peak_displacement_mm)):
+            raise ValueError('Pmax and Xmax must be positive and finite')
+
+
+@dataclass(frozen=True)
 class DualOffsetTLResponse:
     """Dual-driver voltage response. Complex state fields use SI units."""
 
@@ -323,6 +335,8 @@ class DualOffsetTLResponse:
     front_spl_db: float
     rear_spl_db: tuple[float, float]
     combined_spl_db: float
+    drive_reference: complex = 1+0j
+    excursion_limited: tuple[bool, bool] = (False, False)
 
     def phase_degrees(self, radiation='front'):
         """Get the original signed phase for one Power selector."""
@@ -337,10 +351,14 @@ class DualOffsetTLResponse:
             flow = first + second - self.mouth_volume_velocity
         else:
             raise ValueError('Select front, rear1, rear2 or combined radiation')
-        return complex_phase(1j * flow) / pi * 180
+        angle = complex_phase(1j * flow) - complex_phase(self.drive_reference)
+        if abs(angle) > pi:
+            angle -= 2*pi if angle > 0 else -2*pi
+        return angle / pi * 180
 
 
 def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel', voltage=2.83,
+                             drive_mode='voltage', drive_limits=None,
                              source_resistance=0, rear_chamber=None, offset_port=None,
                              port_end_correction=False, throat_necks=(), space_factor=2, sound_speed_cm_s=34400,
                              density_g_cm3=.001205, committed=False):
@@ -361,6 +379,11 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
         raise TypeError('Expected a DualOffsetTLWizard')
     if not isinstance(driver, DriverParameters):
         raise TypeError('Expected per-driver DriverParameters')
+    if drive_mode not in ('voltage', 'velocity', 'acceleration'):
+        raise ValueError('Select voltage, velocity or acceleration drive')
+    if drive_limits is not None and (not isinstance(drive_limits, DualOffsetDriveLimits)
+                                     or drive_mode != 'voltage'):
+        raise ValueError('Use DualOffsetDriveLimits with voltage drive')
     if wiring not in ('series', 'parallel'):
         raise ValueError('Select series or parallel dual-driver wiring')
     if space_factor not in (.5, 1, 2, 4) or not all(isfinite(v) and v > 0 for v in
@@ -461,28 +484,58 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     def back_emf(flow):
         return driver.force_factor*flow*1e-6/sd_si
 
-    if wiring == 'series':
-        unit = acoustic(1, 1)
-        electrical = 2*coil + sum(back_emf(q) for q in unit.driver_flows)
-        current = voltage/(electrical+source_resistance)
-        currents = current, current
-    else:
+    if wiring == 'parallel' or drive_limits is not None or drive_mode != 'voltage':
         qa = acoustic(1, 0).driver_flows
         qb = acoustic(0, 1).driver_flows
         a, b = coil+back_emf(qa[0]), back_emf(qb[0])
         c, d = back_emf(qa[1]), coil+back_emf(qb[1])
         determinant = a*d - b*c
-        admittance = (a+d-b-c)/determinant
-        electrical = 1/admittance
-        terminal = voltage/(1+source_resistance*admittance)
-        currents = terminal*(d-b)/determinant, terminal*(a-c)/determinant
+        probe_currents = (d-b)/determinant, (a-c)/determinant
+
+    if wiring == 'series':
+        probe_currents = 1, 1
+        unit = acoustic(*probe_currents)
+        electrical = 2*coil + sum(back_emf(q) for q in unit.driver_flows)
+        current = voltage/(electrical+source_resistance)
+        currents = current, current
+    else:
+        electrical = 1/sum(probe_currents)
+        drive_voltage = voltage/(1+source_resistance/electrical)
+        currents = tuple(drive_voltage*current for current in probe_currents)
+
+    reference = complex(voltage)
+    target_displacements = None
+    excursion_limited = (False, False)
+    if drive_limits is not None or drive_mode != 'voltage':
+        probe_flows = acoustic(*probe_currents).driver_flows
+        velocity_per_amp = tuple(q*1e-6/sd_si/i for q, i in zip(probe_flows, probe_currents))
+        motional = tuple(driver.force_factor*v for v in velocity_per_amp)
+        individual = tuple(coil+z for z in motional)
+        if drive_limits is None:
+            target = voltage if drive_mode == 'velocity' else voltage/omega
+            velocities = (target, target)
+        else:
+            mechanical = tuple(driver.force_factor/v for v in velocity_per_amp)
+            velocities = tuple(sqrt(drive_limits.power_w/z.real)*sqrt(m.real/load.real)
+                               for z, m, load in zip(individual, motional, mechanical))
+            displacement_speed = (drive_limits.peak_displacement_mm*1e-3)*omega/sqrt(2)
+            excursion_limited = tuple(drive_limits.peak_displacement_mm < 99.90000000000001
+                                      and v > displacement_speed for v in velocities)
+            velocities = tuple(displacement_speed if limited else v
+                               for v, limited in zip(velocities, excursion_limited))
+        target_displacements = tuple(sqrt(2)*v*1000/omega for v in velocities)
+        voltage1, voltage2 = tuple(v*z/ratio for v, z, ratio in zip(velocities, individual, velocity_per_amp))
+        currents = (d*voltage1-b*voltage2)/determinant, (a*voltage2-c*voltage1)/determinant
+        reference = (voltage1 if wiring == 'parallel' else voltage1+voltage2) * (1+source_resistance/electrical)
+
     states = acoustic(*currents)
     flow, pressure = states.line_exit_flow, states.line_exit_pressure
     if port_matrix is not None:
         flow, pressure = propagate_pair(port_matrix, pressure/port_load, pressure)
     outlet_power = abs(flow)**2 * outlet_load.real*1e-7
     volumes_si = tuple(q*1e-6 for q in states.driver_flows)
-    displacements = tuple(sqrt(2)*abs(q)/(sd_si*omega)*1000 for q in volumes_si)
+    displacements = (target_displacements if target_displacements is not None else
+                     tuple(sqrt(2)*abs(q)/(sd_si*omega)*1000 for q in volumes_si))
     rear_flows = (0j, 0j)
     rear_radiation = 0.
     if isinstance(rear_chamber, RearAirLoad):
@@ -519,7 +572,8 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     combined_spl = -990. if path == 0 and combined < 2e-12 else spl(combined)
     return DualOffsetTLResponse(frequency_hz, currents, volumes_si, displacements,
         tuple(p*.1 for p in states.entry_pressures), flow*1e-6, pressure*.1, electrical,
-        outlet_power, rear_flows, rear_powers, spl(front), (spl(rear1), spl(rear2)), combined_spl)
+        outlet_power, rear_flows, rear_powers, spl(front), (spl(rear1), spl(rear2)), combined_spl,
+        reference, excursion_limited)
 
 
 def calculate_dual_offset_tl_sweep(wizard, driver, *, frequency_scale=10, **options):

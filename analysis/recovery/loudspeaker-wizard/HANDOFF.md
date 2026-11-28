@@ -82,6 +82,21 @@ into mechanics. The Python solution uses the linear acoustic response
 and back EMF to solve equivalent electrical terminal constraints. Series
 uses common current, parallel uses common voltage, and Rg sees total
 source current. Both paths keep each diaphragm's own displacement.
+
+Drive selection in `0xE802F0` has a second solve when the form requests
+constant diaphragm velocity, constant acceleration, or Pmax/Xmax. The
+first solution provides the effective electrical and mechanical impedance
+for each driver. For Vel/Acc the requested displacement is derived from
+the specified RMS motion. For the limit case, the initial velocity is
+sqrt(Pmax/Re Ze) × sqrt(Re Zmotional/Re Zm). The native Xmax comparison is
+independent per driver, and the 99.9 mm setting bypasses excursion limiting.
+These velocities determine two terminal voltages; the acoustic network
+is then solved again. The displayed peak displacement uses the requested
+targets, while reported complex flows come from the coupled solve. The
+Power phase uses the native source voltage reconstructed from the initial
+wiring and source resistance. `drive_mode` and `DualOffsetDriveLimits`
+expose these controls. Native x86 comparisons include one-driver-only
+clamping and both wiring modes.
 The chart branch correlates the two rear source pressures using
 sinc(k × L23), halves the resulting rear pressure squared, and uses
 sinc(k × Path) for the signed front/rear correlation. Each separate
@@ -110,9 +125,9 @@ values, three- and four-section open lines, a stepped load, cylindrical
 and flared ports, the optional cylindrical inner correction, exposed
 backs, sealed rear chambers, vented outputs, and zero geometric path.
 
-The physical binding covers finite dry Con/Exp/Par/Cyl lines in voltage drive,
+The physical binding covers finite dry Con/Exp/Par/Cyl lines,
 with exposed, sealed or vented driver backs. Prepared input validation
-covers the existing Python parameter types. Filling and the active filter and drive-limit branches remain open. The source/terminal solver can
+covers the existing Python parameter types. Filling and the active filter workflow remain open. The source/terminal solver can
 consume prepared complex matrices independently of those setup branches.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run

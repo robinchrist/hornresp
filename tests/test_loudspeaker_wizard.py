@@ -10,7 +10,7 @@ import unittest
 from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_loudspeaker_wizard import (
-    DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
+    DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
     calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep,
     loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics, _wizard_group_delay,
 )
@@ -245,6 +245,35 @@ class DualOffsetPhysicalTests(unittest.TestCase):
                                                   offset_port=port, port_end_correction=correction)
                 for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), expected):
                     self.assertAlmostEqual(result, original, places=9)
+
+    def test_native_forced_modes_and_independent_pmax_xmax(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        wizard = DualOffsetTLWizard(tuple(NativeHornSegment('Cyl', 150, 150, length)
+                                         for length in (30, 20, 33)))
+        modes = ((1, 'velocity', False, None),
+                 (2, 'acceleration', True, None),
+                 (3, 'voltage', True, DualOffsetDriveLimits(12, 1.5)),
+                 (3, 'voltage', False, DualOffsetDriveLimits(12, 5.5)),
+                 (3, 'voltage', True, DualOffsetDriveLimits(12, 99.9)))
+        for flag, mode, series, limits in modes:
+            with self.subTest(mode=mode, limits=limits):
+                control = (flag << 16) | series
+                xmax = limits.peak_displacement_mm if limits else 0
+                pmax = limits.power_w if limits else 0
+                packet = (50, .2, .2, 30, 20, 33, 150, xmax, pmax, 17, 65, 2)
+                pure = native(8, control, packet)
+                chart = native(8, control | 8 | 5 << 11, packet)
+                actual = calculate_dual_offset_tl(50, wizard, driver, voltage=.2, source_resistance=.2,
+                    wiring='series' if series else 'parallel', drive_mode=mode, drive_limits=limits)
+                flows = (*actual.driver_volume_velocities, actual.mouth_volume_velocity)
+                for result, pair in zip(flows, zip(pure[:6:2], pure[1:6:2])):
+                    self.assertAlmostEqual(result, complex(*pair)*1e-6, places=13)
+                for result, original in zip(actual.driver_peak_displacements_mm, pure[8:]):
+                    self.assertAlmostEqual(result, original, places=11)
+                for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), chart):
+                    self.assertAlmostEqual(result, original, places=9)
+                self.assertAlmostEqual(actual.phase_degrees(), chart[4], places=10)
+                self.assertEqual(actual.excursion_limited, (bool(int(chart[9])&1), bool(int(chart[9])&2)))
 
     def test_native_single_and_two_stage_throat_necks(self):
         driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)

@@ -52,7 +52,7 @@ with patch('subprocess.run', record):
     suite = unittest.defaultTestLoader.loadTestsFromName('test_loudspeaker_wizard')
     result = unittest.TextTestRunner(verbosity=2).run(suite)
 unchanged = before == hashes()
-success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 91
+success = result.wasSuccessful() and not result.skipped and unchanged and len(calls) == 101
 receipt = dict(success=success, tests=result.testsRun, native_calls=len(calls), skipped=len(result.skipped),
                source_and_binary_hashes_match_after_test=unchanged, sha256=before, calls=calls)
 (HERE / 'validation.json').write_text(json.dumps(receipt, indent=2) + '\n')

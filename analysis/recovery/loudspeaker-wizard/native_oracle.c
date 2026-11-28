@@ -69,6 +69,7 @@ static void capture(void) {
         out[4]=number((Variant *)0x1187740);
         out[5]=number((Variant *)0x11879a8);
         for(unsigned i=0;i<3;++i) out[6+i]=number(spectrum+i);
+        out[9]=(*(short *)0x1187290!=0) + 2*(*(short *)(editor+212)!=0);
     } else if(operation==8) {
         static const unsigned offsets[]={5836,5900,5852,5916,5212,5660};
         for(unsigned i=0;i<6;++i) out[i]=number(field(offsets[i]));
@@ -222,6 +223,14 @@ static void voltage(Request *r) {
     put(field(2616),6); put(field(2648),6); put(field(2664),r->input[2]);
     put(field(2696),2); put(field(2728),2); put(field(2792),.01);
     put(field(1888),r->input[1]); put(field(2312),series?1:2);
+    put((Variant *)0x11878e8,r->input[2]);
+    unsigned drive=(drive_flags>>16)&3;
+    if(drive==1 || drive==2) *(int *)(editor+216)=drive+1;
+    if(drive==3) {
+        *(short *)(editor+534)=-1;
+        put(field(2552),r->input[8]);
+        put(field(3008),r->input[7]);
+    }
     put(field(1632),space);
     put(field(2520),drive_flags&1024?0:middle/2+tail+(termination==1?tail4:0));
     if(drive_flags&8) *(short *)(editor+64)=-1;
@@ -229,7 +238,7 @@ static void voltage(Request *r) {
     *(Variant **)(editor+3176)=spectrum;
     *(Variant **)(editor+3204)=spectrum+1;
     *(Variant **)(editor+3232)=spectrum+2;
-    put(field(2552),6);
+    if(drive!=3) put(field(2552),6);
     *length(1)=middle;
     for(unsigned i=0;i<8;++i) *(double *)(editor+1424+8*i)=area;
     const double _Complex closed=1e99+1e99i;
