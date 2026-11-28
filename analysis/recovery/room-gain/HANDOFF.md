@@ -54,7 +54,9 @@ and uses NaN at masked positions for plotting. For a native subrange,
   `0x6bce20` combines that level with filter dB before conversion to
   impulse spectral magnitude. The native main chart arrays for
   pressure in Pa and reference phase remain separate from the SPL
-  room-gain store. Gain-only mode disables the Filter Wizard.
+  room-gain store. The output selector at `0x6261e0` removes Impulse
+  when room gain is included, even though the shared preparation handles
+  the gain array. Gain-only mode disables the Filter Wizard.
 
 
 ### Main Sample and time-domain tools

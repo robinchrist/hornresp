@@ -18,6 +18,8 @@ design workflows, a playable Wavefront Simulator and construction geometry.
 | Directivity | All ten profile kernels, piston/cosine, radiation-space correction, beam width and polar map | `calculate_directivity` selects the outlet. Point and sweep accept `angle_degrees` |
 | Impulse and spectrogram | 48 kHz synthesis, alignment, both spectral scales, phase/delay charts, normalized PCM and float WAV | `HornSweep.impulse_response`, `.spectrogram`, `.phase_chart`, `.delay_chart`, `calculate_filter_impulse` and chart renderers |
 | Active filters and EQ | Crossover, six bands, Linkwitz circuit, closed-box natural parameters and solver enable gates | `active_filter` feeds point and sweep. `calculate_filter_chart` and Filter Wizard impulse also accept loaded passive networks |
+| Room gain | TXT/FRD import, 533 interpolated bins, coverage mask and original chart modes | `RoomGainProfile`, `HornSweep.room_gain_chart`, chart exports and the Loudspeaker Wizard |
+| Saved designs | 124-field DAT records, seven legacy layouts, lossless library edits and current/historical TXT exchange | `DatDatabase`, `load_record_exchange`, `record_exchange_from_dat`, `record_exchange_to_dat`, `prepare_record_calculator` and Wizard Save |
 | Derived output | ISO 226:2023 phon and sone, driver and electrical power, acoustic watts and conversion efficiency, diaphragm motion, sound pressure, velocity and Strouhal | `HornSweep.loudness_chart`, `.power_chart`, `.mechanical_chart` and `plot_derived_chart` |
 | Sample and export | Exact-frequency recalculation, thermal and maximum-output reports, second-harmonic distortion and original chart writers | `calculate_chart_sample`, `calculate_power_sample`, `HornSweep.export` and `export_directivity_index` |
 | Special-offset PR/vented/closed | Face loads, final source, control classification, emitted states and chart history | `prepare_special_offset_selection`, `SpecialOffset`, `previous_special_offset` and `HornSweep.final_special_offset` |
@@ -36,8 +38,6 @@ limited drive are described in the [calculator guide](calculator.md).
 
 ## Broader open subsystems
 
-- **Room gain.** Import the room profile, reproduce its interpolation and valid-frequency mask, and apply it to calculated output.
-- **DAT records.** Parse, edit, persist and exchange complete Hornresp records, including legacy layouts. Prepared wizard edits and Boxplan imports are available.
 - **Application forms.** Reproduce the native Windows forms, global parameter/unit/air setup, dialogs and window behavior. End-to-end qualification of the running Windows application belongs here.
 
 ## Validation and resume
@@ -51,6 +51,9 @@ and test report in `analysis/native-oracle/`. The November 13 checkpoint is
 `validation-checkpoint-a902e66b634a.json` with 286 tests and 24,949 native calls.
 
 Component evidence
+
+- [Room gain and original chart exports](room-gain/HANDOFF.md), [DAT layouts and migrations](dat/HANDOFF.md),
+  [record exchange](record-exchange/HANDOFF.md) and [record-to-calculator support](dat/calculator.md).
 
 - [Loudness, power and diaphragm charts](derived-output/README.md), [native station selection](output-stations/HANDOFF.md),
   [Sample details](power-sample/HANDOFF.md) and [chart file formats](chart-export/HANDOFF.md).

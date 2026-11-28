@@ -24,8 +24,8 @@ The columns are Hz, power-derived reference dB SPL, complex electrical ohms
 and RMS displacement in mm. `r.spl` selects the requested front/rear/combined
 output; `r.driver.spl` always reports the front output. Rear/combined selection
 is available for CH, OD3, open baffles, and normal horns or direct radiators with a vented or passive-radiator `RearChamber`.
-Optional `angle_degrees` applies supported direct-radiator angular corrections;
-room gain is not integrated. `mouth_pressure`
+Optional `angle_degrees` applies supported direct-radiator angular corrections.
+For room gain, select the corrected acoustical power chart on the sweep. `mouth_pressure`
 is the complex local mouth-plane pressure in Pa, a different quantity from
 far-field pressure. Mouth volume velocity is complex m³/s RMS.
 
@@ -620,6 +620,43 @@ by the editor, including the case where a same-tick text edit changes a saved
 field before a redraw. The result exposes the saved, formatted fields. Passing the result to the calculator uses
 the saved sections. `approximate_hypex` also accepts entered source geometry.
 [With Driver](hypex-design/HANDOFF.md) · [Approximator](hypex-approximator/README.md)
+
+## Saved designs and room gain
+
+```python
+from hornresp import (
+    DatDatabase, RoomGainProfile, prepare_record_calculator, record_exchange_from_dat,
+    record_exchange_to_dat, save_record_exchange,
+)
+
+db = DatDatabase.load("Hornresp.dat").upgrade()
+original = db.record(2)            # Physical record 1 is the library template.
+design = record_exchange_from_dat(original)
+save_record_exchange("design.txt", design)
+
+sweep = prepare_record_calculator(design).sweep()
+profile = RoomGainProfile.load("room.frd")
+power = sweep.room_gain_chart(profile)
+frd = sweep.export("spl", file_format="frd", room_gain=profile)
+```
+
+`power.valid` indicates which frequencies have measured coverage. SPL-only
+exports omit uncovered rows. All Chart Data preserves the full grid and blanks
+the uncovered SPL cells. Use `mode="profile"` to display the profile alone or
+`mode="excluded"` for dry power. On the Loudspeaker Wizard, supply the profile
+to `LoudspeakerWizardSession` and use F7 or `toggle_room_gain()`.
+
+To persist a prepared Loudspeaker Wizard or Dual Offset TL edit on the same
+design, use `edited = wizard.save().apply_to(design)`, then
+`db.with_record(2, record_exchange_to_dat(edited, template=original)).save(path, backup=True)`.
+Using the original DAT record retains physical state omitted by File → Export.
+Use `load_record_exchange` to open a current or historic transfer file and
+`upgrade_legacy_record` to apply a historic file to a labelled design.
+Older layouts that omitted form settings can take an explicit design template.
+The data format version written by Hornresp 60.60 is 55.30.
+
+[Storage layouts and migrations](dat/HANDOFF.md) · [Transfer grammar](record-exchange/HANDOFF.md) ·
+[Supported calculator bindings](dat/calculator.md) · [Room gain](room-gain/HANDOFF.md)
 
 ## Resize numeric parameters
 

@@ -20,14 +20,16 @@ the original caption and value at each position.
 | 35 | Passive radiator area or added mass |
 | 36–42 | Chamber entries and acoustic path length or Lp/Lpt |
 | 43–48 | Amplifier, driver excursion and maximum SPL selector |
-| 49–56 | Four absorbent filling frequencies and loss percentages |
+| 49–56 | Four airflow resistivities and four signed filling percentages |
 | 57–72 | Active band-pass filter |
 | 73–76 | Four passive-series/parallel choices |
 | 77–100 | Passive ladder and Le Cléac'h components, or six four-field EQ bands |
 | 101–107 | Status flags |
 | 108–113 | Filter type and I/O indices, circuit type, multiple entry geometry and polarity |
 
-Slots 0–27 share their numbers with the main form controls. Slots 36–41
+Slots 0–19 and 27 retain their main control indices. Exchange rows 20–26
+read main controls 20, 24, 21, 25, 22, 26 and 23 (Sd, Bl, Cms, Rms, Mmd,
+Le and Re). Slots 36–41
 pull main controls 28, 31, 29, 32, 30 and 33 in that order. The current
 writer normalizes the selected locale decimal separator and preserves
 the saved engineering notation. `record_exchange_captions()` exposes the

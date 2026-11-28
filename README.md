@@ -46,6 +46,12 @@ The exact-frequency Sample reports the thermal, maximum-output and distortion
 fields available for the selected design.
 [Derived charts, exact-frequency samples and file export](analysis/recovery/calculator.md#derived-charts-exact-frequency-samples-and-file-export)
 
+The calculator also opens Hornresp DAT libraries and text record exports.
+It supports all eight native record widths, legacy upgrades, library edits,
+and record-to-calculator preparation. Room profiles feed the acoustic power
+display, the Loudspeaker Wizard and their exports.
+[Storage and chart examples](analysis/recovery/calculator.md#saved-designs-and-room-gain)
+
 The [current validation gate](analysis/recovery/calculator.md#current-integration-gate)
 links the test report and original-x86 comparison packets.
 
@@ -143,13 +149,11 @@ Include UI parameter calculators and design wizards as well as the main solver.
 4. Sweep each topology and option, including cylindrical limits, resonance,
    flare cutoff, low frequency, multiple drivers, and loss toggles.
 
-The main chart export fixtures call the supplied writers and the VB6 Print File worker. It describes DAT records as 124 fields / 734
-bytes; that layout has not yet been independently verified.
-
-An isolated Wine launch was attempted with a new prefix and a separate app copy.
-The sandbox denied the wineserver socket bind (`Operation not permitted`).
-This launch produced no interactive exports. Its runtime artifacts
-are under `analysis/runtime/`; no existing Wine prefix was used.
+The main chart export fixtures run the supplied writers and VB6 Print File
+worker. The original 60.60 application also ran in an isolated Wine prefix.
+Its DAT migrations, labelled record exports, acoustic curves and included
+room-gain export are preserved alongside the tests.
+[DAT validation](analysis/recovery/dat/HANDOFF.md) · [Room gain validation](analysis/recovery/room-gain/HANDOFF.md)
 
 The [isolated native oracle](analysis/native-oracle/README.md) executes selected
 original x86 arithmetic with numeric VB6 helper replacements and Windows SEH
@@ -195,6 +199,8 @@ python3 analysis/recovery/frame-filling/build_native.py
 python3 analysis/recovery/chart-export/build.py
 python3 analysis/recovery/output-stations/build_native.py
 python3 analysis/recovery/throat-adaptor/build_native.py
+python3 analysis/recovery/room-gain/build_native.py
+python3 analysis/recovery/record-exchange/build.py
 python3 tools/validate_native.py
 ```
 

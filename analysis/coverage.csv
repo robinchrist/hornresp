@@ -65,6 +65,6 @@ hypex_from_specifications,Committed field values Atc shared chamber selector rou
 hypex_with_driver,Fixed corner and fixed T; original count scaling; accepted fields; calculator and sweep,native_branch_and_public_composition_passed
 hypex_approximator,Con Exp Par; auto and manual junctions; original volume difference; save fields and calculator binding,native_control_writes_and_public_composition_passed
 wavefront_simulator,Iteration; source and wall editor; WFS; 13 presets across 29 rasters; axial Current Record imports including finite baffles and special profiles,native_iteration_rasters_and_sources_verified_portable_playback_wired
-room_gain,Room profile import; interpolation; output application,broader_open_subsystem
-dat_records,General record decoding; editing; persistence; legacy interchange,broader_open_subsystem
+room_gain,TXT/FRD import; interpolation; mask; main and Wizard charts and exports,native_and_application_verified
+dat_records,Eight storage layouts; migration; library editing; labelled and positional record interchange; calculator binding,native_and_application_verified
 application_forms,Windows forms; modal controls; global parameters and unit setup; complete application qualification,broader_open_subsystem
