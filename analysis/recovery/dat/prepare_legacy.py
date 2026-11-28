@@ -53,6 +53,19 @@ def legacy_inputs(directory):
         records.append(earliest.with_fields(integers).with_comment(f'Legacy integer design {number}'))
     DatDatabase(records).save(directory / 'legacy-365-integer.dat')
 
+    counts = DatDatabase.load(directory / 'legacy-377.dat')
+    base = counts.record(2).with_fields({29: '    2.34'})
+    variants = (
+        (' 3S   4P', 'R', 'Early area count and Mode R'),
+        (' 5s   6S', 'Q', 'Early fixed series and Mode Q'),
+        (' 5s   7P', 'E', 'Early fixed parallel and Mode E'),
+        ('       1', 'O', 'Mode O'),
+        ('       1', 'P', 'Mode P'),
+    )
+    records = tuple(base.with_fields({27: count, len(base.fields)-1: mode}).with_comment(label)
+                    for count, mode, label in variants)
+    DatDatabase((counts.record(1), *records)).save(directory / 'legacy-377-counts.dat')
+
 
 if __name__ == '__main__':
     legacy_inputs(Path(sys.argv[1]))

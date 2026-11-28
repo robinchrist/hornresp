@@ -96,7 +96,7 @@ class DatStorageTests(unittest.TestCase):
             directory = Path(temporary)
             prepare(directory)
             variants = (*(str(size) for size in DAT_LAYOUTS if size != 734),
-                        '678-branches', '365-integer')
+                        '678-branches', '365-integer', '377-counts')
             for name in variants:
                 witness = MIGRATIONS / f'{name}-upgraded.dat'
                 with self.subTest(variant=name):

@@ -180,7 +180,7 @@ _EARLY_MODE_CHANGES = (
 _MODE_FLAGS = dict(zip(
     ' EFGHIJKLMNOPQRS',
     ('111', '121', '131', '211', '221', '231', '112', '122', '132', '212',
-     '222', '232', '132', '232', '135', '235'),
+     '222', '232', '133', '233', '135', '235'),
 ))
 _EARLY_FILTERS = (
     *('    0.00',)*4, *('100',)*4, *('    0.0',)*24, *('    0',)*4, *('0.5',)*8,
@@ -226,9 +226,9 @@ def _restore_integer_record(fields):
 def _upgrade_driver_count(value):
     if value[2] == 's':
         if value[7] in ('S', 'P') and int(value[6]) > 1:
-            return f'{value[7].lower()} {value[6]}'.rjust(8)
+            return f'{value[6]}{value[7].lower()}'.rjust(8)
     elif value[2] == 'S' and value[7] == 'P' and min(int(value[1]), int(value[6])) > 1:
-        return f'S{value[1]}P {value[6]}'.rjust(8)
+        return f'{value[6]}P {value[1]}S'.rjust(8)
     return value
 
 
@@ -404,9 +404,11 @@ class DatDatabase:
             return DatDatabase(tuple(_localized_record(list(record.fields), first.encoding, decimal)
                                      for record in self.records))
 
-        # Startup rebuilds the reserved record from the initialized controls. Its
-        # four active filter mode bytes survive the reset.
+        # Startup rebuilds the reserved record from the initialized controls.
+        # Its stored application state and active filter mode bytes survive.
         header = list(_DEFAULT_FIELDS)
+        if first.fields[-1] not in (' ', '\0'):
+            header[-1] = first.fields[-1]
         if version < 34:
             header[89:93] = 'SSSS'
         else:

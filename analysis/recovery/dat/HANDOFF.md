@@ -65,7 +65,8 @@ notation, supplies the added tuning and filter controls, normalizes the
 old negative amplifier limit, and moves the applicable APR dimensions into
 the current fields. The final deletion marker survives. The native startup
 rewrites the first record with the default horn and copies its active filter
-mode bytes from the migrated library. Ordinary comments remain in place.
+mode bytes and populated application state byte from the migrated library.
+Ordinary comments remain in place.
 
 Run `python analysis/recovery/dat/prepare_legacy.py OUTPUT_DIRECTORY` to
 reproduce the migration inputs. The pristine 60.60 executable loaded these
@@ -75,7 +76,8 @@ The extra 678-byte input exercises the signed amplifier limit, APR field
 relocation, the deleted-record marker, and startup's reserved-record reset.
 The pre-5.7 input independently checks integer units, scientific Cms,
 voltage reconstruction, chamber-mode translation, and carried mode flags
-in a deleted design.
+in a deleted design. The extra 377-byte input checks the three driver count
+notations and five chamber-mode translations.
 
 `native-default.dat` was written in a fresh isolated Wine prefix by the
 pristine Hornresp 60.60 executable. SHA-256
