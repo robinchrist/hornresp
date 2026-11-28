@@ -115,6 +115,12 @@ then rear chamber, unlike the front chamber-then-duct path. Zero rear volume or
 depth bypasses that entire rear path. TH leakage and lumped TH chambers remain excluded; the recovered front
 expansion option is described below.
 
+Normal and stubbed horns accept a shaped `front_neck=NativeHornSegment(...)`
+from the chamber exit to the horn. OD, OD1 and OD2 use the native cylindrical
+adaptor. SH shares its adaptor fields with the absorber neck. The original
+selection determines the display plane and angular-chart eligibility.
+[Native throat adaptor validation](throat-adaptor/HANDOFF.md)
+
 SH accepts `stub_neck=NativeHornSegment(...)`. CH accepts `front_neck`,
 `front_chamber`, and either a `DistributedRearChamber` or a `RearChamber`.
 CH1/CH2/CH3 require cylindrical necks; CH also permits Con/Exp/Par. An active
@@ -353,8 +359,13 @@ use the shared driver calculation.
 
 `DirectRadiator()` accepts a sealed, vented or passive-radiator rear chamber;
 without a chamber, both diaphragm faces retain their native air load.
-Open baffles reject chambers and explicit spacing. Direct radiator filling,
-front chambers and infinite horn continuation are rejected. Lined sealed rear
+Open baffles calculate their own spacing. On a long face, supply
+`front_filling=HornFilling(Fr, Tal)` or `rear_filling=HornFilling(Fr, Tal)`.
+Both use outward Tal signs. The selected radiated watts come from the mouth
+velocity and radiation resistance. Filling can absorb part of the power
+delivered at the diaphragm. The Wizard's U-frame Auto control computes the
+resistivity and thickness for the long face. [Native frame loading and radiated watts](frame-filling/HANDOFF.md)
+ Lined sealed rear
 chambers use the original slower direct-radiator transition, reaching the rear
 half-space piston load at four times its transition start frequency.
 
@@ -477,13 +488,14 @@ comes from the external radiators, not from clamping those face loads. PR emitte
 power excludes mechanical dissipation. APR's returned local pressure is at the
 augmented chamber face, as identified by its metadata.
 
-The qualified source is ordinary voltage drive with optional prepared complex
-filter response. Additional driver counts, forced drive, maximum-output limits,
-loaded passive filters, advanced loss parameters and thermal preparation are
-rejected for these models. Native whole-source parity for those branches has
-not been established. `calculate_sweep` composes the recovered source flows
-with the shared phase/delay pipeline; this is numerical composition, not a
-native Windows chart/UI run.
+The Band Pass form uses voltage drive, effective driver parameters, simple
+Lossy Le, advanced coil loss and complex compliance. Its eleven solvers use
+the prepared Cms and moving mass in reversed roles in both the radiation
+source and the displayed impedance. A non-unity filter magnitude scales the
+driver-power display once and emitted watts quadratically. The native form
+resets additional series and parallel counts to one. Forced motion, maximum
+output, loaded passive networks and the main thermal options belong to the
+main solver. [Original Band Pass source and power stores](enclosures/README.md)
 
 ## Special-offset point and sweep calculations
 
@@ -513,10 +525,12 @@ The output selector uses final source flow after driver counts, forced motion,
 limits or loaded passive filters. The sweep uses the selected phase for both
 the grid samples and group-delay differences. At exact diaphragm/side-flow
 cancellation with zero spacing, Hornresp sets display phase to zero and SPL to
-−990, retaining the previous pressure and reference phase. The stateless Python
-result returns zero for those two values and marks
-`point.special_offset_output.cancelled`. Zero drive can also produce a Python
-result where original efficiency bookkeeping encounters division by zero.
+−990, retaining the previous pressure and reference phase.
+A point accepts `previous_special_offset` to reproduce the chart history.
+A sweep carries it through the center, low and high samples in native order
+and returns `final_special_offset`. A first point starts from empty chart
+state. `classify_special_offset_controls` identifies the route and
+`prepare_special_offset_selection` returns calculator geometry and topology.
 [Independent selector evidence](special-offset/HANDOFF.md) · [CH1 fixture](special-offset/coupled/HANDOFF.md)
 
 ## Design and sizing
@@ -656,6 +670,22 @@ TL, construct `DualOffsetTLWizard` with three or four sections and use
 `calculate_dual_offset_tl(100, editor, driver, wiring='series')`.
 Supply single-driver parameters. The result gives both diaphragm excursions,
 terminal impedance and front, individual rear and combined SPL.
+`calculate_dual_offset_tl_chart` also returns phase and group delay.
+The editor accepts necks, stuffing, forced and limited drive and the filter
+overlay on eligible charts. Use `import_boxplan_wizard` for an F6 import,
+and call `.save()` to obtain the record update. `WizardDriverControls` represents
+the drive and motor controls. `WizardChamberControls` holds the passive-radiator
+and leakage settings. For Multiple Entry, use
+`plot_multiple_entry` with a `MultipleEntryMemory` session to inspect
+baseline and captured responses, or `plot_multiple_entry_schematic` for the
+geometry and driver placement.
+
+The ordinary and Dual Offset editors expose four memories, Width, baseline
+and the Combined 1 outlet traces through `LoudspeakerWizardSession`.
+`session.chart('pressure', angle_degrees=60)` shows the angular open-baffle
+response. `calculate_wizard_baffle_pressure(...).pattern()` returns the polar
+data for the same two sources. The Pressure chart also supports F9 export.
+[Wizard session and display examples](loudspeaker-wizard/session.md) ·
 [Wizard geometry and Dual Offset response](loudspeaker-wizard/HANDOFF.md)
 
 ```python
@@ -672,8 +702,10 @@ table = exact_le_cleach_profile(50, 200, .5).export(delimiter='csv')
 
 The standalone Wavefront plot provides playback, a preset picker, source
 settings, wall editing and WFS load/save. All 13 supplied presets are
-available. Current Record import accepts one to four continuous Con, Exp,
-Par or Cyl sections. [Wavefront workflow](wavefront/HANDOFF.md)
+available. Current Record import supports the original axial projection for serial,
+offset, tapped, compound and finite baffle designs, including Bes, Hyp
+and each standalone special profile. The selected topology determines the
+active aperture and diaphragm positions. [Wavefront workflow](wavefront/HANDOFF.md)
 
 `design_throat_adaptor` uses millimetres and tangent angles in degrees.
 `rectangular_port_tube` and `design_tube_length` use centimetres.
@@ -683,13 +715,70 @@ export. The Exact Le Cléac’h table includes the terminal lip.
 `volume_cm3` manually to a front chamber specified in cm³.
 [Geometry tools](geometry-tools/HANDOFF.md) · [Driver Front Volume](driver-front-volume/HANDOFF.md)
 
+## Derived charts, exact-frequency samples and file export
+
+```python
+from hornresp import (DriverParameters, NativeHornSegment, calculate_chart_sample,
+                      calculate_power_sample, calculate_sweep, plot_derived_chart)
+
+line = (NativeHornSegment('Con', 100, 500, 35),)
+driver = DriverParameters(200, 65, .00023, 6.4, 15, 3, .9)
+sweep = calculate_sweep(line, driver)
+plot_derived_chart(sweep.loudness_chart('sone'))
+efficiency = sweep.power_chart('efficiency')
+throat_pressure = sweep.mechanical_chart('sound_pressure', location='throat')
+sample = calculate_chart_sample(83.5, line, driver)
+input_watts = sample.response.power_report.electrical_input_w
+detail = calculate_power_sample(83.5, line, driver)
+frd_bytes = sweep.export('spl', file_format='frd')
+```
+
+Loudness uses the power-response SPL and the native 435 chart bins. Phon
+and sone charts mark values outside the supported contour levels. Driver
+power shows watts per physical driver. Selected and combined acoustic watts,
+aggregate electrical watts, terminal voltage and conversion efficiency are
+available at each frequency. The Band Pass point report retains the original
+driver-power convention. The Efficiency chart uses terminal watts and
+excludes filter attenuation. A zero denominator produces a chart gap.
+[Equations and original chart stores](derived-output/README.md)
+
+For a single frequency, `calculate_chart_sample` solves at the entered
+frequency and both group-delay offsets. `calculate_power_sample` reports the
+enabled maximum-output constraint, thermal compression or single-section
+second harmonic when the native selection allows it. Left-click and drag in
+a derived chart to inspect sampled bins, and use the arrow keys to move the
+cursor. Ctrl+C captures a comparison, Ctrl+R releases it and F4 toggles it.
+[Power Sample input and selection](power-sample/HANDOFF.md)
+
+Main chart exports include all 533 original export rows. Choose `all`,
+`spl`, `ze`, `za` or `displacement`. Use `export_directivity_index` for a directivity curve. Each writer retains its original precision, headers,
+column order, line endings and applicable TXT, CSV, FRD or ZMA formats.
+The Loudspeaker Wizard's separate F9 writer is `export_loudspeaker_wizard_chart`.
+[Export layouts and original writer fixtures](chart-export/HANDOFF.md)
+
 ## Current integration gate
+
+The full suite passed **507 tests**, with zero failures, errors or skips.
+It recorded **26,579 original x86 calls** across 33 host paths. An exported
+checkout rebuilt all 36 fixture builders and independently passed the same
+suite. The original inputs, results or output digests, and exit codes matched
+across all 26,579 recorded calls. All **480 artifact hashes** verified against
+their respective workspaces.
+
+[Integration receipt](../native-oracle/validation.json) · [Test report](../native-oracle/test-report.txt)
+
+The combined gate checks the public calculators and renders the portable chart
+controls with Matplotlib's Agg backend. It executes the shipped x86 kernels,
+chart and record methods, field formatters, rasterizers and file writers with
+prepared form, runtime and file interfaces. Its receipt records each packet
+and its result or digest, together with the source and binary hashes.
+
+## Previous integration gate — initial wizard, simulator and geometry tools
 
 The full suite passed **412 tests** in 172.940 seconds, with zero failures,
 errors or skips. The receipt records **25,834 original-x86 calls**.
 All **389 artifact hashes** matched the final workspace. The receipt SHA256
-starts with `e7bbf460c6ab` and the report with `5dc02e23159a`.
-[Integration receipt](../native-oracle/validation.json) · [Test report](../native-oracle/test-report.txt)
+starts with `e7bbf460c6ab` and the report with `5dc02e23159a`. Both are preserved at commit `cecad64`.
 
 | New component | Tests | Native calls |
 |---|---:|---:|

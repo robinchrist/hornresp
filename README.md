@@ -37,9 +37,15 @@ binds active crossover and EQ settings, loaded passive networks and impulse synt
 [Worked Hypex examples](analysis/recovery/calculator.md#hypex-design-and-approximation)
 The design tools also cover Loudspeaker Wizard geometry, series/parallel
 Dual Offset TL response, and two- and three-way Multiple Entry Horn systems.
-The Wavefront Simulator opens custom grids, current serial horns and all
-13 built-in presets. Construction tools export circular, rectangular, petal
-and Exact Le Cléac’h profiles. [Wizard, simulator and geometry examples](analysis/recovery/calculator.md#design-wizards-wavefront-and-construction-geometry)
+The Wavefront Simulator opens custom grids, the axial view of current horn and
+finite baffle records, and all 13 built-in presets. Construction tools produce
+profile tables, developed panels and projected wireframes. [Wizard, simulator and geometry examples](analysis/recovery/calculator.md#design-wizards-wavefront-and-construction-geometry)
+Sweeps expose loudness in phon and sone, efficiency, power per driver, acoustic
+station pressure and velocity, diaphragm motion, and direct chart-file export.
+The exact-frequency Sample reports the thermal, maximum-output and distortion
+fields available for the selected design.
+[Derived charts, exact-frequency samples and file export](analysis/recovery/calculator.md#derived-charts-exact-frequency-samples-and-file-export)
+
 The [current validation gate](analysis/recovery/calculator.md#current-integration-gate)
 links the test report and original-x86 comparison packets.
 
@@ -56,9 +62,7 @@ mouth flows. Reference SPL retains original power conventions. See
 The supplied KB924053 package contains six OLEAUT32 candidates, preserved under
 [KB924053 evidence](analysis/runtime/kb924053/README.md). Rounding is qualified
 against all six; scientific and temperature formatting use OLEAUT 2.40.4531.0
-with prepared English/German numeric locale services. This completes the agreed
-partial-recovery batch, not the full application. The remaining scope is recorded
-in [the current handoff](analysis/recovery/ROOT-HANDOFF.md).
+with prepared English/German numeric locale services. The [current handoff](analysis/recovery/ROOT-HANDOFF.md) tracks remaining work.
 
 The current analysis rebuild is `analysis/vb6-current/pass-6/Hornresp.i64`;
 [its repair record](analysis/vb6-current/README.md) distinguishes completed repairs
@@ -139,19 +143,20 @@ Include UI parameter calculators and design wizards as well as the main solver.
 4. Sweep each topology and option, including cylindrical limits, resonance,
    flare cutoff, low frequency, multiple drivers, and loss toggles.
 
-The help documents record text export and all-chart tabular export. These are
-the preferred oracle interfaces. It describes DAT records as 124 fields / 734
+The main chart export fixtures call the supplied writers and the VB6 Print File worker. It describes DAT records as 124 fields / 734
 bytes; that layout has not yet been independently verified.
 
 An isolated Wine launch was attempted with a new prefix and a separate app copy.
 The sandbox denied the wineserver socket bind (`Operation not permitted`).
-No original-application numerical output has been obtained. Runtime artifacts
+This launch produced no interactive exports. Its runtime artifacts
 are under `analysis/runtime/`; no existing Wine prefix was used.
 
 The [isolated native oracle](analysis/native-oracle/README.md) executes selected
 original x86 arithmetic with numeric VB6 helper replacements and Windows SEH
-bookkeeping removed from its private image. It does not validate the full VB6
-runtime, application startup, UI input conversion or chart exports.
+bookkeeping removed from its private image. Additional fixtures run the original
+chart, raster and file-writing routines with prepared inputs. Application
+startup, general UI input conversion and the live Windows event loop remain
+outside those fixtures.
 
 ```
 python3 tools/build_native_oracle.py
@@ -162,6 +167,14 @@ python3 analysis/recovery/runtime-rounding/build.py
 python3 analysis/recovery/runtime-phase/build.py
 python3 analysis/recovery/main-phase/build.py
 python3 analysis/recovery/runtime-formatting/build.py
+python3 analysis/recovery/design-tools/build.py
+python3 analysis/recovery/tl-design/build_native.py
+python3 analysis/recovery/tl-design/build_acoustics.py
+python3 analysis/recovery/tl-design/build_volume_format.py
+python3 analysis/recovery/resize/build.py
+python3 analysis/recovery/resize/build_format.py
+python3 analysis/recovery/direct-radiators/build_native.py
+python3 analysis/recovery/direct-radiator-lining/build_native.py
 python3 analysis/recovery/hypex-design/build.py
 python3 analysis/recovery/hypex-approximator/build.py
 python3 analysis/recovery/filter-binding/build_native.py
@@ -174,6 +187,14 @@ python3 analysis/recovery/multiple-entry/build_native.py
 python3 analysis/recovery/wavefront/build_native.py
 python3 analysis/recovery/geometry-tools/build_native.py
 python3 analysis/recovery/driver-front-volume/build_native.py
+python3 analysis/recovery/enclosures/build_native.py
+python3 analysis/recovery/geometry-tools/formatting/build.py
+python3 analysis/recovery/derived-output/build_native.py
+python3 analysis/recovery/power-sample/build.py
+python3 analysis/recovery/frame-filling/build_native.py
+python3 analysis/recovery/chart-export/build.py
+python3 analysis/recovery/output-stations/build_native.py
+python3 analysis/recovery/throat-adaptor/build_native.py
 python3 tools/validate_native.py
 ```
 

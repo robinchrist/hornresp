@@ -15,28 +15,28 @@ real_bessel_j0_j1_y0_y1,0x10b0fa0/0x10f7570/0x10f7e30/0x10f8760; separate real r
 complex_bessel,0x1117470; J0 J1 Y0 Y1 series and asymptotics; native branches,isolated_native_grid_passed
 segment_propagation,0x1114a80 through 0x1116420; load update and row-vector propagation,isolated_native_grid_passed_caller_meaning_pending
 driver_parameters,0x5cfda0/0x5d1130 complete rounded E-M/T-S numeric arrays with original scientific Cms and Qts ordering,original_methods_and_supplied_runtime_fields_passed
-air_constants,Initialization; overrides; unit conversions,pending
-horn_profiles,Conical; exponential; parabolic; hyperbolic-exponential; Bessel; tractrix; radius; spherical; Le Cleac'h; oblate spheroidal,pending
-horn_propagation,Segment transfer; stepped boundaries; finite and infinite horns; throat and mouth loads,pending
+air_constants,Initialization; global overrides and unit conversions,application_forms_open_prepared_calculator_air_supported
+horn_profiles,Conical; exponential; parabolic; hyperbolic-exponential; Bessel; tractrix; radius; spherical; Le Cleac'h; oblate spheroidal,ten_profiles_and_native_sampling_passed_see_profile_receipt
+horn_propagation,Segment transfer; stepped boundaries; finite and infinite horns; throat and mouth loads,finite_and_infinite_public_paths_validated_see_topology_matrix
 piston_radiation_impedance,0x10d78c0; series and J1/Struve branches; rho*c/area scaling,isolated_native_grid_passed_caller_units_pending
 radiation,Piston impedance; radiation angle; mouth termination; outlet directivity,native_kernels_and_supported_calculator_outlets_passed
-chambers_ports,Front and rear chambers; ports; end corrections; passive radiators,pending
-losses,Lining; absorbent fill; leakage QL; lossy inductance; semi-inductance,pending
+chambers_ports,Front and rear chambers; ports; end corrections; passive radiators,component_and_supported_topology_compositions_native_checked
+losses,Lining; absorbent fill; leakage QL; lossy inductance; semi-inductance,material_and_driver_loss_paths_native_checked_see_component_receipts
 propagation_array_prefix,0xaee890 through 0xaefa66; enabled/disabled k and Z preparation; material units unresolved,native_comparison_with_documented_rounding_bound
-direct_radiators,Infinite baffle; unbaffled; flat/H/U open baffles; Ripole,pending
-enclosures,Inline and offset; bandpass orders/types; DBR; ABC; APR; transmission lines,pending
+direct_radiators,Infinite baffle; unbaffled; flat/H/U open baffles; Ripole,direct_baffle_lining_and_filled_frame_loads_and_outputs_qualified
+enclosures,Inline and offset; bandpass orders/types; DBR; ABC; APR; transmission lines,eleven_band_pass_networks_and_native_source_power_routing_qualified
 horn_topologies,Front/back loaded; vented; mass-loaded; offset; multiple-entry; tapped; paraflex; stubbed; compound,prepared_networks_wired_see_topology_matrix_and_root_handoff_for_option_boundaries
-electromechanical,Electrical/acoustic impedance; power; displacement; pressure; velocity; acceleration,pending
-arrays,Driver counts and wiring; multiple speakers; spacing and interference,pending
+electromechanical,Electrical/acoustic impedance; power; displacement; pressure; velocity; acceleration,driver_network_and_selected_position_and_motion_charts_wired
+arrays,Driver counts and wiring; multiple speakers; spacing and interference,counts_wiring_and_output_correlation_qualified_in_supported_solvers
 stored_biquad_response,0x1121850; six stored coefficients; native 480000 divisor,isolated_native_grid_passed_frequency_scaling_pending
 filters,Active crossover; six EQ bands; Linkwitz design and circuit; passive networks; system and wizard impulse binding,native_settings_and_solver_composition_passed
-derived_outputs,SPL; efficiency; loudness; driver power; maximum SPL; thermal compression,pending
+derived_outputs,Phon and sone; efficiency; selected outlet and per-driver watts; peak pressure and velocity; displacement; Strouhal; distortion; thermal and maximum SPL,public_point_sweep_and_sample_with_original_numeric_evidence
 phase_time,Impulse; spectrogram; wrapped unwrapped and corrected phase; group delay and period overlays; Filter Wizard impulse; PCM and float WAV,native_arithmetic_export_and_calculator_binding_passed
 cosine_piston_directivity,0x111b4a0 and 0x111b8f0; aperture selection and angular corrections,native_kernels_and_public_outlet_binding_passed
 directionality,Ten horn profiles; angular SPL and DI; polar pattern; beam width; polar map,native_kernel_and_display_arithmetic_composed_windows_ui_open
-geometry_tools,Driver front volume and axial section; dipole and offset path; throat adaptor; rectangular port; tube length; standard and Exact Le Cleach construction profiles,numeric_tools_and_portable_schematic_exports_wired_windows_drawing_and_some_tangents_open
-design_tools,Alignments; sizing; Hypex optimum design and 1 to 4 segment approximation; Loudspeaker and Dual Offset editing; two and three way Multiple Entry solver and chart export,prepared_wizard_editors_and_finite_voltage_responses_wired_full_record_and_option_dispatch_open
-sampling_exports,Frequency grid; Multiple Entry TXT FRD ZMA CSV; interpolation; room gain; other output scaling and rounding,frequency_grid_and_multiple_entry_chart_export_wired_general_pipeline_open
+geometry_tools,Adaptors; tube design; driver volume; paths; construction profiles; surface tangents; wireframes; developed panels and original writer rows,public_geometry_and_native_export_fixtures_passed
+design_tools,Alignments; TL sizing; Hypex design and approximation; Loudspeaker and Dual Offset TL editors; Multiple Entry; U-frame Auto; Boxplan and chart files,prepared_design_and_public_calculator_workflows_wired
+sampling_exports,Exact-frequency samples; native grids and guards; All SPL Ze Za DI and Memory chart writers; Multiple Entry and Loudspeaker Wizard exports,point_sampling_and_native_file_writer_paths_wired
 infinite_horn_loads,0x10c6a50/0x10c6e10/0x10f58d0; cone exponential parabolic impedances,isolated_native_grid_passed_caller_modes_pending
 lossless_transfer,0x10ca1e0/0x10c9c40/0x10ca3b0/0x10f67f0; real matrices and finite load wrappers,isolated_native_grid_passed_caller_modes_pending
 complex_phase,0x10ee450; quadrant and axis handling; signed-zero branch,isolated_native_grid_passed
@@ -60,8 +60,11 @@ calculator_port_extra,Optional extra cylinder length after actualR8 rounding; no
 special_source_options,PH updatedmouth vs OD3 earlymouth/laterdriver planes; counts forced maximum passive and corrected flowcorrelation,original_source_and_final_phase_passed
 runtime_scientific_formatting,SuppliedVB and OLEAUT2.40.4531.0 originalformatter/tokenizer/coercion; prepared enUS/deDE; BCDandHALF_UP boundaries,original_runtime_and_complete_conversion_composition_passed
 runtime_phase_processing,Original10fa3b0 plus suppliedVB/OLEAUT rounding; frequency extrapolation SPLwindows timeoffset clamp andphase sums,original_144_calls_passed_degenerate_windows_rejected
-calculator_special_offset,Independent PR vented closed and coupled CH1 side-port modes; face loads emitted mouth states final source SPL phase and sweep,supported_prepared_paths_native_checked_exact_null_latches_stateless
+calculator_special_offset,PR vented closed and coupled CH1; control selection; acoustic loads; phase and power; cancellation and zero-drive chart history,public_control_dispatch_and_stateful_sweep_native_checked
 hypex_from_specifications,Committed field values Atc shared chamber selector rounded finite sampling threshold infinite cutoff and point/sweep binding,native_field_writes_and_calculator_composition_passed
 hypex_with_driver,Fixed corner and fixed T; original count scaling; accepted fields; calculator and sweep,native_branch_and_public_composition_passed
 hypex_approximator,Con Exp Par; auto and manual junctions; original volume difference; save fields and calculator binding,native_control_writes_and_public_composition_passed
-wavefront_simulator,Pressure and quadrature iteration; source editor; WFS; all 13 presets across 29 preset and resolution combinations; serial Con Exp Par Cyl Current Record import,native_iteration_and_presets_verified_portable_playback_wired_other_current_record_rasters_open
+wavefront_simulator,Iteration; source and wall editor; WFS; 13 presets across 29 rasters; axial Current Record imports including finite baffles and special profiles,native_iteration_rasters_and_sources_verified_portable_playback_wired
+room_gain,Room profile import; interpolation; output application,broader_open_subsystem
+dat_records,General record decoding; editing; persistence; legacy interchange,broader_open_subsystem
+application_forms,Windows forms; modal controls; global parameters and unit setup; complete application qualification,broader_open_subsystem
