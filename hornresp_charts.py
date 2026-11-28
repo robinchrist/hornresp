@@ -23,7 +23,7 @@ def _nearest(axis, value):
 def _sample_cursor(ax, x_values, readout, *, y_values=None):
     """Snap the pointer and keyboard selection to the actual chart bins."""
     canvas = ax.figure.canvas
-    vertical = ax.axvline(x_values[0], color='firebrick', lw=.8, visible=False)
+    vertical = ax.axvline(x_values[0] if len(x_values) else 1, color='firebrick', lw=.8, visible=False)
     horizontal = (ax.axhline(y_values[0], color='firebrick', lw=.8, visible=False)
                   if y_values is not None else None)
     label = ax.text(.02, .98, '', va='top', transform=ax.transAxes,
@@ -48,21 +48,24 @@ def _sample_cursor(ax, x_values, readout, *, y_values=None):
         canvas.draw_idle()
 
     def pointer(event):
-        if event.inaxes is ax and event.button == 1:
+        if len(x_values) and event.inaxes is ax and event.button == 1 and event.xdata is not None:
             show(*indices(event.xdata, event.ydata))
 
-    def navigate(event):
+    def clear():
         nonlocal selected
+        selected = None
+        vertical.set_visible(False)
+        if horizontal is not None:
+            horizontal.set_visible(False)
+        label.set_visible(False)
+
+    def navigate(event):
         if selected is None or (event.inaxes is not None and event.inaxes is not ax):
             return
         i, j = selected
         key = event.key
         if key == 'escape':
-            selected = None
-            vertical.set_visible(False)
-            if horizontal is not None:
-                horizontal.set_visible(False)
-            label.set_visible(False)
+            clear()
             canvas.draw_idle()
         elif key in ('left', 'right', 'up', 'down', 'home', 'end'):
             if key in ('home', 'end'):
@@ -73,10 +76,16 @@ def _sample_cursor(ax, x_values, readout, *, y_values=None):
                 i = max(0, min(len(x_values)-1, i + (1 if key in ('up', 'right') else -1)))
             show(i, j)
 
-    ax.format_coord = lambda x, y: readout(*indices(x, y))
+    def replace_axis(values):
+        nonlocal x_values
+        clear()
+        x_values = values
+
+    ax.format_coord = lambda x, y: readout(*indices(x, y)) if len(x_values) else ''
     canvas.mpl_connect('button_press_event', pointer)
     canvas.mpl_connect('motion_notify_event', pointer)
     canvas.mpl_connect('key_press_event', navigate)
+    return replace_axis
 
 
 def plot_pattern(pattern, *, rectangular=False, decibels=False, ax=None):

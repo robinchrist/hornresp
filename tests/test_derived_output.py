@@ -66,6 +66,17 @@ class LoudnessTests(unittest.TestCase):
         self.assertEqual(tuple(ax.lines[2].get_ydata()),a.values)
         canvas.callbacks.process('key_press_event',KeyEvent('key_press_event',canvas,'ctrl+r'))
         self.assertEqual(tuple(ax.lines[2].get_ydata()),b.values)
+        self.assertIn('200.00 Hz', ax.format_coord(190, 0))
+        from matplotlib.backend_bases import MouseEvent
+        x, y = ax.transData.transform((100, 12))
+        canvas.callbacks.process('button_press_event', MouseEvent('button_press_event', canvas, x, y, button=1))
+        canvas.callbacks.process('key_press_event', KeyEvent('key_press_event', canvas, 'end'))
+        self.assertIn('200.00 Hz', ax.texts[-1].get_text())
+        ax.update_derived_chart(DerivedChart((), (), 'Loudness (phon)'))
+        self.assertEqual(ax.format_coord(150, 0), '')
+        self.assertFalse(ax.texts[-1].get_visible())
+        ax.update_derived_chart(b)
+        self.assertIn('150.00 Hz', ax.format_coord(151, 0))
         pyplot.close(ax.figure)
 
 

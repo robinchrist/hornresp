@@ -116,7 +116,7 @@ def loudness_chart(sweep, unit='phon'):
 
 def plot_derived_chart(chart, *, previous=None, ax=None):
     """Plot a result, retaining chart comparisons as the caller changes the design."""
-    from hornresp_charts import _axes
+    from hornresp_charts import _axes, _sample_cursor
     ax = _axes(ax)
     current, = ax.semilogx(chart.frequencies_hz, chart.values)
     outside, = ax.plot([], [], '.', color='red', markersize=3)
@@ -133,12 +133,13 @@ def plot_derived_chart(chart, *, previous=None, ax=None):
         show = visible and other is not None and other.quantity == active.quantity
         comparison.set_data(other.frequencies_hz if show else (),other.values if show else ())
         ax.set(xlabel='Frequency (Hz)',ylabel=active.quantity)
-        ax.relim()
+        ax.relim(visible_only=True)
         ax.autoscale_view()
         ax.figure.canvas.draw_idle()
     def update(new):
         nonlocal active, last
         last, active = active, new
+        replace_axis(active.frequencies_hz)
         draw()
     def control(event):
         nonlocal visible, captured
@@ -152,19 +153,17 @@ def plot_derived_chart(chart, *, previous=None, ax=None):
             return
         draw()
     def mouse(event):
+        nonlocal captured, visible
         if event.inaxes == ax and event.button == 3:
-            nonlocal captured, visible
             captured = active if captured is None else None
             visible = True
             draw()
-    def sample(event):
-        if event.inaxes == ax and event.button == 1 and event.xdata is not None and active.values:
-            i = min(range(len(active.values)),key=lambda j: abs(active.frequencies_hz[j]-event.xdata))
-            ax.set_title(f'{active.frequencies_hz[i]:.2f} Hz   {active.quantity}  {active.values[i]:.4f}')
-            ax.figure.canvas.draw_idle()
+    def readout(i, _):
+        return f'{active.frequencies_hz[i]:.2f} Hz   {active.quantity}  {active.values[i]:.4f}'
+
+    replace_axis = _sample_cursor(ax, active.frequencies_hz, readout)
     ax.figure.canvas.mpl_connect('key_press_event',control)
     ax.figure.canvas.mpl_connect('button_press_event',mouse)
-    ax.figure.canvas.mpl_connect('button_press_event',sample)
     ax.update_derived_chart = update
     draw()
     return ax
