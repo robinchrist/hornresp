@@ -149,3 +149,28 @@ class MultipleEntryWizardTests(unittest.TestCase):
         for scale in (1,10):
             frequencies = baseline.chart(frequency_scale=scale).frequencies_hz
             self.assertEqual((frequencies[0], frequencies[-1], len(frequencies)),(scale,2000*scale,533))
+
+    def test_automatic_junction_geometry_against_all_original_masks(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryWizard
+        entry = EntryDriver(DriverParameters(200,65,.00023,6.4,15,3,.9))
+        kinds = ('Con','Exp','Par')
+        runtime = NATIVE.parent.parent/'hypex-design/native'
+        for profiles, areas in (((0,1,2,1),(50,72,84,110,143)),((1,2,0,1),(170,131,115,95,82)),
+                                ((2,1,0,2),(84,110,90,100,84))):
+            lengths = (12,13,17,11)
+            sections = tuple(NativeHornSegment(kinds[p],areas[i],areas[i+1],lengths[i])
+                             for i,p in enumerate(profiles))
+            for mask in range(8):
+                auto = tuple(i+1 for i in range(3) if mask & (1<<i))
+                wizard = MultipleEntryWizard(sections,(entry,entry),auto_junctions=auto)
+                packet = struct.pack('<I12d',376,*areas,*lengths,mask,sum(p*3**i for i,p in enumerate(profiles)),0)
+                reply = subprocess.run([runtime/'oracle',runtime/'vb-image.bin',runtime/'oa2k.image.bin',
+                                        NATIVE/'export-fields.bin',NATIVE/'image.bin'],input=packet,
+                                       capture_output=True,check=True,timeout=5)
+                expected = struct.unpack('<10d',reply.stdout)[:5]
+                self.assertEqual((wizard.segments[0].throat_area_cm2,*(s.mouth_area_cm2 for s in wizard.segments)),expected)
+        edited = wizard.with_flare(2,'Exp').with_length(1,18).with_auto_junction(2,False).with_area(2,98)
+        self.assertEqual(edited.segments[1].mouth_area_cm2,edited.segments[2].throat_area_cm2)
+        self.assertEqual(edited.segments[1].mouth_area_cm2,98)
+        self.assertEqual(edited.segments[1].profile,'Exp')
+        self.assertGreater(edited.calculate(200).mouth_power_w,0)

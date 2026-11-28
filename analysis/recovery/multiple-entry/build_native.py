@@ -14,6 +14,7 @@ with TemporaryDirectory() as temp:
                               f"out = Path({str(here/'native')!r})")
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(here/'native_oracle.c')))
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle_host.c')", repr(str(host)))
+    builder = builder.replace('for start, end in [', 'for start, end in [(0xb0e620, 0xb10e70),', 1)
     exec(compile(builder, str(base/'build_native.py'), 'exec'), {'__file__': str(base/'build_native.py')})
 
 # The wizard exports use VB's actual VarFormat on a numeric value and two BSTRs.

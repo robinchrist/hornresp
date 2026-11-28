@@ -65,3 +65,11 @@ Integration tests exercise selection, plotting and complete row assembly.
 four independently stored designs and a captured power curve. Assign a new
 immutable design to `memory.design` as controls change. The design's
 `with_amplifier(..., linked=True)` applies the same Eg or Rg to all ways.
+
+`with_length`, `with_area`, `with_flare` and `with_auto_junction` update
+the same immutable geometry used by the point and chart calculations. Junction
+1 is S2. Adjacent automatic junctions share one Con, Exp or Par flare between
+the surrounding manual endpoints. Operation 376 runs the original
+`0xb0e620` geometry and VB two-decimal formatting through the chart refresh
+callback. Tests cover all eight S2/S3/S4 masks with expanding, contracting
+and equal-endpoint spans.

@@ -160,6 +160,7 @@ class MultipleEntryWizard:
     space_factor: float = 2
     sound_speed_cm_s: float = 34400
     density_g_cm3: float = .001205
+    auto_junctions: tuple[int, ...] = ()
 
     def __post_init__(self):
         segments, entries = tuple(self.segments), tuple(self.entries)
@@ -183,6 +184,30 @@ class MultipleEntryWizard:
             raise ValueError('The throat driver is the delay reference')
         if not all(isfinite(x) and x > 0 for x in (self.space_factor, self.sound_speed_cm_s, self.density_g_cm3)):
             raise ValueError('Air constants and radiation space must be positive and finite')
+        automatic = tuple(sorted(self.auto_junctions))
+        if (any(type(i) is not int or not 0 < i < len(segments) for i in automatic)
+                or len(set(automatic)) != len(automatic)):
+            raise ValueError('Automatic junctions must be distinct interior section boundaries')
+        if automatic:
+            # A continuous run of Auto sliders inherits its first segment's flare.
+            from hornresp_loudspeaker_wizard import _wizard_junction_area
+            sections = list(segments)
+            fixed = [i for i in range(len(segments)+1) if i not in automatic]
+            for start, end in zip(fixed, fixed[1:]):
+                if end == start+1:
+                    continue
+                profile = sections[start].profile
+                if profile == 'Cyl':
+                    profile = 'Con'
+                lengths = [s.length_cm for s in sections[start:end]]
+                first, last = sections[start].throat_area_cm2, sections[end-1].mouth_area_cm2
+                areas = [first] + [_wizard_junction_area(first, last, sum(lengths[:i]), sum(lengths[i:]), profile)
+                                   for i in range(1, len(lengths))] + [last]
+                for i in range(end-start):
+                    sections[start+i] = replace(sections[start+i], profile=profile, throat_area_cm2=areas[i],
+                                                mouth_area_cm2=areas[i+1])
+            segments = tuple(sections)
+        object.__setattr__(self, 'auto_junctions', automatic)
         object.__setattr__(self, 'segments', segments)
         object.__setattr__(self, 'entries', entries)
         object.__setattr__(self, 'entry_indices', indices)
@@ -280,6 +305,45 @@ class MultipleEntryWizard:
             changes['source_resistance'] = source_resistance
         return replace(self, entries=tuple(replace(e, **changes) if linked or i == entry else e
                                            for i, e in enumerate(self.entries)))
+
+    def with_auto_junction(self, junction, enabled=True):
+        """Switch S2, S3 or S4 (indices 1–3) between automatic and manual area."""
+        if type(junction) is not int or not 0 < junction < len(self.segments):
+            raise ValueError('Select an internal junction')
+        automatic = set(self.auto_junctions)
+        if enabled:
+            automatic.add(junction)
+        else:
+            automatic.discard(junction)
+        return replace(self, auto_junctions=tuple(automatic))
+
+    def with_area(self, junction, area_cm2):
+        """Edit a manual inlet, outlet or internal junction on both adjoining sections."""
+        if type(junction) is not int or not 0 <= junction <= len(self.segments) or junction in self.auto_junctions:
+            raise ValueError('Select a manual junction, throat or mouth')
+        sections = list(self.segments)
+        for index, field in ((junction-1, 'mouth_area_cm2'), (junction, 'throat_area_cm2')):
+            if 0 <= index < len(sections):
+                s = sections[index]
+                sections[index] = replace(s, profile='Con' if s.profile == 'Cyl' else s.profile,
+                                          **{field: area_cm2})
+        return replace(self, segments=tuple(sections))
+
+    def with_length(self, section, length_cm):
+        if type(section) is not int or not 0 <= section < len(self.segments):
+            raise ValueError('Select an active section')
+        sections = list(self.segments)
+        sections[section] = replace(sections[section], length_cm=length_cm)
+        return replace(self, segments=tuple(sections))
+
+    def with_flare(self, section, profile):
+        if type(section) is not int or not 0 <= section < len(self.segments):
+            raise ValueError('Select an active section')
+        while section in self.auto_junctions:
+            section -= 1
+        sections = list(self.segments)
+        sections[section] = replace(sections[section], profile=profile)
+        return replace(self, segments=tuple(sections))
 
 
 class MultipleEntryMemory:

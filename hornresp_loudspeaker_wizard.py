@@ -139,7 +139,7 @@ def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, c
     return inputs
 
 
-def _auto_s3(s2, s4, l23, l34, profile):
+def _wizard_junction_area(s2, s4, l23, l34, profile):
     total = l23 + l34
     if profile == 'Con':
         r2, r4 = sqrt(s2 / pi), sqrt(s4 / pi)
@@ -178,7 +178,7 @@ class DualOffsetTLWizard:
             raise ValueError('Manual path must be nonnegative and finite')
         if self.auto_s3:
             second, third = segments[1:3]
-            area = _auto_s3(second.throat_area_cm2, third.mouth_area_cm2, second.length_cm,
+            area = _wizard_junction_area(second.throat_area_cm2, third.mouth_area_cm2, second.length_cm,
                             third.length_cm, second.profile)
             segments = (segments[0], replace(second, mouth_area_cm2=area),
                         replace(third, throat_area_cm2=area), *segments[3:])
