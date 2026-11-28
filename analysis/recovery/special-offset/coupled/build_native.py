@@ -17,6 +17,9 @@ def replace_once(source, before, after):
 
 
 source = (OFFSET / 'native_oracle.c').read_text()
+# The separate independent-offset host uses 348 for its record classifier.
+# The coupled host reserves that packet for the rear-output selector.
+source = replace_once(source, 'if(request.operation==348) {', 'if(request.operation==0x10000) {')
 source = replace_once(source, 'static int capture_special_offset;',
                       'static int capture_special_offset;\nstatic int capture_coupled_front;')
 source = replace_once(source, '    if(source_phase && out==(Variant *)0x118745c)',
