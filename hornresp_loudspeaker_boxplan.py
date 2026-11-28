@@ -26,7 +26,7 @@ class BoxplanWizardImport:
 
 _LENGTH_FIELDS = (6, 10, 14, 18)
 _FLARES = {'C': 'Con', 'E': 'Exp', 'P': 'Par'}
-_DRIVER_FIELDS = (20, 21, 22, 25, 23, 24, 26)
+_DRIVER_FIELDS = (20, 24, 22, 26, 21, 23, 25)
 _PORT_LABELS = {'FR': ('Fr', 'Tal'), 'AP': ('Ap', 'Lpt'), 'AP1': ('Ap1', 'Lp')}
 _OMIT = (3, 27)
 

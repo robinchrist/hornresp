@@ -110,8 +110,8 @@ def boxplan_record(*, mode='Nd', joint='S2', mouth='Open'):
     values = {
         0: ' 5.0', 1: '2,83', 2: '.225', 4: '101', 5: '202', 6: '18',
         8: '202', 9: '310', 10: '30', 12: '310', 13: '400', 14: '50',
-        20: '530', 21: '89', 22: '3.4014e-4', 23: '17', 24: '2.5',
-        25: '5.8', 26: '1.4', 27: '1', 28: '35', 34: '99999', 35: '1.07', 36: '23,6',
+        20: '530', 21: '17', 22: '3.4014e-4', 23: '2.5', 24: '89',
+        25: '1.4', 26: '5.8', 27: '1', 28: '35', 34: '99999', 35: '1.07', 36: '23,6',
     }
     return 'Boxplan design\r\n' + '\r\n'.join(f'{label}={values.get(i, 0)}'
                                                 for i, label in enumerate(labels))
@@ -128,11 +128,11 @@ class BoxplanWizardTests(unittest.TestCase):
         self.assertEqual(tuple(seg.length_cm for seg in result), actual[6:9])
         self.assertEqual(tuple(seg.profile for seg in result), ('Con', 'Exp', 'Par'))
         self.assertEqual(actual[9], 1)
-        main = (530, 89, .00034, 17, 2.5, 5.8, 1.4, 35, 23.6)
+        main = (530, 17, .00034, 2.5, 89, 1.4, 5.8, 35, 23.6)
         actual = native(17, 4, main)
-        self.assertEqual((loaded.driver.area_cm2, loaded.driver.moving_mass_g, loaded.driver.compliance,
-                          loaded.driver.force_factor, loaded.driver.mechanical_resistance,
-                          loaded.driver.resistance, loaded.driver.inductance_mh,
+        self.assertEqual((loaded.driver.area_cm2, loaded.driver.force_factor, loaded.driver.compliance,
+                          loaded.driver.mechanical_resistance, loaded.driver.moving_mass_g,
+                          loaded.driver.inductance_mh, loaded.driver.resistance,
                           loaded.wizard.rear_volume_litres, loaded.values[36]),
                          actual[:9])
         self.assertEqual(loaded.values[0], .5)
@@ -153,7 +153,7 @@ class BoxplanWizardTests(unittest.TestCase):
         self.assertIs(loaded.driver, driver)
         self.assertNotIn(20, loaded.values)
         self.assertTrue(loaded.wizard.closed_mouth)
-        original = native(17, 7, (530, 89, .00034, 17, 2.5, 5.8, 1.4, 35, 23.6))
+        original = native(17, 7, (530, 17, .00034, 2.5, 89, 1.4, 5.8, 35, 23.6))
         self.assertEqual(original[:7], tuple(range(11,18)))
         self.assertEqual(original[7:], (35., 23.6, -1.))
         with self.assertRaisesRegex(ValueError, 'must be Nd'):

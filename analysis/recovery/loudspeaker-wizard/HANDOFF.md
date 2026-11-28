@@ -229,7 +229,9 @@ geometry and preserves the current driver, corresponding to Ctrl+F6. The
 default imports the Boxplan driver. The input is a heading and 45 positional
 key=value lines. `0xE011E0` ignores an optional final line and validates the
 current design and S2/S2S captions. The imported layout differs from the main
-record driver order. Rows20–26 are Sd, Mmd, Cms, Bl, Rms, Re and Le. The
+record driver order. Rows20–26 are Sd, Bl, Cms, Rms, Mmd, Le and Re.
+The driver calculations in `0xD83FC0` identify these editor offsets from
+their use in resonance, Qes, Qms and Vas. The
 preparation in `0x11262B0` normalizes delimiters and flares, exports values
 written to the original controls, and applies the range and formatting rules.
 
