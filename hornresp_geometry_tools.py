@@ -1,0 +1,323 @@
+"""Geometry and construction rows from the Hornresp 60.60 design tools."""
+
+from dataclasses import dataclass
+from math import atan, ceil, cos, dist, hypot, isfinite, log, pi, sin, sqrt, tan
+
+from hornresp_chambers import port_end_corrections
+from hornresp_design import ReflexPortTuning, find_reflex_port_tuning
+from hornresp_geometry import degrees_to_radians
+from hornresp_profiles import profile_coordinates, profile_radius
+from hornresp_rounding import round_r8
+
+
+def acoustic_path_length(first_center_cm, second_center_cm):
+    """Direct separation of prepared acoustic point centers, in centimetres."""
+    first, second = tuple(first_center_cm), tuple(second_center_cm)
+    if len(first) != len(second) or len(first) not in (2, 3) or not all(map(isfinite, first+second)):
+        raise ValueError('Use two finite acoustic centers with matching 2D or 3D coordinates')
+    return dist(first, second)
+
+
+def _positions(length, increment):
+    if not isfinite(increment) or increment <= 0:
+        raise ValueError('Export increment must be positive and finite')
+    for i in range(ceil(length/increment)+2):
+        x = min(i*increment, length)
+        yield x
+        if x == length:
+            break
+
+
+def _export_rows(header, rows, delimiter, decimal):
+    if decimal not in ('.', ',') or delimiter not in ('csv', 'tsv'):
+        raise ValueError('Select csv or tsv and a decimal point or comma')
+    separator = '\t' if delimiter == 'tsv' else ';' if decimal == ',' else ','
+    lines = [separator.join(header)]
+    lines.extend(separator.join(f'{value:.6f}'.replace('.', decimal) for value in row) for row in rows)
+    return '\r\n'.join(lines)+'\r\n'
+
+
+@dataclass(frozen=True)
+class ThroatAdaptor:
+    entry_diameter_mm: float
+    exit_diameter_mm: float
+    entry_angle_degrees: float
+    exit_angle_degrees: float
+    length_mm: float
+    arc_radius_mm: float | None
+
+    def profile(self, increment_mm=None):
+        """Rows of axial mm, area mm², radius mm and tangent degrees."""
+        r1, r2 = self.entry_diameter_mm/2, self.exit_diameter_mm/2
+        length, radius = self.length_mm, self.arc_radius_mm
+        if increment_mm is None:
+            inc = min((10.0**order*multiple / 100
+                       for order in range(4, -2, -1) for multiple in (5, 2, 1)
+                       if length <= 10.0**order*multiple), default=1000)
+            if length == inc:
+                positions = (0, length)
+            else:
+                positions = tuple(_positions(length, inc))
+        else:
+            positions = tuple(_positions(length, increment_mm))
+        if radius is None:
+            return tuple((x, pi*r**2, r, self.entry_angle_degrees)
+                         for x in positions for r in (r1+(r2-r1)*x/length,))
+        half_chord = hypot(r2-r1, length)/2
+        radial_offset = sqrt(max(0, radius**2-half_chord**2))
+        sign = 1 if self.entry_angle_degrees < self.exit_angle_degrees else -1
+        center_x = length/2-sign*radial_offset*(r2-r1)/(2*half_chord)
+        center_r = (r1+r2)/2+sign*radial_offset*length/(2*half_chord)
+        rows = []
+        for x in positions:
+            dy = sqrt(max(0, radius**2-(x-center_x)**2))
+            r = center_r-sign*dy
+            angle = atan(sign*(x-center_x)/dy)/pi*180
+            if x == 0:
+                r, angle = r1, self.entry_angle_degrees
+            elif x == length:
+                r, angle = r2, self.exit_angle_degrees
+            rows.append((x, pi*r**2, r, angle))
+        return tuple(rows)
+
+    def export(self, *, delimiter='tsv', decimal='.', increment_mm=None):
+        return _export_rows(('Length (mm)', 'Area (sq mm)', 'Radius (mm)', 'Angle (deg)'),
+                            self.profile(increment_mm), delimiter, decimal)
+
+
+def design_throat_adaptor(entry_diameter_mm, exit_diameter_mm, entry_angle_degrees, exit_angle_degrees):
+    """Minimum-length circular arc from Designer arithmetic 0x4c0280."""
+    values = (entry_diameter_mm, exit_diameter_mm, entry_angle_degrees, exit_angle_degrees)
+    if not all(map(isfinite, values)) or not 0 < entry_diameter_mm < exit_diameter_mm:
+        raise ValueError('Throat adaptor requires finite values and an exit larger than its positive entry')
+    if not all(-90 < angle < 90 for angle in values[2:]):
+        raise ValueError('Tangent angles must be between −90° and 90°')
+    a1, a2 = (degrees_to_radians(angle) for angle in values[2:])
+    sine_sum = sin(a1)+sin(a2)
+    if sine_sum <= 0:
+        raise ValueError('Tangent angles must admit an expanding forward transition')
+    scale = (exit_diameter_mm/2-entry_diameter_mm/2)/sine_sum
+    length = scale*(cos(a1)+cos(a2))
+    radius = None if a1 == a2 else scale*tan((pi-abs(a2-a1))/2)
+    return ThroatAdaptor(*values, length, radius)
+
+
+@dataclass(frozen=True)
+class RectangularPortTube:
+    height_cm: float
+    width_cm: float
+    length_cm: float
+    simulation_area_cm2: float
+    simulation_length_cm: float
+    volume_litres: float
+
+
+def rectangular_port_tube(*, height_cm=None, width_cm=None, length_cm=None,
+                          simulation_area_cm2=None, simulation_length_cm=None):
+    """0x10ad7e0 port geometry from either simulation or physical dimensions."""
+    from_simulation = simulation_area_cm2 is not None or simulation_length_cm is not None
+    if from_simulation:
+        if length_cm is not None or (height_cm is None) == (width_cm is None):
+            raise ValueError('Enter either height or width with the two simulation dimensions')
+        values = (simulation_area_cm2, simulation_length_cm, height_cm if width_cm is None else width_cm)
+    else:
+        values = (height_cm, width_cm, length_cm)
+    if any(value is None or not isfinite(value) or value <= 0 for value in values):
+        raise ValueError('Port tube dimensions must be positive and finite')
+    if from_simulation:
+        if height_cm is None:
+            height_cm = simulation_area_cm2/width_cm
+        else:
+            width_cm = simulation_area_cm2/height_cm
+    else:
+        simulation_area_cm2 = height_cm*width_cm
+    short, long = min(height_cm, width_cm)/2, max(height_cm, width_cm)/2
+    ratio = short/long
+    diagonal = sqrt(1+ratio**2)
+    rectangular = short*((2/(3*pi))*(ratio+(1-diagonal**3)/ratio**2)
+                         +(2/pi)*log(ratio+diagonal)/ratio+log((diagonal+1)/ratio))
+    radiation, inner = port_end_corrections(simulation_area_cm2, 2, True)
+    correction = radiation+inner-rectangular
+    if from_simulation:
+        length_cm = simulation_length_cm+correction
+    else:
+        simulation_length_cm = length_cm-correction
+    if min(simulation_length_cm, length_cm) <= 0:
+        raise ValueError('The equivalent port length is not positive')
+    return RectangularPortTube(height_cm, width_cm, length_cm, simulation_area_cm2,
+                               simulation_length_cm, simulation_area_cm2*length_cm/1000)
+
+
+def tube_tuning_frequency(driver, volume_litres, port_area_cm2, port_length_cm, **options) -> ReflexPortTuning:
+    """Helmholtz resonance from an entered port length, through the native dip search."""
+    if not isfinite(port_length_cm) or port_length_cm <= 0:
+        raise ValueError('Port length must be positive and finite')
+    if options.get('space_factor') == 0:
+        options = {**options, 'space_factor': 4}
+    return find_reflex_port_tuning(driver.area_cm2, driver.moving_mass_g, driver.compliance,
+        driver.force_factor, driver.resistance, driver.mechanical_resistance, driver.inductance_mh,
+        volume_litres, port_area_cm2, port_length_cm, lossy_inductance=driver.lossy_inductance, **options)
+
+
+def design_tube_length(driver, volume_litres, port_area_cm2, frequency_hz, **options):
+    """Inverse 0xff0f80 bracket, stopped at 0.001 cm and rounded to 0.01 cm."""
+    if not all(isfinite(v) and v > 0 for v in (volume_litres, port_area_cm2, frequency_hz)):
+        raise ValueError('Volume, port area, and target frequency must be positive and finite')
+    speed = options.get('sound_speed_cm_s', 34400.)
+    low = 0.
+    high = (speed/((2*pi)*frequency_hz))**2*port_area_cm2/(1000*volume_litres) - 1.463*sqrt(port_area_cm2/pi)
+    if not isfinite(high) or high <= 0:
+        raise ValueError('The target frequency has no positive tube-length bracket')
+    for _ in range(256):
+        midpoint = (low+high)/2
+        trial = tube_tuning_frequency(driver, volume_litres, port_area_cm2, midpoint, **options)
+        if trial.frequency_hz < frequency_hz:
+            high = midpoint
+        else:
+            low = midpoint
+        if high-low < .001:
+            length = round_r8(midpoint, 2)
+            if length < .1:
+                raise ValueError('The calculated tube is shorter than the native 0.1 cm minimum')
+            return length
+    raise ValueError('Tube-length search did not converge')
+
+
+@dataclass(frozen=True)
+class HornProfileRow:
+    x_cm: float
+    area_cm2: float
+    radius_cm: float
+    angle_degrees: float
+    half_width_cm: float | None = None
+    half_height_cm: float | None = None
+    side_length_cm: float | None = None
+    top_length_cm: float | None = None
+
+
+@dataclass(frozen=True)
+class HornSchematic:
+    shape: str
+    profiles: tuple[tuple[HornProfileRow, ...], ...]
+
+    def export(self, *, delimiter='tsv', decimal='.'):
+        """One positional construction table per segment, with local axial length."""
+        sections = []
+        for profile in self.profiles:
+            if self.shape == 'rectangular':
+                header = ('Length (cm)', 'Height/2 (cm)', 'Side Len (cm)',
+                          'Width/2 (cm)', 'Top Len (cm)', 'Area (sq cm)')
+                rows = ((r.x_cm, r.half_height_cm, r.side_length_cm,
+                         r.half_width_cm, r.top_length_cm, r.area_cm2) for r in profile)
+            elif self.shape == 'petal':
+                header = ('Length (cm)', 'Width/2 (cm)', 'Side Len (cm)')
+                rows = ((r.x_cm, r.half_width_cm, r.side_length_cm) for r in profile)
+            else:
+                header = ('Length (cm)', 'Area (sq cm)', 'Radius (cm)', 'Angle (deg)')
+                rows = ((r.x_cm, r.area_cm2, r.radius_cm, r.angle_degrees) for r in profile)
+            sections.append(_export_rows(header, rows, delimiter, decimal))
+        return '\r\n'.join(sections)
+
+
+def schematic_profile(segments, *, shape='circular', increment_cm=None,
+                      end_widths_cm=None, taper='Con', height_flare=False,
+                      petals=None, sound_speed_cm_s=34400.):
+    """Sample the horn wall profiles and the flat-panel construction coordinates.
+
+    Accepts the calculator's NativeHornSegment or ProfileHorn records. Widths
+    specify the junction widths, or junction heights with height_flare=True.
+    A numeric increment applies to each segment, and a sequence selects one
+    increment per segment. The default is the 40-interval profile grid.
+    """
+    if hasattr(segments, 'profile'):
+        segments = (segments,)
+    else:
+        segments = tuple(segments)
+    if not segments or shape not in ('circular', 'rectangular', 'petal'):
+        raise ValueError('Choose a circular, rectangular or petal horn with at least one segment')
+    if any(before.mouth_area_cm2 != after.throat_area_cm2 for before, after in zip(segments, segments[1:])):
+        raise ValueError('Horn profile export requires continuous segment junctions')
+    if shape == 'rectangular':
+        dimensions = tuple(end_widths_cm) if end_widths_cm is not None else ()
+        if (len(dimensions) != len(segments)+1 or not all(isfinite(v) and v > 0 for v in dimensions)
+                or taper not in ('Con', 'Exp', 'Uni')):
+            raise ValueError('Rectangular profile needs positive junction dimensions and Con, Exp or Uni taper')
+    if shape == 'petal':
+        sides = (petals,)*len(segments) if isinstance(petals, int) else tuple(petals or ())
+        if len(sides) != len(segments) or any(type(n) is not int or n < 3 for n in sides):
+            raise ValueError('Each petal section requires at least three petals')
+    increments = ((increment_cm,)*len(segments) if increment_cm is None or isinstance(increment_cm, (int, float))
+                  else tuple(increment_cm))
+    if len(increments) != len(segments):
+        raise ValueError('Use one export increment per segment')
+
+    profiles = []
+    for i, (segment, increment) in enumerate(zip(segments, increments)):
+        area_in, area_out, length = segment.throat_area_cm2, segment.mouth_area_cm2, segment.length_cm
+        profile = 'Con' if segment.profile == 'Cyl' else segment.profile
+        parameter = getattr(segment, 'parameter', getattr(segment, 'profile_parameter', None))
+        cutoff = getattr(segment, 'cutoff_hz', None)
+        args = (profile, area_in, area_out, length)
+        options = dict(parameter=parameter, cutoff_hz=cutoff, sound_speed=sound_speed_cm_s)
+        if increment is None:
+            points = profile_coordinates(*args, **options)
+        else:
+            if profile == 'Lec':
+                raise ValueError('The standard Le Cléac’h lip export uses the native profile interval')
+            points = tuple((x, profile_radius(*args, x, **options)) for x in _positions(length, increment))
+        rows = []
+        side = top = 0.
+        for j, (x, radius) in enumerate(points):
+            area = pi*radius**2
+            x0, r0 = points[max(0, j-1)]
+            x1, r1 = points[min(len(points)-1, j+1)]
+            angle = atan((r1-r0)/(x1-x0))/pi*180 if x0 != x1 else 90.
+            half_width = half_height = None
+            if shape == 'rectangular':
+                first, last = dimensions[i:i+2]
+                relative = x/length
+                if taper == 'Con':
+                    dimension = first+(last-first)*relative
+                elif taper == 'Exp':
+                    dimension = first*(last/first)**relative
+                else:
+                    ratio_start, ratio_end = first**2/area_in, last**2/area_out
+                    dimension = sqrt(area*(ratio_start+(ratio_end-ratio_start)*relative))
+                half_width, half_height = dimension/2, area/dimension/2
+                if height_flare:
+                    half_width, half_height = half_height, half_width
+            elif shape == 'petal':
+                tangent = tan(pi/sides[i])
+                half_width = sqrt(area*tangent/sides[i])
+                half_height = half_width/tangent
+            if half_width is not None and rows:
+                dx = x-rows[-1].x_cm
+                side += hypot(dx, half_width-rows[-1].half_width_cm)
+                top += hypot(dx, half_height-rows[-1].half_height_cm)
+            rows.append(HornProfileRow(x, area, radius, angle, half_width, half_height,
+                                       side if half_width is not None else None,
+                                       top if half_width is not None else None))
+        profiles.append(tuple(rows))
+    return HornSchematic(shape, tuple(profiles))
+
+
+def plot_horn_schematic(schematic, *, ax=None):
+    """Draw both halves of each axial profile on shared physical coordinates."""
+    from hornresp_charts import _axes
+
+    ax = _axes(ax)
+    x_offset = 0.
+    for i, profile in enumerate(schematic.profiles):
+        x = tuple(x_offset+r.x_cm for r in profile)
+        sizes = [(tuple(r.radius_cm for r in profile), 'Diameter')]
+        if schematic.shape != 'circular':
+            sizes = [(tuple(r.half_width_cm for r in profile), 'Width')]
+            if schematic.shape == 'rectangular':
+                sizes.append((tuple(r.half_height_cm for r in profile), 'Height'))
+        for dimensions, label in sizes:
+            line, = ax.plot(x, dimensions, label=label if i == 0 else None)
+            ax.plot(x, tuple(-y for y in dimensions), color=line.get_color())
+        x_offset = x[-1]
+    ax.set(xlabel='Axial length (cm)', ylabel='Transverse position (cm)', aspect='equal')
+    ax.legend()
+    return ax

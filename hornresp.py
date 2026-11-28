@@ -7,6 +7,9 @@ from cmath import rect
 from dataclasses import dataclass, replace
 from math import cos, isfinite, log10, pi, sin, sqrt
 
+from hornresp_geometry_tools import (RectangularPortTube, ThroatAdaptor, acoustic_path_length,
+                                     design_throat_adaptor, design_tube_length,
+                                     rectangular_port_tube, tube_tuning_frequency)
 from hornresp_wavefront import WavefrontDesign, WavefrontFrame, WavefrontSimulation, WavefrontSource
 from hornresp_charts import (plot_curve, plot_delay, plot_hypex_approximation, plot_impulse,
                              plot_pattern, plot_polar_map, plot_spectrogram)
