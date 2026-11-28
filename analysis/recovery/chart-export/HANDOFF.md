@@ -14,6 +14,7 @@ File-format names accept the optional leading dot.
 | `0xfc9890` Ze | TXT, ZMA | Six places first, then two. Decimal point and tab in both locales. |
 | `0xfcb840` Za | TXT, CSV | Six places first, then 2/3/2. TXT uses decimal point and tab. CSV uses the locale decimal and delimiter. |
 | `0xfc8880` DI | TXT, CSV | Six places first, then 2/4. Both formats preserve decimal locale. |
+| `0x6e4ee0` Memory displacement | TXT, CSV | Six places first, then 2/3. TXT uses a decimal point and fixed-width fields. CSV uses locale punctuation and variable widths. |
 
 The first four methods dispatch through frmTransfer. The DI command goes
 through vtable offset 1888 and thunk `0x423d85`. Its writer reads column 15
@@ -50,3 +51,30 @@ Tests compare complete header and selected file rows across the 1 Hz
 calculator workflow, both locales, angular masks, over-width truncation,
 decimal ties and impedance saturation. A separate 10 Hz directivity
 workflow verifies the 20 kHz last sample.
+
+## Memory displacement
+
+`export_displacement_chart(sweep)` takes the prepared main diaphragm values.
+`export_displacement_chart(dual_offset_chart, driver=0)` selects the first
+diaphragm in a Dual Offset TL chart. Select `driver=1` for the second. Pass a
+Multiple Entry chart from `wizard.chart('displacement', entry=...)` to
+export its selected driver. The calculator shortcut is
+`export_chart_data(sweep, 'displacement')`.
+
+The dedicated Memory writer uses the literal header `Xd (mm)` without the
+trailing space from All Charts. The Loudspeaker Wizard writer at `0x6e4ee0`
+calls its displacement refresh method at virtual slot 2148, then exports
+the prepared trace at form offset 1216. Its chart frequency factor can
+force a final frequency of 200 times the effective grid base. The BC/BP
+family handlers, including `0xbe47a0`, `0xe12e40`, `0xe14750` and
+`0xf6ef60`, use the same TXT and CSV fields and can shorten their chart at
+2 kHz. The portable writer uses the frequencies in the prepared source.
+The separate Windows chart-range controls remain part of the source chart
+workflow.
+
+Operation 9 enters each original TXT/CSV writer branch before the heading
+and stops at FileClose, supplying the selected displacement SAFEARRAY and
+two-row bounds. Tests cover regenerated log-frequency rows, the explicit
+upper frequency branch, both locales, sub-resolution values and width
+overflow. Full typed main and dual-offset calculator workflows verify the
+selected trace and last exported row.

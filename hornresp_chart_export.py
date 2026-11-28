@@ -2,11 +2,16 @@
 
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from math import isfinite, pi, sqrt
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from hornresp_geometry_tools import _construction_decimal
 from hornresp_math import complex_phase
 from hornresp_polar import DirectivityCurve
+
+if TYPE_CHECKING:
+    from hornresp import HornSweep
+    from hornresp_loudspeaker_wizard import DualOffsetTLChart
+    from hornresp_multiple_entry import MultipleEntryChart
 
 
 _HEADERS = {
@@ -18,9 +23,10 @@ _HEADERS = {
     'ze': ('Freq (hertz)', 'Ze (ohms)', 'ZePhase (deg)'),
     'za': ('Freq (hertz)', 'Za (ohms)', 'ZaPhase (deg)'),
     'di': ('Freq (hertz)', 'DI'),
+    'displacement': ('Freq (hertz)', 'Xd (mm)'),
 }
 _FORMATS = {'all': ('txt', 'csv'), 'spl': ('txt', 'frd'), 'ze': ('txt', 'zma'),
-            'za': ('txt', 'csv'), 'di': ('txt', 'csv')}
+            'za': ('txt', 'csv'), 'di': ('txt', 'csv'), 'displacement': ('txt', 'csv')}
 
 
 def _export_settings(chart, file_format, decimal):
@@ -87,15 +93,19 @@ def _export_values(point, chart, wrapped, unwrapped, delay, valid):
             main.electrical_power, abs(main.system_current), ze_phase)
 
 
-def export_chart_data(sweep, chart: Literal['all', 'spl', 'ze', 'za'] = 'all', *,
+def export_chart_data(sweep, chart: Literal['all', 'spl', 'ze', 'za', 'displacement'] = 'all', *,
                       file_format='txt', decimal='.', valid_samples=None) -> bytes:
     """Render a HornSweep in the original main chart file layout.
 
     Chart samples include native right+1. An optional visibility mask spans
     those 533 export samples and affects only the SPL cells or rows.
     """
+    if chart == 'displacement':
+        if valid_samples is not None:
+            raise ValueError('Displacement export uses every sample')
+        return export_displacement_chart(sweep, file_format=file_format, decimal=decimal)
     if chart not in ('all', 'spl', 'ze', 'za'):
-        raise ValueError('Choose all, spl, ze or za')
+        raise ValueError('Choose all, spl, ze, za or displacement')
     file_format, delimiter = _export_settings(chart, file_format, decimal)
     points = sweep.responses[11:-1]
     mask = (True,)*len(points) if valid_samples is None else tuple(valid_samples)
@@ -126,4 +136,37 @@ def export_directivity_index(curve: DirectivityCurve, *, file_format='txt', deci
     rows = [_HEADERS['di']]
     rows.extend((_chart_decimal(frequency, decimal, 2, 8), _chart_decimal(index, decimal, 4, 9))
                 for frequency, index in zip(curve.frequencies_hz, curve.values))
+    return _ascii_rows(delimiter, rows)
+
+
+def export_displacement_chart(source: 'HornSweep | DualOffsetTLChart | MultipleEntryChart', *,
+                              driver=None, file_format='txt', decimal='.') -> bytes:
+    """Write the Memory window's selected diaphragm displacement trace.
+
+    Select driver 0 or 1 for a dual-offset TL. A Multiple Entry chart already
+    selects its driver. A calculator sweep supplies its main diaphragm.
+    """
+    from hornresp import HornSweep
+    from hornresp_loudspeaker_wizard import DualOffsetTLChart
+    from hornresp_multiple_entry import MultipleEntryChart
+
+    kind, delimiter = _export_settings('displacement', file_format, decimal)
+    if isinstance(source, DualOffsetTLChart):
+        if type(driver) is not int or driver not in (0, 1):
+            raise ValueError('Choose driver 0 or 1 for a dual-offset TL chart')
+        samples = ((p.frequency_hz, p.driver_peak_displacements_mm[driver]) for p in source.responses)
+    elif driver is not None:
+        raise ValueError('Select the driver on the source displacement chart')
+    elif isinstance(source, HornSweep):
+        samples = ((p.frequency_hz, p.main_driver.peak_displacement_mm) for p in source.responses[11:-1])
+    elif isinstance(source, MultipleEntryChart) and source.quantity == 'Xd (mm)':
+        samples = zip(source.frequencies_hz, source.values, strict=True)
+    else:
+        raise ValueError('Pass a calculator sweep or a selected Wizard displacement chart')
+    width = 8 if kind == 'txt' else 0
+    printed_decimal = '.' if width else decimal
+    rows = [_HEADERS['displacement']]
+    rows.extend((_chart_decimal(frequency, printed_decimal, 2, width),
+                 _chart_decimal(displacement, printed_decimal, 3, width))
+                for frequency, displacement in samples)
     return _ascii_rows(delimiter, rows)

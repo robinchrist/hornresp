@@ -7,8 +7,10 @@ from struct import pack
 import subprocess
 import unittest
 
-from hornresp import DirectRadiator, DriverParameters, calculate_directivity, calculate_sweep
-from hornresp_chart_export import export_chart_data, export_directivity_index
+from hornresp import (DirectRadiator, DriverParameters, DualOffsetTLWizard, MultipleEntryChart,
+                      NativeHornSegment, calculate_directivity, calculate_dual_offset_tl_chart,
+                      calculate_sweep)
+from hornresp_chart_export import export_chart_data, export_directivity_index, export_displacement_chart
 from hornresp_math import complex_phase
 from hornresp_stations import ThroatImpedance
 
@@ -17,10 +19,10 @@ NATIVE = Path(__file__).resolve().parents[1] / 'analysis/recovery/chart-export/n
 DRIVER = DriverParameters(330, 48, .00042, 5.6, 12, 1.1, .8)
 
 
-def native_writer(operation, rows, *, decimal='.', csv=False, mask=None):
+def native_writer(operation, rows, *, decimal='.', csv=False, mask=None, base=0, range_factor=0):
     flags = 0 if mask is None else 1 + 2*int(not mask[0]) + 4*int(not mask[1])
     packet = pack('<I44d', operation, 0, 0x27f, 0x407 if decimal == ',' else 0x409,
-                  csv, flags, *(0,)*7, *rows[0], *rows[1])
+                  csv, flags, base, range_factor, *(0,)*5, *rows[0], *rows[1])
     result = subprocess.run([NATIVE/name for name in ('oracle', 'vb-image.bin', 'oa2k.image.bin',
                                                        'helpers.bin', 'horn-image.bin')],
                             input=packet, capture_output=True, timeout=10)
@@ -121,6 +123,42 @@ class ChartExportTests(unittest.TestCase):
                         actual = export_directivity_index(curve, file_format=kind, decimal=decimal)
                         self.assertEqual(first_and_last(actual), native_writer(8, rows, decimal=decimal,
                                                                               csv=kind=='csv'))
+
+    def test_displacement_from_calculator_and_dual_offset_wizard(self):
+        data = export_displacement_chart(self.sweep)
+        self.assertEqual(data, export_chart_data(self.sweep, 'displacement'))
+        lines = data.splitlines()
+        self.assertEqual(len(lines), 534)
+        self.assertEqual(lines[0], b'Freq (hertz)\tXd (mm)')
+        self.assertEqual(lines[-1].split(b'\t')[0], b'2000.00 ')
+        wizard = DualOffsetTLWizard(tuple(NativeHornSegment('Cyl', 150, 150, length)
+                                          for length in (40, 26, 32)))
+        chart = calculate_dual_offset_tl_chart(wizard, DRIVER)
+        front = export_displacement_chart(chart, driver=0, file_format='.csv', decimal=',')
+        second = export_displacement_chart(chart, driver=1, file_format='.csv', decimal=',')
+        self.assertNotEqual(front, second)
+        self.assertTrue(front.splitlines()[-1].startswith(b'20000,00;'))
+        with self.assertRaisesRegex(ValueError, 'driver 0 or 1'):
+            export_displacement_chart(chart)
+
+    @unittest.skipUnless((NATIVE/'oracle').is_file(), 'Build analysis/recovery/chart-export/build.py first')
+    def test_memory_displacement_writer(self):
+        sweep = self.sweep
+        for factor, frequencies, excursion in (
+                (1, tuple(p.frequency_hz for p in sweep.responses[11:13]),
+                 tuple(p.main_driver.peak_displacement_mm for p in sweep.responses[11:13])),
+                (10, (10, 2000), (.000499999, 123456.789345))):
+            source = MultipleEntryChart(frequencies, excursion, 'Xd (mm)', None)
+            rows = tuple((frequency, 0, 0, 0, 0, xd, *(0,)*10)
+                         for frequency, xd in zip(frequencies, excursion))
+            for kind in ('txt', 'csv'):
+                for decimal in ('.', ','):
+                    with self.subTest(kind=kind, decimal=decimal, range_factor=factor):
+                        expected = native_writer(9, rows, decimal=decimal, csv=kind=='csv',
+                                                 base=1, range_factor=factor)
+                        self.assertEqual(export_displacement_chart(
+                            source, file_format=kind, decimal=decimal), expected)
+                        self.assertEqual(source.export(kind, decimal=decimal).encode('ascii'), expected)
 
 
 if __name__ == '__main__':

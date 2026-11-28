@@ -1,7 +1,7 @@
 /* All chart writers enter at their original print-header statement and stop
  * at FileClose on a private PE image. File paths and COM control getters are
  * prepared here. Original array lookup, formatting and Print File run in place. */
-static unsigned char form[144];
+static unsigned char form[1248];
 static u32 frame[256];
 static Variant frequencies[2], columns[2][14], corrected[2], derived[2][16];
 static short mask[3];
@@ -16,11 +16,17 @@ static ChartArray frequency_array={.data=frequencies,.outer_count=2,.outer_base=
 static ChartArray column_array={.data=columns[0],.outer_count=2,.outer_base=1,.stride=14};
 static ChartArray corrected_array={.data=corrected,.outer_count=2,.outer_base=1};
 static ChartArray derived_array={.data=derived[0],.outer_count=2,.outer_base=1,.stride=16};
+static Variant displacement[2];
+static ChartArray displacement_array={.data=displacement,.outer_count=2,.outer_base=1};
 
 static Variant *FAST copy_chart(Variant *out, Variant *value) { *out=*value; return out; }
 static void STD lock_chart(ChartArray **out, ChartArray *array) { *out=array; }
 static void STD unlock_chart(ChartArray **out) { *out=0; }
 static short STD file_number(Variant *number) { (void)number; return 1; }
+static double STD chart_power(double base, double exponent) {
+    Variant value, left, right;
+    return number(variant_power(&value,put(&right,exponent),put(&left,base)));
+}
 
 static int chart_print(const void *descriptor, int file, ...) {
     typedef int (STD *Print)(void *,int,const void *,void **);
@@ -47,9 +53,10 @@ static Variant *STD spaces(Variant *out, int count) {
 
 static void *STD get_control(void *object) { return object; }
 static int STD get_enabled(void *object, short *show) { *show=-1; return 0; }
+static void STD prepared_displacement(void *object) { (void)object; }
 static void *STD object_set(void **out, void *object) { *out=object; return object; }
 static void FAST object_free(void **out) { *out=0; }
-static void *control_vtable[286];
+static void *control_vtable[538];
 static void **control=control_vtable;
 
 static Variant *STD find_decimal(Variant *out, int flags, Variant *what, Variant *text, int start) {
@@ -116,9 +123,21 @@ static __attribute__((noreturn)) void chart_export(Request *request) {
         for (unsigned j=0;j<14;++j) put(columns[i]+j,*data++);
         put(corrected+i,*data++);
         derived[i][15]=corrected[i];
+        displacement[i]=columns[i][4];
     }
     u32 *ebp=frame+240;
     ebp[2]=(unsigned)form;
+    if (request->operation==9) {
+        install(0x401248,chart_power);
+        *(void ***)form=control_vtable;
+        control_vtable[2148/4]=prepared_displacement;
+        *(int *)(form+204)=1;
+        put((Variant *)(form+268),request->input[6]);
+        put((Variant *)0x118760c,request->input[5]);
+        *(ChartArray **)(form+1216)=&displacement_array;
+        *(Variant *)((char *)ebp-0x48)=*sep;
+        enter_chart(request->input[3] ? 0x6e5920 : 0x6e5357,ebp);
+    }
     const u32 starts[]={0xfc7771,0xfc90f8,0xfc99d8,0xfcb9f8,0xfcc3bd,0xfc8afa};
     enter_chart(starts[request->operation-3],ebp);
 }

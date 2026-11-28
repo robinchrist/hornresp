@@ -18,7 +18,7 @@ with TemporaryDirectory(prefix='hornresp-chart-export-') as temp:
         'void run(void) {', print_adapter+(HERE / 'fixture.inc').read_text()+'\nvoid run(void) {')
     start = source.index('    if ((request->operation!=2')
     end = source.index('    u16 control', start)
-    source = source[:start] + '''    if (request->operation < 3 || request->operation > 8 ||
+    source = source[:start] + '''    if (request->operation < 3 || request->operation > 9 ||
         (locale_id!=0x409 && locale_id!=0x407)) finish(94);
 ''' + source[end:]
     source = source.replace('    if(request->operation>=10) full_conversion(request);',
