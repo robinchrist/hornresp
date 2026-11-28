@@ -16,26 +16,37 @@ File-format names accept the optional leading dot.
 | `0xfc8880` DI | TXT, CSV | Six places first, then 2/4. Both formats preserve decimal locale. |
 | `0x6e4ee0` Memory displacement | TXT, CSV | Six places first, then 2/3. TXT uses a decimal point and fixed-width fields. CSV uses locale punctuation and variable widths. |
 
-The first four methods dispatch through frmTransfer. The DI command goes
-through vtable offset 1888 and thunk `0x423d85`. Its writer reads column 15
-of `118874c` after `0x827040` sets `1188754` and prints the literal heading
-`Freq (hertz)` and `DI`. The VB string pattern left-aligns text shorter than
-its width and keeps the rightmost eight characters for SPL, Ze and Za TXT
-and rightmost nine characters for the DI value. In DI CSV it preserves that
-padding. Decimal-comma CSV uses a semicolon.
+The main File → Export actions `0x7fd3f0`, `0x7fd4f0`, `0x7fd5f0`,
+and `0x7fd6f0` open frmTransfer. Its selection handler at `0xf81100`
+dispatches All Charts, SPL, Ze, and Za through slots 1884, 1892,
+1896, and 1908. The separate frmMain method `0xa1c750` writes the
+automatic tab-delimited TXT file called by the calculation handler
+`0x79a390` through slot 2752. It uses the same physical chart columns
+and Print File row descriptor as the manual All Charts export.
 
-All Charts heading labels and row ordering come from the original pushes
-at `0xfc7778` and `0xfc85b5`. The field under Ra is the reactance, and the
-field under Xa is the resistance. The written phase fields under WPhase,
-UPhase and CPhase contain native column 8, separately stored `118883c`, and
-column 5 in that order. `0x10fa3b0` computes `118883c` as the negative of
-the fixed-winding unwrapped phase. The SPL writer also prints column 8
-under the WPhase heading. Za exports the normalized magnitude under the
-heading `Za (ohms)` and calls the phase helper with the normalized
-reactance as the real argument. All Charts and Za clip only the normalized
-resistance to signed 990. The optional export visibility mask consumes one
-Boolean per export row. An inactive SPL cell becomes eight spaces in All
-Charts and its entire row is omitted in the SPL writer.
+The original chart array stores reactance in column 0 and resistance
+in column 1. The All Charts writer prints them under the physical Ra
+and Xa headings, in that order. All Charts and Za clip only the normalized
+reactance to signed 990 before computing magnitude. Za passes resistance
+as the real component and the clipped reactance as the imaginary
+component to its phase helper.
+
+WPhase uses native column 8, the saved wrapped phase. UPhase uses the
+fixed-winding unwrapped phase from `0x118883c`. CPhase reads column 5,
+which the standard chart initializes to the wrapped phase and the
+original phase-alignment callback can replace. The portable export uses
+the standard chart's CPhase. SPL + Phase also prints the wrapped column
+8. An inactive SPL cell becomes eight spaces in All Charts, and SPL +
+Phase omits the whole row.
+
+The live SPL and Za files place the text at the right
+edge of eight characters. The Ze writer uses the same native width pattern. The isolated formatter preserves the same
+numeric substring and has a different padding direction. DI uses its
+separate selection and formatting path through vtable offset 1888 and
+thunk `0x423d85`. It reads column 15 of `0x118874c` after `0x827040`
+sets `0x1188754`. The isolated DI fixture checks eight-character
+frequency padding and nine-character DI padding. Decimal-comma CSV uses
+a semicolon.
 
 ## Verification
 
@@ -47,10 +58,20 @@ arrays, angular control state, print delimiter and fixed locale. The
 original row loops, component selection, native phase helper, formatting
 and Microsoft VB6 Print File runtime worker all execute in the mapped
 copies. The adapter supplies Variant/COM and file IO at the boundaries.
-Tests compare complete header and selected file rows across the 1 Hz
-calculator workflow, both locales, angular masks, over-width truncation,
-decimal ties and impedance saturation. A separate 10 Hz directivity
+Tests compare headers, numeric fields, selected rows, both locales,
+angular masks, over-width truncation, decimal ties and impedance
+saturation. The packet uses the original physical array positions.
+The narrow-writer comparison aligns the oracle's numeric substrings
+using the live application padding. A separate 10 Hz directivity
 workflow verifies the 20 kHz last sample.
+
+Full-file integration tests load the original default record and its
+original All Charts file, `../dat/native-default-acoustic.txt`. They also
+compare the complete `native-room-included.txt` produced with room gain
+(20 Hz, −3 dB), (100 Hz, 6 dB), (1000 Hz, 0 dB), and (5000 Hz, −2 dB).
+Two further live files compare all 533 SPL and Za rows for the original
+tapped-horn record in `../dat/examples/TH.txt`. All four comparisons
+match bytes, including phase winding, masks, alignment and line endings.
 
 ## Memory displacement
 

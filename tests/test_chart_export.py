@@ -8,14 +8,16 @@ import subprocess
 import unittest
 
 from hornresp import (DirectRadiator, DriverParameters, DualOffsetTLWizard, MultipleEntryChart,
-                      NativeHornSegment, calculate_directivity, calculate_dual_offset_tl_chart,
-                      calculate_sweep)
+                      NativeHornSegment, RoomGainProfile, calculate_directivity, calculate_dual_offset_tl_chart,
+                      calculate_sweep, load_record_exchange, prepare_record_calculator)
 from hornresp_chart_export import export_chart_data, export_directivity_index, export_displacement_chart
 from hornresp_math import complex_phase
 from hornresp_stations import ThroatImpedance
 
 
-NATIVE = Path(__file__).resolve().parents[1] / 'analysis/recovery/chart-export/native'
+RECOVERY = Path(__file__).resolve().parents[1] / 'analysis/recovery'
+FIXTURES = RECOVERY / 'chart-export'
+NATIVE = FIXTURES / 'native'
 DRIVER = DriverParameters(330, 48, .00042, 5.6, 12, 1.1, .8)
 
 
@@ -36,11 +38,24 @@ def original_columns(sweep, index):
     drive = point.main_driver
     za = point.throat_impedance.normalized
     ze = drive.input_electrical_impedance
-    return (point.frequency_hz, za.real, za.imag, point.spl, abs(ze), drive.peak_displacement_mm,
+    # 0x1188300 stores Xa before Ra, corrected phase at 5 and wrapped at 8.
+    # The last packet value supplies the separate unwrapped-phase array.
+    return (point.frequency_hz, za.imag, za.real, point.spl, abs(ze), drive.peak_displacement_mm,
             sweep.phase_degrees[index], sweep.group_delay_ms[index], 170,
-            sweep.unwrapped_phase_degrees[index-2], complex_phase(ze)*180/pi,
+            sweep.phase_degrees[index], complex_phase(ze)*180/pi,
             point.power_report.efficiency_percent, drive.terminal_voltage_magnitude,
-            abs(drive.system_current), drive.electrical_power, -sweep.unwrapped_phase_degrees[index-2])
+            abs(drive.system_current), drive.electrical_power, sweep.unwrapped_phase_degrees[index-2])
+
+
+def transfer_file(operation, rows, *, decimal='.', csv=False, mask=None):
+    expected = native_writer(operation, rows, decimal=decimal, csv=csv, mask=mask)
+    if operation in (4, 5, 6):
+        # The isolated OLE formatter pads the same numeric cells on the
+        # opposite side. The live 60.60 file determines the public padding.
+        heading, *rows = expected.splitlines(keepends=True)
+        expected = heading + b''.join(b'\t'.join(cell.strip().rjust(8) for cell in row.rstrip(b'\r\n').split(b'\t'))
+                                      + b'\r\n' for row in rows)
+    return expected
 
 
 def first_and_last(data, header_lines=1):
@@ -59,7 +74,7 @@ class ChartExportTests(unittest.TestCase):
                 data = export_chart_data(self.sweep, chart, file_format=kind)
                 lines = data.splitlines(keepends=True)
                 self.assertEqual(len(lines), 533 + (2 if chart == 'all' else 1))
-                self.assertTrue(lines[-1].startswith(b'2000.'))
+                self.assertTrue(lines[-1].lstrip().startswith(b'2000.'))
                 self.assertTrue(all(line.endswith(b'\r\n') for line in lines))
                 self.assertNotIn(b'2000.10', data)
         with self.assertRaisesRegex(ValueError, 'frd'):
@@ -78,7 +93,7 @@ class ChartExportTests(unittest.TestCase):
             for decimal in ('.', ','):
                 with self.subTest(mode=mode, fmt=fmt, decimal=decimal):
                     actual = export_chart_data(sweep, mode, file_format=fmt, decimal=decimal)
-                    expected = native_writer(operation, rows, decimal=decimal, csv=fmt=='csv')
+                    expected = transfer_file(operation, rows, decimal=decimal, csv=fmt=='csv')
                     self.assertEqual(first_and_last(actual, 2 if mode == 'all' else 1), expected)
 
     @unittest.skipUnless((NATIVE/'oracle').is_file(), 'Build analysis/recovery/chart-export/build.py first')
@@ -99,7 +114,7 @@ class ChartExportTests(unittest.TestCase):
                         kind = 'csv' if operation == 7 else 'txt'
                         data = export_chart_data(sweep, mode, file_format=kind, decimal=decimal,
                                                  valid_samples=mask)
-                        expected = native_writer(operation, rows, decimal=decimal, csv=kind=='csv',
+                        expected = transfer_file(operation, rows, decimal=decimal, csv=kind=='csv',
                                                  mask=(visible, True))
                         if mode == 'spl' and not visible:
                             lines = data.splitlines(keepends=True)
@@ -159,6 +174,23 @@ class ChartExportTests(unittest.TestCase):
                         self.assertEqual(export_displacement_chart(
                             source, file_format=kind, decimal=decimal), expected)
                         self.assertEqual(source.export(kind, decimal=decimal).encode('ascii'), expected)
+
+
+class NativeApplicationChartExportTests(unittest.TestCase):
+    def test_default_all_charts_with_room_gain_excluded_and_included(self):
+        record = load_record_exchange(RECOVERY / 'record-exchange/native-default.txt')
+        sweep = prepare_record_calculator(record).sweep()
+        profile = RoomGainProfile(((20, -3), (100, 6), (1000, 0), (5000, -2)))
+        self.assertEqual(sweep.export(), (RECOVERY / 'dat/native-default-acoustic.txt').read_bytes())
+        self.assertEqual(sweep.export(room_gain=profile), (FIXTURES / 'native-room-included.txt').read_bytes())
+
+    def test_tapped_horn_spl_and_throat_impedance(self):
+        record = load_record_exchange(RECOVERY / 'dat/examples/TH.txt')
+        sweep = prepare_record_calculator(record).sweep()
+        for chart in ('spl', 'za'):
+            with self.subTest(chart=chart):
+                reference = FIXTURES / f'native-tapped-{chart}.txt'
+                self.assertEqual(sweep.export(chart), reference.read_bytes())
 
 
 if __name__ == '__main__':

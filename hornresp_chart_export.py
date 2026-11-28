@@ -43,7 +43,7 @@ def _ascii_rows(delimiter, rows):
     return ''.join(delimiter.join(row) + '\r\n' for row in rows).encode('ascii')
 
 
-def _chart_decimal(value, decimal, digits=6, width=0):
+def _chart_decimal(value, decimal, digits=6, width=0, *, right_align=False):
     if not isfinite(value):
         raise ValueError('Chart export requires finite sample values')
     text = _construction_decimal(value, '.')
@@ -54,15 +54,16 @@ def _chart_decimal(value, decimal, digits=6, width=0):
             number = number.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
             text = format(number if number else abs(number), 'f')
     text = text.replace('.', decimal)
-    return text[-width:].ljust(width) if width else text
+    align = str.rjust if right_align else str.ljust
+    return align(text[-width:], width) if width else text
 
 
 def _za(point):
     if point.throat_impedance is None:
         raise ValueError('Acoustic impedance export requires prepared throat impedance samples')
     native = point.throat_impedance.normalized
-    resistance = min(max(native.real, -990.0), 990.0)
-    return complex(resistance, native.imag)
+    reactance = min(max(native.imag, -990.0), 990.0)
+    return complex(native.real, reactance)
 
 
 def _ze(point):
@@ -75,20 +76,19 @@ def _ze(point):
 def _export_values(point, chart, wrapped, unwrapped, delay, spl):
     f = point.frequency_hz
     if chart == 'spl':
-        return f, spl, unwrapped
+        return f, spl, wrapped
     if chart == 'ze':
         return f, *_ze(point)
     za = _za(point)
     magnitude = sqrt(za.real**2 + za.imag**2)
     if chart == 'za':
-        # 0xfcb840 passes Xa as the real argument to 0x10ee450.
-        return f, magnitude, complex_phase(complex(za.imag, za.real))/pi*180
+        return f, magnitude, complex_phase(za)/pi*180
     ze, ze_phase = _ze(point)
     main = point.main_driver
     efficiency = point.power_report.efficiency_percent if point.power_report is not None else None
-    # The original Print File argument order differs from several heading slots.
-    return (f, za.imag, za.real, magnitude, spl, ze,
-            main.peak_displacement_mm, unwrapped, -unwrapped, wrapped, delay,
+    # The standard chart leaves the correction slot at the wrapped phase.
+    return (f, za.real, za.imag, magnitude, spl, ze,
+            main.peak_displacement_mm, wrapped, unwrapped, wrapped, delay,
             0 if efficiency is None else efficiency, main.terminal_voltage_magnitude,
             main.electrical_power, abs(main.system_current), ze_phase)
 
@@ -130,7 +130,7 @@ def export_chart_data(sweep, chart: Literal['all', 'spl', 'ze', 'za', 'displacem
                                 sweep.unwrapped_phase_degrees[i+9], sweep.group_delay_ms[i+11],
                                 levels[i] if valid else ' '*8)
         rows.append(tuple(value if isinstance(value, str)
-                          else _chart_decimal(value, printed_decimal, precision, width)
+                          else _chart_decimal(value, printed_decimal, precision, width, right_align=True)
                           for value, precision in zip(values, digits)))
     return _ascii_rows(delimiter, rows)
 
