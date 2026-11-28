@@ -415,6 +415,7 @@ class HornResponse:
     throat_impedance: ThroatImpedance | None = None
     diaphragm: DiaphragmReport | None = None
     acoustic_stations: tuple[AcousticStation, ...] = ()
+    display_stations: tuple[AcousticStation, ...] | None = None
 
     def station(self, name=None):
         if name is None and self.acoustic_stations:
@@ -478,10 +479,12 @@ def _port_stations(area, length, flow, pressure, k, rho_c, throat_area=None, mat
             AcousticStation('port_outlet', area, flow, pressure))
 
 
-def _outlet_stations(selection, response, radiation, k, rho_c):
+def _outlet_stations(selection, response, radiation, k, rho_c, *, native=False):
     if radiation == 'combined':
         return ()
-    index = int(radiation[-1]) if radiation in ('port1','port2') else int(radiation == 'rear')
+    coupled = isinstance(selection, SpecialOffsetCoupled)
+    index = int(radiation[-1]) if radiation in ('port1','port2') else int(
+        radiation == 'rear' or native and coupled)
     source = response.radiators[index]
     r = source.radiator
     flow, pressure = source.volume_velocity, source.pressure
@@ -493,8 +496,8 @@ def _outlet_stations(selection, response, radiation, k, rho_c):
             return (AcousticStation('radiator',r.area_cm2,flow,pressure),)
         port = selection.ports[r.port_index-1]
         return _port_stations(r.area_cm2,port.length_cm+port.added_length_cm,flow,pressure,k,rho_c)
-    if radiation == 'front':
-        if isinstance(selection, SpecialOffsetCoupled):
+    if radiation == 'front' and not (native and coupled):
+        if coupled:
             segment = selection.segments[-1]
             (a,b),(c,d) = segment_transfer(segment,k,rho_c)
             det = a*d-b*c
@@ -509,12 +512,22 @@ def _outlet_stations(selection, response, radiation, k, rho_c):
     matrix = None
     if inlet != r.area_cm2:
         matrix = segment_transfer(NativeHornSegment(port.profile,inlet,r.area_cm2,port.length_cm),k,rho_c)
-    return _port_stations(r.area_cm2,port.length_cm+response.horn.added_length_cm,
-                          flow,pressure,k,rho_c,inlet,matrix)
+    stations = _port_stations(r.area_cm2,port.length_cm+response.horn.added_length_cm,
+                              flow,pressure,k,rho_c,inlet,matrix)
+    if native:
+        # 0x1135b80 uses the outlet denominator for both side-port velocities.
+        first, last = stations
+        if coupled and radiation == 'rear':
+            return (replace(first,name='throat',area_cm2=r.area_cm2,display_label='Horn 2 Throat'),
+                    replace(last,name='mouth',display_label='Horn 2 Mouth'))
+        return (replace(first,area_cm2=r.area_cm2,display_label='Port Inlet'),
+                replace(last,display_label='Port Outlet'))
+    return stations
 
 
 def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_ratio, outlet,
-                   rear_chamber, frequency, space, speed, density, driver_area, profile_mouth):
+                   rear_chamber, frequency, space, speed, density, driver_area, profile_mouth,
+                   front_chamber=None, front_duct=None, front_expansion=None, front_neck=None):
     if radiation == 'combined':
         return ()
     flow, pressure = outlet
@@ -538,6 +551,7 @@ def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_rati
         segments = (segments,)
     path = horn
     fraction = chamber_ratio
+    device_exit = None
     if isinstance(horn,CompoundHornLoad):
         split = 3 if topology in ('CH','CH1') else 2
         if radiation == 'front':
@@ -545,15 +559,31 @@ def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_rati
         else:
             segments,path,fraction = segments[split:],horn.rear_path,horn.rear_path_flow_fraction
     if isinstance(path,OffsetHornLoad):
+        if radiation == 'front' and front_chamber and front_chamber.volume_cm3 * front_chamber.area_cm2:
+            exit_name = 'throat_port_exit' if front_neck else 'throat_chamber_exit'
+            exit_area = front_neck.mouth_area_cm2 if front_neck else front_chamber.area_cm2
+            chamber_flow = drive_flow*fraction
+            device_exit = AcousticStation(exit_name,exit_area,chamber_flow,
+                                          chamber_flow*path.driver_impedance*1e5)
         index = {'OD':1,'OD1':2,'OD2':3}.get(topology,1)
         segments = segments[index:]
         fraction *= path.mouth_path_flow_fraction
         path = path.mouth_path
     elif isinstance(path,TappedHornLoad):
-        return (AcousticStation('throat',segments[1].throat_area_cm2,
-                    drive_flow*path.inter_entry_volume_velocity_ratios[0],
-                    drive_flow*path.inter_entry_pressure_per_driver_volume_velocity[0]*1e5),
-                AcousticStation('mouth',segments[-1].mouth_area_cm2,flow,pressure))
+        flow_ratio = path.inter_entry_volume_velocity_ratios[0]
+        local_pressure = drive_flow*path.inter_entry_pressure_per_driver_volume_velocity[0]*1e5
+        throat = AcousticStation('throat',segments[1].throat_area_cm2,drive_flow*flow_ratio,local_pressure)
+        mouth = AcousticStation('mouth',segments[-1].mouth_area_cm2,flow,pressure)
+        if front_chamber and front_chamber.volume_cm3 * front_chamber.area_cm2 != 0:
+            # 0x10e4180 reports the device exit before its flow splits at S2.
+            flow_ratio += path.closed_path_flow_fraction
+            area = front_chamber.area_cm2
+            exit_name = 'throat_chamber_exit'
+            if front_duct and front_duct.area_cm2 * front_duct.length_cm != 0:
+                area = front_expansion.mouth_area_cm2 if front_expansion else front_duct.area_cm2
+                exit_name = 'throat_port_exit'
+            return throat,mouth,AcousticStation(exit_name,area,drive_flow*flow_ratio,local_pressure)
+        return throat,mouth
     elif isinstance(path,RipoleHornLoad):
         if radiation == 'front':
             segments,path,fraction = segments[-1:],horn.second_radiating_path,horn.second_radiating_flow_fraction
@@ -574,6 +604,8 @@ def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_rati
         return AcousticStation(name,area,drive_flow*fraction*flows[index],drive_flow*fraction*pressures[index]*1e5)
     result = [station('throat',segments[0].throat_area_cm2,0),
               AcousticStation('mouth',profile_mouth or segments[-1].mouth_area_cm2,flow,pressure)]
+    if device_exit is not None:
+        result.append(device_exit)
     if len(segments)>1 and topology in ('normal','CH','CH1','CH2','CH3') and all(
             a.mouth_area_cm2 == b.throat_area_cm2 for a,b in zip(segments,segments[1:])):
         areas = (segments[0].throat_area_cm2, *(s.mouth_area_cm2 for s in segments))
@@ -1135,7 +1167,11 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                               series_count*parallel_count, driver.effective_driver_counts)
         stations = _outlet_stations(segments,response,radiation,2*pi*frequency_hz/sound_speed_cm_s,
                                     density_g_cm3*sound_speed_cm_s)
-        response = replace(response, power_report=report,throat_impedance=throat,diaphragm=diaphragm,acoustic_stations=stations)
+        display_stations = (_outlet_stations(segments,response,radiation,
+                            2*pi*frequency_hz/sound_speed_cm_s,density_g_cm3*sound_speed_cm_s,native=True)
+                            if is_special_offset else None)
+        response = replace(response, power_report=report,throat_impedance=throat,diaphragm=diaphragm,
+                           acoustic_stations=stations,display_stations=display_stations)
         if angle_degrees is not None:
             pressure = response.pressure * 10**(angular_correction/20)
             spl = response.spl + angular_correction
@@ -1203,11 +1239,18 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     outlet = (rear_flow,rear_pressure) if radiation == 'rear' else (mouth_flow,mouth_pressure)
     stations = _horn_stations(segments,horn,topology,radiation,mouth_driver_flow,chamber_flow_ratio,outlet,
                               rear_chamber,frequency_hz,space_factor,sound_speed_cm_s,density_g_cm3,
-                              driver.area_cm2,profile_mouth)
+                              driver.area_cm2,profile_mouth,front_chamber,front_duct,front_expansion,front_neck)
+    display_stations = None
+    if topology == 'CH2' and radiation == 'rear' and stations:
+        labels = {'throat':'Horn 2 Throat','S4':'S4','mouth':'Horn 2 Mouth'}
+        physical = {s.name:s for s in stations}
+        display_stations = tuple(replace(physical[name],display_label=label)
+                                 for name,label in labels.items() if name in physical)
     return HornResponse(frequency_hz, result, horn, rear, mouth_flow, mouth_pressure,
                         rear_flow, rear_pressure, pressure, spl, main, angular_correction,
                         power_reference_pressure=baseline if angle_degrees is not None else None,
                         throat_impedance=throat,diaphragm=diaphragm,acoustic_stations=stations,
+                        display_stations=display_stations,
                         power_report=power_report(main, (front_power, main.rear_acoustic_power), radiation,
                                                   series_count*parallel_count, driver.effective_driver_counts))
 

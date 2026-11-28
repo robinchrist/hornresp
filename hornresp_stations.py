@@ -18,6 +18,7 @@ class AcousticStation:
     area_cm2: float
     flow_rms_m3_s: complex
     pressure_rms_pa: complex
+    display_label: str | None = None
 
     @property
     def peak_pressure_pa(self):
@@ -66,7 +67,24 @@ class DiaphragmReport:
         return degrees(complex_phase(self.electrical_impedance))
 
 
-def mechanical_chart(sweep, quantity, *, location=None, side='total'):
+_THROAT_EXITS = {'throat_chamber_exit':'Throat Chamber Exit', 'throat_port_exit':'Throat Port Exit'}
+
+
+def _chart_station(point, location, native):
+    if native and point.display_stations is not None:
+        for station in point.display_stations:
+            if location is None or location == station.name:
+                return station
+        raise ValueError(f'Chart station {location!r} unavailable for this output')
+    if native and location in (None,'throat'):
+        for station in point.acoustic_stations:
+            if station.name in _THROAT_EXITS:
+                return station
+    return point.station(location)
+
+
+def mechanical_chart(sweep, quantity, *, location=None, side='total', native=True):
+    """Select the original chart plane, or use the physical station with native=False."""
     stations = {'sound_pressure': ('peak_pressure_pa','Peak sound pressure (Pa)'),
                 'particle_velocity': ('peak_velocity_m_s','Peak particle velocity (m/s)'),
                 'strouhal': (None,'Port outlet Strouhal number'),
@@ -82,8 +100,12 @@ def mechanical_chart(sweep, quantity, *, location=None, side='total'):
         field, label = stations[quantity]
         if location is None and quantity in ('strouhal','passive_displacement'):
             location = 'port_outlet' if quantity == 'strouhal' else 'passive_radiator'
-        def value(point):
-            station = point.station(location)
+        selected = tuple(_chart_station(point,location,native) for point in points)
+        if quantity in ('sound_pressure','particle_velocity') and native:
+            name = selected[0].display_label or _THROAT_EXITS.get(selected[0].name)
+            if name:
+                label = f'{name} {label[0].lower()}{label[1:]}'
+        def value_at(point, station):
             if quantity == 'strouhal':
                 return station.strouhal(point.frequency_hz)
             if quantity == 'passive_displacement':
@@ -91,6 +113,8 @@ def mechanical_chart(sweep, quantity, *, location=None, side='total'):
                     raise ValueError('Choose the passive radiator')
                 return station.peak_velocity_m_s*1000/(2*pi*point.frequency_hz)
             return getattr(station,field)
+        return DerivedChart(tuple(p.frequency_hz for p in points),
+                            tuple(value_at(point,station) for point,station in zip(points,selected)),label)
     elif quantity in motion:
         field, label = motion[quantity]
         def value(point):
@@ -103,12 +127,13 @@ def mechanical_chart(sweep, quantity, *, location=None, side='total'):
     return DerivedChart(tuple(p.frequency_hz for p in points), tuple(value(p) for p in points),label)
 
 
-def plot_port_velocity_chart(sweep, *, strouhal=False, ax=None):
+def plot_port_velocity_chart(sweep, *, strouhal=False, native=True, ax=None):
     """Port outlet velocity / Strouhal tool, including the three native limit lines."""
     from hornresp_derived import plot_derived_chart
     points = sweep.responses[11:-2]
-    outlets = tuple(p.station('port_outlet') for p in points)
-    curves = (mechanical_chart(sweep,'particle_velocity',location='port_outlet'),mechanical_chart(sweep,'strouhal'))
+    outlets = tuple(_chart_station(p,'port_outlet',native) for p in points)
+    curves = (mechanical_chart(sweep,'particle_velocity',location='port_outlet',native=native),
+              mechanical_chart(sweep,'strouhal',native=native))
     ax = plot_derived_chart(curves[int(strouhal)],ax=ax)
     good, = ax.plot([],[],color='green')
     bad, = ax.plot([],[],color='red')
