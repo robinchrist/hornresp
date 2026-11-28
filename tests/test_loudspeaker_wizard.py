@@ -11,7 +11,8 @@ from hornresp import (DriverParameters, RearChamber, calculate_horn, calculate_s
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_loudspeaker_wizard import (
     DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
-    calculate_dual_offset_tl_sweep, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics,
+    calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep,
+    loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics, _wizard_group_delay,
 )
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_segments import cylindrical_transfer
@@ -244,6 +245,29 @@ class DualOffsetPhysicalTests(unittest.TestCase):
                                                   offset_port=port, port_end_correction=correction)
                 for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), expected):
                     self.assertAlmostEqual(result, original, places=9)
+
+    def test_native_power_phase_selectors_and_delay_array(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        wizard = DualOffsetTLWizard(tuple(NativeHornSegment('Cyl', 150, 150, length)
+                                         for length in (30, 20, 33)))
+        chart = calculate_dual_offset_tl_chart(wizard, driver, radiation='combined',
+                                               frequency_scale=10, source_resistance=.2)
+        self.assertEqual(len(chart.responses), 533)
+        self.assertEqual(chart.responses[-1].frequency_hz, 20000)
+        self.assertEqual(len(chart.delay_chart(per_period=True).delay), 532)
+        f = chart.responses[138].frequency_hz
+        packet = (f, 2.83, .2, 30, 20, 33, 150, 0, 0, 17, 65, 2)
+        for selector, mode in ((1, 'rear1'), (2, 'rear2'), (3, 'combined'), (5, 'front')):
+            expected = native(8, 8 | selector << 11, packet)
+            self.assertAlmostEqual(chart.responses[138].phase_degrees(mode), expected[4], places=10)
+        lower = native(8, 8 | 3 << 11, (f-.1, *packet[1:]))[4]
+        upper = native(8, 8 | 3 << 11, ((f-.1)+.2, *packet[1:]))[4]
+        self.assertAlmostEqual(chart.group_delay_ms[138], native(9, 0, (lower, upper, 10))[0], places=8)
+
+    def test_native_wizard_delay_unwrap_and_spacing_boundaries(self):
+        for low, high, scale in ((-135, 135, 10), (-160, 155, 1), (160, -155, 20), (12, 10, 10)):
+            native_delay = native(9, 0, (low, high, scale))[0]
+            self.assertAlmostEqual(_wizard_group_delay(low, high, scale), native_delay, places=12)
 
     def test_dual_native_frequency_grid_and_saved_geometry_binding(self):
         driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)

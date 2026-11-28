@@ -80,12 +80,23 @@ sinc(k × L23), halves the resulting rear pressure squared, and uses
 sinc(k × Path) for the signed front/rear correlation. Each separate
 rear curve uses the individual unscaled rear power.
 
+`calculate_dual_offset_tl_chart` follows the separate frmSpeaker graph grid
+from `0xCEF970`: 532 logarithmic samples and one 2000×scale guard. Power
+output selects mouth phase from −jQmouth, individual rear phase from +jQrear,
+and combined phase from the signed sum of the complex mouth and rear flows.
+The acoustic path affects the combined power correlation. The phase column
+and its group delay use the signed flow sum. Low and high evaluations use
+0.1×scale/10 on either side of the sample centre. The finite difference
+at `0xCF039A` subtracts 360° for an upward jump strictly larger than 270°.
+The original sequential cleanup applies to indices 3 through 531. The
+core calculator frequency-grid sweep remains available separately.
+
 The fixture invokes the original `0xE7BF90` acoustic kernel directly and
 enters `0xE802F0` at `0xE8377F` after preparation. Its two source
 callbacks are the original `0xE7F280` and `0xE98100`. It captures both
 driver flows, outlet flow, electrical impedance magnitude/phase and peak
 displacements from the native electrical and acoustic pass. The optional
-chart branch also captures four SPL outputs at `0xE88588`. The fixture
+chart branch also captures four SPL outputs at `0xE898B2`. The fixture
 prepares the closed/stub and terminal loads and uses the original piston
 and dry flare helpers. Tests cover both wirings, all four finite Ang
 values, three- and four-section open lines, a stepped load, cylindrical
@@ -95,8 +106,7 @@ backs, sealed rear chambers, vented outputs, and zero geometric path.
 The physical binding covers finite dry Con/Exp/Par/Cyl lines in voltage drive,
 with exposed, sealed or vented driver backs. Prepared input validation
 covers the existing Python parameter types. Filling, extra chamber necks,
-native active filter and drive-limit branches, and complete chart-array
-phase/group-delay preparation remain open. The source/terminal solver can
+native active filter and drive-limit branches remain open. The source/terminal solver can
 consume prepared complex matrices independently of those setup branches.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run

@@ -37,7 +37,7 @@ for start, end in ((0xE4DC90, 0xE4E320), (0xE7BF90, 0xE7F280), (0x1134280, 0x113
 for address, before in ((0xCF2CA8, '66833d1084'), (0xDA8D81, '66391dd87c'),
                         (0xD813DD, '8b0656ff90'), (0xD59349, 'dd86200600'),
                         (0xD598FB, 'dd86280600'), (0xCF3BF1, '8d4de0ff15'),
-                        (0xE88588, '8b83280300')):
+                        (0xE898B2, '8b83bc0300'), (0xCF0500, 'c745fc4800')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)

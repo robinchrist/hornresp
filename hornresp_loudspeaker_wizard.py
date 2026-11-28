@@ -7,6 +7,8 @@ from dataclasses import dataclass, field, replace
 from cmath import phase
 from math import cos, exp, isfinite, log, log10, pi, sin, sqrt
 
+from hornresp_math import complex_phase
+
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
@@ -310,6 +312,21 @@ class DualOffsetTLResponse:
     rear_spl_db: tuple[float, float]
     combined_spl_db: float
 
+    def phase_degrees(self, radiation='front'):
+        """Get the original signed phase for one Power selector."""
+        first, second = self.rear_volume_velocities
+        if radiation == 'front':
+            flow = -self.mouth_volume_velocity
+        elif radiation == 'rear1':
+            flow = first
+        elif radiation == 'rear2':
+            flow = second
+        elif radiation == 'combined':
+            flow = first + second - self.mouth_volume_velocity
+        else:
+            raise ValueError('Select front, rear1, rear2 or combined radiation')
+        return complex_phase(1j * flow) / pi * 180
+
 
 def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel', voltage=2.83,
                              source_resistance=0, rear_chamber=None, offset_port=None,
@@ -489,3 +506,57 @@ def calculate_dual_offset_tl_sweep(wizard, driver, *, frequency_scale=10, **opti
 
     return tuple(calculate_dual_offset_tl(frequency, wizard, driver, **options)
                  for frequency in frequency_grid(frequency_scale))
+
+
+@dataclass(frozen=True)
+class DualOffsetTLChart:
+    """Wizard Power phase and delay samples, including its right-hand guard."""
+
+    responses: tuple[DualOffsetTLResponse, ...]
+    phase_degrees: tuple[float, ...]
+    group_delay_ms: tuple[float, ...]
+    radiation: str
+    sound_speed_cm_s: float
+
+    def delay_chart(self, *, per_period=False):
+        from hornresp_phase import delay_chart
+
+        return delay_chart(tuple(point.frequency_hz for point in self.responses[:-1]),
+                           self.group_delay_ms[:-1], per_period=per_period,
+                           sound_speed_cm_s=self.sound_speed_cm_s)
+
+
+def _wizard_group_delay(low, high, frequency_scale):
+    if high - low > 270:
+        high -= 360
+    return (-(high - low) / ((.2 * frequency_scale) / 10)) * 1000 / 360
+
+
+def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
+                                   frequency_scale=10, **options):
+    """Compute the 532 native Wizard chart samples and the final 2000×scale guard.
+
+    frmSpeaker uses only the selected Power phase column for its finite
+    difference. Combined uses phase of the signed flow sum. Its path setting
+    influences the SPL correlation but does not rotate that phase column.
+    """
+    from hornresp_phase import clean_group_delay
+
+    if not isfinite(frequency_scale) or frequency_scale <= 0:
+        raise ValueError('Frequency scale must be positive and finite')
+
+    def response_at(frequency):
+        return calculate_dual_offset_tl(frequency, wizard, driver, **options)
+
+    frequencies = tuple(frequency_scale * 10**(i/161) for i in range(532)) + (2000 * frequency_scale,)
+    responses = tuple(response_at(frequency) for frequency in frequencies)
+    phases = tuple(point.phase_degrees(radiation) for point in responses)
+    delays = []
+    for frequency in frequencies:
+        lower = frequency - (.1 * frequency_scale) / 10
+        higher = lower + (.2 * frequency_scale) / 10
+        delays.append(_wizard_group_delay(response_at(lower).phase_degrees(radiation),
+                                          response_at(higher).phase_degrees(radiation),
+                                          frequency_scale))
+    delays = clean_group_delay(delays[:-1]) + (delays[-1],)
+    return DualOffsetTLChart(responses, phases, delays, radiation, options.get('sound_speed_cm_s', 34400))

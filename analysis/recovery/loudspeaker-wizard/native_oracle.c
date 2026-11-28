@@ -8,6 +8,7 @@ static u32 *main_object=main_methods, *collection=collection_methods, *control=c
 static const struct {u32 bytes; u16 text[5];} decimal_pattern={8,{'0','.','0','0',0}};
 static double saved[29];
 static unsigned selection;
+static Variant spectrum[3], frequency_index __attribute__((used));
 static unsigned operation, count, last_save, drive_flags;
 static u32 writes;
 static double *const out=(double *)0x30010080;
@@ -61,9 +62,13 @@ static void capture(void) {
         for(unsigned i=0;i<4;++i) out[i]=*length(i);
         out[4]=number(field(116));
     }
+    else if(operation==9) out[0]=number((Variant *)(frame+3500-0x48));
     else if(operation==8 && (drive_flags&8)) {
         out[0]=number(field(1032)); out[1]=number(field(1048));
         out[2]=number(field(1000)); out[3]=number(field(1016));
+        out[4]=number((Variant *)0x1187740);
+        out[5]=number((Variant *)0x11879a8);
+        for(unsigned i=0;i<3;++i) out[6+i]=number(spectrum+i);
     } else if(operation==8) {
         static const unsigned offsets[]={5836,5900,5852,5916,5212,5660};
         for(unsigned i=0;i<6;++i) out[i]=number(field(offsets[i]));
@@ -198,7 +203,7 @@ static double STD powers(double base,double exponent) {
 }
 static __attribute__((naked,noreturn)) void driven(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%ebx; mov %ebx,8(%ebp);"
-                     "mov 0x401018,%esi; mov 0x4011a0,%edi; mov $0xe8377f,%eax; jmp *%eax");
+                     "movl $frequency_index,12(%ebp); mov 0x401018,%esi; mov 0x4011a0,%edi; mov $0xe8377f,%eax; jmp *%eax");
 }
 static void voltage(Request *r) {
     typedef void (STD *Source)(void *,Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
@@ -220,6 +225,10 @@ static void voltage(Request *r) {
     put(field(1632),space);
     put(field(2520),drive_flags&1024?0:middle/2+tail+(termination==1?tail4:0));
     if(drive_flags&8) *(short *)(editor+64)=-1;
+    *(int *)(editor+808)=(drive_flags>>11)&7;
+    *(Variant **)(editor+3176)=spectrum;
+    *(Variant **)(editor+3204)=spectrum+1;
+    *(Variant **)(editor+3232)=spectrum+2;
     put(field(2552),6);
     *length(1)=middle;
     for(unsigned i=0;i<8;++i) *(double *)(editor+1424+8*i)=area;
@@ -311,6 +320,9 @@ static void voltage(Request *r) {
     for(unsigned i=0;i<4;++i) *field(4108+16*i)=*field(4044+16*i);
     driven();
 }
+static __attribute__((naked,noreturn)) void chart_delay(void) {
+    __asm__ volatile("lea frame+3500,%ebp; mov $0xcf039a,%eax; jmp *%eax");
+}
 void run(void) {
     Request *r=(Request *)0x30010000;
     const unsigned flags=r->operation>>8;
@@ -376,6 +388,11 @@ void run(void) {
     } else if(operation==8) {
         drive_flags=flags;
         voltage(r);
+    } else if(operation==9) {
+        put((Variant *)(frame+3500-0x58),r->input[0]);
+        put((Variant *)(frame+3500-0x30),r->input[1]);
+        put((Variant *)0x118760c,r->input[2]);
+        chart_delay();
     }
     finish(97);
 }
