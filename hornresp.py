@@ -10,7 +10,8 @@ from math import cos, isfinite, log10, pi, sin, sqrt
 from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, MultipleEntryChart, MultipleEntryMemory,
                                      MultipleEntryPoint, MultipleEntryRecords, MultipleEntryWizard, solve_entry_network)
 from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetDriveLimits, DualOffsetTLChart, DualOffsetTLResponse, DualOffsetTLWizard,
-                                         LoudspeakerWizard, WizardFilterOverlay, wizard_filter_available, loudspeaker_wizard_filter_overlay,
+                                         LoudspeakerWizard, WizardRecordUpdate, WizardFilterOverlay,
+                                         export_loudspeaker_wizard_chart, wizard_filter_available, loudspeaker_wizard_filter_overlay,
                                          calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          calculate_dual_offset_tl_chart, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)
 from hornresp_derived import DerivedChart, Loudness, PowerReport, loudness, loudness_chart, plot_derived_chart, power_chart, power_report
