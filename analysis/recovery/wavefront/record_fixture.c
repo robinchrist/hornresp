@@ -4,6 +4,9 @@ typedef struct {
     double parameters[4];
     double chamber_fields[4]; /* frmMain Text(29), (30), (32), (33) */
     double driver_area;
+    double cutoff;
+    double tangent;
+    double sound_speed;
     int flags;
 } RecordFields;
 
@@ -68,6 +71,7 @@ static void STD record_section(void *self, Variant *x1, Variant *r1,
 static void record_fixture(Request *request) {
     const RecordFields *fields = (const RecordFields *)0x30010120;
     raster_setup(request->input[0]);
+    put((Variant *)0x1187024,fields->sound_speed);
     preset_kind = -1;
     const u32 profile_addresses[] = {0,0,0x4586e0,0x4586f8,0x458704,0x45857c,0x458394,0x4583a0,0x4583ac};
     static u16 record_profiles[][4] = {{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
@@ -97,6 +101,7 @@ static void record_fixture(Request *request) {
         else fail(95);
     }
     dispatch_values[20] = fields->driver_area;
+    put((Variant *)0x11879bc,request->input[1]);
     put((Variant *)0x11879cc,request->input[2]);
     dispatch_values[29] = fields->chamber_fields[0];
     dispatch_values[30] = fields->chamber_fields[1];
@@ -138,6 +143,15 @@ static void record_fixture(Request *request) {
     preset_control_vtable[232/4] = record_menu_index;
     preset_form_vtable[1932/4] = record_section;
     for (int i = 836; i <= 856; i += 4) preset_form_vtable[i/4] = preset_get;
+    if ((encoded_profiles & 15) == 4) {
+        Variant cutoff, angle;
+        put(&cutoff,fields->cutoff);
+        put(&angle,fields->tangent);
+        *(double *)((char *)preset_form+432) = fields->parameters[0];
+        Variant t = {.type=0x4005,.value.p=(char *)preset_form+432};
+        ((void (STD *)(Variant *,Variant *,Variant *,Variant *,Variant *))0x10c7fa0)
+            ((Variant *)0x11879bc,(Variant *)0x11879cc,&cutoff,&t,&angle);
+    }
     ((void (STD *)(void *))0x101b1b0)(preset_form);
     fail(99);
 }

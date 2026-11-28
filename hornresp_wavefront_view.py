@@ -85,7 +85,8 @@ class WavefrontEditor:
         self.iterations_per_frame = iterations_per_frame
         self.level = 50
         self.source = WavefrontSource()
-        self.preset_name = None
+        self._record_layout = getattr(simulation.design,'_record_layout',None)
+        self.preset_name = 'Current Record' if self._record_layout is not None else None
         self.edit_mode = True
         self.running = False
         self.show_sources = True
@@ -132,16 +133,22 @@ class WavefrontEditor:
         self.simulation.design.save(path)
 
     def select_preset(self, name):
-        layouts = WAVEFRONT_RASTERS.get(name)
-        if layouts is None:
-            raise ValueError(f'Unknown wavefront preset {name!r}')
         current = self.simulation.design.resolution
-        resolution = current if current in layouts else min(layouts)
+        if name == 'Current Record' and self._record_layout is not None:
+            design = self._record_layout(resolution=max(81,current))
+        else:
+            layouts = WAVEFRONT_RASTERS.get(name)
+            if layouts is None:
+                raise ValueError(f'Unknown wavefront preset {name!r}')
+            design = wavefront_preset(name,resolution=current if current in layouts else min(layouts))
         self.preset_name = name
         self._reserve = None
-        self._select(wavefront_preset(name,resolution=resolution))
+        self._select(design)
 
     def set_resolution(self, resolution):
+        if self.preset_name == 'Current Record':
+            self._select(self._record_layout(resolution=resolution))
+            return
         if self.preset_name is not None:
             self._select(wavefront_preset(self.preset_name,resolution=resolution))
             return
@@ -378,7 +385,10 @@ def _wavefront_controls(editor):
     clear_walls = field(Button,(.70,.04,.13,.04),'Clear walls')
     ordinary_controls = tuple(controls)
     presets = field(Button,(.84,.04,.13,.04),'Presets')
-    preset_picker = field(RadioButtons,(.69,.13,.30,.80),WAVEFRONT_PRESET_NAMES)
+    preset_names = WAVEFRONT_PRESET_NAMES
+    if editor._record_layout is not None:
+        preset_names = ('Current Record', *preset_names)
+    preset_picker = field(RadioButtons,(.69,.13,.30,.80),preset_names)
     preset_picker.ax.set_visible(False)
 
     def apply(action, *values):

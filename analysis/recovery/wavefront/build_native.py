@@ -31,7 +31,7 @@ with TemporaryDirectory(prefix='hornresp-wavefront-') as directory:
     generated.write_text(code)
     host = Path(directory)/'native_oracle_host.c'
     host_source = (BASE/host.name).read_text().replace('    enter_compat();', '''    if (*(uint32_t *)0x30010000 == 362 &&
-        fread((void *)0x30010120, 1, 76, stdin) != 76) return 96;
+        fread((void *)0x30010120, 1, 100, stdin) != 100) return 96;
     enter_compat();''', 1).replace('    if (fwrite', '''    if (*(uint32_t *)0x30010000 == 361 || *(uint32_t *)0x30010000 == 362) {
         size_t side = *(double *)0x30010080;
         if (side < 27 || side > 135) return 98;
