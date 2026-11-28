@@ -131,3 +131,20 @@ Use `move=True` to remove those designs from the returned source. Both
 libraries retain their own reserved record. Save the target successfully
 before saving the source of a move. Each file save is atomic individually.
 For transfers across schema versions, upgrade both libraries first.
+
+## Topologies and exchange
+
+`record_exchange_from_dat` restores the design's control captions from
+field 122, the port and coil bytes, and the four stored profiles. Field
+110 selects a radiator or second absorber duct, or packs the Paraflex
+flare pair. Field 3 can contain a signed leakage code. The bridge retains
+its native spelling in DAT and its displayed decimal places in the export.
+A destination template preserves unexported controls such as the Calculate
+button state. Pass `reserved_template=True` for the first physical record.
+
+The nineteen [original paired designs](examples/README.md) match all 114
+exchange fields, comments and source DAT bytes independently in both
+directions. Additional exports cover the APR control overrides, stored
+geometry labels, ports and driver controls. See [profile and polarity
+evidence](profiles.md), [record exchange](../record-exchange/HANDOFF.md)
+and [preparing the acoustic calculator](calculator.md).

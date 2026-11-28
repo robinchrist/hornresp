@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 from hornresp_record_ports import decode_port_controls, encode_port_controls
+from hornresp_record_profiles import decode_profile_controls, encode_profile_controls
 
 
 _SYSTEMS = dict(zip("123456789ABCDEFGHIJKLMNOPQRSTUVW", (
@@ -63,7 +64,7 @@ def decode_dat_controls(dat, *, captions=None, values=None):
             if names[18] == 'L45':
                 names[18] = 'L56'
         if system in ('ME1', 'ME2'):
-            names[4:7] = 'Ap1', 'Ap2', 'Lp'
+            names[4:6] = 'Ap1', 'Ap2'
     decode_port_controls(dat, names, numbers)
     if system.startswith('PH'):
         flare_code = auxiliary.upper()
@@ -73,6 +74,7 @@ def decode_dat_controls(dat, *, captions=None, values=None):
         names[36:42] = 'S6', _FLARES[shared], 'S8', _FLARES[shared], 'S9', _FLARES[last]
     elif auxiliary in ('4', '5', '6', '7'):
         names[36], names[37] = 'Ap2', _FLARES[int(auxiliary)-4]
+    decode_profile_controls(dat, names, numbers)
     if numbers[3] and Decimal(numbers[3].replace(',','.')) < -100:
         numbers[3] = format(Decimal(dat.fields[3].strip().replace(',','.')), '.2f')
     return ({i: label for i, label in enumerate(names) if label != original_captions[i]},
@@ -117,6 +119,7 @@ def encode_dat_controls(record, template):
             auxiliary = selected[0] if selected else '0'
         elif auxiliary not in (' ', '0', '\0') and system != 'APR':
             auxiliary = '0'
+    updates.update(encode_profile_controls(record, template))
     updates[122] = _SYSTEM_CODES[system]
     updates[110] = auxiliary
     raw = Decimal(record.values[3].replace(',', '.'))
