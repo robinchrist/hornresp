@@ -2,8 +2,10 @@
 #include "format_support.inc"
 
 static unsigned char frame[4096] __attribute__((used));
-static u32 methods[192], enabled[6];
+static u32 methods[455], enabled[6], main_methods[206], collection_methods[17];
 static u32 *sample_view __attribute__((used))=methods;
+static u32 *main_view=main_methods, *collection=collection_methods;
+static Variant volumes[6];
 static unsigned calls, operation;
 static double *const out=(double *)0x30010080;
 static Variant *const temperature=(Variant *)0x1187a34;
@@ -20,11 +22,48 @@ static void capture(void) {
         out[0]=calls==2?full_number((Variant *)(frame+3500-0x58)):0;
         out[1]=number(temperature);
         out[4]=calls;
+    } else if(operation==3) {
+        out[0]=number((Variant *)(frame+3500-0x80));
+        out[4]=number(volumes+5);
     }
     finish(0);
 }
 
 static void *STD getter(void *self) {return &sample_view;}
+static void *STD main_collection(void *self) {return &collection;}
+static int STD main_item(void *self, unsigned i, void **result) {
+    if(i!=0) finish(97);
+    *result=&collection;
+    return 0;
+}
+static Variant *STD main_left(Variant *result, Variant *field, int n) {
+    Request *r=(Request *)0x30010000;
+    if(n!=3 || field->type!=9) finish(97);
+    return put(result, r->operation&0x800?0:1);
+}
+
+static short STD caption_equal(Variant *right, Variant *left) {
+    if((left->type&0xfff)==8 && (right->type&0xfff)==8)
+        return profile_string_compare(left->value.p,right->value.p)==0?-1:0;
+    return equal(right,left);
+}
+static Variant *STD compare_caption(Variant *out, Variant *right, Variant *left) {
+    return put(out,caption_equal(right,left));
+}
+static double STD sample_power(double base,double exponent) {
+    return base==10 && exponent==5?1e5:full_power(base,exponent);
+}
+static int STD volume_probe(Variant *s1,Variant *s2,Variant *length,Variant *fc,
+                            Variant *profile,Variant *parameter,Variant *other,Variant *result) {
+    Request *r=(Request *)0x30010000;
+    if(profile->type!=8 || calls>=2) finish(97);
+    const u16 *caption=profile->value.p;
+    if(*caption=='H' && number(parameter)!=10) finish(97);
+    ++calls;
+    out[3]=calls;
+    put(result,*caption=='E'?r->input[8]:r->input[9]);
+    return 0;
+}
 static int STD color(void *self,u32 value) {
     if(value==0xff) out[2]=1;
     return 0;
@@ -57,6 +96,9 @@ static Variant *STD concatenate(Variant *result,Variant *right,Variant *left) {
         Variant magnitude={.type=8,.value.p=numeric.value};
         out[0]=full_number(&magnitude);
         out[3]=1;
+    } else if(operation==3 && left->value.p==(void *)0x488758 && out[5]==0) {
+        out[1]=full_number(right);
+        out[5]=1;
     }
     result->type=8;
     result->value.p=left->value.p;
@@ -64,6 +106,7 @@ static Variant *STD concatenate(Variant *result,Variant *right,Variant *left) {
 }
 
 static void print(void *descriptor,void *object,void *value) {
+    if(operation==3 && value==(void *)0x488700) out[2]=1;
     static const u32 labels[]={0x489038,0x489080,0x4890cc,0x48913c,0x48917c};
     for(unsigned i=0;i<5;++i) {
         if(value!=(void *)labels[i]) continue;
@@ -79,6 +122,14 @@ static __attribute__((naked,noreturn)) void thermal(void) {
 static __attribute__((naked,noreturn)) void maximum(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea sample_view,%esi; mov 0x4010e4,%edi;"
                      "mov 0x4011f0,%ebx; mov $0xccaec8,%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void harmonic_front(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea sample_view,%esi; mov 0x4010e4,%edi;"
+                     "mov 0x4011f0,%ebx; mov $0xcc621a,%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void harmonic_rear(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea sample_view,%esi; mov 0x4010e4,%edi;"
+                     "mov 0x4011f0,%ebx; mov $0xcc8327,%eax; jmp *%eax");
 }
 
 void run(void) {
@@ -115,6 +166,37 @@ void run(void) {
         put((Variant *)0x11884d4,r->input[0]);
         put((Variant *)0x1187be0,r->input[1]);
         maximum();
+    }
+    if(operation==3) {
+        static const u32 profiles[]={0x4522a0,0x4586ec,0x4586f8,0x458588,0x458704,0x4586e0};
+        const unsigned kind=flags&7;
+        if(kind>=sizeof(profiles)/sizeof(profiles[0])) finish(97);
+        *(void **)0x1187a8c=volumes;
+        put(volumes+5,r->input[7]);
+        put(volumes+1,r->input[7]);
+        put((Variant *)(frame+3500-0x18c),r->input[0]);
+        put((Variant *)(frame+3500-0x1bc),r->input[1]);
+        put((Variant *)(frame+3500-0x14c),r->input[2]);
+        put((Variant *)(frame+3500-0x15c),r->input[10]);
+        put((Variant *)(frame+3500-0xb4),10);
+        *(Variant *)(frame+3500-0x44)=(Variant){.type=8,.value.p=(void *)profiles[kind]};
+        put((Variant *)0x1187320,r->input[3]);
+        put((Variant *)0x11877a4,r->input[4]);
+        put((Variant *)0x11877b4,r->input[4]);
+        put((Variant *)0x1187024,r->input[5]);
+        put((Variant *)0x1187044,r->input[6]);
+        put((Variant *)0x1187514,r->input[11]);
+        *(void **)0x11890b4=&main_view;
+        main_methods[820/4]=(u32)main_collection;
+        collection_methods[64/4]=(u32)main_item;
+        methods[764/4]=(u32)getter;
+        methods[1816/4]=0xcce9a0;
+        install(0x4011f0,concatenate); install(0x401164,print);
+        install(0x401264,compare_caption); install(0x401150,caption_equal);
+        install(0x40129c,main_left); install(0x401248,sample_power);
+        install(0x4012f0,volume_probe);
+        if(flags&16) harmonic_rear();
+        harmonic_front();
     }
     finish(97);
 }

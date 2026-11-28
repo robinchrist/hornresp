@@ -2,12 +2,18 @@
   "base_image_sha256": "9cda541325047f0b1ba51bf415d43ac24ba996e14e066463fb9f67fc04f1338c",
   "entries": {
     "thermal": "0xcc3a2d",
-    "maximum_displacement_and_label": "0xccaec8"
+    "maximum_displacement_and_label": "0xccaec8",
+    "harmonic_front": "0xcc621a",
+    "harmonic_rear": "0xcc8327"
   },
   "patches": {
     "0x116e580": [
       "66833d1e8418",
       "ff25f4124000"
+    ],
+    "0x10eece0": [
+      "558bec83ec08",
+      "ff25f0124000"
     ],
     "0xcc3b6e": [
       "66833df07c18",
@@ -16,6 +22,26 @@
     "0xccb370": [
       "ba01000000b9",
       "ff25f8124000"
+    ],
+    "0xcc72d4": [
+      "8b0656c745b8",
+      "ff25f8124000"
+    ],
+    "0xcc8bee": [
+      "8b1656c745b8",
+      "ff25f8124000"
+    ],
+    "0xcce9ab": [
+      "64a100000000",
+      "31c090909090"
+    ],
+    "0xcce9b2": [
+      "64892500000000",
+      "90909090909090"
+    ],
+    "0xccef25": [
+      "64890d00000000",
+      "90909090909090"
     ]
   }
 }

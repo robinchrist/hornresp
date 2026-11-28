@@ -7,7 +7,10 @@ import unittest
 
 from hornresp import DriveLimits, DriverParameters, NativeHornSegment, calculate_horn
 from hornresp_filter_settings import ActiveFilter, Crossover
-from hornresp_power_sample import calculate_power_sample, power_sample_report, _thermal_compression
+from hornresp_power_sample import (
+    calculate_power_sample, power_sample_report, second_harmonic_distortion,
+    _distortion_volume, _thermal_compression,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1] / 'analysis/recovery'
@@ -29,6 +32,65 @@ def native(operation, flags, inputs):
 
 
 class PowerSampleTests(unittest.TestCase):
+    def test_original_harmonic_profiles_and_reported_percentage(self):
+        for profile, index, parameter, equal_area, infinite, second_horn in (
+            ('Con', 0, 1., True, False, False),
+            ('Con', 0, 1., False, True, False),
+            ('Exp', 1, 1., False, False, False),
+            ('Exp', 1, 1., True, True, False),
+            ('Hyp', 2, .5, False, False, False),
+            ('Hyp', 2, 1., False, False, False),
+            ('Hyp', 2, 10., False, False, False),
+            ('Hyp', 2, 12., False, True, False),
+            ('Par', 3, 1., False, False, True),
+            ('Bes', 5, 3., False, False, False),
+        ):
+            with self.subTest(profile=profile, parameter=parameter, infinite=infinite, second_horn=second_horn):
+                throat, mouth, length = 100., 100. if equal_area else 400., 80.
+                segment = NativeHornSegment(profile, throat, mouth, length, parameter)
+                data = tuple(_distortion_volume(p, throat, mouth, length, t)
+                             for p, t in ((profile, parameter), ('Exp', 1), ('Hyp', 10)))
+                expected = native(3, index | 8 * infinite | 16 * second_horn,
+                                  (throat, mouth, length, 200., 1., 34400., .001205, *data, parameter, mouth))
+                actual = second_harmonic_distortion(200., segment, 1., infinite=infinite, second_horn=second_horn)
+                self.assertAlmostEqual(actual.raw_percent, expected[0], places=10)
+                self.assertEqual(actual.percent, None if expected[2] else expected[1])
+
+    def test_sample_harmonic_wiring_and_native_overflow_threshold(self):
+        point = calculate_horn(80.17, LINE, DRIVER)
+        report = calculate_power_sample(80.17, LINE, DRIVER)
+        segment = LINE[0]
+        geometry = (segment.throat_area_cm2, segment.mouth_area_cm2, segment.length_cm)
+        volumes = tuple(_distortion_volume(p, *geometry, t) for p, t in (('Con', 1), ('Exp', 1), ('Hyp', 10)))
+        expected = native(3, 0, (*geometry, 80.17, point.main_driver.front_acoustic_power,
+                                 34400., .001205, *volumes, 1., 500.))
+        self.assertAlmostEqual(report.second_harmonic.raw_percent, expected[0], places=11)
+        self.assertEqual(report.second_harmonic.percent, expected[1])
+
+        expected = native(3, 0, (*geometry, 80.17, 0., 34400., .001205, 0., *volumes[1:], 1., 500.))
+        self.assertEqual(expected[:3], (0., 0., 0.))
+        self.assertEqual(expected[4], 1e-6)
+        self.assertEqual(second_harmonic_distortion(80.17, segment, 0., volume_litres=0.).percent, 0.)
+
+        baseline = second_harmonic_distortion(400., segment, 1.).raw_percent
+        for raw_percent, overflow in ((99.99998, False), (100.00002, True)):
+            power = (raw_percent / baseline)**2
+            actual = second_harmonic_distortion(400., segment, power)
+            expected = native(3, 0, (*geometry, 400., power, 34400., .001205, *volumes, 1., 500.))
+            self.assertEqual(actual.above_100_percent, overflow)
+            self.assertEqual(bool(expected[2]), overflow)
+            self.assertEqual(actual.percent, None if overflow else expected[1])
+
+        segments = (*LINE, NativeHornSegment('Con', 500., 700., 20.),
+                    NativeHornSegment('Exp', 700., 1400., 80.), NativeHornSegment('Par', 130., 630., 90.))
+        rear = calculate_horn(99.5, segments, DRIVER, topology='CH', radiation='rear')
+        compound = calculate_power_sample(99.5, segments, DRIVER, topology='CH', radiation='rear')
+        geometry = (130., 630., 90.)
+        volumes = tuple(_distortion_volume(p, *geometry, t) for p, t in (('Par', 1), ('Exp', 1), ('Hyp', 10)))
+        expected = native(3, 3 | 16, (*geometry, 99.5, rear.main_driver.rear_acoustic_power,
+                                       34400., .001205, *volumes, 1., 630.))
+        self.assertAlmostEqual(compound.second_harmonic.raw_percent, expected[0], places=11)
+
     def test_thermal_rounds_two_solves_and_restores_multiplier(self):
         for reference, warm in ((100., 98.65), (98., 100.), (100.00005, 98.998765)):
             native_row = native(1, 1, (reference, warm, 1.33))
