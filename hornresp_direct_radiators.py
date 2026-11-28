@@ -12,7 +12,7 @@ from hornresp_polar import AngularSource
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_rounding import round_r8
 from hornresp_segments import cylindrical_transfer, propagate_pair, transform_impedance
-from hornresp_topologies import HornLoad
+from hornresp_topologies import HornFilling, HornLoad, NativeHornSegment, horn_load
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,8 @@ class DirectRadiator:
     area_cm2: float | None = None
     front_depth_cm: float = 0.0
     rear_depth_cm: float = 0.0
+    front_filling: HornFilling | None = None
+    rear_filling: HornFilling | None = None
 
     def __post_init__(self):
         if self.mode not in ('infinite_baffle', 'unbaffled', 'flat_baffle', 'h_frame', 'u_frame'):
@@ -41,6 +43,9 @@ class DirectRadiator:
         elif self.mode != 'unbaffled' and self.area_cm2 is None:
             raise ValueError('Finite baffles require their entered area')
         front, rear = self.front_depth_cm > .1, self.rear_depth_cm > .1
+        for filling, long_side in ((self.front_filling, front), (self.rear_filling, rear)):
+            if filling is not None and (not long_side or not isinstance(filling, HornFilling)):
+                raise ValueError('Frame filling requires HornFilling on a side deeper than 0.1 cm')
         if self.mode in ('unbaffled', 'flat_baffle') and (front or rear):
             raise ValueError('Flat/unbaffled modes require both depths <= .1cm')
         if self.mode == 'h_frame' and not (front and rear):
@@ -116,7 +121,11 @@ def direct_radiator_load(selection: DirectRadiator, frequency_hz: float, driver_
     if selection.mode == 'flat_baffle' and area <= driver_area_cm2:
         raise ValueError('Flat baffle requires area greater than effective driver Sd')
     k = (2 * pi * frequency_hz) / sound_speed_cm_s
-    def face(depth):
+    def face(depth, filling):
+        if filling is not None and filling.airflow_resistivity_mks and filling.tal_percent:
+            segment = NativeHornSegment('Con', area, area, depth)
+            return horn_load((segment,), frequency_hz, space_factor, sound_speed_cm_s,
+                             density_g_cm3, fillings=(filling,))
         short = depth <= .1
         terminal = piston_radiation_impedance(driver_area_cm2 if short else area,
                                               space_factor, k, sound_speed_cm_s, density_g_cm3)
@@ -126,7 +135,8 @@ def direct_radiator_load(selection: DirectRadiator, frequency_hz: float, driver_
         load = transform_impedance(matrix, terminal)
         flow, pressure = propagate_pair(matrix, 1+0j, load)
         return HornLoad(load, (load, terminal), (1+0j, flow), (load, pressure), terminal)
-    front, rear = face(selection.front_depth_cm), face(selection.rear_depth_cm)
+    front = face(selection.front_depth_cm, selection.front_filling)
+    rear = face(selection.rear_depth_cm, selection.rear_filling)
     spacing = ((0.0, 0.0, 0.0) if selection.mode == 'infinite_baffle' else
                baffle_spacing(area, driver_area_cm2, selection.front_depth_cm,
                               selection.rear_depth_cm, space_factor))

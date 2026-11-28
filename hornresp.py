@@ -1181,6 +1181,11 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                                directivity_correction_db=angular_correction)
         return response
     front_power = main.front_acoustic_power
+    rear_power = main.rear_acoustic_power
+    if is_direct and segments.front_filling is not None:
+        front_power = horn.front_path.mouth_radiation_impedance.real * abs(main.volume_velocity * mouth_flow_ratio)**2 * 1e5
+    if is_direct and segments.rear_filling is not None:
+        rear_power = horn.rear_path.mouth_radiation_impedance.real * abs(main.volume_velocity * rear_flow_ratio)**2 * 1e5
     if is_paraflex:
         reference = horn.mouth_path.throat_impedance if infinite else horn.mouth_path.mouth_radiation_impedance
         front_power = reference.real * abs(main.volume_velocity * mouth_flow_ratio)**2 * 1e5
@@ -1220,7 +1225,6 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
             rear_chamber.leakage_resistance, sound_speed_cm_s, density_g_cm3)
     pressure = result.pressure
     if radiation != "front":
-        rear_power = main.rear_acoustic_power
         if radiation == "rear":
             pressure = sqrt(density_g_cm3 * 1000 * sound_speed_cm_s / 100 * rear_power / (pi * space_factor))
         elif is_ripole:
@@ -1253,7 +1257,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                         power_reference_pressure=baseline if angle_degrees is not None else None,
                         throat_impedance=throat,diaphragm=diaphragm,acoustic_stations=stations,
                         display_stations=display_stations,
-                        power_report=power_report(main, (front_power, main.rear_acoustic_power), radiation,
+                        power_report=power_report(main, (front_power, rear_power), radiation,
                                                   series_count*parallel_count, driver.effective_driver_counts))
 
 
