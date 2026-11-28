@@ -62,8 +62,8 @@ slot and width schedule.
 
 `record_exchange_from_dat(record)` transfers a current 734-byte DAT
 design into a labelled text record. `record_exchange_to_dat(record)`
-creates the corresponding DAT record. A supplied template retains its
-form captions or otherwise untouched DAT state. Use `reserved_template=True`
+creates the corresponding DAT record. A supplied template retains unused
+form settings and otherwise untouched DAT fields. Use `reserved_template=True`
 for the first database slot, which stores the version in place of Rg.
 `default_exchange_record()` supplies the original default design, as
 verified against the native text and both fresh DAT record formats.
@@ -72,8 +72,8 @@ The main DAT writers at `0x9040b0` and `0x98d040` use the fixed
 descriptor at `0x458cb4`. The saved filter state writer around
 `0x9b6c94` maps common active/passive settings and I/O indexes. Source
 mode is DAT slot 106 and the four flare captions are DAT slots 116–119.
-The matching form template supplies packed control captions and saved
-state specific to the native workflow.
+The packed selector adapter restores system, chamber, driver and port
+captions directly from the DAT record.
 
 `upgrade_legacy_record(record, template=labelled_record)` maps the
 historical positional values through the original driver's control
@@ -87,7 +87,10 @@ original executable after changing Rg to 1.25 ohms and editing the
 comment. The test compares the complete translated record to the
 native text export and the reconstructed DAT record to all 734
 original bytes. A mixed control edit exercises reordered driver,
-damping, limit, crossover, EQ, end correction and filter-index slots.
+damping, limit, crossover, EQ, stepped segment flags and filter-index
+slots. The forced-acceleration/dual-coil witness from the native port
+exports also verifies fresh transfer of the disabled rear-port correction
+and its original physical byte.
 
 ## Original reader execution
 

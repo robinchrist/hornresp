@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
 
-from hornresp_dat import CURRENT_DAT_LAYOUT, DatRecord, _upgrade_driver_count
+from hornresp_dat import CURRENT_DAT_LAYOUT, DatDatabase, DatRecord, _upgrade_driver_count
 
 
 RECORD_EXCHANGE_VERSION = Decimal("55.30")
@@ -350,6 +350,8 @@ def record_exchange_from_dat(record: DatRecord, *, template: HornrespRecord | No
     Use reserved_template for the database's first record, whose schema
     version replaces Rg. Supply a template to retain unsaved form settings.
     """
+    from hornresp_record_captions import decode_dat_controls
+
     template = default_exchange_record() if template is None else template
     _check_dat_transfer(record, template)
     raw = tuple(value.strip(" \0") for value in record.fields)
@@ -361,18 +363,15 @@ def record_exchange_from_dat(record: DatRecord, *, template: HornrespRecord | No
         if dat_index is not None and (not reserved_template or index not in (2, 106)):
             value = raw[dat_index].replace(decimal, ".", 1)
             fields[index] = captions[index] or fields[index][0], value or fields[index][1]
-    for exchange_index, label in zip(_PROFILE_SLOTS, raw[116:120]):
-        if label:
-            fields[exchange_index] = label, fields[exchange_index][1]
-    if raw[106] in ("1", "2", "3"):
-        fields[1] = {"1": "Eg", "2": "Vel", "3": "Acc"}[raw[106]], fields[1][1]
     fields[101] = fields[101][0], str(int(_decimal_text(raw[85] or "0") == 1))
     if variant == "equaliser":
         fields[73:77] = [(captions[index], "S") for index in range(73, 77)]
-    if _decimal_text(raw[3]) < -100 and fields[3][0] == "QL":
-        value = (-_decimal_text(raw[3]) - 100) / 10
-        fields[3] = "QL", format(value, ".2f")
-    return HornrespRecord(tuple(fields), record.comment)
+    decoded_captions, decoded_values = decode_dat_controls(
+        record, captions=[caption for caption, _ in fields], values=[value for _, value in fields],
+    )
+    fields = tuple((decoded_captions.get(index, caption), decoded_values.get(index, value))
+                   for index, (caption, value) in enumerate(fields))
+    return HornrespRecord(fields, record.comment)
 
 
 def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None = None,
@@ -382,16 +381,13 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
     The template retains the destination's otherwise unedited metadata.
     Use reserved_template for the first DAT record's version slot.
     """
+    from hornresp_record_captions import encode_dat_controls
+
     if template is None:
-        fields = [""] * len(CURRENT_DAT_LAYOUT.field_widths)
-        fields[106] = fields[109] = fields[120] = fields[121] = fields[122] = "1"
-        fields[105] = "0"
-        fields[110] = "" if reserved_template else "0"
-        fields[123] = "A"
+        baseline = DatDatabase.new().record(1)
+        template = DatRecord(baseline.fields, encoding=encoding)
         if not reserved_template:
-            fields[82] = "  3"
-            fields[86] = "0"
-        template = DatRecord(tuple(fields), encoding=encoding)
+            template = template.with_fields({82: "  3", 86: "0", 110: "0"})
     _check_dat_transfer(template, record)
     decimal = "," if template.fields[0][1:2] == "," else "."
     values = record.values
@@ -407,8 +403,6 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
             value = str(RECORD_EXCHANGE_VERSION)
         elif 73 <= index <= 76 and equaliser:
             value = "\0"
-        elif index == 3 and record.fields[3][0] == "QL":
-            value = format(-100 - 10 * _decimal_text(values[3]), ".2f")
         else:
             value = values[index]
         current = template.fields[dat_index]
@@ -420,9 +414,7 @@ def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord | None
         changes[dat_index] = value if index == 112 else value.rjust(widths[dat_index])
     for dat_index, exchange_index in zip(range(116, 120), _PROFILE_SLOTS):
         changes[dat_index] = record.fields[exchange_index][0]
-    mode = {"Eg": "1", "Vel": "2", "Acc": "3"}.get(record.fields[1][0])
-    if mode is not None:
-        changes[106] = mode
+    changes.update(encode_dat_controls(record, template))
     changes[template.layout.comment_index] = record.comment
     return template.with_fields(changes)
 

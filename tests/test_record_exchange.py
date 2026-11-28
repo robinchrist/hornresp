@@ -152,7 +152,11 @@ class RecordTransferTest(TestCase):
         dat = DatRecord.from_bytes((FIXTURES / "native-edited.dat").read_bytes())
         updates = {21: "18.50", 22: "3.75E-04", 33: "3.75", 46: "103", 63: "4",
                    79: "-4.0", 93: "2.5", 106: "0", 108: "2"}
-        changes = replace(text.with_values(updates), comment="Édité")
+        fields = list(text.with_values(updates).fields)
+        for index in (8, 12, 16):
+            caption, value = fields[index]
+            fields[index] = caption + "S", value
+        changes = replace(text, fields=tuple(fields), comment="Édité")
         encoded = record_exchange_to_dat(changes, template=dat)
         self.assertEqual(encoded.fields[24], "   18.50")
         self.assertEqual(encoded.fields[21], "3.75E-04")
@@ -295,3 +299,19 @@ class DefaultTransferTest(TestCase):
                 dat = DatRecord.from_bytes(dat_source.read_bytes())
                 self.assertEqual(record_exchange_to_dat(record, reserved_template=reserved), dat)
                 self.assertEqual(record_exchange_from_dat(dat, reserved_template=reserved), record)
+
+
+    def test_fresh_port_conversion_uses_native_drive_and_coil_captions(self):
+        from json import loads
+        from hornresp_dat import DatRecord
+        from hornresp_record_exchange import record_exchange_from_dat, record_exchange_to_dat
+
+        data = DatRecord.from_bytes((FIXTURES / "native-edited.dat").read_bytes())
+        traces = (FIXTURES.parent / "dat/native-port-exports.tsv").read_text().splitlines()[1:]
+        selected = next(line for line in traces if line.startswith("PortVDrive3Coil5\t"))
+        _, edits, values = selected.split("\t")
+        designed = data.with_fields({int(index): value for index, value in loads(edits).items()})
+        record = record_exchange_from_dat(designed)
+        self.assertEqual({index: record.fields[int(index)] for index in loads(values)},
+                         {index: tuple(pair) for index, pair in loads(values).items()})
+        self.assertEqual(record_exchange_to_dat(record), designed)
