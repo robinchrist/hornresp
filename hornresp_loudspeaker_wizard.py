@@ -268,28 +268,40 @@ class DualOffsetAcousticResponse:
 
 
 def solve_dual_offset_acoustics(source_pressures, source_impedances, closed_impedance,
-                                inter_entry, downstream_impedance, downstream_sections):
+                                inter_entry, downstream_impedance, downstream_sections, *, neck=None):
     """Solve two pressure-source entries between a closed end and the outlet.
 
     Inputs and outputs use native acoustic units. Matrices are the forward
     row-vector convention, and downstream_impedance is seen at the S3 entry.
     For an offset port, downstream_sections ends at the S4 port junction.
+    neck is the optional forward transfer from each diaphragm to its entry.
     """
     from hornresp_multiple_entry import solve_entry_network
     from hornresp_segments import propagate_pair
 
-    p1, p2 = source_pressures
-    z1, z2 = source_impedances
-    if z1 == 0 or z2 == 0 or closed_impedance + z1 == 0:
-        raise ValueError('The dual offset acoustic source network is singular')
-    closed_divider = closed_impedance / (closed_impedance + z1)
-    state = solve_entry_network((closed_divider*p1, p2), (closed_divider*z1, z2),
-                                (inter_entry,), (((1, 0), (0, 1)),), downstream_impedance)
+    if neck is None:
+        neck = ((1, 0), (0, 1))
+    (a, b), (c, d) = neck
+    determinant = a*d-b*c
+    try:
+        first, second = tuple(a-c*z for z in source_impedances)
+        pressure1, pressure2 = tuple(p*determinant/denominator
+                                    for p, denominator in zip(source_pressures, (first, second)))
+        impedance1, impedance2 = tuple((d*z-b)/denominator
+                                      for z, denominator in zip(source_impedances, (first, second)))
+        closed_divider = closed_impedance / (closed_impedance + impedance1)
+        state = solve_entry_network((closed_divider*pressure1, pressure2),
+                                    (closed_divider*impedance1, impedance2),
+                                    (inter_entry,), (((1, 0), (0, 1)),), downstream_impedance)
+        flows = tuple((d*p-node)/(d*z-b)
+                      for p, node, z in zip(source_pressures, state.entry_pressures, source_impedances))
+    except ZeroDivisionError as exc:
+        raise ValueError('The dual offset acoustic source network is singular') from exc
     pressure1, pressure2 = state.entry_pressures
     exit_flow, exit_pressure = state.downstream_flow, pressure2
     for matrix in downstream_sections:
         exit_flow, exit_pressure = propagate_pair(matrix, exit_flow, exit_pressure)
-    return DualOffsetAcousticResponse(((p1-pressure1)/z1, state.driver_flows[1]),
+    return DualOffsetAcousticResponse(flows,
                                       state.entry_pressures, exit_flow, exit_pressure)
 
 
@@ -330,7 +342,7 @@ class DualOffsetTLResponse:
 
 def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel', voltage=2.83,
                              source_resistance=0, rear_chamber=None, offset_port=None,
-                             port_end_correction=False, space_factor=2, sound_speed_cm_s=34400,
+                             port_end_correction=False, throat_necks=(), space_factor=2, sound_speed_cm_s=34400,
                              density_g_cm3=.001205, committed=False):
     """Calculate the finite Dual Offset TL voltage response for two equal drivers.
 
@@ -338,12 +350,12 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     own identical rear load. Open/mass-loaded lines radiate at their last segment;
     offset-port lines use a closed L45 and a separate port at the S4 junction.
     """
-    from hornresp import DriverParameters, RearAirLoad, RearChamber
+    from hornresp import DriverParameters, HornDuct, RearAirLoad, RearChamber
     from hornresp_chambers import port_end_corrections, vented_rear_output
     from hornresp_drivers import mechanical_impedance, voice_coil_impedance
     from hornresp_radiation import piston_radiation_impedance
-    from hornresp_segments import propagate_pair, transform_impedance
-    from hornresp_topologies import segment_transfer
+    from hornresp_segments import cylindrical_transfer, propagate_pair, transform_impedance
+    from hornresp_topologies import _matrix_product, segment_transfer
 
     if not isinstance(wizard, DualOffsetTLWizard):
         raise TypeError('Expected a DualOffsetTLWizard')
@@ -368,7 +380,13 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     segments = wizard.committed_geometry if committed else wizard.segments
     if any(s.profile not in ('Con', 'Exp', 'Par', 'Cyl') for s in segments):
         raise ValueError('Use Con, Exp, Par or Cyl in the dual transmission line')
+    throat_necks = tuple(throat_necks)
+    if len(throat_necks) > 2 or any(not isinstance(duct, HornDuct)
+            or min(duct.area_cm2, duct.length_cm) <= 0 for duct in throat_necks):
+        raise ValueError('Supply up to two positive cylindrical HornDuct necks')
     if wizard.termination == 'port':
+        if throat_necks:
+            raise ValueError('The offset-port record uses the shared neck controls for its port')
         if not isinstance(offset_port, NativeHornSegment) or offset_port.profile not in ('Con', 'Exp', 'Par', 'Cyl'):
             raise ValueError('Supply the offset-port tube at S4')
         if rear_chamber is not None:
@@ -389,6 +407,10 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     def port_correction(area):
         port_space = 4 if space_factor == 2 else space_factor
         return round_r8(port_end_corrections(area, port_space, True)[1], 2)
+
+    neck = ((1, 0), (0, 1))
+    for duct in throat_necks:
+        neck = _matrix_product(neck, cylindrical_transfer(duct.area_cm2, duct.length_cm, k, rho_c))
 
     closed = complex(1e99, 1e99)
     first = replace(segments[0], throat_area_cm2=segments[0].mouth_area_cm2,
@@ -434,7 +456,7 @@ def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel',
     def acoustic(i1, i2):
         return solve_dual_offset_acoustics((source_gain*i1, source_gain*i2),
                                            (source_impedance, source_impedance), closed_load,
-                                           inter_entry, downstream_load, tail)
+                                           inter_entry, downstream_load, tail, neck=neck)
 
     def back_emf(flow):
         return driver.force_factor*flow*1e-6/sd_si

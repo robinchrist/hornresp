@@ -1,13 +1,13 @@
 {
   "success": true,
-  "tests": 14,
-  "native_calls": 89,
+  "tests": 15,
+  "native_calls": 91,
   "skipped": 0,
   "source_and_binary_hashes_match_after_test": true,
   "sha256": {
     "hornresp.py": "653dd068c5219e4fd8e117e5e66be066ebabcde92af34f417094a8d70c70155c",
-    "hornresp_loudspeaker_wizard.py": "8560512d83da3e2351cfe8645fa3bd472857a5a73fcbca74e7f7546818d7dbce",
-    "tests/test_loudspeaker_wizard.py": "e4bee866e58b4700777e77ecab750e46f50767c2f40132a2df885d3682e8f0bb",
+    "hornresp_loudspeaker_wizard.py": "20987851cbcbea4cdfbd347aae3fc726e1ef8f38d4687b780f67ca8b58bbd41d",
+    "tests/test_loudspeaker_wizard.py": "f8cd7948cac0996a0534bb29d4001e29049a164241af0cfc7d48f3f0a0d6fc72",
     "hornresp_chambers.py": "f1b460348f25c3333d3f8d4eb5467815be26b4ff15b61cdcbcb80eeb57c9c173",
     "hornresp_drivers.py": "3a22933a8ac4db2df08cc1e3d56cdeef1bf351dde1e995dcdd646c70aefd595a",
     "hornresp_multiple_entry.py": "fe70a2e30990d74c1ce57f2f72b56794da192defb110893170d7c23a0eee4cd7",
@@ -35,12 +35,12 @@
     "analysis/vb6-current/pass-6/010fca10.c": "99e89b67a83346cc7abfd7f735016a9d80d59f00a9b86ac09ebac0d84300fa53",
     "analysis/vb6-current/pass-6/00cef970.c": "4581f752660f96b219d6793bac3ff8b3918c16b632cb0515a512d453ed2a87f2",
     "analysis/recovery/loudspeaker-wizard/build.py": "299dfee7646564e355b26148adc43a57c9387aa4ff9612ef350d9353b84c5540",
-    "analysis/recovery/loudspeaker-wizard/native_oracle.c": "e65e4e757a72909b125a63f0c34887b5e252ca914229699cc07aa2576617a8e1",
-    "analysis/recovery/loudspeaker-wizard/validate.py": "0641fd022420ec0361170b64e02694e23e5b626876693f688937a3e434905aee",
-    "analysis/recovery/loudspeaker-wizard/HANDOFF.md": "0b63a064ff7a26b2530170291ad322b97c8a49059884a4798ab17149fa408a87",
+    "analysis/recovery/loudspeaker-wizard/native_oracle.c": "6357c33148b0de9c505a615077743685222f1c87eb29e3591f6bdb6bb27f5406",
+    "analysis/recovery/loudspeaker-wizard/validate.py": "9e1773080fb709ada8001b1631099c777193e29a278bb3291b002d8c27cb3807",
+    "analysis/recovery/loudspeaker-wizard/HANDOFF.md": "f97e330486a6e1859ed2ebf1ce01f69e80a454027225a00fc7b0f9af45a2da89",
     "analysis/recovery/loudspeaker-wizard/native/manifest.json": "3e2344b567d45fd4b68f4edd9254a0942906faabeed322d3e0977c0b1312095e",
     "analysis/recovery/loudspeaker-wizard/native/image.bin": "10555517c08a4334d1ad95c418f207b6bd5836c47b441c0fcb189a8a9b796bdb",
-    "analysis/recovery/loudspeaker-wizard/native/helpers.bin": "467e39b73016188f50b526d2875ab275b06958822468e2373651c7ad1c958920",
+    "analysis/recovery/loudspeaker-wizard/native/helpers.bin": "38235441d2b9e676c660f9f93317f2b5eb2695350986be0b816e55ed6304f883",
     "analysis/recovery/hypex-design/native/oracle": "014469291c18ba8ce07d555b4ec5d3c4ad178325b007f1920cf42a99749ac489",
     "analysis/recovery/hypex-design/native/image.bin": "9cda541325047f0b1ba51bf415d43ac24ba996e14e066463fb9f67fc04f1338c",
     "analysis/recovery/hypex-design/native/vb-image.bin": "45c90d501e89ee16185ca7eeebd00ec45463e609a250787a540bf4a8f69c2298",
@@ -155,6 +155,18 @@
     {
       "input_hex": "09000000372c390b697962c0d08ce037d37f62c00000000000002440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
       "output_hex": "b22f819afe450640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "input_hex": "080040000000000000004940a4703d0ad7a306409a9999999999c93f0000000000003e40000000000000344000000000008040400000000000c0624000000000000000000000000000000000000000000000314000000000004050400000000000000040",
+      "output_hex": "0cd805938e889d404aff8a235ea297c0e14f9833a0709f40a62f9042e37b96c0a876b684ce11b6400a9d02c613d1b0c0524d573806531440838042c3ab7f44c08992bb4cb26ff13f060e9c8835d1f13f",
+      "returncode": 0,
+      "stderr": ""
+    },
+    {
+      "input_hex": "0801c0000000000000004940a4703d0ad7a306409a9999999999c93f0000000000003e40000000000000344000000000008040400000000000c0624000000000000000000000000000000000000000000000314000000000004050400000000000000040",
+      "output_hex": "b22cd5f9759e8b4077f1be2793a786c093715927dd3b9040ba03157cae6a88c0fc101473114fa74083c32afcf867a2c024c5c96f676d3340dc534a6e9aec43c0c9f586f46177e03f5ae12c7fe9b9e23f",
       "returncode": 0,
       "stderr": ""
     },

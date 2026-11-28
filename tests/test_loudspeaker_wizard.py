@@ -7,7 +7,7 @@ import struct
 import subprocess
 import unittest
 
-from hornresp import (DriverParameters, RearChamber, calculate_horn, calculate_sweep)
+from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_loudspeaker_wizard import (
     DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
@@ -245,6 +245,27 @@ class DualOffsetPhysicalTests(unittest.TestCase):
                                                   offset_port=port, port_end_correction=correction)
                 for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), expected):
                     self.assertAlmostEqual(result, original, places=9)
+
+    def test_native_single_and_two_stage_throat_necks(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        wizard = DualOffsetTLWizard(tuple(NativeHornSegment('Cyl', 150, 150, length)
+                                         for length in (30, 20, 33)))
+        necks = HornDuct(83, 12), HornDuct(91, 9)
+        for count, series in ((1, False), (2, True)):
+            flags = 16384 | ((count==2) << 15) | series
+            packet = (50, 2.83, .2, 30, 20, 33, 150, 0, 0, 17, 65, 2)
+            expected = native(8, flags, packet)
+            actual = calculate_dual_offset_tl(50, wizard, driver, source_resistance=.2,
+                wiring='series' if series else 'parallel', throat_necks=necks[:count])
+            flows = (*actual.driver_volume_velocities, actual.mouth_volume_velocity)
+            for result, pair in zip(flows, zip(expected[:6:2], expected[1:6:2])):
+                self.assertAlmostEqual(result, complex(*pair)*1e-6, places=13)
+            self.assertAlmostEqual(abs(actual.electrical_impedance), expected[6], places=10)
+        port = replace(wizard, segments=(*wizard.segments, NativeHornSegment('Cyl', 100, 100, 11)),
+                       termination='port')
+        with self.assertRaisesRegex(ValueError, 'shared neck controls'):
+            calculate_dual_offset_tl(50, port, driver, throat_necks=necks[:1],
+                                     offset_port=NativeHornSegment('Cyl', 65, 65, 17))
 
     def test_native_power_phase_selectors_and_delay_array(self):
         driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)

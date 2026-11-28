@@ -62,7 +62,14 @@ branch runs in reverse from the first entry. It can be eliminated using
 `g = Zclosed/(Zclosed + Zdriver1)`, scaling both pressure and source impedance
 of the first entry by g. The shared entry network then gives the junction
 states. The physical first diaphragm flow is `(Psource1 − Pentry1)/Zdriver1`.
-Both drivers inject with the same polarity. With a port at S4, L45 remains
+Both drivers inject with the same polarity. In `0xE802F0` each
+driver's diaphragm-to-entry path is the identity or a cylindrical transfer.
+An Ap1 caption plus positive fields Ap1/Lp and Ap/Lpt enables the two
+cylinders in series. `throat_necks` takes those one or two ducts in order.
+The native acoustic solve receives the same cascaded coefficients for both
+drivers. The offset-port configuration reuses the Ap/Lpt and Apt control
+slots, so this binding keeps that termination and the independent neck
+selector mutually exclusive. With a port at S4, L45 remains
 a closed side branch. Transform the parallel load of that branch and the
 radiating offset port through L34. Open and stepped terminations instead
 use all downstream sections leading to the last mouth.
@@ -105,8 +112,7 @@ backs, sealed rear chambers, vented outputs, and zero geometric path.
 
 The physical binding covers finite dry Con/Exp/Par/Cyl lines in voltage drive,
 with exposed, sealed or vented driver backs. Prepared input validation
-covers the existing Python parameter types. Filling, extra chamber necks,
-native active filter and drive-limit branches remain open. The source/terminal solver can
+covers the existing Python parameter types. Filling and the active filter and drive-limit branches remain open. The source/terminal solver can
 consume prepared complex matrices independently of those setup branches.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run

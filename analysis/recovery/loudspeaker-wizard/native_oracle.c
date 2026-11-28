@@ -311,6 +311,12 @@ static void voltage(Request *r) {
     *(Variant **)(frame+3500-0x93c)=field(5756);
     store_matrix(4684,tail_matrix);
     identity_necks();
+    if(drive_flags&16384) {
+        Matrix duct=transfer_tube(k*12,z/83);
+        if(drive_flags&32768) duct=joined(duct,transfer_tube(k*9,z/91));
+        store_matrix(4300,duct);
+        store_matrix(4428,duct);
+    }
     editor_methods[3704/4]=0xe7bf90;
     editor_methods[3708/4]=0xe7f280;
     editor_methods[3724/4]=0xe98100;
