@@ -1,5 +1,6 @@
 """Hornresp fixed-record design databases and their original storage layouts."""
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from math import isfinite
 from pathlib import Path
 from types import MappingProxyType
@@ -134,9 +135,9 @@ class DatRecord:
         return self.with_fields({self.layout.comment_index: comment})
 
 
-def _version_layout(data):
+def _schema_version(data, *, allow_flare_marker=True):
     if data[1:2] not in (b'.', b','):
-        return DAT_LAYOUTS[365]
+        return 5.6
     text = data[16:24].strip().replace(b',', b'.')
     try:
         version = float(text)
@@ -144,8 +145,14 @@ def _version_layout(data):
         return None
     if not isfinite(version):
         return None
-    if version in (0, .001205) or b'Con:' in data[:352] or b'Con ' in data[:352]:
-        return DAT_LAYOUTS[361]
+    if allow_flare_marker and any(token in data[:352].lower() for token in (b'con:', b'con ')):
+        return 13
+    return {0: 15, .001205: 14}.get(version, version)
+
+
+def _version_layout(version):
+    if version is None:
+        return None
     for limit, size in ((14, 365), (26.5, 361), (28.7, 377), (34, 380),
                         (34.1, 662), (39.8, 670), (43, 678)):
         if version < limit:
@@ -158,10 +165,138 @@ def _detect_layout(data):
                   if len(data) % layout.size == 0 and 0 < len(data)//layout.size <= MAX_DAT_RECORDS]
     if len(candidates) == 1:
         return candidates[0]
-    preferred = _version_layout(data)
-    if preferred in candidates:
-        return preferred
+    for allow_flare_marker in (False, True):
+        preferred = _version_layout(_schema_version(data, allow_flare_marker=allow_flare_marker))
+        if preferred in candidates:
+            return preferred
     raise ValueError('DAT file size is invalid or ambiguous. Specify the known record layout.')
+
+
+_EARLY_MODE_CHANGES = (
+    (20.1, dict(zip('IJKLMNO', 'HIIJJKK'))),
+    (23.4, dict(zip('MLKJIH', 'QPONMJ'))),
+    (26.4, dict(zip('QPONMLKJIHGF', 'SRQPONMLKJHG'))),
+)
+_MODE_FLAGS = dict(zip(
+    ' EFGHIJKLMNOPQRS',
+    ('111', '121', '131', '211', '221', '231', '112', '122', '132', '212',
+     '222', '232', '132', '232', '135', '235'),
+))
+_EARLY_FILTERS = (
+    *('    0.00',)*4, *('100',)*4, *('    0.0',)*24, *('    0',)*4, *('0.5',)*8,
+    *'SSSS1111111122221111111000',
+)
+
+
+def _legacy_number(value):
+    try:
+        number = Decimal(value.strip().replace(',', '.'))
+    except InvalidOperation as failure:
+        raise ValueError(f'Invalid numeric value in legacy DAT record {value!r}') from failure
+    if not number.is_finite():
+        raise ValueError(f'Invalid numeric value in legacy DAT record {value!r}')
+    return number
+
+
+def _legacy_fixed(number, places):
+    rounded = number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    return format(rounded, f'.{places}f').rjust(8)
+
+
+def _restore_integer_record(fields):
+    for index, value in enumerate(fields[:34]):
+        if value == ' INVALID':
+            continue
+        if index == 21:
+            mantissa = _legacy_number(value[:3]).scaleb(-2)
+            exponent = int(_legacy_number(value[3:]))
+            formatted = format(mantissa.scaleb(exponent), '.2E')
+            coefficient, power = formatted.split('E')
+            fields[index] = f'{coefficient}E{int(power):+03d}'.rjust(8)
+            continue
+        number = _legacy_number(value)
+        if index == 0:
+            fields[index] = f'{number.scaleb(-1):.1f} x Pi'
+        elif index == 2:
+            fields[index] = _legacy_fixed(number.scaleb(-6), 6)
+        else:
+            fields[index] = _legacy_fixed(number.scaleb(-2), 2)
+
+
+def _upgrade_driver_count(value):
+    if value[2] == 's':
+        if value[7] in ('S', 'P') and int(value[6]) > 1:
+            return f'{value[7].lower()} {value[6]}'.rjust(8)
+    elif value[2] == 'S' and value[7] == 'P' and min(int(value[1]), int(value[6])) > 1:
+        return f'S{value[1]}P {value[6]}'.rjust(8)
+    return value
+
+
+def _upgrade_record(record, version, convert_voltage, carried_mode):
+    fields = list(record.fields)
+    if version < 5.7:
+        _restore_integer_record(fields)
+    if convert_voltage:
+        fields[1], fields[2], fields[27] = fields[27], '    0.00', '       1'
+    if version < 26.5:
+        fields[34:34] = ['     100', '     5.0']
+    if version < 28.7:
+        code = fields[-1]
+        for threshold, mapping in _EARLY_MODE_CHANGES:
+            if version < threshold:
+                code = mapping.get(code, code)
+        carried_mode = _MODE_FLAGS.get(code, carried_mode)
+        fields[-1:] = [*carried_mode, 'X' if code == 'X' else ' ']
+    if version < 29:
+        fields[27] = _upgrade_driver_count(fields[27])
+    if version < 33 and fields[-3] == '1':
+        fields[29] = _legacy_fixed(min(Decimal('99999.99'), _legacy_number(fields[29])*1000), 2)
+    if version < 34:
+        fields[36:36] = _EARLY_FILTERS
+    if version < 34.1:
+        fields[36:36] = ['     0.0']
+    if version < 34.2 and fields[-2] in ('3', '4') and fields[-3] != '3':
+        fields[-3] = '2'
+    if version < 39.8:
+        fields[37:37] = ['    0.00']
+    if version < 43:
+        # Insert the new numeric fields before applying the late rewrites so
+        # each rewrite uses the physical field number in the current layout.
+        fields[38:38] = ['    0.00']*6 + ['0.00e+00']
+        fields[98] = fields[101] = '0'
+    if version < 41:
+        power = _legacy_number(fields[34])
+        fields[77] = '    1' if power < 0 else '    0'
+        if power < 0:
+            fields[34] = _legacy_fixed(-power, 0)
+    if version < 42:
+        fields[93] = fields[77].strip()[:1]
+        fields[77], fields[78], fields[81] = '  100', '   25', '  4'
+    if version < 42.1 and fields[97] not in '0123456789':
+        fields[97] = '1'
+    if version < 46:
+        fields[102] = '0'
+    if version < 48 and fields[122] == 'A':
+        fields[14], fields[15] = fields[29], fields[32]
+        fields[29] = fields[32] = '    0.00'
+    if version < 14:
+        for index in range(116, 120):
+            part = fields[index]
+            fields[index] = part[:1] + part[1:3].lower()
+    return fields, carried_mode
+
+
+_DECIMAL_FIELDS = (*range(49), *range(53, 77), *range(81, 89))
+
+
+def _localized_record(fields, encoding, decimal):
+    if decimal == ',':
+        for index in _DECIMAL_FIELDS:
+            fields[index] = fields[index].replace('.', ',', 1)
+    else:
+        for index in _DECIMAL_FIELDS:
+            fields[index] = fields[index].replace(',', '.', 1)
+    return DatRecord(tuple(fields), encoding=encoding)
 
 
 def _write_atomic(path, data):
@@ -252,6 +387,42 @@ class DatDatabase:
 
     def compact(self):
         return DatDatabase((self.records[0], *self.designs))
+
+    def upgrade(self, *, decimal='.'):
+        """Apply the original historical migrations and return a current DAT library."""
+        if decimal not in ('.', ','):
+            raise ValueError('DAT decimal separator must be period or comma')
+        first = self.records[0]
+        version = _schema_version(first.to_bytes(), allow_flare_marker=self.layout.size == 365)
+        if version is None or _version_layout(version) != self.layout:
+            raise ValueError('DAT version marker does not match its record layout')
+        if version > 55.3:
+            raise ValueError('DAT version is newer than the recovered layout')
+        if version == 55.3 and first.fields[0][1] == decimal:
+            return self
+        if version == 55.3:
+            return DatDatabase(tuple(_localized_record(list(record.fields), first.encoding, decimal)
+                                     for record in self.records))
+
+        # Startup rebuilds the reserved record from the initialized controls. Its
+        # four active filter mode bytes survive the reset.
+        header = list(_DEFAULT_FIELDS)
+        if version < 34:
+            header[89:93] = 'SSSS'
+        else:
+            modes = first.layout.comment_index - 26
+            header[89:93] = first.fields[modes:modes+4]
+        records = [_localized_record(header, first.encoding, decimal)]
+
+        first_count = first.fields[27].strip().replace(',', '.')
+        if version < 5.7 and first_count != 'INVALID':
+            first_count = f'{_legacy_number(first_count).scaleb(-2):.2f}'
+        convert_voltage = version < 14 and first_count == '2.83'
+        carried_mode = _MODE_FLAGS.get(first.fields[-1], '\0'*3)
+        for record in self.records[1:]:
+            fields, carried_mode = _upgrade_record(record, version, convert_voltage, carried_mode)
+            records.append(_localized_record(fields, first.encoding, decimal))
+        return DatDatabase(tuple(records))
 
     def to_bytes(self):
         return b''.join(record.to_bytes() for record in self.records)

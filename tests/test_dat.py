@@ -1,5 +1,6 @@
 """Physical layouts, native DAT bytes and library editing."""
 from pathlib import Path
+import runpy
 import struct
 import tempfile
 import unittest
@@ -9,6 +10,8 @@ from hornresp_dat import CURRENT_DAT_LAYOUT, DAT_LAYOUTS, DatDatabase, DatRecord
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / 'analysis/recovery/dat/native-default.dat'
+MIGRATIONS = NATIVE.parent / 'native-migrations'
+PREPARE_LEGACY = NATIVE.parent / 'prepare_legacy.py'
 
 
 def legacy_record(size, version):
@@ -86,6 +89,40 @@ class DatStorageTests(unittest.TestCase):
             record.with_fields({-1: 'X'})
         with self.assertRaises(UnicodeEncodeError):
             record.with_comment('😊')
+
+    def test_original_application_migrates_each_legacy_layout(self):
+        prepare = runpy.run_path(str(PREPARE_LEGACY))['legacy_inputs']
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            prepare(directory)
+            variants = (*(str(size) for size in DAT_LAYOUTS if size != 734),
+                        '678-branches', '365-integer')
+            for name in variants:
+                witness = MIGRATIONS / f'{name}-upgraded.dat'
+                with self.subTest(variant=name):
+                    saved = directory / f'legacy-{name}.dat'
+                    old = DatDatabase.load(saved)
+                    upgraded = old.upgrade()
+                    self.assertEqual(upgraded.to_bytes(), witness.read_bytes())
+                    self.assertEqual(upgraded.upgrade(), upgraded)
+                    upgraded.save(saved, backup=True)
+                    self.assertEqual(DatDatabase.load(saved), upgraded)
+                    self.assertEqual(saved.with_suffix('.bak').read_bytes(), old.to_bytes())
+
+    def test_current_locale_migration_preserves_comments_and_non_numeric_fields(self):
+        default = DatDatabase.new()
+        original = default.append(default.record(1).with_comment('Period. And comma, unchanged'))
+        localized = original.upgrade(decimal=',')
+        self.assertEqual(localized.record(1).fields[0], '0,5 x Pi')
+        self.assertEqual(localized.record(1).fields[2], '   55,30')
+        self.assertEqual(localized.record(2).comment, original.record(2).comment)
+        self.assertEqual(localized.record(2).fields[89:], original.record(2).fields[89:])
+        self.assertEqual(localized.upgrade(), original)
+        future = default.with_record(1, default.record(1).with_fields({2: '   55.40'}))
+        with self.assertRaisesRegex(ValueError, 'newer'):
+            future.upgrade()
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            DatDatabase((legacy_record(662, '42.1'),)).upgrade()
 
     def test_on_disk_edit_delete_compact_and_backup(self):
         current = DatDatabase.new()

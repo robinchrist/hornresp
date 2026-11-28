@@ -51,6 +51,32 @@ bands and old signature markers. Specify `layout=...` to open a file with
 ambiguous size and a missing or damaged version marker. The 496-byte record
 of descriptor `0x467D64` belongs to the application's UndoRedo.tmp file.
 
+`database.upgrade()` applies the versioned rewrites and returns a 734-byte
+library. It leaves the original in memory and on disk until the caller saves
+the returned library. Use `decimal=','` for a current file with comma decimal
+fields. The current schema marker is 55.30 even when the running application
+version is 60.60.
+
+The migration reads the initial Angle field and the reserved version field
+to select the original width. Earlier versions carry an integer format,
+four-byte flare names, and a one-byte chamber-mode code. Conversion expands
+the integer fields and the original mode code, translates old driver count
+notation, supplies the added tuning and filter controls, normalizes the
+old negative amplifier limit, and moves the applicable APR dimensions into
+the current fields. The final deletion marker survives. The native startup
+rewrites the first record with the default horn and copies its active filter
+mode bytes from the migrated library. Ordinary comments remain in place.
+
+Run `python analysis/recovery/dat/prepare_legacy.py OUTPUT_DIRECTORY` to
+reproduce the migration inputs. The pristine 60.60 executable loaded these
+inputs under isolated Wine and wrote the byte witnesses in
+`native-migrations/`. Every fixed width has an independent original output.
+The extra 678-byte input exercises the signed amplifier limit, APR field
+relocation, the deleted-record marker, and startup's reserved-record reset.
+The pre-5.7 input independently checks integer units, scientific Cms,
+voltage reconstruction, chamber-mode translation, and carried mode flags
+in a deleted design.
+
 `native-default.dat` was written in a fresh isolated Wine prefix by the
 pristine Hornresp 60.60 executable. SHA-256
 `ce10978ea50aad26a8c7b8f481f7a1c9b2e901364c1bb7fbdd17a1919cdad1a1`.

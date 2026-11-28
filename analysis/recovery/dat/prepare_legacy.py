@@ -29,6 +29,30 @@ def legacy_inputs(directory):
             records.append(DatRecord(fields, layout))
         DatDatabase(records).save(directory / f'legacy-{size}.dat')
 
+    latest = DatDatabase.load(directory / 'legacy-678.dat')
+    record = latest.record(2)
+    last = len(record.fields) - 1
+    DatDatabase((
+        latest.record(1).with_fields({2: '   40.00', 4: '   81.00', 70: '  321', 82: 'Z'})
+        .with_comment('Custom legacy template'),
+        record.with_fields({34: ' -100.51', 70: '  321', 90: 'q'})
+        .with_comment('Signed Pmax 40.00'),
+        record.with_fields({29: '   35.00', 32: '   17.12', last-1: 'A'})
+        .with_comment('Legacy APR'),
+        record.with_fields({last: 'X'}).with_comment('Legacy deleted'),
+    )).save(directory / 'legacy-678-branches.dat')
+
+    earliest = DatDatabase.load(directory / 'legacy-365.dat').record(2)
+    integers = {i: str(round(float(value)*100)).rjust(8)
+                for i, value in enumerate(earliest.fields[:34]) if i not in (0, 21)}
+    integers.update({0: '       5', 2: '    1205', 21: '400-0004', 29: '     710', 35: 'CONE'})
+    records = []
+    for number, flag in enumerate(' HFX', 1):
+        integers[27] = '     283' if number == 1 else '     400'
+        integers[len(earliest.fields)-1] = flag
+        records.append(earliest.with_fields(integers).with_comment(f'Legacy integer design {number}'))
+    DatDatabase(records).save(directory / 'legacy-365-integer.dat')
+
 
 if __name__ == '__main__':
     legacy_inputs(Path(sys.argv[1]))
