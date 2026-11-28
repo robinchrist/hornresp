@@ -1,0 +1,51 @@
+/* Native simultaneous entry solve, starting after the section matrix construction. */
+#define run unused_topology_run
+#include "../topologies/native_oracle.c"
+#undef run
+
+static unsigned char form[4200], frame[0x1200];
+static char *const locals = (char *)frame + 0x1100;
+static int ways;
+static double local(unsigned offset) { return number((Variant *)(locals-offset)); }
+static double member(unsigned offset) { return number((Variant *)(form+offset)); }
+static Variant *FAST store_result(Variant *out, Variant *source) {
+    copy(out,source);
+    if ((ways==2 && (char *)out==(char *)form+3440) ||
+        (ways==3 && (char *)out==(char *)form+3520)) {
+        double *r=(double *)0x30010080;
+        r[0]=local(ways==2?0x5e8:0x87c); r[1]=local(0x20);
+        r[2]=member(3344); r[3]=member(3472);
+        r[4]=member(3360); r[5]=member(3488);
+        r[6]=member(ways==2?3376:3392); r[7]=member(ways==2?3504:3520);
+        r[8]=member(3312); r[9]=member(3440);
+        fail(0);
+    }
+    return out;
+}
+void run(void) {
+    const unsigned short two[] = {
+        0x8c8,0x39c,0x30c,0x648, 0x5b8,0x8b8,0x858,0x2ec, 0xf0,0x478,
+        0x2dc,0x708,0x60,0x6f8, 0x38c,0x7b8,0x130,0x7a8
+    };
+    const unsigned short three[] = {
+        0xcec,0x4dc,0x41c,0x8dc,0x82c,0xcbc, 0x84c,0xcdc,0xc1c,0x40c,0x31c,0x81c, 0x550,0xa2c,
+        0x3ec,0x9bc,0x70,0x9ac, 0x65c,0xbec,0x2ec,0xbdc,
+        0x4cc,0xa9c,0x140,0xa8c, 0x5a0,0xb5c,0x200,0xb4c
+    };
+    /* Driving pressures, source impedances, tail load, between-entry matrices,
+       then side duct matrices. Native coefficients are A, Im B, Im C, D. */
+    ways=*(u32 *)0x30011000-370;
+    if (ways!=2 && ways!=3) fail(96);
+    setup();
+    const unsigned short *offsets=ways==2?two:three;
+    double *input=(double *)0x30011004;
+    for(unsigned i=0;i<(ways==2?sizeof(two):sizeof(three))/sizeof(*offsets);++i)
+        put((Variant *)(locals-offsets[i]),input[i]);
+    *(void **)(locals+8)=form;
+    install(0x401018,store_result);
+    if (ways==2)
+        __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x4011a0,%%esi\n mov 0x401018,%%edi\n mov $0xaf3255,%%eax\n jmp *%%eax" :: "r"(locals));
+    else
+        __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x401018,%%esi\n mov 0x4011a0,%%edi\n mov $0xb03aeb,%%eax\n jmp *%%eax" :: "r"(locals));
+    __builtin_unreachable();
+}
