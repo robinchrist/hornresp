@@ -14,9 +14,14 @@ from hornresp_wavefront_view import (
 
 class WavefrontViewTests(unittest.TestCase):
     def test_render_palette_equals_original_256_rgb_entries(self):
-        evidence = Path(__file__).resolve().parents[1]/'analysis/vb6-current/pass-6/010f2fc0.c'
-        original = tuple(tuple(map(int,color)) for color in re.findall(
-            r'rtcRgb\((\d+), (\d+), (\d+)\)',evidence.read_text()))
+        image = (Path(__file__).resolve().parents[1]/'analysis/initial/extracted/Hornresp.exe').read_bytes()
+        # 0x10f2fc0 loads rtcRgb into ESI, pushes B, G, R and calls ESI 256 times.
+        routine = image[0xCF2FC0:0xCF55C0]
+        init_stack = bytes.fromhex('c7 44 24 18 00 00 00 00')
+        routine = routine.replace(init_stack, b'', 1)
+        push_color = rb'(\x68.\x00\x00\x00|\x6a.)'
+        pushes = re.findall(push_color * 3 + rb'\xff\xd6', routine, re.DOTALL)
+        original = tuple((r[1], g[1], b[1]) for b, g, r in pushes)
         self.assertEqual(WAVEFRONT_PALETTE,original)
         self.assertEqual(WAVEFRONT_FREQUENCIES[:11],tuple(range(100,1100,100))+(2000,))
         self.assertEqual(WAVEFRONT_FREQUENCIES[-1],20000)

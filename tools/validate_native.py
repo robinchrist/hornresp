@@ -50,7 +50,9 @@ def recorded(command, *args, **kwargs):
         raise
     else:
         case['exit_code'] = result.returncode
-        if len(result.stdout) == 80 and executable.parent.parent.name != 'formatting':
+        text_output = executable.parent.parent == root / 'analysis/recovery/chart-export' or (
+            executable.parent.parent == root / 'analysis/recovery/geometry-tools/formatting')
+        if len(result.stdout) == 80 and not text_output:
             outputs = struct.unpack('<10d', result.stdout)
             # Native exceptional-domain tests deliberately return NaNs; retain exact bits.
             case['outputs'] = [value if math.isfinite(value) else str(value) for value in outputs]
@@ -58,6 +60,8 @@ def recorded(command, *args, **kwargs):
         else:
             case['output_bytes'] = len(result.stdout)
             case['output_sha256'] = hashlib.sha256(result.stdout).hexdigest()
+            if len(result.stdout) <= 1024:
+                case['output_hex'] = result.stdout.hex()
         return result
 
 
@@ -89,6 +93,10 @@ for fixture in sorted((root / 'analysis/recovery').iterdir()):
                       if p.suffix in ('.c', '.py', '.inc')]
         paths += [str(p.relative_to(root)) for p in sorted(native.iterdir())
                   if p.name == 'oracle' or p.suffix in ('.bin', '.json', '.c', '.inc')]
+# Include the actual mapped image and helper paths even for a nested fixture
+# or a host binary shared between several forms.
+invoked_files = {arg for case in cases for arg in (case['oracle'], *case['arguments'])}
+paths.extend(sorted(p for p in invoked_files if (root / p).is_file() and p not in paths))
 by_oracle = {}
 for case in cases:
     by_oracle[case['oracle']] = by_oracle.get(case['oracle'], 0) + 1

@@ -6,7 +6,7 @@ from pathlib import Path
 import struct
 import subprocess
 
-root = Path('/home/robin/dev/hornresp')
+root = Path(__file__).resolve().parents[3]
 source = root / 'analysis/initial/extracted/Hornresp.exe'
 data = source.read_bytes()
 assert hashlib.sha256(data).hexdigest() == '7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5'
@@ -24,7 +24,7 @@ for i in range(sections):
     _, virtual_size, rva, raw_size, offset = struct.unpack_from('<8sIIII', data, table + i * 40)
     assert rva + max(virtual_size, raw_size) <= size and offset + raw_size <= len(data)
     image[rva:rva + raw_size] = data[offset:offset + raw_size]
-out = Path('/home/robin/dev/hornresp/analysis/recovery/drivers_chambers/native')
+out = Path(__file__).resolve().parent / 'native'
 out.mkdir(exist_ok=True)
 # The Windows exception-chain bookkeeping has no Linux TEB. Remove only those
 # exact instructions in the selected routines; arithmetic bytes are unchanged.
@@ -97,7 +97,7 @@ SECTIONS {
 ''')
 subprocess.run(['gcc', '-m32', '-O1', '-fno-pie', '-no-pie', '-fno-stack-protector',
                 '-fno-builtin', '-nostdlib', '-static', '-Wl,--build-id=none',
-                '-Wl,-T,layout.ld', str(Path('/home/robin/dev/hornresp/analysis/recovery/drivers_chambers/native_oracle.c')),
+                '-Wl,-T,layout.ld', str(out.parent / 'native_oracle.c'),
                 '-o', 'helpers.elf'], cwd=out, check=True)
 subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=out, check=True)
 symbols = subprocess.run(['nm', 'helpers.elf'], cwd=out, check=True, capture_output=True, text=True).stdout

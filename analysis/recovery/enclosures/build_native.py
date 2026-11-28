@@ -1,7 +1,6 @@
 """Isolate original frmBandPass arithmetic without changing the supplied image."""
 import hashlib
 import json
-import re
 from pathlib import Path
 import struct
 import subprocess
@@ -29,21 +28,7 @@ for row in selected:
             cursor += len(old)
 (OUT / 'image.bin').write_bytes(image)
 (OUT / 'patches.json').write_text(json.dumps(patches, indent=2)+'\n')
-flow_names = [(40,'00585ec0',('v284','v327')), (61,'00588ae0',('v309','v354')),
-    (62,'0058bc80',('v412','v465','v469','v436')),
-    (91,'0058fe70',('v488','v551','v523','v489')),
-    (81,'00594ab0',('v340','v318')), (82,'00597ea0',('v357','v328')),
-    (92,'005b6530',('v300','v333')), (93,'005b9380',('v410','v453','v460','v429')),
-    (100,'005bd590',('v391','v430')),
-    (110,'0059c1c0',('v571','v534','v578','v541')),
-    (120,'005a1730',('v384','v427'))]
-layouts = []
-for mode, stem, names in flow_names:
-    code = (ROOT/f'analysis/vb6-current/pass-6/{stem}.c').read_text()
-    offsets = [int(re.search(r'^.*\b'+name+r'\[[^\n]+ebp-([0-9A-Fa-f]+)h',code,re.M).group(1),16)
-               for name in names]
-    layouts.append('{'+','.join(map(str,[mode,*offsets,*([0]*(6-len(offsets)))]))+'}')
-(OUT/'flow-layouts.h').write_text('static const int flow_layouts[][7]={'+','.join(layouts)+'};\n')
+# The checked-in native/flow-layouts.h contains the pass-6 EBP offsets.
 (OUT / 'layout.ld').write_text((ROOT / 'analysis/recovery/topologies/native/layout.ld').read_text())
 host = (ROOT / 'analysis/recovery/topologies/native_oracle_host.c').read_text()
 assert '1, 100, stdin) != 100' in host
