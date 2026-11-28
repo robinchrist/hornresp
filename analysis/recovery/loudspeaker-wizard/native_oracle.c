@@ -3,12 +3,12 @@
 
 static unsigned char editor[6200] __attribute__((used));
 static unsigned char frame[4096] __attribute__((used));
-static u32 editor_methods[912], main_methods[207], collection_methods[17], control_methods[64];
+static u32 editor_methods[932], main_methods[207], collection_methods[17], control_methods[64];
 static u32 *main_object=main_methods, *collection=collection_methods, *control=control_methods;
 static const struct {u32 bytes; u16 text[5];} decimal_pattern={8,{'0','.','0','0',0}};
 static double saved[29];
 static unsigned selection;
-static unsigned operation, count, last_save;
+static unsigned operation, count, last_save, drive_flags;
 static u32 writes;
 static double *const out=(double *)0x30010080;
 static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
@@ -30,6 +30,10 @@ static u32 STD write_text(void *self,u16 *text) {
     saved[selection]=full_number(&str);
     writes|=1u<<selection;
     return 0;
+}
+static int STD compare_string(u16 *right,u16 *left) {
+    static u16 empty[]={0};
+    return profile_string_compare(right?right:empty,left?left:empty);
 }
 static short STD is_equal(Variant *right,Variant *left) {
     if((left->type&0xfff)==8 && (right->type&0xfff)==8)
@@ -57,7 +61,15 @@ static void capture(void) {
         for(unsigned i=0;i<4;++i) out[i]=*length(i);
         out[4]=number(field(116));
     }
-    else if(operation==6) {
+    else if(operation==8 && (drive_flags&8)) {
+        out[0]=number(field(1032)); out[1]=number(field(1048));
+        out[2]=number(field(1000)); out[3]=number(field(1016));
+    } else if(operation==8) {
+        static const unsigned offsets[]={5836,5900,5852,5916,5212,5660};
+        for(unsigned i=0;i<6;++i) out[i]=number(field(offsets[i]));
+        out[6]=number((Variant *)0x1187c00); out[7]=number((Variant *)0x1187c10);
+        out[8]=number((Variant *)0x1187274); out[9]=number(field(5964));
+    } else if(operation==6) {
         if(writes!=(1u<<28)) finish(97);
         out[0]=saved[28];
     }
@@ -91,14 +103,213 @@ static void setup_runtime(void) {
     install(0x4010e4,full_object_set); install(0x4010ec,full_object_set);
     install(0x4011e8,full_string_value);
     install(0x4012ec,release); install(0x401060,release_list); install(0x4012e8,release);
-    install(0x401150,is_equal); install(0x40124c,numeric);
+    install(0x401150,is_equal); install(0x401144,compare_string); install(0x40124c,numeric);
     install(0x4011c4,numeric); install(0x401004,full_subtract);
     install(0x401270,full_add); install(0x4011a0,full_multiply);
     install(0x4011c0,full_divide); install(0x40113c,absolute_numeric);
     install(0x40111c,full_greater); install(0x40123c,full_less);
     install(0x4012f8,capture);
     *(u32 *)editor=(u32)editor_methods;
+    editor_methods[1]=(u32)get_control;
+    editor_methods[2]=(u32)get_control;
 
+}
+static void pair(unsigned offset, double real, double imag) {
+    put(field(offset),real); put(field(offset+16),imag);
+}
+static void tube(unsigned offset,double angle,double impedance) {
+    double sine, cosine;
+    __asm__ volatile("fsincos; fstpl %0; fstpl %1"
+                     : "=m"(cosine), "=m"(sine) : "t"(angle) : "st");
+    pair(offset,cosine,0);
+    pair(offset+32,0,-impedance*sine);
+    pair(offset+64,0,-sine/impedance);
+    pair(offset+96,cosine,0);
+}
+static void identity_necks(void) {
+    for(unsigned offset=4172;offset<=4428;offset+=128) {
+        pair(offset,1,0); pair(offset+96,1,0);
+    }
+}
+static void acoustic(Request *r) {
+    const double *v=r->input;
+    static const unsigned outputs[]={4956,5404,4972,5420,5084,5532,5100,5548,5212,5660};
+    pair(4044,v[8],v[9]); pair(4108,v[10],v[11]);
+    pair(4076,.31,.28); pair(4140,.47,-.51);
+    put(field(5276),v[0]); put(field(5724),v[1]);
+    put(field(5324),v[2]); put(field(5772),v[3]);
+    tube(4556,v[4],v[5]); tube(4684,v[6],v[7]);
+    identity_necks();
+    ((void (STD *)(void *))0xe7bf90)(editor);
+    for(unsigned i=0;i<10;++i) out[i]=number(field(outputs[i]));
+}
+static void store_complex(unsigned offset, double _Complex value) {
+    put(field(offset),__real__ value); put(field(offset+448),__imag__ value);
+}
+static double _Complex piston(double area,double space) {
+    Variant s,ang;
+    ((void (STD *)(Variant *,Variant *))0x10d78c0)(put(&s,area),put(&ang,space));
+    double _Complex result;
+    __real__ result=number((Variant *)0x118783c);
+    __imag__ result=number((Variant *)0x1187bc0);
+    return result;
+}
+typedef struct {double _Complex a,b,c,d;} Matrix;
+static Matrix transfer_tube(double angle,double characteristic) {
+    double sine, cosine;
+    __asm__ volatile("fsincos; fstpl %0; fstpl %1"
+                     : "=m"(cosine), "=m"(sine) : "t"(angle) : "st");
+    Matrix result={cosine,0,0,cosine};
+    __imag__ result.b=-characteristic*sine;
+    __imag__ result.c=-sine/characteristic;
+    return result;
+}
+static Matrix dry_flare(u32 entry,double inlet,double outlet,double length) {
+    typedef void (STD *Dry)(Variant *,Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
+    Variant a={0}, b={0}, c={0}, d={0}, s1,s2,l;
+    ((Dry)entry)(put(&s1,inlet),put(&s2,outlet),put(&l,length),&a,&b,&c,&d);
+    Matrix result={number(&a),0,0,number(&d)};
+    __imag__ result.b=number(&b); __imag__ result.c=number(&c);
+    return result;
+}
+static void store_matrix(unsigned offset, Matrix m) {
+    pair(offset,__real__ m.a,__imag__ m.a);
+    pair(offset+32,__real__ m.b,__imag__ m.b);
+    pair(offset+64,__real__ m.c,__imag__ m.c);
+    pair(offset+96,__real__ m.d,__imag__ m.d);
+}
+static Matrix joined(Matrix left,Matrix right) {
+    return (Matrix){
+        left.a*right.a + left.b*right.c, left.a*right.b + left.b*right.d,
+        left.c*right.a + left.d*right.c, left.c*right.b + left.d*right.d,
+    };
+}
+static double _Complex impedance(Matrix m,double _Complex load) {
+    return (m.a*load-m.b)/(m.d-m.c*load);
+}
+static double STD powers(double base,double exponent) {
+    if(base==10 && exponent==5) return 1e5;
+    if(base==10 && exponent==-5) return 1e-5;
+    if(base==10 && exponent==-7) return 1e-7;
+    if(base==10 && exponent==3) return 1e3;
+    if(base==10 && exponent==-3) return 1e-3;
+    if(base==10 && exponent==99) return 1e99;
+    return power(base,exponent);
+}
+static __attribute__((naked,noreturn)) void driven(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%ebx; mov %ebx,8(%ebp);"
+                     "mov 0x401018,%esi; mov 0x4011a0,%edi; mov $0xe8377f,%eax; jmp *%eax");
+}
+static void voltage(Request *r) {
+    typedef void (STD *Source)(void *,Variant *,Variant *,Variant *,Variant *,Variant *,Variant *);
+    unsigned series=drive_flags&1;
+    unsigned termination=(drive_flags>>1)&3;
+    double frequency=r->input[0], k=6.283185307179586*frequency/34400, z=34400*.001205;
+    double first=r->input[3], middle=r->input[4], tail=r->input[5];
+    double area=r->input[6], space=r->input[11];
+    double tail4=r->input[7], area4=r->input[8], portlen=r->input[9], portarea=r->input[10];
+    put((Variant *)0x11874a8,k); put((Variant *)0x1187024,34400);
+    put((Variant *)0x1187044,.001205); put((Variant *)0x1187034,344);
+    put((Variant *)0x1187054,1.205);
+    put((Variant *)0x1187adc,6.283185307179586*frequency);
+    put(field(96),8); put(field(1840),.001); put(field(1872),.001);
+    put(field(2296),.025); put(field(2168),.0012);
+    put(field(2616),6); put(field(2648),6); put(field(2664),r->input[2]);
+    put(field(2696),2); put(field(2728),2); put(field(2792),.01);
+    put(field(1888),r->input[1]); put(field(2312),series?1:2);
+    put(field(1632),space);
+    put(field(2520),drive_flags&1024?0:middle/2+tail+(termination==1?tail4:0));
+    if(drive_flags&8) *(short *)(editor+64)=-1;
+    put(field(2552),6);
+    *length(1)=middle;
+    for(unsigned i=0;i<8;++i) *(double *)(editor+1424+8*i)=area;
+    const double _Complex closed=1e99+1e99i;
+    const int rear=(drive_flags>>4)&3;
+    const double depth=22, chamber_area=18000/depth;
+    double _Complex rear_radiation=piston(100,space), back=rear_radiation;
+    if(drive_flags&512) {
+        double area=portarea, space_correction=space==2?4:space, correction;
+        double pi=3.141592653589793;
+        double radicand=(2/space_correction)*(area/pi);
+        __asm__ volatile("fsqrt; fstpl %0" : "=m"(correction) : "t"(radicand) : "st");
+        Variant in={0}, rounded={0};
+        ((Variant *(STD *)(Variant *,Variant *,int))0x73502ffd)(
+            &rounded, put(&in,pi*.1952*correction),2);
+        portlen+=number(&rounded);
+    }
+    if(rear==1) {
+        rear_radiation=0;
+        back=impedance(transfer_tube(k*depth,z/chamber_area),closed);
+    } else if(rear==2 || rear==3) {
+        static u16 vented[]={'V','e','n','t','e','d',0};
+        *(u16 **)0x11878dc=vented;
+        rear_radiation=piston(portarea,space);
+        double _Complex vent_load=impedance(transfer_tube(k*portlen,z/portarea),rear_radiation);
+        put(field(1680),portarea); put(field(2184),portlen);
+        put(field(1712),chamber_area); put(field(2216),depth);
+        if(rear==2) {
+            back=impedance(transfer_tube(k*depth,z/chamber_area),vent_load);
+        } else {
+            const double compliance=18000/(.001205*34400*34400);
+            double _Complex admittance=0;
+            __imag__ admittance=6.283185307179586*frequency*compliance;
+            back=1/(1/vent_load+admittance);
+            *(short *)0x1187576=-1;
+            put(field(1808),compliance);
+        }
+    }
+    const double _Complex closed_load=impedance(transfer_tube(k*first,z/area),closed);
+    Matrix tail_matrix=transfer_tube(k*tail,z/area);
+    double _Complex radical=piston(termination==1?area4:area,space);
+    double _Complex tail_load=radical;
+    if(termination==1) {
+        tail_matrix=joined(tail_matrix,transfer_tube(k*tail4,z/area4));
+    } else if(termination==2) {
+        *(unsigned *)(editor+5996)=3;
+        radical=piston(portarea,space);
+        Matrix port=drive_flags&64
+            ? dry_flare(drive_flags&256?0x10f67f0:drive_flags&128?0x10ca3b0:0x10c9c40,
+                        portarea*.62,portarea,portlen)
+            : transfer_tube(k*portlen,z/portarea);
+        double _Complex port_load=impedance(port,radical);
+        double _Complex stub_load=impedance(transfer_tube(k*tail4,z/area4),closed);
+        tail_load=stub_load*port_load/(stub_load+port_load);
+        store_complex(5340,stub_load);
+        store_matrix(4812,port);
+    }
+    if((drive_flags&64) && termination!=2) {
+        double first_area=area*.6, third_area=area*1.3, exit_area=area*2;
+        u32 mid=(drive_flags&256)?0x10f67f0:(drive_flags&128)?0x10ca3b0:0x10c9c40;
+        Matrix first_matrix=dry_flare(0x10c9c40,area,first_area,first);
+        Matrix between=dry_flare(mid,area,third_area,middle);
+        tail_matrix=dry_flare(0x10c9c40,third_area,exit_area,tail);
+        radical=piston(exit_area,space);
+        tail_load=radical;
+        store_complex(5276,impedance(first_matrix,closed));
+        store_matrix(4556,between);
+    } else {
+        store_complex(5276,closed_load);
+        tube(4556,k*middle,z/area);
+    }
+    store_complex(5292,back); store_complex(5308,back);
+    store_complex(5324,impedance(tail_matrix,tail_load));
+    put(field(5868),__real__ rear_radiation); put(field(5884),__real__ rear_radiation);
+    put(field(5932),__imag__ rear_radiation); put(field(5948),__imag__ rear_radiation);
+    put((Variant *)0x118783c,__real__ radical);
+    put((Variant *)(frame+3500-0x250),__real__ radical);
+    put((Variant *)0x1187bc0,__imag__ radical);
+    *(Variant **)(frame+3500-0x938)=field(5308);
+    *(Variant **)(frame+3500-0x93c)=field(5756);
+    store_matrix(4684,tail_matrix);
+    identity_necks();
+    editor_methods[3704/4]=0xe7bf90;
+    editor_methods[3708/4]=0xe7f280;
+    editor_methods[3724/4]=0xe98100;
+    Variant one,zero;
+    Source source=(Source)editor_methods[(series?3724:3708)/4];
+    source(editor,put(&one,1),put(&zero,0),field(4044),field(4060),field(4076),field(4092));
+    for(unsigned i=0;i<4;++i) *field(4108+16*i)=*field(4044+16*i);
+    driven();
 }
 void run(void) {
     Request *r=(Request *)0x30010000;
@@ -109,6 +320,7 @@ void run(void) {
     __asm__ volatile("fninit; fldcw %0"::"m"(fpu));
 #include "oleaut_setup.inc"
     setup_runtime();
+    install(0x401248,powers);
     if(operation==1) {
         *(short *)0x1187ac8=(flags&1)?-1:0;
         for(unsigned i=0;i<8;++i) {
@@ -158,6 +370,12 @@ void run(void) {
         if(formatted.type!=8) finish(97);
         out[1]=full_number(&formatted);
         finish(0);
+    } else if(operation==7) {
+        acoustic(r);
+        finish(0);
+    } else if(operation==8) {
+        drive_flags=flags;
+        voltage(r);
     }
     finish(97);
 }

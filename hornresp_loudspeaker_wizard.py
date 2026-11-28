@@ -4,7 +4,8 @@ Lengths, areas, rear volume and path are in cm, cm², litres and cm. See
 analysis/recovery/loudspeaker-wizard/HANDOFF.md for the original handlers.
 """
 from dataclasses import dataclass, field, replace
-from math import exp, isfinite, log, pi, sqrt
+from cmath import phase
+from math import cos, exp, isfinite, log, log10, pi, sin, sqrt
 
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_resize import _format_parameter
@@ -252,3 +253,239 @@ class DualOffsetTLWizard:
     def set_auto_path(self, enabled):
         """Choose Auto or retain the current acoustic path as the Manual value."""
         return replace(self, auto_path=enabled, manual_path_cm=self.path_length_cm)
+
+
+@dataclass(frozen=True)
+class DualOffsetAcousticResponse:
+    """Prepared acoustic states in dyn/cm² and cm³/s."""
+
+    driver_flows: tuple[complex, complex]
+    entry_pressures: tuple[complex, complex]
+    line_exit_flow: complex
+    line_exit_pressure: complex
+
+
+def solve_dual_offset_acoustics(source_pressures, source_impedances, closed_impedance,
+                                inter_entry, downstream_impedance, downstream_sections):
+    """Solve two pressure-source entries between a closed end and the outlet.
+
+    Inputs and outputs use native acoustic units. Matrices are the forward
+    row-vector convention, and downstream_impedance is seen at the S3 entry.
+    For an offset port, downstream_sections ends at the S4 port junction.
+    """
+    from hornresp_multiple_entry import solve_entry_network
+    from hornresp_segments import propagate_pair
+
+    p1, p2 = source_pressures
+    z1, z2 = source_impedances
+    if z1 == 0 or z2 == 0 or closed_impedance + z1 == 0:
+        raise ValueError('The dual offset acoustic source network is singular')
+    closed_divider = closed_impedance / (closed_impedance + z1)
+    state = solve_entry_network((closed_divider*p1, p2), (closed_divider*z1, z2),
+                                (inter_entry,), (((1, 0), (0, 1)),), downstream_impedance)
+    pressure1, pressure2 = state.entry_pressures
+    exit_flow, exit_pressure = state.downstream_flow, pressure2
+    for matrix in downstream_sections:
+        exit_flow, exit_pressure = propagate_pair(matrix, exit_flow, exit_pressure)
+    return DualOffsetAcousticResponse(((p1-pressure1)/z1, state.driver_flows[1]),
+                                      state.entry_pressures, exit_flow, exit_pressure)
+
+
+@dataclass(frozen=True)
+class DualOffsetTLResponse:
+    """Dual-driver voltage response. Complex state fields use SI units."""
+
+    frequency_hz: float
+    driver_currents: tuple[complex, complex]
+    driver_volume_velocities: tuple[complex, complex]
+    driver_peak_displacements_mm: tuple[float, float]
+    entry_pressures: tuple[complex, complex]
+    mouth_volume_velocity: complex
+    mouth_pressure: complex
+    electrical_impedance: complex
+    outlet_power_w: float
+    rear_volume_velocities: tuple[complex, complex]
+    rear_powers_w: tuple[float, float]
+    front_spl_db: float
+    rear_spl_db: tuple[float, float]
+    combined_spl_db: float
+
+
+def calculate_dual_offset_tl(frequency_hz, wizard, driver, *, wiring='parallel', voltage=2.83,
+                             source_resistance=0, rear_chamber=None, offset_port=None,
+                             port_end_correction=False, space_factor=2, sound_speed_cm_s=34400,
+                             density_g_cm3=.001205, committed=False):
+    """Calculate the finite Dual Offset TL voltage response for two equal drivers.
+
+    Supply per-driver electrical and mechanical parameters. Each driver sees its
+    own identical rear load. Open/mass-loaded lines radiate at their last segment;
+    offset-port lines use a closed L45 and a separate port at the S4 junction.
+    """
+    from hornresp import DriverParameters, RearAirLoad, RearChamber
+    from hornresp_chambers import port_end_corrections, vented_rear_output
+    from hornresp_drivers import mechanical_impedance, voice_coil_impedance
+    from hornresp_radiation import piston_radiation_impedance
+    from hornresp_segments import propagate_pair, transform_impedance
+    from hornresp_topologies import segment_transfer
+
+    if not isinstance(wizard, DualOffsetTLWizard):
+        raise TypeError('Expected a DualOffsetTLWizard')
+    if not isinstance(driver, DriverParameters):
+        raise TypeError('Expected per-driver DriverParameters')
+    if wiring not in ('series', 'parallel'):
+        raise ValueError('Select series or parallel dual-driver wiring')
+    if space_factor not in (.5, 1, 2, 4) or not all(isfinite(v) and v > 0 for v in
+            (frequency_hz, sound_speed_cm_s, density_g_cm3)):
+        raise ValueError('Use finite air and frequency values and a supported finite Ang')
+    if not all(isfinite(v) and v >= 0 for v in (voltage, source_resistance)):
+        raise ValueError('Use a nonnegative finite voltage and source resistance')
+    if driver.effective_driver_counts != (1, 1, 1, 1):
+        raise ValueError('Supply single-driver parameters before Nd scaling')
+    if driver.lossy_inductance:
+        raise ValueError('The dual Le-derived force-factor adjustment is outside this binding')
+    if rear_chamber is not None and (not isinstance(rear_chamber, RearChamber)
+            or rear_chamber.lining_thickness_cm or rear_chamber.passive_radiator is not None
+            or rear_chamber.leakage_resistance):
+        raise ValueError('Use an empty, sealed or vented ordinary rear chamber')
+
+    segments = wizard.committed_geometry if committed else wizard.segments
+    if any(s.profile not in ('Con', 'Exp', 'Par', 'Cyl') for s in segments):
+        raise ValueError('Use Con, Exp, Par or Cyl in the dual transmission line')
+    if wizard.termination == 'port':
+        if not isinstance(offset_port, NativeHornSegment) or offset_port.profile not in ('Con', 'Exp', 'Par', 'Cyl'):
+            raise ValueError('Supply the offset-port tube at S4')
+        if rear_chamber is not None:
+            raise ValueError('Use the offset port with exposed driver backs')
+    elif offset_port is not None or port_end_correction:
+        raise ValueError('Offset port settings require port termination')
+
+    omega = 2*pi*frequency_hz
+    k = omega / sound_speed_cm_s
+    rho_c = sound_speed_cm_s*density_g_cm3
+
+    def piston(area):
+        return piston_radiation_impedance(area, space_factor, k, sound_speed_cm_s, density_g_cm3)
+
+    def transfer(segment):
+        return segment_transfer(segment, k, rho_c)
+
+    def port_correction(area):
+        port_space = 4 if space_factor == 2 else space_factor
+        return round_r8(port_end_corrections(area, port_space, True)[1], 2)
+
+    closed = complex(1e99, 1e99)
+    first = replace(segments[0], throat_area_cm2=segments[0].mouth_area_cm2,
+                    mouth_area_cm2=segments[0].throat_area_cm2)
+    closed_load = transform_impedance(transfer(first), closed)
+    inter_entry = transfer(segments[1])
+    port_matrix = None
+    if wizard.termination == 'port':
+        if port_end_correction:
+            if offset_port.throat_area_cm2 != offset_port.mouth_area_cm2:
+                raise ValueError('Port end correction applies to the cylindrical port selection')
+            added = port_correction(offset_port.mouth_area_cm2)
+            offset_port = replace(offset_port, length_cm=offset_port.length_cm + added)
+        outlet_load = piston(offset_port.mouth_area_cm2)
+        port_matrix = transfer(offset_port)
+        port_load = transform_impedance(port_matrix, outlet_load)
+        closed_tail = transform_impedance(transfer(segments[3]), closed)
+        tail_load = closed_tail*port_load / (closed_tail+port_load)
+        tail = (transfer(segments[2]),)
+    else:
+        outlet_load = piston(segments[-1].mouth_area_cm2)
+        tail_load = outlet_load
+        tail = tuple(transfer(section) for section in segments[2:])
+    downstream_load = tail_load
+    for matrix in reversed(tail):
+        downstream_load = transform_impedance(matrix, downstream_load)
+
+    sd_si = driver.area_cm2*1e-4
+    if rear_chamber is None:
+        rear_chamber = RearAirLoad()
+    elif rear_chamber.port_extra_correction:
+        rear_chamber = replace(rear_chamber, port_extra_correction=False,
+                               port_added_length_cm=port_correction(rear_chamber.port_area_cm2))
+    rear_load = rear_chamber.impedance(frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3,
+                                       driver_area_cm2=driver.area_cm2)
+    z_mech = mechanical_impedance(frequency_hz, driver.moving_mass_g,
+                                  driver.compliance, driver.mechanical_resistance,
+                                  sd_si**2 * rear_load*1e5, driver.loss_compliance)
+    source_impedance = z_mech / (sd_si**2 * 1e5)
+    source_gain = driver.force_factor / sd_si * 10
+    coil = voice_coil_impedance(frequency_hz, driver.resistance, driver.inductance_mh, driver.lossy_coil)
+
+    def acoustic(i1, i2):
+        return solve_dual_offset_acoustics((source_gain*i1, source_gain*i2),
+                                           (source_impedance, source_impedance), closed_load,
+                                           inter_entry, downstream_load, tail)
+
+    def back_emf(flow):
+        return driver.force_factor*flow*1e-6/sd_si
+
+    if wiring == 'series':
+        unit = acoustic(1, 1)
+        electrical = 2*coil + sum(back_emf(q) for q in unit.driver_flows)
+        current = voltage/(electrical+source_resistance)
+        currents = current, current
+    else:
+        qa = acoustic(1, 0).driver_flows
+        qb = acoustic(0, 1).driver_flows
+        a, b = coil+back_emf(qa[0]), back_emf(qb[0])
+        c, d = back_emf(qa[1]), coil+back_emf(qb[1])
+        determinant = a*d - b*c
+        admittance = (a+d-b-c)/determinant
+        electrical = 1/admittance
+        terminal = voltage/(1+source_resistance*admittance)
+        currents = terminal*(d-b)/determinant, terminal*(a-c)/determinant
+    states = acoustic(*currents)
+    flow, pressure = states.line_exit_flow, states.line_exit_pressure
+    if port_matrix is not None:
+        flow, pressure = propagate_pair(port_matrix, pressure/port_load, pressure)
+    outlet_power = abs(flow)**2 * outlet_load.real*1e-7
+    volumes_si = tuple(q*1e-6 for q in states.driver_flows)
+    displacements = tuple(sqrt(2)*abs(q)/(sd_si*omega)*1000 for q in volumes_si)
+    rear_flows = (0j, 0j)
+    rear_radiation = 0.
+    if isinstance(rear_chamber, RearAirLoad):
+        rear_flows = volumes_si
+        rear_radiation = rear_load.real*1e5
+    elif rear_chamber.port_area_cm2 is not None:
+        port_area = rear_chamber.port_area_cm2
+        rear_radiation = piston(port_area).real*1e5
+        rear_flows = tuple(vented_rear_output(
+            frequency_hz, q, rear_load, rear_chamber.volume_litres, port_area,
+            rear_chamber.port_length_cm, rear_chamber.added_port_length(space_factor),
+            rear_chamber.depth_cm, rear_chamber.depth_cm==0, sound_speed=sound_speed_cm_s,
+            density=density_g_cm3)[0] for q in volumes_si)
+    rear_powers = tuple(abs(q)**2*rear_radiation for q in rear_flows)
+
+    def pressure_from_power(power):
+        return sqrt(power*rho_c*10/(pi*space_factor))
+
+    def spl(pressure):
+        return 20*log10(pressure/2e-5) if pressure > 2e-15 else -990.
+
+    def sinc(distance_cm):
+        angle = k*distance_cm
+        return sin(angle)/angle if angle else 1.
+
+    front = pressure_from_power(outlet_power)
+    rear1, rear2 = (pressure_from_power(p) for p in rear_powers)
+    rear_phase1, rear_phase2 = (phase(q) for q in rear_flows)
+    rear = sqrt(abs((rear1**2 + rear2**2 + 2*rear1*rear2*cos(rear_phase1-rear_phase2)
+                     * sinc(segments[1].length_cm))/2))
+    path = wizard.path_length_cm
+    combined_phase = phase(flow)-phase(sum(rear_flows))
+    combined = sqrt(abs(front**2+rear**2-2*front*rear*cos(combined_phase)*sinc(path)))
+    combined_spl = -990. if path == 0 and combined < 2e-12 else spl(combined)
+    return DualOffsetTLResponse(frequency_hz, currents, volumes_si, displacements,
+        tuple(p*.1 for p in states.entry_pressures), flow*1e-6, pressure*.1, electrical,
+        outlet_power, rear_flows, rear_powers, spl(front), (spl(rear1), spl(rear2)), combined_spl)
+
+
+def calculate_dual_offset_tl_sweep(wizard, driver, *, frequency_scale=10, **options):
+    """Return the dual voltage response on the original calculator frequency grid."""
+    from hornresp import frequency_grid
+
+    return tuple(calculate_dual_offset_tl(frequency, wizard, driver, **options)
+                 for frequency in frequency_grid(frequency_scale))

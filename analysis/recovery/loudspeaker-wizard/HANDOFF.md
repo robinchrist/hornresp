@@ -17,6 +17,15 @@ the L23 profile when enabled and retains the current value when disabled.
 separate saved acoustic-path setting. Auto computes L23/2+L34 and adds L45 for
 a four-segment open or mass-loaded line. Manual retains the last path.
 
+Use `calculate_dual_offset_tl` for a frequency point and
+`calculate_dual_offset_tl_sweep` for the native frequency grid. Both take
+a `DualOffsetTLWizard`, a single physical driver's T/S values before Nd
+aggregation, and a series/parallel connection. Each of the two drivers uses
+the specified rear load independently. The response includes complex driver
+currents, diaphragm velocities, acoustic pressures, outlet flow, electrical
+impedance, peak displacements, and the front, individual rear and combined
+power-derived SPL. Physical results use SI.
+
 Both editors expose numeric `record_values` and `record_captions` keyed by
 the main input controls. Active segment triplets are 4/5/6 through 16/17/18.
 Areas and lengths use the original two-decimal Save format. Vrc uses the
@@ -37,16 +46,58 @@ geometry because multiple native record forms can represent one selection.
 | `0xD57E10` | L23 slider change. The bounded test enters the two redistribution branches at 0xD59074. The low word at 0x1188894 chooses fixed centre or fixed L12. |
 | `0xE4C2B0`, `0xE4DC90` | Auto area handler and Con/Exp/Par interpolation kernel. The native fixture exercises the kernel and actual two-decimal formatting. |
 | `0xDA86D0` | Auto path switch at 0xDA8C89. Mode value 3 excludes the port section from the path. |
-| `0xDF0B10`, `0xE802F0` | Dual acoustic response dispatch. Both drivers share one driver type with separate rear chambers per driver, as described in the original help. The shared single-driver OD1 calculator does not model the dual response. |
+| `0xDF0B10`, `0xE802F0` | Dual acoustic response dispatch. Both drivers share one driver type with separate rear chambers per driver, as described in the original help. The physical binding uses the separate two-driver solver. |
 
 Source is the shipped Hornresp 60.60 help and the preserved pass-6 C saved from
 the original EXE. The executable and sealed database were not modified. The
 bounded fixture seeds prepared Variants and substitutes form control reads
 and writes. It uses the shared VB/OLE formatter and Round implementation.
-The fixture skips Windows form startup and full chart rendering. Full DAT
-record operations, original modal control behavior outside the traced
-branches, and the separate Dual Offset physical response are outside this
-editor receipt.
+The fixture skips Windows form startup and full chart rendering. Full DAT record operations and original modal control behavior outside
+the traced branches remain outside this boundary.
+
+## Dual acoustic and electrical response
+
+`0xE7BF90` couples the S2 and S3 driver pressures and flows. The closed L12
+branch runs in reverse from the first entry. It can be eliminated using
+`g = Zclosed/(Zclosed + Zdriver1)`, scaling both pressure and source impedance
+of the first entry by g. The shared entry network then gives the junction
+states. The physical first diaphragm flow is `(Psource1 − Pentry1)/Zdriver1`.
+Both drivers inject with the same polarity. With a port at S4, L45 remains
+a closed side branch. Transform the parallel load of that branch and the
+radiating offset port through L34. Open and stepped terminations instead
+use all downstream sections leading to the last mouth.
+
+`0xE98100` builds the current-driven source pressure from Bl × I/Sd and
+source impedance from the diaphragm's mechanical impedance divided by
+Sd², including its own rear air or chamber load. `0xE7F280` gives the dual
+solver the corresponding voltage-driven source with the coil reflected
+into mechanics. The Python solution uses the linear acoustic response
+and back EMF to solve equivalent electrical terminal constraints. Series
+uses common current, parallel uses common voltage, and Rg sees total
+source current. Both paths keep each diaphragm's own displacement.
+The chart branch correlates the two rear source pressures using
+sinc(k × L23), halves the resulting rear pressure squared, and uses
+sinc(k × Path) for the signed front/rear correlation. Each separate
+rear curve uses the individual unscaled rear power.
+
+The fixture invokes the original `0xE7BF90` acoustic kernel directly and
+enters `0xE802F0` at `0xE8377F` after preparation. Its two source
+callbacks are the original `0xE7F280` and `0xE98100`. It captures both
+driver flows, outlet flow, electrical impedance magnitude/phase and peak
+displacements from the native electrical and acoustic pass. The optional
+chart branch also captures four SPL outputs at `0xE88588`. The fixture
+prepares the closed/stub and terminal loads and uses the original piston
+and dry flare helpers. Tests cover both wirings, all four finite Ang
+values, three- and four-section open lines, a stepped load, cylindrical
+and flared ports, the optional cylindrical inner correction, exposed
+backs, sealed rear chambers, vented outputs, and zero geometric path.
+
+The physical binding covers finite dry Con/Exp/Par/Cyl lines in voltage drive,
+with exposed, sealed or vented driver backs. Prepared input validation
+covers the existing Python parameter types. Filling, extra chamber necks,
+native active filter and drive-limit branches, and complete chart-array
+phase/group-delay preparation remain open. The source/terminal solver can
+consume prepared complex matrices independently of those setup branches.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

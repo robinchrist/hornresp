@@ -1,5 +1,7 @@
 """Original Loudspeaker Wizard editor slices and public calculator binding."""
+from cmath import phase
 from dataclasses import replace
+from math import degrees, pi
 from pathlib import Path
 import struct
 import subprocess
@@ -8,8 +10,11 @@ import unittest
 from hornresp import (DriverParameters, RearChamber, calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator
 from hornresp_loudspeaker_wizard import (
-    DualOffsetTLWizard, LoudspeakerWizard, loudspeaker_wizard_calculator_inputs,
+    DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
+    calculate_dual_offset_tl_sweep, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics,
 )
+from hornresp_radiation import piston_radiation_impedance
+from hornresp_segments import cylindrical_transfer
 from hornresp_topologies import NativeHornSegment
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -142,6 +147,111 @@ class DualOffsetTLWizardTests(unittest.TestCase):
             manual = replace(editor.set_auto_path(False), manual_path_cm=2.75)
             self.assertEqual(manual.edit_l23(35).path_length_cm, native(3, flag, (*padded, 2.75))[0])
             self.assertEqual(manual.set_auto_path(True).path_length_cm, editor.path_length_cm)
+
+
+class DualOffsetPhysicalTests(unittest.TestCase):
+    def test_prepared_native_two_port_acoustic_solution(self):
+        cases = (
+            (0, -3, .07, .18, .6, .25, .8, .24, .34, -.04, .48, .08),
+            (0, .9, .11, -.09, 1.4, .18, .7, .16, 0, 0, .21, -.12),
+            (.04, -.43, .03, .16, .12, .09, 2.4, .37, .15, -.01, 0, 0),
+        )
+        for raw in cases:
+            expected = native(7, 0, raw)
+            closed, downstream = complex(*raw[:2]), complex(*raw[2:4])
+            middle = cylindrical_transfer(1, raw[4], 1, raw[5])
+            tail = cylindrical_transfer(1, raw[6], 1, raw[7])
+            sources = complex(*raw[8:10]), complex(*raw[10:12])
+            actual = solve_dual_offset_acoustics(sources, (.31+.28j, .47-.51j), closed,
+                                                 middle, downstream, (tail,))
+            pairs = (*actual.entry_pressures, *actual.driver_flows, actual.line_exit_flow)
+            for result, original in zip(pairs, zip(expected[::2], expected[1::2])):
+                self.assertAlmostEqual(result, complex(*original), places=13)
+
+    def test_native_voltage_series_parallel_and_terminations(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        cases = (
+            ('open', 'parallel', 50., .2, 150., 0., 0., 2.),
+            ('open', 'series', 378., 1., 150., 0., 0., 1.),
+            ('open', 'parallel', 99., 0., 170., 12., 170., 4.),
+            ('mass_load', 'series', 46., .3, 150., 12., 75., 2.),
+            ('port', 'parallel', 261., .8, 150., 12., 75., 2.),
+            ('port', 'series', 121., .4, 140., 14., 86., .5),
+        )
+        for termination, wiring, frequency, rg, area, tail4, area4, space in cases:
+            with self.subTest(termination=termination, wiring=wiring, frequency=frequency, space=space):
+                segments = tuple(NativeHornSegment('Cyl', area, area, length) for length in (30., 20., 33.))
+                if tail4:
+                    segments += (NativeHornSegment('Cyl', area4, area4, tail4),)
+                wizard = DualOffsetTLWizard(segments, termination)
+                port = NativeHornSegment('Cyl', 65, 65, 17) if termination == 'port' else None
+                packet = (frequency, 2.83, rg, 30, 20, 33, area, tail4, area4, 17, 65, space)
+                flags = (wiring == 'series') | ((2 if port else int(bool(tail4))) << 1)
+                expected = native(8, flags, packet)
+                chart = native(8, flags | 8, packet)
+                actual = calculate_dual_offset_tl(frequency, wizard, driver, wiring=wiring,
+                                                  source_resistance=rg, offset_port=port, space_factor=space)
+                flows = (*actual.driver_volume_velocities, actual.mouth_volume_velocity)
+                for result, pair in zip(flows, zip(expected[:6:2], expected[1:6:2])):
+                    self.assertAlmostEqual(result, complex(*pair)*1e-6, places=13)
+                self.assertAlmostEqual(abs(actual.electrical_impedance), expected[6], places=10)
+                self.assertAlmostEqual(degrees(phase(actual.electrical_impedance)), expected[7], places=10)
+                for result, original in zip(actual.driver_peak_displacements_mm, expected[8:]):
+                    self.assertAlmostEqual(result, original, places=11)
+                ordered_spl = (actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db)
+                for result, original in zip(ordered_spl, chart[:4]):
+                    self.assertAlmostEqual(result, original, places=8)
+                outlet = port if port else segments[-1]
+                load = piston_radiation_impedance(outlet.mouth_area_cm2, space,
+                    2*pi*frequency/34400, 34400, .001205)*1e5
+                self.assertAlmostEqual(actual.mouth_pressure, load*actual.mouth_volume_velocity, places=10)
+
+    def test_native_individual_rear_chambers_and_port_outputs(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        wizard = DualOffsetTLWizard(tuple(NativeHornSegment('Cyl', 150, 150, length)
+                                         for length in (30, 20, 33)))
+        packet = (50, 2.83, .2, 30, 20, 33, 150, 0, 0, 17, 65, 2)
+        chambers = (RearChamber(18, depth_cm=22),
+                    RearChamber(18, 65, 17, depth_cm=22),
+                    RearChamber(18, 65, 17),
+                    RearChamber(18, 65, 17, port_extra_correction=True))
+        for chamber, flags in zip(chambers, (16, 32, 48, 48+512)):
+            with self.subTest(chamber=chamber):
+                expected = native(8, flags | 8, packet)
+                actual = calculate_dual_offset_tl(50, wizard, driver, source_resistance=.2, rear_chamber=chamber)
+                for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), expected):
+                    self.assertAlmostEqual(result, original, places=9)
+
+    def test_native_line_and_offset_port_flare_profiles(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        packet = (50, 2.83, .2, 30, 20, 33, 150, 12, 75, 17, 65, 2)
+        for profile, flag in zip(PROFILES, (64, 64+128, 64+256)):
+            with self.subTest(mid_section=profile):
+                wizard = DualOffsetTLWizard((NativeHornSegment('Con', 90, 150, 30),
+                    NativeHornSegment(profile, 150, 195, 20), NativeHornSegment('Con', 195, 300, 33)))
+                expected = native(8, flag, packet)
+                actual = calculate_dual_offset_tl(50, wizard, driver, source_resistance=.2)
+                self.assertAlmostEqual(actual.mouth_volume_velocity, complex(*expected[4:6])*1e-6, places=13)
+        segments = tuple(NativeHornSegment('Cyl', area, area, length)
+                         for area, length in ((150, 30), (150, 20), (150, 33), (75, 12)))
+        wizard = DualOffsetTLWizard(segments, 'port', auto_path=False)
+        for profile, flag in zip(('Cyl', *PROFILES), (512, 64, 64+128, 64+256)):
+            with self.subTest(port=profile):
+                correction = profile == 'Cyl'
+                port = NativeHornSegment(profile, 65 if correction else 65*.62, 65, 17)
+                expected = native(8, flag | 4 | 8 | 1024, packet)
+                actual = calculate_dual_offset_tl(50, wizard, driver, source_resistance=.2,
+                                                  offset_port=port, port_end_correction=correction)
+                for result, original in zip((actual.front_spl_db, *actual.rear_spl_db, actual.combined_spl_db), expected):
+                    self.assertAlmostEqual(result, original, places=9)
+
+    def test_dual_native_frequency_grid_and_saved_geometry_binding(self):
+        driver = DriverParameters(100, 25, .001, 6, 8, 2, 1.2)
+        wizard = DualOffsetTLWizard(geometry((40.125, 20.125, 30.125)))
+        sweep = calculate_dual_offset_tl_sweep(wizard, driver, committed=True)
+        point = sweep[25]
+        self.assertEqual(point, calculate_dual_offset_tl(point.frequency_hz, wizard, driver, committed=True))
+        self.assertNotEqual(point, calculate_dual_offset_tl(point.frequency_hz, wizard, driver))
 
 
 if __name__ == '__main__':
