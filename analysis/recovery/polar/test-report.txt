@@ -1,0 +1,17 @@
+test_curved_aperture_grid_and_fractional_slot (test_polar_kernels.PolarKernelTests.test_curved_aperture_grid_and_fractional_slot) ... ok
+test_original_beam_composition_fixture (test_polar_kernels.PolarKernelTests.test_original_beam_composition_fixture) ... ok
+test_original_level_normalization_after_pattern (test_polar_kernels.PolarKernelTests.test_original_level_normalization_after_pattern) ... ok
+test_original_spherical_le_cleach_and_radial_geometry (test_polar_kernels.PolarKernelTests.test_original_spherical_le_cleach_and_radial_geometry) ... ok
+test_power_law_hyperbolic_oblate_and_tractrix (test_polar_kernels.PolarKernelTests.test_power_law_hyperbolic_oblate_and_tractrix) ... ok
+test_primary_apertures_and_native_control_bindings (test_polar_kernels.PolarKernelTests.test_primary_apertures_and_native_control_bindings) ... ok
+test_active_frames_and_combined_open_baffle (test_polar_binding.PolarBindingTests.test_active_frames_and_combined_open_baffle) ... ok
+test_counts_and_modes_apply_to_point_and_chart_workflows (test_polar_binding.PolarBindingTests.test_counts_and_modes_apply_to_point_and_chart_workflows) ... ok
+test_coupled_offset_horn_and_side_port (test_polar_binding.PolarBindingTests.test_coupled_offset_horn_and_side_port) ... ok
+test_enclosure_uses_the_emitted_outlet (test_polar_binding.PolarBindingTests.test_enclosure_uses_the_emitted_outlet) ... ok
+test_rear_compound_branch_with_active_front_neck (test_polar_binding.PolarBindingTests.test_rear_compound_branch_with_active_front_neck) ... ok
+test_zero_mouth_area_uses_native_profile_constructor (test_polar_binding.PolarBindingTests.test_zero_mouth_area_uses_native_profile_constructor) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.009s
+
+OK

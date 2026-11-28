@@ -12,12 +12,13 @@ from hornresp_profiles import le_cleach_profile, _profile_radius_unchecked
 
 def acoustic_profile_samples(profile, throat_area, mouth_area, length, *, parameter=None,
                              cutoff_hz=None, sound_speed=34400.0, radiation_angle=2.0,
-                             curved_wavefront=True, grid_parameter=0.0):
+                             curved_wavefront=True, grid_parameter=0.0, mouth_tangent_angle=90):
     """Return native reverse and forward acoustic area/length arrays, indexed from zero.
 
     radiation_angle is the native Ang multiplier (4,2,1,.5, or zero), not radians.
     grid_parameter supplies native 0x1187750; its UI identity is not established.
     Exp/Hyp with curved_wavefront=False bypass this native sampling body.
+    A zero Lec mouth area takes its end from mouth_tangent_angle.
     """
     if profile not in {"Bes", "Exp", "Hyp", "Obl", "Rad", "Sph", "Tra", "Lec"}:
         raise ValueError("this native sampler handles special profiles and curved Exp/Hyp")
@@ -26,7 +27,8 @@ def acoustic_profile_samples(profile, throat_area, mouth_area, length, *, parame
     if not all(isfinite(v) for v in (throat_area, mouth_area, length, sound_speed,
                                      radiation_angle, grid_parameter)):
         raise ValueError("native profile inputs must be finite")
-    if min(throat_area, mouth_area, length, sound_speed) <= 0 or radiation_angle < 0:
+    if (min(throat_area, length, sound_speed) <= 0 or radiation_angle < 0
+            or mouth_area < 0 or (mouth_area == 0 and profile not in {"Lec", "Sph"})):
         raise ValueError("positive dimensions/sound speed and nonnegative Ang are required")
     if profile != "Exp" and profile != "Tra" and (parameter is None or not isfinite(parameter)):
         raise ValueError(f"{profile} requires a finite parameter")
@@ -51,7 +53,7 @@ def acoustic_profile_samples(profile, throat_area, mouth_area, length, *, parame
     radii = [r1]
     if profile == "Lec":
         shape = le_cleach_profile(throat_area, mouth_area, cutoff_hz, parameter,
-                                 sound_speed=sound_speed)
+                                 mouth_tangent_angle=mouth_tangent_angle, sound_speed=sound_speed)
         tangent = shape["mouth_tangent_angle"]
         if tangent > 90:
             argument = log((16 + sqrt(16 ** 2 - 4)) / 2) * (1 - (tangent - 90) / 90) ** 1.833
@@ -140,6 +142,8 @@ def acoustic_profile_samples(profile, throat_area, mouth_area, length, *, parame
             native_parameter = parameter * min(delta, length) / (delta ** 2 + length ** 2)
             mode = 1.0 if native_parameter < 1 else 1 / native_parameter
     forward_areas = [throat_area] + [pi * radius ** 2 for radius in radii[1:]]
+    if profile == "Sph" and mouth_area == 0:
+        mouth_area = forward_areas[-1]
     forward_lengths = [0.0] + [step] * count
     areas = [throat_area * (2 / angle)]
     lengths = [0.0]

@@ -147,15 +147,17 @@ object fields. Its round helper accepts only exact integer/half-integer natural
 frequencies and integer/quarter-integer Q, unchanged by the requested one/two
 decimal rounding. Other inputs fail explicitly; VB6 rounding is not emulated.
 
-## Current combined continuation receipt
+## Current combined receipt
 
-The latest `validation.json` records147 tests and19430 native calls, with three
-retained lossy Parabolic subtest failures, zero errors and zero skips. All19
-calculator tests pass. This is a current failing gate, not a full qualification.
-The previous passing89/7274 receipt is preserved in
-`validation-checkpoint-d32091b4ab7f.json`. `test-report.txt` gives exact cases.
+[Validation receipt](validation.json) includes the discovered test count, failures,
+errors, skips, per-oracle call counts, requests, responses and SHA256 hashes.
+[The integration handoff](../recovery/calculator.md#current-integration-gate)
+records the verified totals and previous checkpoints.
+[Verbose test report](test-report.txt)
 
-Each successful80-byte native response includes `output_hex` for exact bits.
-Finite outputs remain JSON numbers; native NaN/Inf values are represented as
-strings so exceptional-domain tests can be recorded in strict JSON. The decoded
-values of all19424 returned packets were checked, including80 nonfinite output values.
+Successful fixed-size requests record the full input and output bytes plus
+decoded numeric values. Nonfinite values are represented as strings in JSON.
+The variable-length time-domain requests record the header, byte counts and
+SHA256 of the entire request and reply. Their chart samples are reproducible
+from the fixture tests. The November 1 checkout resolved the three former
+lossy Parabolic discrepancies at their original tolerances.

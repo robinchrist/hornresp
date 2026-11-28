@@ -20,19 +20,23 @@ Separate lossless matrices include the exponential cutoff branch, real Bessel
 parabolic path and fractional-order power-law path.
 Biquad design/evaluation, the six-band equalizer, active crossovers, both passive
 filter networks and Linkwitz circuit design/response are in [hornresp_filters.py](hornresp_filters.py).
-Cosine and piston directivity are in [hornresp_directivity.py](hornresp_directivity.py).
+All ten horn profiles, piston and cosine angular responses feed the public directivity index,
+beam width, polar pattern and polar map tools. See [angular and time-domain workflows](analysis/recovery/calculator.md#angular-and-time-domain-workflows).
 Piston radiation and infinite cone/exponential/parabolic/power-law loads are in [hornresp_radiation.py](hornresp_radiation.py).
 All ten profile geometry and volume branches are in [hornresp_profiles.py](hornresp_profiles.py),
 with [their native validation boundaries](analysis/recovery/profiles/README.md).
 Driver, chamber, port and passive-radiator equations are documented in
 [the component recovery notes](analysis/recovery/drivers_chambers/README.md).
-The final combined gate for the partial-recovery batch passed **221 tests and
-20,749 original-x86 calls**, with zero failures, errors or skips in 220.012 seconds.
-All 45 calculator integration tests passed. `analysis/native-oracle/validation.json`
-records exact requests, returned bytes and 136 source/artifact hashes, all verified
-against the completed tree. The final checkpoint is
-`validation-checkpoint-c36e14186872.json`; earlier passing and failing checkpoints
-remain preserved.
+The public calculator includes direct radiators, the documented enclosure
+modes, and special-offset lines with vented, passive-radiator, closed or
+coupled-front CH1 configurations. Both optimum Hypex design modes bind the
+driver, horn and chambers to the calculator. The Hypex Approximator supplies
+one to four saved conical, exponential or parabolic sections. Sweeps provide
+impulse responses, spectrograms, delay charts and WAV export. The Filter Wizard
+binds active crossover and EQ settings, loaded passive networks and impulse synthesis.
+[Worked Hypex examples](analysis/recovery/calculator.md#hypex-design-and-approximation)
+The [current validation gate](analysis/recovery/calculator.md#current-integration-gate)
+links the test report and original-x86 comparison packets.
 
 Completed public paths include driver counts/forced/limited/passive modes,
 TH chambers/ducts/front expansion, SH necks, CH chambers/necks, PH/OD3 source
@@ -153,9 +157,17 @@ python3 analysis/recovery/runtime-rounding/build.py
 python3 analysis/recovery/runtime-phase/build.py
 python3 analysis/recovery/main-phase/build.py
 python3 analysis/recovery/runtime-formatting/build.py
+python3 analysis/recovery/hypex-design/build.py
+python3 analysis/recovery/hypex-approximator/build.py
+python3 analysis/recovery/filter-binding/build_native.py
+python3 analysis/recovery/polar/build_native.py
+python3 analysis/recovery/time-domain/build_native.py
+python3 analysis/recovery/special-offset/build_native.py
+python3 analysis/recovery/special-offset/coupled/build_native.py
 python3 tools/validate_native.py
 ```
 
+The plotting tests use Matplotlib and can run headlessly with `MPLBACKEND=Agg`.
 The final command runs all tests and saves inputs, outputs, failures and source
 hashes in `analysis/native-oracle/validation.json`. The component suites also
 require the private fixture builds documented under `analysis/recovery/`.

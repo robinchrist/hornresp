@@ -1,0 +1,105 @@
+"""Public point and sweep results against the special-offset x86 solver."""
+import cmath
+from dataclasses import replace
+import unittest
+
+from hornresp import DriveLimits, DriverParameters, RearChamber, calculate_horn, calculate_sweep
+from test_main_phase_reference import CLEACH, SERIES_BRANCHES
+from test_special_offset import native, selection
+from test_special_offset_coupled import native as native_coupled, selection as coupled_selection
+
+
+DRIVER = DriverParameters(100, 80, .00025, 6.25, 15, 2, .5)
+
+
+class SpecialOffsetCalculatorTests(unittest.TestCase):
+    def close(self, actual, expected):
+        self.assertTrue(cmath.isclose(actual, expected, rel_tol=5e-10, abs_tol=2e-11), (actual, expected))
+
+    def test_native_selector_with_final_source_and_mouth_flows(self):
+        cases = (
+            (1, 1, 'front', 0, {}),
+            (1, 2, 'rear', 8, dict(series_count=2, parallel_count=3)),
+            (2, 1, 'combined', 0, dict(spacing_cm=175)),
+            (2, 2, 'front', 32, dict(drive_mode='velocity')),
+            (2, 1, 'rear', 64, dict(drive_mode='acceleration')),
+            (1, 1, 'combined', 128, dict(drive_limits=DriveLimits(100, 50, 10, 80, 5))),
+            (2, 1, 'combined', 1024, dict(passive_branches=SERIES_BRANCHES)),
+            (3, 2, 'front', 2048, dict(le_cleach_components=CLEACH)),
+        )
+        for mode, entry, radiation, flags, options in cases:
+            with self.subTest(mode=mode, entry=entry, radiation=radiation, flags=flags):
+                frequency = 137
+                geometry = selection((frequency, mode, entry, 0, 0, 0, 0, 0, 0, 80, 10, 0))
+                magnitude, phase = (.6, .4) if flags in (0, 8) else (1., 0.)
+                result = calculate_horn(frequency, geometry, DRIVER, radiation=radiation, source_resistance=.1,
+                    filter_response=cmath.rect(magnitude, phase), **options)
+                flags |= {'front': 0, 'rear': 512, 'combined': 16384}[radiation]
+                if options.get('spacing_cm'):
+                    flags |= 1 << 20
+                expected = native(340 + (entry-1)*3 + mode-1,
+                    (frequency, 80, .00025, 6.25, 15, 2, .5, 2.83, .1, flags, magnitude, phase))
+                selected = result.special_offset_output
+                for actual, wanted in zip((result.pressure, result.spl, selected.phase_degrees, selected.reference_phase_radians,
+                                           result.driver.front_acoustic_power), expected):
+                    self.close(actual, wanted)
+                self.close(result.mouth_volume_velocity, complex(*expected[6:8])*1e-6)
+                if mode == 3:
+                    self.assertIsNone(result.rear_mouth_volume_velocity)
+                else:
+                    self.close(result.radiators[1].acoustic_power, expected[5])
+                    self.close(result.rear_mouth_volume_velocity, complex(*expected[8:10])*1e-6)
+
+    def test_sweep_uses_special_offset_selector_for_phase_and_delay(self):
+        geometry = selection((100, 2, 1, 0, 0, 0, 0, 0, 0, 80, 10, 0))
+        sweep = calculate_sweep(geometry, DRIVER, source_resistance=.1, radiation='combined', spacing_cm=175)
+
+        def original(frequency):
+            return native(341, (frequency, 80, .00025, 6.25, 15, 2, .5, 2.83, .1, 16384 | (1<<20), 1, 0))
+
+        for index in (172, 333):
+            f = sweep.responses[index].frequency_hz
+            point, lo, hi = original(f), original(f-.1), original(f+.1)
+            self.close(sweep.phase_degrees[index], point[2])
+            self.close(sweep.reference_phase_radians[index], point[3])
+            self.close(sweep.group_delay_ms[index], -(hi[2]-lo[2])/0.2*1000/360)
+
+    def test_coupled_front_uses_emitted_flows_in_point_and_sweep(self):
+        driver = DriverParameters(100, 80, .0003, 6, 15, 2, .5)
+        values = (100, 2, 0, 0, 500, 600, 40, 30, 45, 0, 0, 0)
+        geometry = coupled_selection(values)
+        for operation, radiation, spacing in ((347, 'front', 0), (348, 'rear', 0),
+                                               (349, 'combined', 0), (350, 'combined', 175)):
+            options = dict(radiation=radiation, spacing_cm=spacing, source_resistance=.1)
+            result = calculate_horn(100, geometry, driver, **options)
+            expected = native_coupled(operation, values)
+            output = result.special_offset_output
+            for observed, wanted in zip((result.pressure, result.spl, output.phase_degrees,
+                                         output.reference_phase_radians, *[r.acoustic_power for r in result.radiators]), expected):
+                self.close(observed, wanted)
+            self.close(result.mouth_volume_velocity, complex(*expected[6:8])*1e-6)
+            self.close(result.rear_mouth_volume_velocity, complex(*expected[8:10])*1e-6)
+            if spacing:
+                sweep = calculate_sweep(geometry, driver, **options)
+                f = sweep.responses[333].frequency_hz
+                at_f = native_coupled(operation, (f, *values[1:]))
+                self.close(sweep.phase_degrees[333], at_f[2])
+                self.close(sweep.reference_phase_radians[333], at_f[3])
+
+    def test_closed_and_sealed_faces_and_conflicting_geometry(self):
+        geometry = selection((100, 2, 1, 0, 0, 30, 45, 0, 0, 80, 10, 0))
+        for frequency in (40, 173, 1200):
+            point = calculate_horn(frequency, geometry, DRIVER)
+            self.assertEqual((point.pressure, point.spl), (0., -990))
+            self.assertEqual(point.driver.front_acoustic_power, 0)
+            self.assertGreater(calculate_horn(frequency, geometry, DRIVER, radiation='rear').pressure, 0)
+        cancelled = calculate_horn(100, geometry, DRIVER, radiation='combined', voltage=0)
+        self.assertTrue(cancelled.special_offset_output.cancelled)
+        self.assertEqual((cancelled.pressure, cancelled.spl), (0., -990))
+        closed = replace(geometry, mode='closed', sealed_front_chamber=None)
+        for options in (dict(radiation='rear'), dict(radiation='combined'), dict(topology='OD'),
+                        dict(rear_chamber=RearChamber(30)), dict(temperature_c=40)):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                calculate_horn(100, closed, DRIVER, **options)
+        angular = calculate_horn(100, closed, DRIVER, angle_degrees=15)
+        self.assertEqual(angular.power_reference_pressure, calculate_horn(100, closed, DRIVER).pressure)

@@ -24,14 +24,21 @@ cases = []
 def recorded(command, *args, **kwargs):
     executable = Path(command[0]) if isinstance(command, (list, tuple)) and command else None
     payload = kwargs.get('input')
-    if executable is None or executable.name != 'oracle' or not isinstance(payload, bytes) or len(payload) != 100:
+    if executable is None or executable.name != 'oracle' or not isinstance(payload, bytes):
         return original(command, *args, **kwargs)
-    operation, *values = struct.unpack('<I12d', payload)
+    is_time_domain = executable.parent.parent.name == 'time-domain'
+    if len(payload) not in (100,260) and not (is_time_domain and len(payload) >= 100):
+        return original(command, *args, **kwargs)
+    header = payload[:100] if is_time_domain else payload
+    operation, *values = struct.unpack(f'<I{(len(header)-4)//8}d', header)
     arguments = [str(Path(arg).relative_to(root)) if str(arg).startswith(str(root) + '/') else str(arg)
                  for arg in command[1:]]
     case = {'oracle': str(executable.relative_to(root)), 'operation': operation,
-            'arguments': arguments, 'input_hex': payload.hex(),
+            'arguments': arguments, 'input_hex': header.hex(),
             'inputs': [value if math.isfinite(value) else str(value) for value in values]}
+    if is_time_domain:
+        case['input_bytes'] = len(payload)
+        case['input_sha256'] = hashlib.sha256(payload).hexdigest()
     cases.append(case)
     try:
         result = original(command, *args, **kwargs)
@@ -45,6 +52,9 @@ def recorded(command, *args, **kwargs):
             # Native exceptional-domain tests deliberately return NaNs; retain exact bits.
             case['outputs'] = [value if math.isfinite(value) else str(value) for value in outputs]
             case['output_hex'] = result.stdout.hex()
+        elif is_time_domain:
+            case['output_bytes'] = len(result.stdout)
+            case['output_sha256'] = hashlib.sha256(result.stdout).hexdigest()
         return result
 
 
@@ -58,16 +68,24 @@ paths = ['analysis/initial/extracted/Hornresp.exe',
          'analysis/native-oracle/group-delay-calls.json',
          'analysis/native-oracle/phase-pipeline-exits.json',
          'tools/build_native_oracle.py', 'tools/native_oracle.c',
-         'tools/native_oracle_host.c', 'tools/validate_native.py']
+         'tools/native_oracle_host.c', 'tools/validate_native.py',
+         'analysis/recovery/design-tools/alignment-tables.json']
 paths += [str(p.relative_to(root)) for p in sorted(root.glob('hornresp*.py'))]
 paths += [str(p.relative_to(root)) for p in sorted((root / 'tests').glob('test_*.py'))]
 for fixture in sorted((root / 'analysis/recovery').iterdir()):
-    if not (fixture / 'native/oracle').exists():
+    if not (fixture / 'native/image.bin').is_file() and not (fixture / 'native/oracle').is_file():
         continue
     paths += [str(p.relative_to(root)) for p in sorted(fixture.iterdir())
               if p.suffix in ('.c', '.py', '.inc')]
-    paths += [str(p.relative_to(root)) for p in sorted((fixture / 'native').iterdir())
-              if p.name == 'oracle' or p.suffix in ('.bin', '.json')]
+    for native in sorted(fixture.rglob('native*')):
+        # Some forms share the runtime host but supply their own private image.
+        if not (native / 'image.bin').is_file() and not (native / 'oracle').is_file():
+            continue
+        if native.parent != fixture:
+            paths += [str(p.relative_to(root)) for p in sorted(native.parent.iterdir())
+                      if p.suffix in ('.c', '.py', '.inc')]
+        paths += [str(p.relative_to(root)) for p in sorted(native.iterdir())
+                  if p.name == 'oracle' or p.suffix in ('.bin', '.json', '.c', '.inc')]
 by_oracle = {}
 for case in cases:
     by_oracle[case['oracle']] = by_oracle.get(case['oracle'], 0) + 1

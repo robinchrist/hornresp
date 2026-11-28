@@ -1,0 +1,11 @@
+test_native_both_face_loads_and_short_depth_boundary (test_direct_radiators.DirectRadiatorTests.test_native_both_face_loads_and_short_depth_boundary) ... ok
+test_native_driver_and_combined_pressure_composition (test_direct_radiators.DirectRadiatorTests.test_native_driver_and_combined_pressure_composition) ... ok
+test_native_long_face_forward_states (test_direct_radiators.DirectRadiatorTests.test_native_long_face_forward_states) ... ok
+test_native_spacing_empirical_branches_and_clamp (test_direct_radiators.DirectRadiatorTests.test_native_spacing_empirical_branches_and_clamp) ... ok
+test_native_supported_directivity_branches (test_direct_radiators.DirectRadiatorTests.test_native_supported_directivity_branches) ... ok
+test_selection_guards (test_direct_radiators.DirectRadiatorTests.test_selection_guards) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.355s
+
+OK

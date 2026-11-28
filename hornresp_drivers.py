@@ -6,7 +6,7 @@ They do not claim to reconstruct the main form's topology/multiple-driver UI.
 from dataclasses import dataclass
 from math import isfinite, log, log10, pi, sqrt
 
-from hornresp_math import complex_divide
+from hornresp_math import complex_divide, complex_phase
 
 
 @dataclass(frozen=True)
@@ -264,6 +264,7 @@ class MainDriverResponse:
     input_electrical_impedance: complex | None = None
     drive_reference: complex = 1+0j
     filter_response: complex = 1+0j
+    filter_phase_radians: float = 0.0
 
 
 def main_driver_network(frequency: float, area_cm2: float, moving_mass_g: float,
@@ -279,7 +280,8 @@ def main_driver_network(frequency: float, area_cm2: float, moving_mass_g: float,
                         drive_mode: str = 'voltage',
                         rear_radiation_fraction: float = 1,
                         drive_limits: DriveLimits | None = None,
-                        passive_branches=None, le_cleach_components=None) -> MainDriverResponse:
+                        passive_branches=None, le_cleach_components=None,
+                        filter_phase_radians: float | None = None) -> MainDriverResponse:
     """0x10de729..0x10e122d: main solver after acoustic-load preparation.
 
     prepared_resistance is AFTER thermal scaling and rtcRound(...,2); when an
@@ -334,6 +336,9 @@ def main_driver_network(frequency: float, area_cm2: float, moving_mass_g: float,
             magnitude, phase, input_electrical = le_cleach_filter_response(frequency, unit_electrical,
                                                                          le_cleach_components, source_resistance)
         filter_response = rect(magnitude, phase)
+        filter_phase_radians = phase
+    if filter_phase_radians is None:
+        filter_phase_radians = complex_phase(filter_response)
     limiting_constraint = None
     current_limits = None
     if drive_limits is not None:
@@ -373,4 +378,4 @@ def main_driver_network(frequency: float, area_cm2: float, moving_mass_g: float,
                               abs(system_electrical)*abs(current),
                               abs(current)**2*system_electrical.real,front_power,rear_power,
                               (front_power+rear_power)*series_count*parallel_count,
-                              limiting_constraint,current_limits,input_electrical,drive_reference,filter_response)
+                              limiting_constraint,current_limits,input_electrical,drive_reference,filter_response,filter_phase_radians)

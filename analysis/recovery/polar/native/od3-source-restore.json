@@ -1,0 +1,8 @@
+{
+  "operation": 210,
+  "address": "0x1134990",
+  "before": "c23400",
+  "after": "558bec",
+  "scope": "runtime restoration of original prologue for original OD3 source-to-mouth execution; operations140/141 retain earlier acoustic-only bypass",
+  "filter_boundary": "prepared magnitude/phase supplied after native entry resets filter globals; no source/load/driver/flow substitution"
+}

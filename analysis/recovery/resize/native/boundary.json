@@ -1,0 +1,12 @@
+{
+  "entry": "0x843f16",
+  "stop": "0x84ad83",
+  "before": "66837de8000f",
+  "after": "ff25fc124000",
+  "scope": "Prepared numeric fields and label getters; capture before UI error/display branches; arithmetic/guards unchanged",
+  "display_entry": "0x84c4a3",
+  "display_stop": "0x84febc",
+  "display_before": "8d8d24fdffff",
+  "display_after": "ff25f8124000",
+  "display_scope": "Original numeric field/format selection; COM setters capture pre-format values and literal patterns; title/error dialogs/refresh excluded"
+}

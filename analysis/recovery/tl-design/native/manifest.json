@@ -1,0 +1,385 @@
+{
+  "seh_patches": [
+    {
+      "address": "0xe5afeb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0xe5aff2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0xe5cb20",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x116e61b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1170b7b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117124b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1172dfb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1174a6b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1174f4b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117585b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117751b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x11791bb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117adcb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117ca8b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117e72b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x118033b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1180d3b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x118276b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x11836fb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x11844eb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x116e622",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1170b82",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1171252",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1172e02",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1174a72",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1174f52",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1175862",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1177522",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11791c2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117add2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117ca92",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117e732",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180342",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180d42",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1182772",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1183702",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11844f2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1170b59",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117122f",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1172dde",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1174a50",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1174f2b",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117583d",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11774f9",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1179199",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117adb2",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117ca69",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117e709",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180322",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180d18",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1182749",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11836d9",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11844d0",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11846d4",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x729feb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x729ff2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x72a6d0",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10d78cb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10d78d2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10d805e",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b0fab",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10b18db",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10b0fb2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b18e2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b18bd",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b25d1",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10c01fb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10c0202",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10c0534",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10ca1eb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10ca1f2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10ca3a1",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0xa01fbf",
+      "before": "a1788f180148",
+      "after": "ff25f8124000",
+      "purpose": "capture after prepared driver T/S, before UI dispatch"
+    }
+  ],
+  "arithmetic_bytes_unchanged": true,
+  "source_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "entries": {
+    "sizing_core": "0x116e610",
+    "ui_success_stores": "0xe5afe0",
+    "length_factor": "0x1170b70",
+    "mjk2006_length": "0x1171240",
+    "mjk2006_area": "0x1172df0",
+    "mjk2006_qts": "0x1174a60",
+    "driver_position": "0x1174f40",
+    "TL_BB4": "0x1175850",
+    "TL_QB3": "0x1177510",
+    "TL_C4": "0x11791b0"
+  },
+  "boundary": "numeric controls and Variant services; UI success exits at first refresh method3484 after five original geometry stores"
+}

@@ -56,8 +56,10 @@ htmlcov/
 /analysis/native-oracle/*.bin
 /analysis/recovery/**/native/oracle
 /analysis/recovery/**/native/*.bin
+/analysis/recovery/resize/native-format/
 *.o
 *.elf
+/*_core-sig_*-pid_*.dmp
 
 # Local Wine environment and application working copy
 /analysis/runtime/wine-prefix/

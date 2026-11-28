@@ -1,0 +1,14 @@
+test_actual_decimal_format_ties_and_locale (test_resize.ResizeTests.test_actual_decimal_format_ties_and_locale) ... ok
+test_all_caption_dependent_branches (test_resize.ResizeTests.test_all_caption_dependent_branches) ... ok
+test_all_field_limit_boundaries (test_resize.ResizeTests.test_all_field_limit_boundaries) ... ok
+test_formatted_rejects_limits_and_leaves_inputs_unchanged (test_resize.ResizeTests.test_formatted_rejects_limits_and_leaves_inputs_unchanged) ... ok
+test_geometry_driver_and_impedance_scaling (test_resize.ResizeTests.test_geometry_driver_and_impedance_scaling) ... ok
+test_invalid_prepared_inputs (test_resize.ResizeTests.test_invalid_prepared_inputs) ... ok
+test_native_limits_and_zero_optional_fields (test_resize.ResizeTests.test_native_limits_and_zero_optional_fields) ... ok
+test_original_field_writes_and_actual_formatter (test_resize.ResizeTests.test_original_field_writes_and_actual_formatter) ... ok
+test_original_zero_mass_and_resistance_faults (test_resize.ResizeTests.test_original_zero_mass_and_resistance_faults) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 10.563s
+
+OK

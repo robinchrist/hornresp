@@ -166,6 +166,15 @@ def lossless_hyperbolic_transfer(throat_area: float, mouth_area: float,
             (-1j * throat_area / native_impedance * c, throat_area / mouth_area * d))
 
 
+def hyperbolic_cutoff_hz(throat_area, mouth_area, length, parameter, sound_speed):
+    """0x929b60, unformatted F12 supplied to the infinite Hyp solver."""
+    linear = -sqrt(4*mouth_area/throat_area)
+    plus = parameter + 1
+    discriminant = linear**2 - (4*plus)*(1-parameter)
+    flare = log((sqrt(discriminant)-linear)/(2*plus))/length
+    return sound_speed*flare/(2*pi)
+
+
 def infinite_hyperbolic_impedance(throat_area: float, frequency_hz: float,
                                   cutoff_hz: float, parameter: float,
                                   sound_speed_cm_s: float, density_g_cm3: float) -> complex:
@@ -264,12 +273,10 @@ def horn_load(segments, frequency_hz: float, space_factor: float = 2.0,
         elif last.profile == "Par":
             load = infinite_parabolic_impedance(*args)
         elif last.profile == "Hyp":
-            ratio = last.mouth_area_cm2 / last.throat_area_cm2
             t = last.profile_parameter
-            flare = log((sqrt(ratio) + sqrt(ratio - 1 + t*t)) / (1+t)) / last.length_cm
+            cutoff = hyperbolic_cutoff_hz(last.throat_area_cm2, last.mouth_area_cm2, last.length_cm, t, sound_speed_cm_s)
             load = infinite_hyperbolic_impedance(last.throat_area_cm2, frequency_hz,
-                                                  flare * sound_speed_cm_s / (2*pi), t,
-                                                  sound_speed_cm_s, density_g_cm3)
+                                                  cutoff, t, sound_speed_cm_s, density_g_cm3)
         elif last.profile_parameter in (0, 2):
             load = infinite_conical_impedance(*args)
         elif last.profile_parameter == 1:

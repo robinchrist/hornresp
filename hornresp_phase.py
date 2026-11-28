@@ -1,4 +1,5 @@
 """Hornresp 60.60 phase-derived outputs, preserving native sampling quirks."""
+from dataclasses import dataclass
 from math import isfinite, pi
 
 from hornresp_math import complex_phase
@@ -104,3 +105,36 @@ def group_delay(frequency_hz: float, phase_at_frequency, frequency_scale: float 
         reference_high -= 360
     reference_delay = (-(reference_high - reference_low) / .2) * 1000 / 360
     return delay, reference_delay
+
+
+
+@dataclass(frozen=True)
+class DelayChart:
+    frequencies_hz: tuple[float, ...]
+    delay: tuple[float, ...]
+    one_period_limit: tuple[float, ...]
+    futtrup_limit: tuple[float, ...]
+    propagation_delay_ms: float
+    per_period: bool
+    sound_speed_cm_s: float = 34400
+
+
+def delay_chart(frequencies_hz, group_delay_ms, *, per_period=False, sound_speed_cm_s=34400):
+    """0x8fd640 chart and its 1/f and Futtrup guides, in ms or periods."""
+    frequencies, delays = tuple(frequencies_hz), tuple(group_delay_ms)
+    if (len(frequencies) != 532 or len(delays) != 532 or not all(map(isfinite, delays))
+            or not all(isfinite(f) and f > 0 for f in frequencies)):
+        raise ValueError('Use the 532 positive chart frequencies and their group delays')
+    if not isfinite(sound_speed_cm_s) or sound_speed_cm_s <= 0:
+        raise ValueError('Chart sound speed must be finite and positive')
+    offset = sorted(delays[482:532])[24]  # 0x1185210 lower median of indices 483..532
+    knee = 1160.6 / (5.6413 * 1000**.81511 - 1000) - 1
+    simple, futtrup, values = [], [], []
+    for f, delay in zip(frequencies, delays):
+        scale = f/1000 if per_period else 1
+        one_period = 1000/f
+        threshold = 1160.6/(5.6413*f**.81511-f) if f < 1000 else one_period + knee
+        values.append(delay*scale)
+        simple.append((one_period+offset)*scale)
+        futtrup.append((threshold+offset)*scale)
+    return DelayChart(frequencies, tuple(values), tuple(simple), tuple(futtrup), offset, per_period, sound_speed_cm_s)

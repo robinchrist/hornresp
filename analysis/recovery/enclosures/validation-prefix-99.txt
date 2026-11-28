@@ -1,0 +1,11 @@
+test_inventory_and_validation (test_enclosures.EnclosureContractTests.test_inventory_and_validation) ... ok
+test_all_native_modes (test_enclosures.EnclosureNativeTests.test_all_native_modes) ... ok
+test_apr_area_difference_and_equal_area_native_sentinel (test_enclosures.EnclosureNativeTests.test_apr_area_difference_and_equal_area_native_sentinel) ... ok
+test_native_driver_positions_and_bp6_zero_port_fallback (test_enclosures.EnclosureNativeTests.test_native_driver_positions_and_bp6_zero_port_fallback) ... ok
+test_native_passive_substitutions (test_enclosures.EnclosureNativeTests.test_native_passive_substitutions) ... ok
+test_original_leakage_and_prepared_added_length (test_enclosures.EnclosureNativeTests.test_original_leakage_and_prepared_added_length) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.346s
+
+OK

@@ -3,9 +3,12 @@
 The component equations are traced to the supplied 60.60 executable. This is
 the supported numeric network paths, not the complete topology/UI dispatcher.
 """
-from dataclasses import dataclass
-from math import isfinite, log10, pi, sqrt
+from cmath import rect
+from dataclasses import dataclass, replace
+from math import cos, isfinite, log10, pi, sin, sqrt
 
+from hornresp_charts import (plot_curve, plot_delay, plot_hypex_approximation, plot_impulse,
+                             plot_pattern, plot_polar_map, plot_spectrogram)
 from hornresp_chambers import (
     cylindrical_port_load, front_chamber_load, normal_rear_chamber_load, distributed_lined_chamber_load,
     passive_radiator_load, port_end_corrections, rear_chamber_output, vented_rear_output,
@@ -16,8 +19,23 @@ from hornresp_drivers import (
 )
 from hornresp_segments import cylindrical_transfer, propagate_pair
 from hornresp_profile_losses import acoustic_profile_samples
-from hornresp_phase import clean_group_delay, frequency_grid, group_delay, phase_outputs, unwrap_phase
-from hornresp_directivity import piston_output
+from hornresp_phase import delay_chart, clean_group_delay, frequency_grid, group_delay, phase_outputs, unwrap_phase
+from hornresp_directivity import directivity_grid, horn_directivity, piston_output
+from hornresp_polar import AngularSource, DirectivityCharts, DirectivityCurve, PolarMap, PolarPattern, beam_width
+from hornresp_time_domain import ImpulseResponse, ImpulseSpectrogram, impulse_response, impulse_spectrogram, impulse_wav
+from hornresp_direct_radiators import (
+    DirectRadiator, DirectRadiatorLoad, _direct_radiator_angular_source, direct_radiator_directivity, direct_radiator_load,
+)
+from hornresp_design import (
+    AlignmentFactors, BassReflexDesign, ClosedBoxDesign, bass_reflex_alignment,
+    design_bass_reflex, design_closed_box, design_driver_parameters,
+    find_reflex_port_tuning, hypex_area_at, prepare_reflex_leakage,
+)
+from hornresp_tl_design import TransmissionLineDesign, TransmissionLineDesignError, design_transmission_line
+from hornresp_hypex_approximator import HypexApproximation, approximate_hypex
+from hornresp_hypex_design import HypexDesign, design_hypex_from_specifications, design_hypex_with_driver
+from hornresp_enclosures import EnclosureChamber, EnclosurePort, EnclosureLoad, EnclosureRadiator, enclosure_load
+from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand, LinkwitzTransform
 from hornresp_math import complex_phase
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_driver_conversion import (
@@ -25,12 +43,18 @@ from hornresp_driver_conversion import (
     electromechanical_to_thiele_small, thiele_small_to_electromechanical,
 )
 from hornresp_rounding import prepare_temperature_c, round_r8
+from hornresp_resize import RESIZE_FIELDS, ResizeResult, resize_parameters, resize_parameters_numeric
+from hornresp_special_offset import (
+    SpecialOffset, SpecialOffsetLoad, SpecialOffsetOutput, SpecialOffsetPort, special_offset_load, special_offset_output,
+)
+from hornresp_special_offset_coupled import SpecialOffsetCoupled, special_offset_coupled_load
 from hornresp_phase_processing import ExcessPhase, excess_phase, extrapolated_phase
+from hornresp_phase_charts import PhaseChart, phase_chart, plot_phase
 from hornresp_topologies import (
     CompoundHornLoad, HornFilling, HornLoad, NativeHornSegment, OffsetHornLoad, ParaflexHornLoad, RipoleHornLoad, SampledHornResponse,
     StubbedHornLoad, TappedHornLoad, compound_horn_load, horn_load, offset_horn_load,
     paraflex_horn_load, ripole_horn_load, ripole_radiation_pressure,
-    sampled_horn_response, stubbed_horn_load, tapped_horn_load,
+    sampled_horn_load, sampled_horn_response, segment_transfer, stubbed_horn_load, tapped_horn_load,
 )
 
 
@@ -41,6 +65,8 @@ class ProfileHorn:
     Supports Bes/Exp/Hyp/Obl/Rad/Sph/Tra/Lec. parameter has the native profile's
     meaning; cutoff is required for Obl/Sph/Tra/Lec. For straight-wavefront
     Exp/Hyp, use NativeHornSegment instead of the bypassed native sampler.
+    A zero Lec mouth area selects mouth_tangent_angle. A zero Sph mouth area
+    uses the radius computed from the entered length, throat, cutoff and T.
     """
 
     profile: str
@@ -50,6 +76,7 @@ class ProfileHorn:
     parameter: float | None = None
     cutoff_hz: float | None = None
     curved_wavefront: bool = True
+    mouth_tangent_angle: float = 90
 
 
 @dataclass(frozen=True)
@@ -58,6 +85,8 @@ class DriverParameters:
 
     Re and advanced-coil R0 must already be prepared to two decimal places,
     matching the main solver's post-rounding numeric boundary.
+    effective_driver_counts records the four Nd stages already absorbed into
+    these parameters, in fixed-area series/parallel then area series/parallel order.
     """
 
     area_cm2: float
@@ -70,8 +99,13 @@ class DriverParameters:
     loss_compliance: float | None = None
     lossy_coil: tuple[float, float, float, float, float] | None = None
     lossy_inductance: bool = False
+    effective_driver_counts: tuple[int, int, int, int] = (1, 1, 1, 1)
 
     def __post_init__(self):
+        counts = tuple(self.effective_driver_counts)
+        if len(counts) != 4 or any(type(n) is not int or n < 1 for n in counts):
+            raise ValueError("Effective driver counts must be four positive integers")
+        object.__setattr__(self, "effective_driver_counts", counts)
         for name in ("area_cm2", "moving_mass_g", "compliance", "resistance", "force_factor"):
             value = getattr(self, name)
             if not isfinite(value) or value <= 0:
@@ -157,6 +191,38 @@ class PassiveRadiator:
 
 
 @dataclass(frozen=True)
+class EnclosureSelection:
+    """Prepared distributed enclosure geometry; numbering follows its native model."""
+    mode: str
+    chambers: tuple[EnclosureChamber, ...]
+    ports: tuple[EnclosurePort, ...] = ()
+    passive_radiator: PassiveRadiator | None = None
+    passive_port_index: int | None = None
+    augmented_area_cm2: float | None = None
+    spacing_group: int = 1
+
+    def __post_init__(self):
+        object.__setattr__(self, 'chambers', tuple(self.chambers))
+        object.__setattr__(self, 'ports', tuple(self.ports))
+        if any(not isinstance(c, EnclosureChamber) for c in self.chambers) or any(not isinstance(p, EnclosurePort) for p in self.ports):
+            raise ValueError('Require EnclosureChamber and EnclosurePort geometry')
+        if not isinstance(self.spacing_group, int) or isinstance(self.spacing_group, bool) or self.spacing_group not in (1,2,3) or (self.mode != 'ABC' and self.spacing_group != 1):
+            raise ValueError('Spacing groups 1..3 apply only to ABC')
+        if self.passive_radiator is not None and not isinstance(self.passive_radiator, PassiveRadiator):
+            raise ValueError('Require a PassiveRadiator value')
+
+
+@dataclass(frozen=True)
+class RearAirLoad:
+    """Native exposed rear diaphragm: piston air load at the effective Sd."""
+
+    def impedance(self, frequency_hz, space_factor=2, sound_speed_cm_s=34400,
+                  density_g_cm3=.001205, *, driver_area_cm2):
+        return piston_radiation_impedance(driver_area_cm2, space_factor,
+            2*pi*frequency_hz/sound_speed_cm_s, sound_speed_cm_s, density_g_cm3)
+
+
+@dataclass(frozen=True)
 class RearChamber:
     """Sealed or vented chamber; positive depth selects a distributed cylinder.
 
@@ -175,6 +241,29 @@ class RearChamber:
     lining_flow_resistivity_native: float = 0
     passive_radiator: PassiveRadiator | None = None
     port_extra_correction: bool = False
+
+    @classmethod
+    def from_design(cls, design, *, distributed=False, space_factor=2,
+                    sound_speed_cm_s=34400, density_g_cm3=.001205):
+        """Bind recovered box dimensions and native Ql/port preparation.
+
+        Use the same air/space constants for design and subsequent calculation.
+        distributed selects the original lumped/distributed chamber preparation.
+        """
+        if not isinstance(distributed, bool):
+            raise ValueError('Distributed selection must be boolean')
+        if isinstance(design, ClosedBoxDesign):
+            return cls(design.volume_litres, depth_cm=design.depth_cm if distributed else 0)
+        if not isinstance(design, BassReflexDesign):
+            raise ValueError('Require a recovered closed-box or bass-reflex design')
+        leakage = prepare_reflex_leakage(design.volume_litres, design.port_area_cm2,
+            design.port_length_cm, design.leakage_q,
+            enclosure_depth_cm=design.depth_cm if distributed else None,
+            space_factor=space_factor, sound_speed_cm_s=sound_speed_cm_s, density_g_cm3=density_g_cm3)
+        return cls(design.volume_litres, design.port_area_cm2, design.port_length_cm,
+            port_added_length_cm=leakage.extra_length_cm,
+            leakage_resistance=leakage.leakage_resistance,
+            depth_cm=design.depth_cm if distributed else 0)
 
     def __post_init__(self):
         if not isfinite(self.volume_litres) or self.volume_litres <= 0:
@@ -212,13 +301,13 @@ class RearChamber:
         return self.port_added_length_cm
 
     def impedance(self, frequency_hz, space_factor=2, sound_speed_cm_s=34400,
-                  density_g_cm3=.001205, *, driver_area_cm2=None):
+                  density_g_cm3=.001205, *, driver_area_cm2=None, slow_transition=False):
         if self.lining_thickness_cm:
             if driver_area_cm2 is None:
                 raise ValueError("Lined chamber loading requires the driver area")
             return distributed_lined_chamber_load(frequency_hz, self.volume_litres, self.depth_cm,
                 self.lining_thickness_cm, driver_area_cm2, self.lining_flow_resistivity_native,
-                sound_speed=sound_speed_cm_s, density=density_g_cm3)
+                slow_transition=slow_transition, sound_speed=sound_speed_cm_s, density=density_g_cm3)
         port = None if self.port_area_cm2 is None else cylindrical_port_load(
             frequency_hz, self.port_area_cm2, self.port_length_cm, space_factor,
             sound_speed_cm_s, density_g_cm3, self.added_port_length(space_factor))
@@ -230,10 +319,60 @@ class RearChamber:
 
 
 @dataclass(frozen=True)
+class _SampledHypex:
+    segment: NativeHornSegment
+    areas: tuple[float, ...]
+    lengths: tuple[float, ...]
+
+    def load(self, frequency, speed, density):
+        # 0x10c0d20 samples the reverse load; 0x10b3460 still propagates forward with 0x10fb560.
+        throat = sampled_horn_load(self.areas, self.lengths, frequency, self.segment.throat_area_cm2, speed, density)
+        matrix = segment_transfer(self.segment, 2*pi*frequency/speed, speed*density)
+        flow, pressure = propagate_pair(matrix, 1+0j, throat)
+        return SampledHornResponse(throat, (1+0j, flow), (throat, pressure))
+
+
+def hypex_calculator_inputs(design: HypexDesign, *, inductance_mh: float, distributed: bool) -> dict:
+    """Bind a committed Hypex design and the retained record settings."""
+    if not isinstance(design, HypexDesign):
+        raise ValueError('Use a Hypex design')
+    if not isinstance(distributed, bool):
+        raise ValueError('Select the shared chamber model with a boolean value')
+    infinite = design.space_factor == 0
+    segment = NativeHornSegment('Hyp', design.throat_area_cm2, design.mouth_area_cm2, design.length_cm, design.parameter)
+    geometry = (segment,)
+    if not infinite and design.curved_wavefront:
+        samples = acoustic_profile_samples('Hyp', design.throat_area_cm2, design.mouth_area_cm2,
+            design.length_cm, parameter=design.parameter, sound_speed=design.sound_speed_cm_s,
+            radiation_angle=design.space_factor)
+        geometry = _SampledHypex(segment, tuple(samples['areas']), tuple(samples['lengths'][1:]))
+    sd, mass, cms, re, bl, rms, le = scale_driver_parameters(design.sd_cm2, design.mmd_grams,
+        design.cms_m_per_n, design.re_ohm, design.bl_tm, design.rms_ns_per_m, inductance_mh,
+        *design.driver_counts)
+    return dict(
+        segments=geometry,
+        driver=DriverParameters(sd, mass, cms, round_r8(re, 2), bl, rms, le,
+                                effective_driver_counts=design.driver_counts),
+        front_chamber=FrontChamber(design.front_volume_cm3, design.front_area_cm2, lumped=not distributed),
+        rear_chamber=RearChamber(design.rear_volume_litres, depth_cm=design.rear_depth_cm if distributed else 0),
+        infinite=infinite, space_factor=design.space_factor or 4,
+        sound_speed_cm_s=design.sound_speed_cm_s, density_g_cm3=design.density_g_cm3,
+    )
+
+
+@dataclass(frozen=True)
+class EnclosureRadiatorResponse:
+    radiator: EnclosureRadiator
+    volume_velocity: complex
+    pressure: complex
+    acoustic_power: float
+
+
+@dataclass(frozen=True)
 class HornResponse:
     frequency_hz: float
     driver: DriverResponse
-    horn: CompoundHornLoad | HornLoad | OffsetHornLoad | ParaflexHornLoad | RipoleHornLoad | SampledHornResponse | StubbedHornLoad | TappedHornLoad
+    horn: CompoundHornLoad | DirectRadiatorLoad | EnclosureLoad | HornLoad | OffsetHornLoad | ParaflexHornLoad | RipoleHornLoad | SampledHornResponse | SpecialOffsetLoad | StubbedHornLoad | TappedHornLoad
     rear_impedance: complex  # independent rear load in native units; TH coupled load is in horn
     mouth_volume_velocity: complex  # m^3/s RMS
     mouth_pressure: complex  # Pa RMS at the mouth plane, not far-field pressure
@@ -242,6 +381,10 @@ class HornResponse:
     pressure: float  # selected native power-derived reference output, Pa RMS
     spl: float
     main_driver: MainDriverResponse
+    directivity_correction_db: float = 0
+    radiators: tuple[EnclosureRadiatorResponse, ...] = ()
+    special_offset_output: SpecialOffsetOutput | None = None
+    power_reference_pressure: float | None = None  # Pa before selecting the angular chart
 
 
 def _mouth_ratios(path):
@@ -255,8 +398,197 @@ def _mouth_ratios(path):
     return path.volume_velocity_ratios[-1], path.pressure_per_throat_volume_velocity[-1]
 
 
+def _angular_source(segments, driver, rear, radiation, topology, infinite, counts, load,
+                    drive_limits, temperature_c):
+    """Resolve the selected outlet for the directivity tools (frmMain 0x8d2bf0)."""
+    if infinite or counts != 1 or drive_limits is not None or temperature_c is not None:
+        raise ValueError('Directivity requires finite radiation without additional speakers, maximum output or thermal mode')
+
+    def require_single_driver():
+        if driver.effective_driver_counts != (1, 1, 1, 1):
+            raise ValueError('Diaphragm directivity requires the single-driver Nd setting')
+
+    def passive(pr):
+        if pr.count != 1:
+            raise ValueError('Directivity requires a single passive radiator')
+        return AngularSource('Piston', pr.area_cm2, pr.area_cm2, 0)
+
+    def piston(area):
+        require_single_driver()
+        return AngularSource('Piston', area, area, 0)
+
+    def port(area, length):
+        return AngularSource('Cyl', area, area, length)
+
+    if radiation == 'combined' and not isinstance(segments, DirectRadiator):
+        raise ValueError('Combined directivity requires an open-baffle direct radiator')
+    if isinstance(segments, EnclosureSelection):
+        index = int(radiation[-1]) if radiation in ('port1','port2') else int(radiation == 'rear')
+        if index >= len(load.radiators):
+            raise ValueError('The selected enclosure has no radiating outlet on that side')
+        outlet = load.radiators[index]
+        if (segments.mode == 'APR' and radiation == 'rear' or
+                outlet.port_index is not None and outlet.port_index == segments.passive_port_index):
+            return passive(segments.passive_radiator)
+        if outlet.port_index is None:
+            return piston(outlet.area_cm2)
+        return port(outlet.area_cm2, segments.ports[outlet.port_index-1].length_cm)
+    segment = None
+    if isinstance(segments, (SpecialOffset, SpecialOffsetCoupled)):
+        if radiation == 'front':
+            if isinstance(segments, SpecialOffsetCoupled):
+                segment = segments.segments[-1]
+            elif segments.sealed_front_chamber is None:
+                return piston(driver.area_cm2)
+            else:
+                raise ValueError('The front chamber has no radiating outlet')
+        else:
+            if isinstance(segments, SpecialOffset) and segments.passive_radiator is not None:
+                return passive(segments.passive_radiator)
+            outlet = segments.port
+            if outlet.throat_area_cm2 in (0, outlet.mouth_area_cm2):
+                return port(outlet.mouth_area_cm2, outlet.length_cm)
+            segment = NativeHornSegment(outlet.profile, outlet.throat_area_cm2,
+                                        outlet.mouth_area_cm2, outlet.length_cm)
+    elif radiation == 'rear' and isinstance(rear, RearChamber) and topology == 'normal':
+        if rear.passive_radiator is not None:
+            return passive(rear.passive_radiator)
+        if rear.port_area_cm2 is not None:
+            return port(rear.port_area_cm2, rear.port_length_cm)
+    if isinstance(segments, DirectRadiator):
+        source = _direct_radiator_angular_source(segments, driver.area_cm2, radiation)
+        if source.profile == 'Piston':
+            require_single_driver()
+        return source
+    if radiation == 'rear' and topology in ('CH', 'CH1') and len(segments) == 4:
+        segment = segments[-1]
+    if radiation == 'front' and topology == 'normal':
+        if isinstance(segments, _SampledHypex):
+            segment = segments.segment
+        elif isinstance(segments, ProfileHorn):
+            segment = segments
+        elif isinstance(segments, (tuple, list)) and len(segments) == 1:
+            segment = segments[0]
+    if segment is None:
+        raise ValueError('Directivity requires a single eligible horn, port or diaphragm on the selected side')
+    throat, mouth = segment.throat_area_cm2, segment.mouth_area_cm2
+    computed_mouth = segment.profile == 'Sph' or (segment.profile == 'Lec' and mouth == 0)
+    if mouth < throat and not computed_mouth:
+        raise ValueError('Horn directivity requires a nonnegative flare')
+    if isinstance(segment, ProfileHorn):
+        profile_options = (('parameter', segment.parameter), ('cutoff_hz', segment.cutoff_hz),
+                           ('mouth_tangent_angle', segment.mouth_tangent_angle))
+    else:
+        profile_options = (('parameter', segment.profile_parameter),)
+    return AngularSource(segment.profile, throat, mouth, segment.length_cm, profile_options)
+
+
+def closed_box_resonance(driver, rear_chamber, *, chamber_depth_cm=None, volume_in_cm3=False,
+                         frequency_scale=10, space_factor=2, sound_speed_cm_s=34400,
+                         density_g_cm3=.001205):
+    """Filter Wizard natural (fc, Qtc) for the closed-box Linkwitz transform.
+
+    Supply the entered chamber depth separately for a masked (lumped) load.
+    volume_in_cm3 selects the original Qtc routine's second volume conversion.
+    """
+    if not isinstance(rear_chamber, RearChamber) or rear_chamber.port_area_cm2 is not None or rear_chamber.passive_radiator is not None:
+        raise ValueError('The natural Linkwitz parameters require a closed rear chamber')
+    depth_cm = rear_chamber.depth_cm if chamber_depth_cm is None else chamber_depth_cm
+    if not isfinite(depth_cm) or depth_cm <= 0:
+        raise ValueError('The closed-box Qtc calculation needs the entered chamber depth')
+    if not isinstance(volume_in_cm3, bool):
+        raise ValueError('The chamber volume unit selector must be boolean')
+    if not all(isfinite(v) and v > 0 for v in (sound_speed_cm_s, density_g_cm3)):
+        raise ValueError('Closed-box air density and sound speed must be finite and positive')
+    area = driver.area_cm2 * 1e-4
+    depth = depth_cm / 100
+    volume = rear_chamber.volume_litres * (.000001 if volume_in_cm3 else .001)
+    radius = sqrt(area/pi)
+    density = density_g_cm3 * 1000
+    ratio = area / (volume/depth)
+    shape = depth/3 * sqrt(pi/area)*ratio**2 + 8/(3*pi)*(1-ratio)
+    mass = driver.moving_mass_g * .001/area**2 + density/(pi*radius) * (shape + 8/(3*pi))
+    stiffness = density*(sound_speed_cm_s/100)**2/volume + 1/(driver.compliance*area**2)
+    bl = driver.force_factor * lossy_inductance_factor(driver.resistance, driver.inductance_mh, driver.lossy_inductance)
+    resistance = (driver.mechanical_resistance + bl**2/driver.resistance)/area**2
+    qtc = round_r8(sqrt(mass*stiffness)/resistance, 2)
+    # 0x79a390 detects the first maximum of the motional impedance (1188c18).
+    previous = before = 0.0
+    frequencies = frequency_grid(frequency_scale)
+    for i, frequency in enumerate(frequencies):
+        response = calculate_horn(frequency, DirectRadiator(), driver, rear_chamber,
+            space_factor=space_factor, sound_speed_cm_s=sound_speed_cm_s, density_g_cm3=density_g_cm3)
+        impedance = abs(bl**2/response.main_driver.mechanical_impedance)
+        if before <= previous and impedance < previous:
+            # Original converts the stored chart index back to frequency, including guards.
+            return round_r8(frequency_scale * 10**((i-12)/161), 1), qtc
+        before, previous = previous, impedance
+    raise ValueError('No closed-box impedance peak in the selected chart range')
+
+
+def design_closed_box_transform(driver, rear_chamber, target_hz, target_q, *, c2_uf=.047, **options):
+    natural_hz, natural_q = closed_box_resonance(driver, rear_chamber, **options)
+    return LinkwitzTransform.design(natural_hz, target_hz, natural_q, target_q, c2_uf=c2_uf)
+
+
+def _repeatable_geometry(segments, options):
+    if isinstance(segments, HypexApproximation):
+        segments = segments.segments
+    if not isinstance(segments, (ProfileHorn, _SampledHypex, DirectRadiator, EnclosureSelection,
+                                 SpecialOffset, SpecialOffsetCoupled, TransmissionLineDesign)):
+        segments = tuple(segments)
+    for name in ('fillings', 'loop_segments', 'le_cleach_components'):
+        if options.get(name) is not None:
+            options[name] = tuple(options[name])
+    if options.get('passive_branches') is not None:
+        options['passive_branches'] = tuple(tuple(branch) for branch in options['passive_branches'])
+    return segments
+
+
+def calculate_directivity(segments, driver, rear_chamber=None, **options):
+    """Bind the selected calculator outlet to pattern, angle, DI, beam and map charts."""
+    if 'angle_degrees' in options:
+        raise ValueError('Choose the observation angle on the directivity chart')
+    space_factor = options.get('space_factor', 2)
+    directivity_grid(space_factor)
+    segments = _repeatable_geometry(segments, options)
+    def response(f):
+        return calculate_horn(f, segments, driver, rear_chamber, **options)
+    reference = response(100)
+    radiation = options.get('radiation', 'front')
+    selected = _angular_source(segments, driver, rear_chamber, radiation,
+        options.get('topology','normal'), options.get('infinite',False),
+        options.get('series_count',1) * options.get('parallel_count',1), reference.horn,
+        options.get('drive_limits'), options.get('temperature_c'))
+    # frmPolar 0xc26380 enables the label for a direct front or regular rear PR.
+    show_ka = (radiation == 'front' and isinstance(segments, DirectRadiator)
+               and segments.mode == 'infinite_baffle') or (
+        radiation == 'rear' and isinstance(rear_chamber, RearChamber)
+        and rear_chamber.passive_radiator is not None)
+    return DirectivityCharts(selected, space_factor, options.get('sound_speed_cm_s',34400),
+                             lambda f: response(f).spl, driver.area_cm2 if show_ka else None)
+
+
+def _filter_components(active_filter, passive_branches, le_cleach_components):
+    if sum(v is not None for v in (active_filter, passive_branches, le_cleach_components)) > 1:
+        raise ValueError('Select one active, passive, or Le Cleach filter')
+    if active_filter is not None and not isinstance(active_filter, ActiveFilter):
+        raise ValueError('Use ActiveFilter for crossover and EQ settings')
+    if passive_branches is not None:
+        passive_branches = tuple(tuple(branch) for branch in passive_branches)
+        if len(passive_branches) != 4 or any(
+                len(branch) != 4 or branch[0] not in ("S", "P") or
+                any(not isfinite(v) or v < 0 for v in branch[1:]) for branch in passive_branches):
+            raise ValueError("Passive ladder requires four S/P branches with finite nonnegative R/C/L")
+    if le_cleach_components is not None:
+        le_cleach_components = tuple(le_cleach_components)
+        if len(le_cleach_components) != 12 or any(not isfinite(v) or v < 0 for v in le_cleach_components):
+            raise ValueError("Le Cleac'h filter requires twelve finite nonnegative components")
+    return passive_branches, le_cleach_components
+
+
 def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
-                   rear_chamber: RearChamber | DistributedRearChamber | None = None, *, voltage: float = 2.83,
+                   rear_chamber: RearChamber | DistributedRearChamber | RearAirLoad | None = None, *, voltage: float = 2.83,
                    source_resistance: float = 0, space_factor: float = 2,
                    sound_speed_cm_s: float = 34400, density_g_cm3: float = .001205,
                    infinite: bool = False, topology: str = "normal",
@@ -270,11 +602,12 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                    fillings=None,
                    loop_segments=None,
                    radiation: str = "front", spacing_cm: float = 0,
-                   filter_response: complex = 1+0j,
+                   filter_response: complex = 1+0j, active_filter: ActiveFilter | None = None,
                    series_count: int = 1, parallel_count: int = 1,
                    drive_mode: str = "voltage", drive_limits: DriveLimits | None = None,
                    passive_branches=None, le_cleach_components=None,
-                   temperature_c: float | None = None) -> HornResponse:
+                   temperature_c: float | None = None,
+                   angle_degrees: int | None = None) -> HornResponse:
     """Calculate supported horn loads, mouth states and electromechanics.
 
     Use a comprehension for a frequency sweep. driver.spl is the native
@@ -291,7 +624,8 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     OD3 front is its second mouth; rear is the already signed first mouth.
     PH requires three loop_segments and four main segments, without chambers;
     its reported front power is derived at the native mouth/reference plane.
-    filter_response is the active/EQ complex voltage transfer. Alternatively,
+    active_filter evaluates crossover/EQ settings at this frequency. filter_response
+    accepts an already prepared complex voltage transfer. Alternatively,
     passive_branches or le_cleach_components supplies the loaded passive network.
     Additional series/parallel counts follow already prepared driver parameters;
     reference SPL and mouth states describe one effective radiator, not an array.
@@ -300,7 +634,18 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     fillings supplies one HornFilling or None per finite normal analytic segment.
     Native main front reference power includes filling absorption; transmitted
     mouth power is Re(mouth_pressure * conj(mouth_volume_velocity)).
+    angle_degrees applies the selected outlet index and radiation-space correction to
+    selected pressure/SPL; None retains the power reference. Local mouth states
+    and driver.spl retain their original meanings.
     """
+    if isinstance(segments, HypexApproximation):
+        segments = segments.segments
+    if isinstance(segments, TransmissionLineDesign):
+        if topology not in ('normal', 'OD') or rear_chamber is not None or front_chamber is not None:
+            raise ValueError('A TL design supplies its OD topology and exposed rear diaphragm')
+        segments, topology, rear_chamber = segments.segments, 'OD', RearAirLoad()
+    if isinstance(rear_chamber, RearAirLoad) and topology not in ('normal','OD','OD1','OD2','SH1','SH2','SH3','SH4'):
+        raise ValueError('Rear air load requires an independent rear diaphragm')
     if not isfinite(voltage):
         raise ValueError("Drive voltage must be finite")
     if drive_mode not in ("voltage", "velocity", "acceleration"):
@@ -311,16 +656,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         raise ValueError("Series and parallel counts must be positive integers")
     if drive_limits is not None and not isinstance(drive_limits, DriveLimits):
         raise ValueError("Maximum output requires DriveLimits")
-    if passive_branches is not None:
-        passive_branches = tuple(tuple(branch) for branch in passive_branches)
-        if len(passive_branches) != 4 or any(
-                len(branch) != 4 or branch[0] not in ("S", "P") or
-                any(not isfinite(v) or v < 0 for v in branch[1:]) for branch in passive_branches):
-            raise ValueError("Passive ladder requires four S/P branches with finite nonnegative R/C/L")
-    if le_cleach_components is not None:
-        le_cleach_components = tuple(le_cleach_components)
-        if len(le_cleach_components) != 12 or any(not isfinite(v) or v < 0 for v in le_cleach_components):
-            raise ValueError("Le Cleac'h filter requires twelve finite nonnegative components")
+    passive_branches, le_cleach_components = _filter_components(active_filter, passive_branches, le_cleach_components)
     filter_response = complex(filter_response)
     if not isfinite(filter_response.real) or not isfinite(filter_response.imag):
         raise ValueError("Filter voltage transfer must be finite")
@@ -328,9 +664,40 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         raise ValueError("Source resistance must be nonnegative and finite")
     if not all(isfinite(value) and value > 0 for value in (frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3)):
         raise ValueError("Frequency, radiation factor, sound speed and density must be positive and finite")
-    if isinstance(segments, ProfileHorn) and (topology != "normal" or infinite):
-        raise ValueError("ProfileHorn sampling is integrated only for finite normal horns")
-    if fillings is not None and (topology != "normal" or infinite or isinstance(segments, ProfileHorn)):
+    filter_phase = complex_phase(filter_response)
+    if active_filter is not None:
+        if filter_response != 1:
+            raise ValueError('Select one prepared, active, or passive filter')
+        if drive_mode == 'voltage' and temperature_c is None:
+            gain, filter_phase = active_filter.response(frequency_hz)
+            filter_response = rect(gain, filter_phase)
+    is_direct = isinstance(segments, DirectRadiator)
+    is_enclosure = isinstance(segments, EnclosureSelection)
+    is_special_offset = isinstance(segments, (SpecialOffset, SpecialOffsetCoupled))
+    if is_special_offset:
+        if topology != 'normal' or rear_chamber is not None or front_chamber is not None or infinite or fillings is not None:
+            raise ValueError('SpecialOffset supplies its line, side termination and opposite driver face')
+        if temperature_c is not None:
+            raise ValueError('Thermal preparation is unavailable for special offset')
+        if isinstance(segments, SpecialOffset) and segments.passive_radiator is not None and not isinstance(segments.passive_radiator, PassiveRadiator):
+            raise ValueError('Special offset requires a prepared PassiveRadiator')
+    if is_enclosure and (topology != 'normal' or rear_chamber is not None or front_chamber is not None
+            or infinite or fillings is not None or series_count != 1 or parallel_count != 1
+            or drive_mode != 'voltage' or drive_limits is not None or passive_branches is not None
+            or le_cleach_components is not None or temperature_c is not None
+            or driver.loss_compliance is not None or driver.lossy_coil is not None or driver.lossy_inductance):
+        raise ValueError('Enclosure models require their own geometry and the qualified voltage-source driver path')
+    is_open_baffle = is_direct and segments.mode != 'infinite_baffle'
+    if angle_degrees is not None and not (is_direct or is_enclosure or is_special_offset or
+            isinstance(segments, (ProfileHorn, _SampledHypex))):
+        segments = tuple(segments)
+    if is_direct and (topology != 'normal' or infinite or fillings is not None or front_chamber is not None):
+        raise ValueError('DirectRadiator requires normal selection without horn filling, continuation or front chamber')
+    if is_open_baffle and (rear_chamber is not None or spacing_cm):
+        raise ValueError('Open baffles have no chamber and use native automatic spacing')
+    if isinstance(segments, (ProfileHorn, _SampledHypex)) and (topology != "normal" or infinite):
+        raise ValueError("Profile sampling is integrated only for finite normal horns")
+    if fillings is not None and (topology != "normal" or infinite or isinstance(segments, (ProfileHorn, _SampledHypex))):
         raise ValueError("Filling is integrated only for finite normal analytic horns")
     if topology not in ("normal", "OD", "OD1", "OD2", "OD3", "TH", "TH1", "SH1", "SH2", "SH3", "SH4",
                          "CH", "CH1", "CH2", "CH3", "PH1", "PH2", "PH3", "PH4"):
@@ -369,15 +736,19 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         raise ValueError("A front neck is integrated only for CH modes")
     if is_paraflex != (loop_segments is not None):
         raise ValueError("Three loop segments are required only for PH1..PH4")
-    has_rear_mouth = is_compound or is_ripole
+    has_rear_mouth = (is_compound or is_ripole or is_open_baffle or
+        isinstance(segments, SpecialOffsetCoupled) or (isinstance(segments, SpecialOffset) and segments.mode != 'closed') or
+        (is_enclosure and segments.mode in ('BP6P','BPA','BPC','DBR','ABC','APR')))
     is_vented = (topology == "normal" and isinstance(rear_chamber, RearChamber)
                  and rear_chamber.port_area_cm2 is not None)
     is_passive = (topology == 'normal' and isinstance(rear_chamber, RearChamber)
                   and rear_chamber.passive_radiator is not None)
-    if radiation not in ("front", "rear", "combined"):
+    if is_enclosure and segments.mode == 'ABC' and radiation == 'rear':
+        raise ValueError('ABC selects front, port1, port2 or combined')
+    if radiation not in (('front','port1','port2','combined') if is_enclosure and segments.mode == 'ABC' else ("front", "rear", "combined")):
         raise ValueError("Radiation output must be front, rear or combined")
     if not (has_rear_mouth or is_vented or is_passive) and radiation != "front":
-        raise ValueError("Rear/combined output requires CH, OD3 or a normal port/passive radiator")
+        raise ValueError("Rear/combined output requires a radiating rear outlet")
     if not isfinite(spacing_cm) or spacing_cm < 0:
         raise ValueError("Radiator spacing must be nonnegative and finite")
     if spacing_cm and radiation != "combined":
@@ -454,13 +825,37 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         else:
             front_load = horn.driver_impedance
             mouth_flow_ratio, mouth_pressure_ratio = _mouth_ratios(horn)
+    elif is_enclosure or is_special_offset:
+        if is_special_offset:
+            load = special_offset_coupled_load if isinstance(segments, SpecialOffsetCoupled) else special_offset_load
+            horn = load(segments, frequency_hz, driver.area_cm2, space_factor, sound_speed_cm_s, density_g_cm3)
+        else:
+            horn = enclosure_load(frequency_hz, segments.mode, segments.chambers, segments.ports,
+                driver_area_cm2=driver.area_cm2, passive_radiator=segments.passive_radiator,
+                passive_port_index=segments.passive_port_index, augmented_area_cm2=segments.augmented_area_cm2,
+                space_factor=space_factor, sound_speed_cm_s=sound_speed_cm_s, density_g_cm3=density_g_cm3)
+        if len(horn.radiators) == 1 and radiation != 'front':
+            raise ValueError('The effective enclosure mode has only one external radiator')
+        throat_load = front_load = horn.first_face_impedance
+        mouth_flow_ratio = mouth_pressure_ratio = 0j
+    elif is_direct:
+        horn = direct_radiator_load(segments, frequency_hz, driver.area_cm2,
+                                   space_factor, sound_speed_cm_s, density_g_cm3)
+        front_load = horn.front_impedance
+        mouth_flow_ratio, mouth_pressure_ratio = _mouth_ratios(horn.front_path)
+        if is_open_baffle:
+            rear_flow_ratio, rear_pressure_ratio = _mouth_ratios(horn.rear_path)
+            spacing_cm = horn.spacing_cm
     else:
-        if isinstance(segments, ProfileHorn):
+        if isinstance(segments, _SampledHypex):
+            horn = segments.load(frequency_hz, sound_speed_cm_s, density_g_cm3)
+        elif isinstance(segments, ProfileHorn):
             samples = acoustic_profile_samples(segments.profile, segments.throat_area_cm2,
                                                 segments.mouth_area_cm2, segments.length_cm,
                                                 parameter=segments.parameter, cutoff_hz=segments.cutoff_hz,
                                                 sound_speed=sound_speed_cm_s, radiation_angle=space_factor,
-                                                curved_wavefront=segments.curved_wavefront)
+                                                curved_wavefront=segments.curved_wavefront,
+                                                mouth_tangent_angle=segments.mouth_tangent_angle)
             horn = sampled_horn_response(samples["areas"], samples["lengths"][1:],
                                          samples["forward_areas"], samples["forward_lengths"][1:],
                                          frequency_hz, segments.throat_area_cm2, sound_speed_cm_s, density_g_cm3)
@@ -485,9 +880,13 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
             chamber_flow_ratio, _ = propagate_pair(matrix, 1+0j, front_load)
         mouth_flow_ratio *= chamber_flow_ratio
         mouth_pressure_ratio *= chamber_flow_ratio
-    rear = (horn.first_face_load if is_ripole else horn.rear_impedance if is_compound else 0j if is_tapped or rear_chamber is None else
+    rear_options = {'driver_area_cm2': driver.area_cm2}
+    if isinstance(rear_chamber, RearChamber):
+        rear_options['slow_transition'] = is_direct
+    rear = (horn.second_face_impedance if is_enclosure or is_special_offset else horn.first_face_load if is_ripole else horn.rear_impedance if is_compound or is_open_baffle else
+            horn.rear_impedance if is_direct and rear_chamber is None else 0j if is_tapped or rear_chamber is None else
             rear_chamber.impedance(frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3,
-                                   driver_area_cm2=driver.area_cm2))
+                                   **rear_options))
     rear_radiation_fraction = 1
     if is_passive:
         passive = rear_chamber.passive_radiator
@@ -500,7 +899,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                                 driver.mechanical_resistance, driver.inductance_mh,
                                 front_load, rear, voltage, source_resistance,
                                 series_count=series_count, parallel_count=parallel_count,
-                                filter_response=filter_response,
+                                filter_response=filter_response, filter_phase_radians=filter_phase,
                                 drive_mode=drive_mode, drive_limits=drive_limits,
                                 passive_branches=passive_branches, le_cleach_components=le_cleach_components,
                                 bl_multiplier=lossy_inductance_factor(driver.resistance, driver.inductance_mh,
@@ -508,6 +907,28 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                                 loss_compliance=driver.loss_compliance, lossy_coil=lossy_coil,
                                 rear_radiation_fraction=rear_radiation_fraction,
                                 leakage_resistance=rear_chamber.leakage_resistance if isinstance(rear_chamber, RearChamber) else 0)
+    angular_correction = 0.0
+    if angle_degrees is not None:
+        source = _angular_source(segments, driver, rear_chamber, radiation, topology, infinite,
+                                 series_count * parallel_count, horn, drive_limits, temperature_c)
+        index = source.response(frequency_hz, angle_degrees, space_factor, sound_speed_cm_s).correction_db
+        angular_correction = index - 10 * log10(4 / space_factor)
+    if is_enclosure or is_special_offset:
+        flow = main.volume_velocity
+        if horn.radiation_face_impedances is not None:
+            early_front, early_rear = horn.radiation_face_impedances
+            flow = main_driver_network(frequency_hz, driver.area_cm2, driver.moving_mass_g,
+                driver.compliance, resistance, driver.force_factor, driver.mechanical_resistance,
+                driver.inductance_mh, early_front, early_rear, voltage, source_resistance,
+                filter_response=filter_response).volume_velocity
+        response = _enclosure_response(frequency_hz, segments, horn, main, flow, radiation,
+            spacing_cm, space_factor, sound_speed_cm_s, density_g_cm3)
+        if angle_degrees is not None:
+            pressure = response.pressure * 10**(angular_correction/20)
+            spl = response.spl + angular_correction
+            response = replace(response, pressure=pressure, spl=spl, power_reference_pressure=response.pressure,
+                               directivity_correction_db=angular_correction)
+        return response
     front_power = main.front_acoustic_power
     if is_paraflex:
         reference = horn.mouth_path.throat_impedance if infinite else horn.mouth_path.mouth_radiation_impedance
@@ -559,11 +980,68 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
             pressure = combined_radiation_pressure(frequency_hz, result.front_acoustic_power, rear_power,
                                                     mouth_flow, rear_flow, space_factor, spacing_cm,
                                                     sound_speed_cm_s, density_g_cm3)
+    baseline = pressure
     spl = 20 * log10(pressure / .00002) if pressure > 0 else -990
     if spl < -200:
         spl = -990
+    if angle_degrees is not None:
+        pressure *= 10 ** (angular_correction / 20)
+        spl += angular_correction
     return HornResponse(frequency_hz, result, horn, rear, mouth_flow, mouth_pressure,
-                        rear_flow, rear_pressure, pressure, spl, main)
+                        rear_flow, rear_pressure, pressure, spl, main, angular_correction,
+                        power_reference_pressure=baseline if angle_degrees is not None else None)
+
+
+def _enclosure_response(frequency, selection, load, main, flow, radiation,
+                        spacing, space, speed, density):
+    sealed_front = isinstance(selection, SpecialOffset) and selection.sealed_front_chamber is not None
+    sources = tuple(EnclosureRadiatorResponse(r, flow*r.volume_velocity_ratio,
+        flow*r.pressure_per_driver_volume_velocity*1e5,
+        0.0 if sealed_front and r.side == 'front' else
+        r.radiation_impedance.real*abs(flow*r.volume_velocity_ratio)**2*1e5)
+        for r in load.radiators)
+    spreading = density*1000*(speed/100)/(pi*space)
+    levels = [sqrt(spreading*s.acoustic_power) for s in sources]
+    front = sources[0]
+    rear = sources[1] if len(sources)>1 else None
+    front_spl = 20*log10(levels[0]/.00002) if levels[0]>0 else -990
+    if front_spl < -200: front_spl = -990
+    driver = DriverResponse(main.mechanical_impedance, main.input_electrical_impedance,
+        main.system_current, main.velocity, main.volume_velocity,
+        main.velocity/(1j*2*pi*frequency), front.acoustic_power, levels[0], front_spl)
+    selected = None
+    if isinstance(load, SpecialOffsetLoad):
+        selected = special_offset_output(frequency, front.acoustic_power, rear.acoustic_power if rear else 0,
+            front.volume_velocity, rear.volume_velocity if rear else 0j, main.drive_reference,
+            main.filter_phase_radians, radiation=radiation, spacing_cm=spacing,
+            space_factor=space, sound_speed_cm_s=speed, density_g_cm3=density,
+            diaphragm_flow=main.volume_velocity)
+        pressure = selected.pressure
+    elif radiation == 'combined':
+        phasors = [level*(s.volume_velocity/abs(s.volume_velocity))*(1 if s.radiator.side == 'front' else -1)
+                   if s.volume_velocity else 0j for s,level in zip(sources,levels)]
+        isolated = selection.spacing_group-1 if selection.mode == 'ABC' else 0
+        single = phasors[isolated]
+        pair = sum(p for i,p in enumerate(phasors) if i != isolated)
+        kd = 2*pi*frequency*spacing/speed
+        correlation = sin(kd)/kd if kd else 1
+        cross = (single*pair.conjugate()).real
+        if selection.mode == 'ABC' and spacing:
+            signed_flows = [s.volume_velocity*(1 if s.radiator.side == 'front' else -1) for s in sources]
+            pair_flow = sum(q for i,q in enumerate(signed_flows) if i != isolated)
+            # Native grouped phase uses raw flow; its exact-zero branch lacks the usual +90 degrees.
+            pair_phase = complex_phase(pair_flow) if pair_flow else -pi/2
+            cross = abs(single)*abs(pair)*cos(complex_phase(signed_flows[isolated])-pair_phase)
+        pressure = (sqrt(abs(abs(single)**2+abs(pair)**2+2*cross*correlation))
+                    if spacing else abs(sum(phasors)))
+    else:
+        index = int(radiation[-1]) if radiation in ('port1','port2') else 1 if radiation == 'rear' else 0
+        pressure = levels[index]
+    spl = selected.spl_db if selected is not None else (20*log10(pressure/.00002) if pressure>0 else -990)
+    if spl < -200: spl = -990
+    return HornResponse(frequency,driver,load,load.second_face_impedance,
+        front.volume_velocity,front.pressure,rear.volume_velocity if rear else None,
+        rear.pressure if rear else None,pressure,spl,main,radiators=sources,special_offset_output=selected)
 
 
 @dataclass(frozen=True)
@@ -578,10 +1056,33 @@ class HornSweep:
     unwrapped_phase_degrees: tuple[float, ...]
     extrapolated_phase_radians: tuple[float, ...] | None = None  # native -10..533
     excess_phase: ExcessPhase | None = None
+    impedance_at_delay_offsets: tuple[tuple[complex, complex], ...] | None = None
+    sound_speed_cm_s: float = 34400
+
+    def impulse_response(self) -> ImpulseResponse:
+        """Use the current acoustic-power or angular-pressure chart and its delay guard."""
+        chart = self.responses[11:-2]
+        levels = tuple(point.spl for point in chart)
+        # Recalculating the angular chart at 0xc67020 writes ratios, not Pa.
+        magnitudes = (tuple(point.pressure for point in chart) if chart[0].power_reference_pressure is None
+                      else tuple(10**(level/20) for level in levels))
+        return impulse_response((point.frequency_hz for point in chart), magnitudes,
+            self.reference_phase_radians[11:-2], self.reference_group_delay_ms[11:-1], spl_db=levels)
+
+    def spectrogram(self) -> ImpulseSpectrogram:
+        return impulse_spectrogram(self.impulse_response(), frequency_scale=self.responses[11].frequency_hz)
+
+    def phase_chart(self, mode='wrapped', *, offset_delay_ms=None) -> PhaseChart:
+        """Display standard wrapped, fixed unwrapped, or offset-corrected phase."""
+        return phase_chart(self, mode, offset_delay_ms=offset_delay_ms)
+
+    def delay_chart(self, *, per_period=False):
+        return delay_chart(tuple(point.frequency_hz for point in self.responses[11:-2]),
+                           self.group_delay_ms[11:-2], per_period=per_period, sound_speed_cm_s=self.sound_speed_cm_s)
 
 
 def calculate_sweep(segments, driver: DriverParameters,
-                    rear_chamber: RearChamber | DistributedRearChamber | None = None,
+                    rear_chamber: RearChamber | DistributedRearChamber | RearAirLoad | None = None,
                     *, frequency_scale: float = 10, phase_processing: str | None = None,
                     **options) -> HornSweep:
     """Connect the native grid, front/combined phase and group-delay arithmetic.
@@ -595,31 +1096,37 @@ def calculate_sweep(segments, driver: DriverParameters,
         raise ValueError('Phase processing must be None, ordinary or alternate')
     radiation = options.get('radiation', 'front')
     is_ripole = options.get('topology') == 'OD3'
-    if not isinstance(segments, ProfileHorn):
-        segments = tuple(segments)
-    for name in ('fillings', 'loop_segments', 'le_cleach_components'):
-        if options.get(name) is not None:
-            options[name] = tuple(options[name])
-    if options.get('passive_branches') is not None:
-        options['passive_branches'] = tuple(tuple(branch) for branch in options['passive_branches'])
+    segments = _repeatable_geometry(segments, options)
     frequencies = frequency_grid(frequency_scale)
 
     def response_at(frequency):
         return calculate_horn(frequency, segments, driver, rear_chamber, **options)
 
     def phase(response):
+        if response.special_offset_output is not None:
+            selected = response.special_offset_output
+            return selected.phase_degrees, selected.reference_phase_radians
         flow = response.mouth_volume_velocity
-        if radiation == 'rear':
+        if response.radiators and radiation == 'combined':
+            flow = sum(r.volume_velocity * (1 if r.radiator.side == 'front' else -1) for r in response.radiators)
+        elif response.radiators and radiation in ('port1','port2'):
+            flow = -response.radiators[int(radiation[-1])].volume_velocity
+        elif radiation == 'rear':
             flow = response.rear_mouth_volume_velocity * (1 if is_ripole else -1)
         elif radiation == 'combined':
             flow += response.rear_mouth_volume_velocity if is_ripole else -response.rear_mouth_volume_velocity
         return phase_outputs(flow, response.main_driver.drive_reference,
-            zero_phase_reference=complex_phase(response.main_driver.filter_response) if radiation == 'combined' else None)
+            zero_phase_reference=response.main_driver.filter_phase_radians if radiation == 'combined' else None)
 
     responses = tuple(response_at(f) for f in frequencies)
     phases, references = zip(*(phase(response) for response in responses))
-    delays, reference_delays = zip(*(group_delay(f, lambda at: phase(response_at(at)), frequency_scale)
-                                    for f in frequencies))
+    offset_impedances = []
+    def phase_at_offset(frequency):
+        point = response_at(frequency)
+        offset_impedances.append(point.main_driver.system_electrical_impedance)
+        return phase(point)
+
+    delays, reference_delays = zip(*(group_delay(f, phase_at_offset, frequency_scale) for f in frequencies))
     extrapolated = processed = None
     if phase_processing is not None:
         alternate = phase_processing == 'alternate'
@@ -627,4 +1134,142 @@ def calculate_sweep(segments, driver: DriverParameters,
         processed = excess_phase(frequencies[:-1], phases[:-1],
                                  tuple(response.spl for response in responses[:-1]), alternate)
     return HornSweep(responses, phases, references, clean_group_delay(delays), reference_delays,
-                     unwrap_phase(phases[:-1]), extrapolated, processed)
+                     unwrap_phase(phases[:-1]), extrapolated, processed,
+                     tuple(zip(offset_impedances[::2], offset_impedances[1::2])),
+                     options.get('sound_speed_cm_s', 34400))
+
+
+def calculate_filter_impulse(segments, driver, rear_chamber=None, *, active_filter=None,
+                             passive_branches=None, le_cleach_components=None, **options):
+    """Filter Wizard Impulse button (0x6e2e80, 0x6bce20, 0x6c02f0).
+
+    The wizard builds its own SPL-ratio spectrum and saves the dry reference
+    delay before evaluating the next finite difference.
+    """
+    from hornresp_filters import le_cleach_filter_response, passive_filter_response
+    from hornresp_math import real_log10
+
+    prepared = complex(options.get('filter_response', 1))
+    if not isfinite(prepared.real) or not isfinite(prepared.imag):
+        raise ValueError('Filter voltage transfer must be finite')
+    if (options.get('drive_mode', 'voltage') != 'voltage' or options.get('drive_limits') is not None
+            or options.get('temperature_c') is not None or prepared != 1):
+        raise ValueError('The Filter Wizard needs voltage drive and editable filter settings')
+    passive_branches, le_cleach_components = _filter_components(active_filter, passive_branches, le_cleach_components)
+
+    base = calculate_sweep(segments, driver, rear_chamber, **options)
+    chart = base.responses[11:-2]
+    voltage = options.get('voltage', 2.83)
+    rg = options.get('source_resistance', 0)
+    phases, levels = [], []
+    for point, phase in zip(chart, base.reference_phase_radians[11:-2]):
+        f = point.frequency_hz
+        gain, shift = 1.0, 0.0
+        if active_filter is not None:
+            gain, shift = active_filter.response(f)
+        elif passive_branches is not None or le_cleach_components is not None:
+            z = point.main_driver.system_electrical_impedance
+            if passive_branches is not None:
+                gain, shift, _ = passive_filter_response(f, z, passive_branches, rg)
+            else:
+                gain, shift, _ = le_cleach_filter_response(f, z, le_cleach_components, rg)
+            dry_transfer = z / (z + rg)
+            gain /= abs(dry_transfer)
+            if voltage < 0:
+                shift = complex_phase(-rect(1, shift)) - complex_phase(-dry_transfer)
+            else:
+                shift -= complex_phase(dry_transfer)
+        levels.append(point.spl + 20*real_log10(gain))
+        phases.append(phase + shift)
+    return impulse_response((point.frequency_hz for point in chart), (10**(v/20) for v in levels),
+                            phases, base.reference_group_delay_ms[10:-2], spl_db=levels)
+
+
+@dataclass(frozen=True)
+class FilterChart:
+    """Standalone Filter Wizard frequency, phase and group-delay curves."""
+
+    gain: DirectivityCurve
+    phase: DirectivityCurve
+    delay: DirectivityCurve
+
+
+def calculate_filter_chart(*, active_filter=None, passive_branches=None, le_cleach_components=None,
+                           load=None, frequency_scale=None) -> FilterChart:
+    """Calculate the Filter Wizard's electrical Gain, Phase and Delay charts.
+
+    A passive filter takes a fixed impedance in ohms, a callable impedance
+    evaluated at the native dry frequencies, or a prepared HornSweep. Gain
+    uses the network input voltage as its reference. Phase and delay use the
+    network driven directly at that input. An empty filter gives unity gain.
+    """
+    from hornresp_filters import le_cleach_filter_response, passive_filter_response
+    from hornresp_math import real_log10
+
+    passive_branches, le_cleach_components = _filter_components(active_filter, passive_branches, le_cleach_components)
+    passive_response = None
+    if passive_branches is not None:
+        components, passive_response = passive_branches, passive_filter_response
+    elif le_cleach_components is not None:
+        components, passive_response = le_cleach_components, le_cleach_filter_response
+    if passive_response is not None and load is None:
+        raise ValueError('A passive filter chart requires an electrical load in ohms')
+
+    prepared = isinstance(load, HornSweep)
+    if prepared and passive_response is not None:
+        if load.impedance_at_delay_offsets is None:
+            raise ValueError('Supply a calculated HornSweep with delay impedances or a load callable')
+        sweep_scale = load.responses[11].frequency_hz
+        if frequency_scale is not None and frequency_scale != sweep_scale:
+            raise ValueError('Filter chart scale must match the prepared sweep')
+        frequency_scale = sweep_scale
+    frequency_scale = 10 if frequency_scale is None else frequency_scale
+    frequencies = frequency_grid(frequency_scale)[11:-2]
+    if frequency_scale <= .1:
+        raise ValueError('Filter chart starts above the 0.1 Hz delay offset')
+
+    def response(f, impedance):
+        if passive_response is not None:
+            z = complex(impedance)
+            if not isfinite(z.real) or not isfinite(z.imag) or z == 0:
+                raise ValueError('Passive filter chart load must be finite and nonzero')
+            gain, phase, _ = passive_response(f, z, components)
+        else:
+            gain, phase = active_filter.response(f) if active_filter else (1, 0)
+        return gain, phase / pi * 180
+
+    gain_db, phase_degrees, delay_ms = [], [], []
+    crossover = active_filter.crossover if active_filter is not None else None
+    wrap_phase = (crossover is not None and active_filter.enabled and
+                  (crossover.highpass_hz > 0 or crossover.lowpass_hz > 0) and
+                  any(isinstance(band, LinkwitzTransform) or
+                      isinstance(band, EqualizerBand) and band.kind <= -7 for band in active_filter.bands))
+    offset = .1 * frequency_scale / 10
+    for i, frequency in enumerate(frequencies, 11):
+        center = lower = upper = load
+        if passive_response is not None:
+            if prepared:
+                center = load.responses[i].main_driver.system_electrical_impedance
+                lower, upper = load.impedance_at_delay_offsets[i]
+            elif callable(load):
+                center = load(frequency)
+                lower = load(frequency - offset)
+                upper = load((frequency - offset) + (.2 * frequency_scale) / 10)
+        gain, phase = response(frequency, center)
+        low_phase = response(frequency - .1, lower)[1]
+        high_phase = response((frequency - .1) + .2, upper)[1]
+        jump = high_phase - low_phase
+        if jump > 90:
+            high_phase -= 180
+        elif jump < -90:
+            high_phase += 180
+        delay = (low_phase - high_phase) / .2 * 1000 / 360
+        if passive_response is not None and abs(delay) < 1e-12:
+            delay = 0.0
+        gain_db.append(20*real_log10(gain))
+        phase_degrees.append(phase - 360*round_r8(phase/360, 0) if wrap_phase else phase)
+        delay_ms.append(delay)
+
+    return FilterChart(DirectivityCurve(frequencies, tuple(gain_db), 'Filter gain (dB)'),
+                       DirectivityCurve(frequencies, tuple(phase_degrees), 'Filter phase (°)'),
+                       DirectivityCurve(frequencies, clean_group_delay(delay_ms), 'Filter group delay (ms)'))

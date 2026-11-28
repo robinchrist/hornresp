@@ -1,0 +1,12 @@
+test_contract_guards (test_special_offset.SpecialOffsetTests.test_contract_guards) ... ok
+test_original_source_options_and_radiated_power (test_special_offset.SpecialOffsetTests.test_original_source_options_and_radiated_power) ... ok
+test_original_source_to_pressure_and_phase_selectors (test_special_offset.SpecialOffsetTests.test_original_source_to_pressure_and_phase_selectors) ... ok
+test_output_selector_exact_branches (test_special_offset.SpecialOffsetTests.test_output_selector_exact_branches) ... ok
+test_sealed_opposite_face_and_leakage_selection (test_special_offset.SpecialOffsetTests.test_sealed_opposite_face_and_leakage_selection) ... ok
+test_side_tapers_and_original_cylindrical_end_correction (test_special_offset.SpecialOffsetTests.test_side_tapers_and_original_cylindrical_end_correction) ... ok
+test_three_selectors_profiles_and_driver_entries (test_special_offset.SpecialOffsetTests.test_three_selectors_profiles_and_driver_entries) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.882s
+
+OK

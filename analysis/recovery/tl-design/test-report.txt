@@ -1,0 +1,14 @@
+test_all_mjk2006_literal_knots_and_interiors (test_tl_design.TransmissionLineTests.test_all_mjk2006_literal_knots_and_interiors) ... ok
+test_complete_original_core_all_methods_and_taper_branches (test_tl_design.TransmissionLineTests.test_complete_original_core_all_methods_and_taper_branches) ... ok
+test_native_count_preparation_and_air_constants (test_tl_design.TransmissionLineTests.test_native_count_preparation_and_air_constants) ... ok
+test_native_designed_od_and_main_rear_air_prefix (test_tl_design.TransmissionLineTests.test_native_designed_od_and_main_rear_air_prefix) ... ok
+test_native_ui_output_rounds_and_original_runtime_composition (test_tl_design.TransmissionLineTests.test_native_ui_output_rounds_and_original_runtime_composition) ... ok
+test_numeric_entry_rounding_and_guards (test_tl_design.TransmissionLineTests.test_numeric_entry_rounding_and_guards) ... ok
+test_original_error_codes_and_guard_priority (test_tl_design.TransmissionLineTests.test_original_error_codes_and_guard_priority) ... ok
+test_original_three_decimal_volume_format (test_tl_design.TransmissionLineTests.test_original_three_decimal_volume_format) ... ok
+test_other_empirical_factors (test_tl_design.TransmissionLineTests.test_other_empirical_factors) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.768s
+
+OK

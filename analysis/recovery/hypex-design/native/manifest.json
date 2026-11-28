@@ -1,0 +1,68 @@
+{
+  "seh_patches": [
+    {
+      "address": "0x10d78cb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10d78d2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10d805e",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b0fab",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10b18db",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10b0fb2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b18e2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b18bd",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b25d1",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    }
+  ],
+  "design_start": "0x8216d8",
+  "raw_capture": "0x82230b",
+  "accepted_commit_capture": "0x8254a3",
+  "atc_rejection_capture": "0x8238ea",
+  "specifications_input_start": "0x8204a7",
+  "specifications_scaled_capture": "0x8209a5",
+  "with_driver_input_start": "0x818fc1",
+  "with_driver_prepared_capture": "0x819d62",
+  "with_driver_numeric_guards_start": "0x81a4fa",
+  "with_driver_raw_capture": "0x81c12f",
+  "with_driver_accepted_commit_capture": "0x81f0c2",
+  "chamber_model_start": "0x7abd88",
+  "chamber_model_capture": "0x7ac8b5",
+  "cutoff_start": "0x92c2c0",
+  "cutoff_capture": "0x92c554",
+  "wavefront_start": "0x7aa093",
+  "wavefront_capture": "0x7aa7d9",
+  "source_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "runtime_scope": "Actual VB rtcVarFromFormatVar + OLEAUT2.40.4531.0, prepared enUS numeric locale, bounded heap/TLS"
+}

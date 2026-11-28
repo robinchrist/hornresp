@@ -23,8 +23,9 @@ for r in responses:
 The columns are Hz, power-derived reference dB SPL, complex electrical ohms
 and RMS displacement in mm. `r.spl` selects the requested front/rear/combined
 output; `r.driver.spl` always reports the front output. Rear/combined selection
-is available for CH, OD3 and normal horns with a vented or passive-radiator `RearChamber`. Other rear-port/direct-radiator sums,
-directivity and room gain are not integrated. `mouth_pressure`
+is available for CH, OD3, open baffles, and normal horns or direct radiators with a vented or passive-radiator `RearChamber`.
+Optional `angle_degrees` applies supported direct-radiator angular corrections;
+room gain is not integrated. `mouth_pressure`
 is the complex local mouth-plane pressure in Pa, a different quantity from
 far-field pressure. Mouth volume velocity is complex m³/s RMS.
 
@@ -39,6 +40,9 @@ far-field pressure. Mouth volume velocity is complex m³/s RMS.
 | `topology="CH"` through `"CH3"` | Front and rear horns; select `radiation="front"`, `"rear"` or `"combined"` |
 | `topology="PH1"` through `"PH4"` | Four main segments and three `loop_segments`; finite or infinite continuation |
 | `ProfileHorn(...)` as the segments argument | Normal finite Bes/Exp/Hyp/Obl/Rad/Sph/Tra/Lec acoustic sampling |
+| `DirectRadiator(...)` as the segments argument | Infinite baffle, unbaffled driver, flat baffle, H-frame or U-frame |
+| `SpecialOffset(...)` | Closed-ended offset line with a vent, passive radiator or closed side termination |
+| `SpecialOffsetCoupled(...)` | Four-segment CH1 side-port configuration with a separate front radiating horn |
 | `fillings=[HornFilling(10000,-40), None, ...]` | One entry per finite normal analytic segment; Con/Exp/Par filling and unchanged air segments |
 | `FrontChamber(500,100)` | 500-cm³ distributed front chamber with 100-cm² area; `lumped=True` is also available outside TH/TH1 |
 | `front_duct=FrontDuct(75,12)` | TH/TH1 75-cm² front duct, 12-cm entered length, after an active distributed front chamber |
@@ -254,10 +258,105 @@ including passive networks, for the combined exact-zero phase fallback.
 The native reference-delay stream deliberately retains its fixed .2-Hz divisor
 when frequency_scale differs from10.
 
-`piston_output` is available explicitly from `hornresp`; it binds the recovered
-direct-radiator driver-area/rear-port-area rules and angular grid. It is not
-a generic horn-mouth pattern and is not automatically applied to horn results.
-Complete direct-radiator mode selection remains outside this integration batch.
+### Angular and time-domain workflows
+
+Use `calculate_directivity` with the same geometry, driver, chamber and source
+options as `calculate_sweep`. The outlet selector binds the horn, diaphragm
+or vent for the chosen radiation output. A grouped open-baffle output uses
+the cosine model. The original selector requires eligible finite geometry,
+radiation space and speaker count. Multiple horn sections on the radiating
+side, grouped enclosure outlets, maximum-output and thermal modes have
+no single directivity chart. An individual outlet can still be eligible
+when an enclosure has several. [Outlet selection and native profiles](polar/HANDOFF.md)
+
+```python
+from pathlib import Path
+from hornresp import (
+    ActiveFilter, Crossover, DriverParameters, EqualizerBand, NativeHornSegment,
+    calculate_directivity, calculate_filter_chart, calculate_filter_impulse, calculate_sweep,
+    plot_curve, plot_delay, plot_impulse, plot_pattern, plot_phase, plot_polar_map, plot_spectrogram,
+)
+
+horn = (NativeHornSegment("Con", 100, 500, 50),)
+driver = DriverParameters(500, 80, .0003, 6, 15, 2, .5)
+settings = ActiveFilter(Crossover(1, highpass_hz=60),
+                        (EqualizerBand(-11, 150, .8, 3),))
+plot_curve(calculate_filter_chart(active_filter=settings).delay)
+charts = calculate_directivity(horn, driver, active_filter=settings)
+plot_pattern(charts.pattern(1000), decibels=True)
+plot_curve(charts.directivity_index())
+plot_curve(charts.angular_response(30))
+plot_curve(charts.beam_widths())
+plot_polar_map(charts.polar_map(normalized=True))
+
+sweep = calculate_sweep(horn, driver, angle_degrees=30, active_filter=settings)
+impulse = sweep.impulse_response()
+plot_impulse(impulse)
+plot_delay(sweep.delay_chart(per_period=True))
+plot_phase(sweep.phase_chart("unwrapped"))
+plot_phase(sweep.phase_chart("corrected", offset_delay_ms=1.2))
+plot_spectrogram(sweep.spectrogram())
+Path("angular-impulse.wav").write_bytes(impulse.to_wav(bits=32))
+
+wizard = calculate_filter_impulse(horn, driver, active_filter=settings)
+plot_impulse(wizard, compare=impulse)
+```
+
+The directivity curves sample 533 frequencies. The map uses 476 frequencies
+and half-degree steps. Its normalized mode references the on-axis level at
+each frequency. Angular SPL equals power-reference SPL plus the selected-angle
+directivity index minus `10 log10(4 / Ang)`. Point and sweep use that same
+rule when given `angle_degrees`. The angular result retains its original
+power-reference pressure in `power_reference_pressure`. `piston_output` and `horn_directivity`
+are also available for individual apertures.
+
+An ordinary impulse uses the pressure and reference phase of the selected
+radiation output. Recalculating the angular chart changes the magnitude input
+to the native SPL ratio. The Filter Wizard uses that ratio for every output,
+and reads the dry reference delay from the previous bin. It accepts
+`active_filter`, `passive_branches` or `le_cleach_components`. The impulse has
+20,001 raw samples at 48 kHz. The chart is cropped, aligned and normalized.
+The WAV includes negative-time samples. Select 16-bit normalized PCM or
+32-bit IEEE float with RMS or peak dB offset. `sweep.phase_chart()` restores
+standard wrapped phase. Corrected mode uses an explicit delay or fits the
+native default to the chart; unwrapped mode exposes the continuous phase.
+`plot_phase(chart, previous=earlier_chart)` overlays a comparison trace. At integer truncation boundaries
+the reconstructed synthesis can differ from x87 by one PCM count. The spectrogram
+contains 339 frequency rows and 481 time samples. Chart functions return
+Matplotlib axes and can save figures using `.figure.savefig(...)`. The
+numerical APIs and WAV encoder use the Python standard library. Click or drag
+to select a chart sample, use the arrow keys to move and Escape to release it.
+F4 toggles a supplied previous impulse or phase trace. On the delay chart, L cycles
+the 1/f and Claus Futtrup limits. Double-click the plot to switch between
+milliseconds and cycles, or double-click the cycle scale to change its range. Double-click the Hypex
+schematic title to switch the volume difference between litres and percent.
+[Time and export evidence](time-domain/HANDOFF.md) · [Filter settings and natural box parameters](filter-binding/README.md)
+
+## Direct radiators and open baffles
+
+```python
+from hornresp import DirectRadiator, calculate_horn, calculate_sweep
+
+baffle = DirectRadiator('h_frame', area_cm2=1000,
+                        front_depth_cm=20, rear_depth_cm=30)
+response = calculate_horn(80, baffle, driver, radiation='combined')
+sweep = calculate_sweep(baffle, driver, radiation='combined')
+```
+
+Modes are `infinite_baffle` (default), `unbaffled`, `flat_baffle`, `h_frame`
+and `u_frame`. Open baffles provide front, rear and combined outputs and use
+the original automatic, rounded acoustic spacing. An unbaffled driver's area
+is its effective diaphragm area; a flat baffle must be larger. H-frames have
+two depths above 0.1 cm, U-frames one. Short sides use the original diaphragm
+radiation bypass. Driver counts and voltage/forced/limited/passive drive modes
+use the shared driver calculation.
+
+`DirectRadiator()` accepts a sealed, vented or passive-radiator rear chamber;
+without a chamber, both diaphragm faces retain their native air load.
+Open baffles reject chambers and explicit spacing. Direct radiator filling,
+front chambers and infinite horn continuation are rejected. Lined sealed rear
+chambers use the original slower direct-radiator transition, reaching the rear
+half-space piston load at four times its transition start frequency.
 
 
 ## Passive radiator and numeric driver conversion
@@ -349,7 +448,212 @@ Bessel determinant; native mouth propagation is checked without imposing exact
 power conservation. See [expansion evidence](topologies/th-front-expansion.md).
 
 
-## Final integration gate — 2026-11-01
+## Distributed enclosure models
+
+```python
+from hornresp import EnclosureSelection, EnclosureChamber, EnclosurePort
+
+enclosure = EnclosureSelection('BP6P',
+    (EnclosureChamber(30, 40, .4), EnclosureChamber(20, 35, .6)),
+    (EnclosurePort(50, 10), EnclosurePort(60, 12)))
+response = calculate_horn(80, enclosure, driver, radiation='combined', spacing_cm=30)
+```
+
+Selections are BP4, BP6S/P, BP8S/P, BPA/BPB/BPC, DBR, ABC and APR. Geometry
+and port numbering follow the [native model table](enclosures/README.md).
+`passive_radiator` plus one-based `passive_port_index` substitutes a supported
+port, including internal port 1 for BPB/BPC/DBR; APR takes `passive_radiator`
+and aggregate `augmented_area_cm2`.
+Single-source modes select `front`. Ordinary two-source modes select `front`,
+`rear` or `combined`. ABC selects `front` (driver), `port1`, `port2` or `combined`;
+its `spacing_group=1/2/3` chooses driver/port1/port2 as the isolated source,
+with the other two coincident. Spacing is explicitly supplied.
+
+`response.radiators` retains every actual source's flow, pressure, emitted watts
+and native metadata, including its pressure plane. The convenience front/rear
+mouth fields hold the first and second sources; ABC's third source remains in
+the tuple. Individual coupled face resistances can be negative; emitted power
+comes from the external radiators, not from clamping those face loads. PR emitted
+power excludes mechanical dissipation. APR's returned local pressure is at the
+augmented chamber face, as identified by its metadata.
+
+The qualified source is ordinary voltage drive with optional prepared complex
+filter response. Additional driver counts, forced drive, maximum-output limits,
+loaded passive filters, advanced loss parameters and thermal preparation are
+rejected for these models. Native whole-source parity for those branches has
+not been established. `calculate_sweep` composes the recovered source flows
+with the shared phase/delay pipeline; this is numerical composition, not a
+native Windows chart/UI run.
+
+## Special-offset point and sweep calculations
+
+```python
+from hornresp import (DriverParameters, NativeHornSegment, SpecialOffset, SpecialOffsetCoupled,
+                      SpecialOffsetPort, calculate_horn, calculate_sweep)
+
+line = tuple(NativeHornSegment('Con', a, b, length) for a, b, length in
+             ((100, 200, 30), (200, 400, 25), (400, 500, 50), (500, 600, 40)))
+port = SpecialOffsetPort(80, 13, end_correction=True)
+driver = DriverParameters(100, 80, .0003, 6, 15, 2, .5)
+vented = SpecialOffset(line, port, entry_index=2)
+point = calculate_horn(100, vented, driver, radiation='rear')
+coupled = SpecialOffsetCoupled(line, port, front_chamber=(30, 45))
+sweep = calculate_sweep(coupled, driver, radiation='combined', spacing_cm=175)
+```
+
+The independent line accepts a driver at S2 for three segments and S2 or S3 for
+four. In coupled CH1 the driver enters at S2, the side port branches at S3,
+and the opposite face drives the fourth segment to S5. Its optional chamber is
+specified in litres and cm. The public `radiators` tuple gives emitted flow,
+local pressure and radiated watts for each outlet. `main_driver` retains the
+loads and power delivered to the driver faces. Closed mode exposes front output
+only. A sealed opposite face has zero emitted watts.
+
+The output selector uses final source flow after driver counts, forced motion,
+limits or loaded passive filters. The sweep uses the selected phase for both
+the grid samples and group-delay differences. At exact diaphragm/side-flow
+cancellation with zero spacing, Hornresp sets display phase to zero and SPL to
+−990, retaining the previous pressure and reference phase. The stateless Python
+result returns zero for those two values and marks
+`point.special_offset_output.cancelled`. Zero drive can also produce a Python
+result where original efficiency bookkeeping encounters division by zero.
+[Independent selector evidence](special-offset/HANDOFF.md) · [CH1 fixture](special-offset/coupled/HANDOFF.md)
+
+## Design and sizing
+
+```python
+from hornresp import (DirectRadiator, RearChamber, design_bass_reflex,
+                      design_transmission_line, calculate_horn)
+
+box = design_bass_reflex(530, 100, .0004, 15, 6, 3, 1, alignment='BB4')
+rear = RearChamber.from_design(box)
+box_driver = DriverParameters(530, 100, .0004, 6, 15, 3, 1)
+response = calculate_horn(80, DirectRadiator(), box_driver, rear,
+                          radiation='combined')
+
+line = design_transmission_line(500, 80, .0003, 6, 15, 2,
+                                method='MJK2021A', taper_ratio=3, expansion=True)
+response = calculate_horn(80, line, driver)
+```
+
+Passing a TL design directly binds its two Par segments, OD junction and exposed
+rear diaphragm air load. `calculate_sweep` accepts the same object. For explicit
+geometry use `line.segments`, `topology=line.topology` and `RearAirLoad()`.
+The legacy prepared-load convention `rear_chamber=None` remains zero for ordinary
+horns. Native TL sizing supports MJK2006, MJK2021A/B/C and BS2022; returned areas
+and lengths include original rounding, and `line.volume_litres` uses the original
+displayed-volume formatting. Driver parameters passed to the calculator must
+match the effective driver configuration used for sizing.
+
+`design_driver_parameters(Sd,Mmd,Cms,Bl,Re,Rms)` prepares the design tool's T/S
+values. Pass its Vas/Qes/Qts to `design_closed_box(Sd,Vas,Qes,Qts,alignment='D')`
+or Leach alignment `'L'`, then use `RearChamber.from_design`.
+For reflex designs, `from_design` also applies the actual port correction and
+Ql-derived leakage resistance. Set `distributed=True` for the distributed model
+and use the same choice during reflex sizing. Use matching sound-speed, density
+and radiation-space arguments at sizing, chamber preparation and calculation.
+The returned `target_tuning_hz` is a design target; rounding and the native
+minimum port length can leave the realized tuning different.
+
+`bass_reflex_alignment`, `find_reflex_port_tuning`, `prepare_reflex_leakage` and
+`hypex_area_at` expose the corresponding recovered components. Hypex area
+evaluation alone is not the complete optimum-design tool. Evidence:
+[box design](design-tools/README.md), [TL sizing](tl-design/HANDOFF.md).
+
+### Hypex design and approximation
+
+```python
+from hornresp import design_hypex_from_specifications, hypex_calculator_inputs, calculate_horn, calculate_sweep
+
+design = design_hypex_from_specifications(40, 300, 100, 530, 6, 70)
+inputs = hypex_calculator_inputs(design, inductance_mh=.5, distributed=True)
+point = calculate_horn(100, **inputs)
+sweep = calculate_sweep(**inputs)
+```
+
+Supply the retained Le and the shared chamber model. The binding uses the
+design's prepared Hyp section, effective driver, front volume/area, sealed rear
+volume/depth and original air settings. The finite-horn setup compares the
+rounded wavefront criterion with one. For sampled reverse loading
+(`0x10c0d20`), the Hyp mouth-state calculation still uses the analytic forward
+matrix (`0x10b3460` → `0x10fb560`). Ang=0 selects the analytic infinite load
+before the finite wavefront test. Its effective radiation factor is four.
+[Hypex field and setup evidence](hypex-design/README.md)
+
+With Driver accepts entered E–M parameters. Supply either an upper corner
+in Hz or a T value in the original 0.5–0.8 range. The committed design retains
+the entered driver fields and both stages of series/parallel configuration.
+The calculator binding applies those stages once.
+
+```python
+from hornresp import design_hypex_with_driver, plot_hypex_approximation
+
+design = design_hypex_with_driver(40, 530, 80, .0003, 20, 6, 2, parameter=.8)
+inputs = hypex_calculator_inputs(design, inductance_mh=.5, distributed=True)
+approx = design.approximate(("Con", "Exp", "Par"))
+plot_hypex_approximation(approx, percent=True)
+point = calculate_horn(100, **(inputs | {"segments": approx}))
+sweep = calculate_sweep(**(inputs | {"segments": approx}))
+print(design.upper_corner_hz, approx.volume_difference_percent)
+```
+
+The Approximator supports one to four sections, edited lengths and manual
+or automatic interior junction areas. Use `edit_length`, `edit_area`,
+`toggle_area_mode`, `cycle_flare` and `change_count` for successive edits.
+Each returns a new approximation. Length or area edits can use text, slider
+or drag mode. `plot_hypex_approximation` draws the last schematic produced
+by the editor, including the case where a same-tick text edit changes a saved
+field before a redraw. The result exposes the saved, formatted fields. Passing the result to the calculator uses
+the saved sections. `approximate_hypex` also accepts entered source geometry.
+[With Driver](hypex-design/HANDOFF.md) · [Approximator](hypex-approximator/README.md)
+
+## Resize numeric parameters
+
+`hornresp.resize_parameters(values, captions, factor=1.25)` returns the
+formatted numeric control updates for Resize Current Design. Alternatively,
+`new_area_cm2=...` derives the factor from old/new Sd; `new_resistance=...`
+also scales the electrical quantities. Inputs use the original control indices
+listed by `RESIZE_FIELDS`, with original captions selecting the geometry.
+The returned mapping contains only fields the original success path writes;
+native limit failures raise `ValueError`. Inputs are unchanged.
+
+The lower-level `resize_parameters_numeric` retains unformatted candidates and
+limit flags for inspection. See [Resize evidence and preparation](resize/README.md)
+for the control boundary and field-28 preparation. Neither API opens the native
+dialog or writes a DAT record. Qualification covers 9 tests / 2,211 original-x86
+calls, including original field selection and actual VB/OLE formatting.
+
+## Current integration gate
+
+The full suite passed **374 tests** with zero failures, errors or skips,
+including **71 calculator tests**. It recorded **25,595 original-x86 calls**.
+All **332 artifact hashes** matched after execution. The run took 172.784 seconds.
+The receipt SHA256 starts with `903a85ab9ef4` and the report with `2b3eea681892`.
+See the [integration receipt](../native-oracle/validation.json) and [test report](../native-oracle/test-report.txt).
+
+The Approximator contributed all 176 focused native requests and their matching
+response packets to this combined run. Additional calculator tests exercise
+its saved geometry, angular and Filter Wizard workflows and headless rendering.
+
+## Previous integration gate — before the Hypex, angular and time-domain batch
+
+On November 28, 2026, `python -B tools/validate_native.py` passed **304 tests**,
+including **68 calculator tests**, and recorded **25,087 original-x86 calls**.
+The run took 189.833 seconds with zero failures, errors or skips. All **280
+artifact hashes** matched the working tree after execution. Receipt SHA256
+starts with `7e75b37e1b21` and report SHA256 with `f75aceb120dd`.
+[Archived receipt](../native-oracle/validation-checkpoint-7e75b37e1b21.json) · [Archived report](../native-oracle/test-report-checkpoint-f75aceb120dd.txt)
+
+## Previous integration gate — 2026-11-13
+
+`python tools/validate_native.py` passed **286 tests**, including all **59
+calculator tests**, and recorded **24,949 original-x86 calls** with no failures,
+errors or skips. All **270 artifact hashes** matched. The archived receipt is
+`../native-oracle/validation-checkpoint-a902e66b634a.json` and the archived report is
+`../native-oracle/test-report-checkpoint-344c190d4929.txt`. At that checkpoint,
+Hypex From Specifications and the special-offset core had standalone fixtures.
+
+## Previous integration gate — 2026-11-01
 
 `python tools/validate_native.py` passed 221 tests, including all 45 calculator
 tests, and recorded 20,749 original-x86 calls with zero failures/errors/skips.

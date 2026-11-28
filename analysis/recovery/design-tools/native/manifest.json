@@ -1,0 +1,283 @@
+{
+  "seh_patches": [
+    {
+      "address": "0x117585b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117751b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x11791bb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117adcb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117ca8b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x117e72b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x118033b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1180d3b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x118276b",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x11836fb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x11844eb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x1175862",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1177522",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11791c2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117add2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117ca92",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117e732",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180342",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180d42",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1182772",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1183702",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11844f2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11774f9",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1179199",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117adb2",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117ca69",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x117e709",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180322",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1180d18",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x1182749",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11836d9",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11844d0",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x11846d4",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x729feb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x729ff2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x72a6d0",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10d78cb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10d78d2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10d805e",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b0fab",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10b18db",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10b0fb2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b18e2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b18bd",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10b25d1",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10c01fb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10c0202",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10c0534",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10ca1eb",
+      "before": "64a100000000",
+      "after": "31c090909090"
+    },
+    {
+      "address": "0x10ca1f2",
+      "before": "64892500000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0x10ca3a1",
+      "before": "64890d00000000",
+      "after": "90909090909090"
+    },
+    {
+      "address": "0xa01fbf",
+      "before": "a1788f180148",
+      "after": "ff25f8124000",
+      "purpose": "capture after prepared driver T/S, before UI dispatch"
+    },
+    {
+      "address": "0xa1fad1",
+      "before": "8b45088b088d",
+      "after": "ff25f8124000",
+      "purpose": "capture prepared leakage before later response scan"
+    }
+  ],
+  "arithmetic_bytes_unchanged": true,
+  "source_sha256": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
+  "entries": {
+    "BB4": "0x117adc0",
+    "QB3": "0x117ca80",
+    "C4": "0x117e720",
+    "B4": "0x11844e0",
+    "TL_BB4": "0x1175850",
+    "TL_QB3": "0x1177510",
+    "TL_C4": "0x11791b0",
+    "hypex_area": "0x729fe0"
+  }
+}
