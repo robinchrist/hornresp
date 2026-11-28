@@ -68,7 +68,7 @@ def solve_entry_network(source_pressures, source_impedances, between_entries, si
 
 @dataclass(frozen=True)
 class EntryDriver:
-    """One prepared Nd, ME1 or ME2 driver assembly with its own amplifier."""
+    """One prepared Nd, ME1 or ME2 assembly, with its native Eg setting."""
 
     driver: 'DriverParameters'
     voltage: float = 2.83
@@ -161,6 +161,7 @@ class MultipleEntryWizard:
     sound_speed_cm_s: float = 34400
     density_g_cm3: float = .001205
     auto_junctions: tuple[int, ...] = ()
+    drive_mode: str = 'voltage'
 
     def __post_init__(self):
         segments, entries = tuple(self.segments), tuple(self.entries)
@@ -182,6 +183,8 @@ class MultipleEntryWizard:
             raise ValueError('Place the first driver at the throat and each offset at a later internal junction')
         if entries[0].delay_cm != 0:
             raise ValueError('The throat driver is the delay reference')
+        if self.drive_mode not in ('voltage','velocity','acceleration'):
+            raise ValueError('Select voltage, velocity or acceleration for the throat drive')
         if not all(isfinite(x) and x > 0 for x in (self.space_factor, self.sound_speed_cm_s, self.density_g_cm3)):
             raise ValueError('Air constants and radiation space must be positive and finite')
         automatic = tuple(sorted(self.auto_junctions))
@@ -245,15 +248,30 @@ class MultipleEntryWizard:
             voltage = entry.voltage*entry.polarity*rect(gain, phase-k*entry.delay_cm)
             if driven_entry is not None and i != driven_entry:
                 voltage = 0j
-            sources.append(10*d.force_factor*voltage/(coil*area))
-            impedances.append(rear + (mechanical + d.force_factor**2/coil)*1e-5/area**2)
-            amplifiers.append((voltage, coil))
+            forced = i == 0 and self.drive_mode != 'voltage'
+            if forced:
+                velocity = entry.voltage if driven_entry in (None,0) else 0.
+                if self.drive_mode == 'acceleration':
+                    velocity /= omega
+                # The original finite SI pressure/flow source is 10^11.
+                sources.append(1e12*area*velocity)
+                impedances.append(rear + 1e6)
+            else:
+                sources.append(10*d.force_factor*voltage/(coil*area))
+                impedances.append(rear + (mechanical + d.force_factor**2/coil)*1e-5/area**2)
+            amplifiers.append((voltage,coil,mechanical,rear,forced))
         network = solve_entry_network(sources, impedances, main, ducts[1:], tail.throat_impedance)
         terminal, excursions = [], []
-        for entry, (v, coil), q in zip(self.entries, amplifiers, network.driver_flows):
+        for entry, (v, coil, mechanical, rear, forced), q in zip(self.entries,amplifiers,network.driver_flows):
             d = entry.driver
             velocity = q*.01/d.area_cm2
-            current = (v-d.force_factor*velocity)/coil
+            if forced:
+                pressure_pa = (network.entry_pressures[0]+rear*q)*.1
+                force = mechanical*velocity + (d.area_cm2*1e-4)*pressure_pa
+                current = force/d.force_factor
+                v = coil*current+d.force_factor*velocity
+            else:
+                current = (v-d.force_factor*velocity)/coil
             terminal.append(v/current-entry.source_resistance if current else None)
             excursions.append(sqrt(2)*1000*abs(velocity)/omega)
         mouth = network.downstream_flow*tail.volume_velocity_ratios[-1]

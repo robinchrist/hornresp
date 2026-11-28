@@ -9,7 +9,12 @@ builder = (base/'build_native.py').read_text()
 with TemporaryDirectory() as temp:
     host = Path(temp)/'host.c'
     host.write_text((base/'native_oracle_host.c').read_text().replace(
-        '0x30010000, 1, 100, stdin) != 100', '0x30011000, 1, 260, stdin) != 260'))
+        '0x30010000, 1, 100, stdin) != 100', '0x30011000, 1, 260, stdin) != 260').replace(
+        '    enter_compat();', '''    if (*(uint32_t *)0x30011000 == 377 &&
+        fread((void *)0x30011104, 1, 64, stdin) != 64) return 96;
+    enter_compat();''').replace('    if (fwrite', '''    if (*(uint32_t *)0x30011000 == 377)
+        return fwrite((void *)0x30012000, 1, 96, stdout) == 96 ? 0 : 98;
+    if (fwrite''',1))
     builder = builder.replace("out = root / 'analysis/recovery/topologies/native'",
                               f"out = Path({str(here/'native')!r})")
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle.c')", repr(str(here/'native_oracle.c')))

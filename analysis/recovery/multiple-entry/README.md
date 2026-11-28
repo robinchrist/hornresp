@@ -45,9 +45,20 @@ and the loaded coil impedance. Source impedance reflects mechanical impedance
 and electromagnetic damping through Sd squared. The SI to cgs factors are
 10 for pressure and 1e−5 for impedance. Tests pass those native results,
 the rear terminations, the section matrices and the radiation tail into
-operation 372 and compare against the public calculator path. This gate
-covers prepared finite voltage-driven systems. Record decoding, forced drive,
-filled ducts and Windows modal control behavior remain open.
+operation 372 and compare against the public calculator path. Operation 377
+executes the corresponding three-way preparation from `0xafeff7` to
+`0xb00978` and pairs with operation 373.
+
+`MultipleEntryWizard(..., drive_mode='velocity')` and `'acceleration'` use
+the first driver's Eg setting in m/s RMS or m/s² RMS. The offset drivers
+retain their own voltage drives. In the two native forced branches, the
+throat drive bypasses its gain and phase and has real source impedance
+10^11 Pa·s/m³ before adding its rear load. The source pressure is that
+impedance times Sd times demanded velocity, with acceleration divided by
+angular frequency first. The coupled flow then follows from the finite
+source. The force balance at that calculated flow yields the throat driver's
+electrical impedance. The fixture checks both forced branches at two
+frequencies in each solver.
 
 The chart selector supports power, impedance and displacement. Use
 `wizard.chart('power', entry=1)` for the first offset driver or omit the

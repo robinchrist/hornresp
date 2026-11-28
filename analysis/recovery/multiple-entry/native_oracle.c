@@ -6,10 +6,11 @@
 static unsigned char form[4200], frame[0x1200];
 static char *const locals = (char *)frame + 0x1100;
 static int ways;
-static Variant amps[5][2];
-static int polarity;
+static Variant amps[5][3];
+static int polarity[2];
 static double STD decimal_power(double base,double exponent) {
     if (base==10 && exponent==-5) return 1e-5;
+    if (base==10 && exponent==11) return 1e11;
     return power(base,exponent);
 }
 static double local(unsigned offset) { return number((Variant *)(locals-offset)); }
@@ -20,6 +21,13 @@ static Variant *FAST store_result(Variant *out, Variant *source) {
         const unsigned short pairs[] = {0x8c8,0x39c,0x30c,0x648,0x5b8,0x8b8,0x858,0x2ec};
         double *r=(double *)0x30010080;
         for (unsigned i=0; i<8; ++i) r[i]=local(pairs[i]);
+        fail(0);
+    }
+    if (ways==7 && (u32)__builtin_return_address(0)==0xb00978) {
+        const unsigned short pairs[] = {0xcec,0x4dc,0x41c,0x8dc,0x82c,0xcbc,
+                                         0x84c,0xcdc,0xc1c,0x40c,0x31c,0x81c};
+        double *r=(double *)0x30012000;
+        for (unsigned i=0; i<12; ++i) r[i]=local(pairs[i]);
         fail(0);
     }
     if ((ways==2 && (char *)out==(char *)form+3440) ||
@@ -51,7 +59,7 @@ void run(void) {
     *(void **)(locals+8)=form;
     install(0x401018,store_result);
     double *input=(double *)0x30011004;
-    if (ways==4) {
+    if (ways==4 || ways==7) {
         /* 0xaee890 after the crossover and equalizer, through the SI to cgs writes. */
         double omega=6.2831853071795864769*input[0];
         install(0x401248,decimal_power);
@@ -59,13 +67,20 @@ void run(void) {
         put((Variant *)0x11874a8,omega/input[1]);
         unsigned ptrs[] = {472,1116,3836,3864,360};
         for (unsigned i=0;i<5;++i) *(Variant **)(form+ptrs[i])=amps[i];
-        polarity=(int)input[2]; *(int **)(form+1028)=&polarity;
-        for (unsigned j=0;j<2;++j) {
-            double *band=input+3+12*j;
+        int signs=(int)input[2];
+        polarity[1]=signs>0?1:-1;
+        polarity[0]=ways==4?signs:signs-10*polarity[1];
+        *(int **)(form+1028)=polarity;
+        *(int *)(form+448)=(int)input[ways==4?31:3];
+        for (unsigned j=0;j<(ways==4?2:3);++j) {
+            double *band=input+(ways==4?3:4)+12*j;
             for (unsigned i=0;i<7;++i) put((Variant *)(form+1620+272*j+32*i),band[i]);
             for (unsigned i=0;i<5;++i) put(amps[i]+j,band[7+i]);
         }
-        __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x4011a0,%%esi\n mov 0x401018,%%edi\n mov $0xaefbbd,%%eax\n jmp *%%eax" :: "r"(locals) : "memory");
+        if (ways==4)
+            __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x4011a0,%%esi\n mov 0x401018,%%edi\n mov $0xaefbbd,%%eax\n jmp *%%eax" :: "r"(locals) : "memory");
+        else
+            __asm__ volatile("mov %0,%%ebp\n mov 0x401270,%%ebx\n mov 0x401018,%%esi\n mov 0x4011a0,%%edi\n mov $0xafeff7,%%eax\n jmp *%%eax" :: "r"(locals) : "memory");
         __builtin_unreachable();
     }
     if (ways!=2 && ways!=3) fail(96);
