@@ -5,6 +5,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
 
+from hornresp_dat import CURRENT_DAT_LAYOUT, DatRecord
+
 
 RECORD_EXCHANGE_VERSION = Decimal("55.30")
 
@@ -276,3 +278,154 @@ def save_record_exchange(path: str | Path, record: HornrespRecord, *,
                          encoding: str = "cp1252", decimal_separator: str = ".") -> None:
     """Save one Hornresp text record using Windows CRLF and the chosen code page."""
     Path(path).write_bytes(export_record_exchange(record, decimal_separator=decimal_separator).encode(encoding))
+
+
+# Shared numeric positions in the current fixed record and labelled exchange.
+# Some end-correction, port and system settings occupy packed DAT flags.
+_DAT_SLOTS = (
+    *range(21), 24, 21, 25, 22, 26, 23, 27,
+    *range(38, 45), 37, 28, 31, 29, 32, 30, 33,
+    36, 77, 78, 81, 34, 35, 82,
+    *range(45, 53),
+    79, 95, 80, 96, 99, 100, 103, 104, 107, 108,
+    83, 84, 87, 88, 111, 94,
+    *range(89, 93), *range(53, 77),
+    85, 93, 98, 101, 102, 105, None,
+    114, 113, 112, 97, 86, None,
+)
+_PROFILE_SLOTS = (6, 10, 14, 18)
+
+
+def _check_dat_transfer(record, template):
+    if not isinstance(record, DatRecord) or record.layout != CURRENT_DAT_LAYOUT:
+        raise ValueError("Record transfer requires the 734-byte DAT layout")
+    if not isinstance(template, HornrespRecord):
+        raise TypeError("Record transfer requires a labelled template")
+    if record.deleted:
+        raise ValueError("Record transfer requires an active DAT record")
+
+
+def _decimal_text(value: str) -> Decimal:
+    try:
+        number = Decimal(value.strip().replace(",", "."))
+    except InvalidOperation:
+        raise ValueError(f"Invalid numeric field {value!r}") from None
+    if not number.is_finite():
+        raise ValueError(f"Invalid numeric field {value!r}")
+    return number
+
+
+def record_exchange_from_dat(record: DatRecord, *, template: HornrespRecord) -> HornrespRecord:
+    """Apply shared DAT values to a labelled record with the same form settings.
+
+    Supply the matching topology template for coupled, passive radiator and
+    other specialized form modes. The template provides its packed control
+    captions, end correction, and multiple-entry amplifier polarity.
+    """
+    _check_dat_transfer(record, template)
+    raw = tuple(value.strip(" \0") for value in record.fields)
+    variant = "equaliser" if _decimal_text(raw[56] or "0") < 0 else "passive"
+    captions = record_exchange_captions(variant)
+    fields = list(template.fields)
+    decimal = "," if raw[0][1:2] == "," else "."
+    for index, dat_index in enumerate(_DAT_SLOTS):
+        if dat_index is not None:
+            value = raw[dat_index].replace(decimal, ".", 1)
+            fields[index] = captions[index] or fields[index][0], value or fields[index][1]
+    for exchange_index, label in zip(_PROFILE_SLOTS, raw[116:120]):
+        if label:
+            fields[exchange_index] = label, fields[exchange_index][1]
+    if raw[106] in ("1", "2", "3"):
+        fields[1] = {"1": "Eg", "2": "Vel", "3": "Acc"}[raw[106]], fields[1][1]
+    fields[101] = fields[101][0], str(int(_decimal_text(raw[85] or "0") == 1))
+    if variant == "equaliser":
+        fields[73:77] = [(captions[index], "S") for index in range(73, 77)]
+    if raw[121] == "1":
+        # A negative stored Vrc disables the end correction in this mode.
+        fields[36] = fields[36][0], fields[36][1].removeprefix("-")
+        fields[107] = fields[107][0], "0" if raw[28].startswith("-") else "1"
+    if _decimal_text(raw[3]) < -100 and fields[3][0] == "QL":
+        value = (-_decimal_text(raw[3]) - 100) / 10
+        fields[3] = "QL", format(value, ".2f")
+    return HornrespRecord(tuple(fields), record.comment)
+
+
+def record_exchange_to_dat(record: HornrespRecord, *, template: DatRecord) -> DatRecord:
+    """Write shared labelled values into a matching current DAT record.
+
+    Supplying the matching DAT form retains packed topology, chamber and
+    other metadata. The returned record can be added with DatDatabase.
+    """
+    _check_dat_transfer(template, record)
+    decimal = "," if template.fields[0][1:2] == "," else "."
+    values = record.values
+    widths = template.layout.field_widths
+    changes = {}
+    for index, dat_index in enumerate(_DAT_SLOTS):
+        if dat_index is None:
+            continue
+        if index in range(73, 77) and record.filter_variant == "equaliser":
+            value = "\0"
+        elif index == 3 and record.fields[3][0] == "QL":
+            value = format(-100 - 10 * _decimal_text(values[3]), ".2f")
+        else:
+            value = values[index]
+        if index == 36 and template.fields[121] == "1" and _decimal_text(values[107]) == 0:
+            value = "-" + value.lstrip("-")
+        current = template.fields[dat_index]
+        value = value.replace(".", decimal, 1)
+        if current.strip(" ") == value:
+            continue
+        if not current.strip(" ") and (index, value) in ((48, "3"), (112, "0")):
+            continue
+        changes[dat_index] = value.rjust(widths[dat_index])
+    for dat_index, exchange_index in zip(range(116, 120), _PROFILE_SLOTS):
+        changes[dat_index] = record.fields[exchange_index][0]
+    mode = {"Eg": "1", "Vel": "2", "Acc": "3"}.get(record.fields[1][0])
+    if mode is not None:
+        changes[106] = mode
+    changes[template.layout.comment_index] = record.comment
+    return template.with_fields(changes)
+
+
+def upgrade_legacy_record(record: LegacyHornrespRecord, *, template: HornrespRecord) -> HornrespRecord:
+    """Prepare a labelled design from the historic positional import fields.
+
+    The native older import leaves later controls in the open design. Supply
+    that form context using a labelled template with compatible settings.
+    """
+    if not isinstance(record, LegacyHornrespRecord) or not isinstance(template, HornrespRecord):
+        raise TypeError("Legacy upgrade requires a positional record and a labelled template")
+    boxplan = record.version == "BOXPLAN"
+    values = [value.strip().replace(",", ".", 1) for value in record.values]
+    if not boxplan and record.version < 42:
+        if record.version < 41:
+            limit = _decimal_text(values[34])
+            values[77] = str(int(limit < 0))
+            values[34] = values[34].removeprefix("-")
+        values[93] = values[77]
+        values[77], values[78], values[81] = "100", "25", "4"
+    if _decimal_text(values[82] or "0.5") == Decimal("0.5"):
+        values[82] = "3"
+    if not boxplan and record.version < Decimal("42.1"):
+        try:
+            _decimal_text(values[97])
+        except ValueError:
+            values[97] = "1"
+    variant = "equaliser" if _decimal_text(values[56] or "0") < 0 else "passive"
+    captions = record_exchange_captions(variant)
+    fields = list(template.fields)
+    old_captions = record.captions
+    for index, old_index in enumerate(_DAT_SLOTS):
+        if old_index is None:
+            continue
+        old_caption = old_captions[old_index] if captions[index] is None else None
+        fields[index] = old_caption or captions[index] or fields[index][0], values[old_index] or fields[index][1]
+    if variant == "equaliser":
+        fields[73:77] = [(captions[index], "S") for index in range(73, 77)]
+    if boxplan:
+        fields[25] = "Le", fields[25][1]
+        fields[105] = fields[105][0], str(int(fields[3][0] == "Clo"))
+    if record.meh_configuration is not None:
+        fields[112] = fields[112][0], record.meh_configuration
+    return HornrespRecord(tuple(fields), record.comment)

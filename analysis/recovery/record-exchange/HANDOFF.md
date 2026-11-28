@@ -57,3 +57,33 @@ The old record's positional slots are intentionally distinct from the
 labelled exchange slots. Tests cover every version boundary and Boxplan
 coil and damping flags, using records built from the original reader's
 slot and width schedule.
+
+## Transfer and upgrade
+
+`record_exchange_from_dat(record, template=labelled_record)` transfers
+a current 734-byte DAT design into a labelled text record.
+`record_exchange_to_dat(record, template=dat_record)` updates the
+associated fixed fields and retains the destination's other native
+storage. Use an active design from the database. The database's first
+reserved slot stores the version in place of Rg.
+
+The main DAT writers at `0x9040b0` and `0x98d040` use the fixed
+descriptor at `0x458cb4`. The saved filter state writer around
+`0x9b6c94` maps common active/passive settings and I/O indexes. Source
+mode is DAT slot 106 and the four flare captions are DAT slots 116–119.
+The matching form template supplies packed control captions and saved
+state specific to the native workflow.
+
+`upgrade_legacy_record(record, template=labelled_record)` maps the
+historical positional values through the original driver's control
+order, sets the older amplifier limit defaults, and restores the
+packed EQ variant and optional MEH setting. The template supplies later
+settings that the older file does not carry, including end correction
+and amplifier polarity.
+
+The two `native-edited` fixtures were saved and exported by the
+original executable after changing Rg to 1.25 ohms and editing the
+comment. The test compares the complete translated record to the
+native text export and the reconstructed DAT record to all 734
+original bytes. A mixed control edit exercises reordered driver,
+damping, limit, crossover, EQ, end correction and filter-index slots.

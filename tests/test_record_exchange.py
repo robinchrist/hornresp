@@ -129,3 +129,51 @@ class PositionalExchangeTest(TestCase):
                 self.assertEqual(record.values[98], "0" if filled else "8")
                 with self.assertRaisesRegex(ValueError, "Truncated packed"):
                     parse_record_exchange(text.rsplit("\n", 1)[0])
+
+
+class RecordTransferTest(TestCase):
+    def test_original_edited_dat_and_text_are_equivalent(self):
+        from hornresp_dat import DatRecord
+        from hornresp_record_exchange import record_exchange_from_dat, record_exchange_to_dat
+
+        base = load_record_exchange(FIXTURES / "native-default.txt")
+        edited_text = load_record_exchange(FIXTURES / "native-edited.txt")
+        edited_dat = DatRecord.from_bytes((FIXTURES / "native-edited.dat").read_bytes())
+        self.assertEqual(record_exchange_from_dat(edited_dat, template=base), edited_text)
+        self.assertEqual(record_exchange_to_dat(edited_text, template=edited_dat).to_bytes(),
+                         (FIXTURES / "native-edited.dat").read_bytes())
+        self.assertEqual(edited_text.values[2], "1.25")
+
+    def test_shared_fields_map_across_dat_edit(self):
+        from hornresp_dat import DatRecord
+        from hornresp_record_exchange import record_exchange_from_dat, record_exchange_to_dat
+
+        text = load_record_exchange(FIXTURES / "native-default.txt")
+        dat = DatRecord.from_bytes((FIXTURES / "native-edited.dat").read_bytes())
+        updates = {21: "18.50", 22: "3.75E-04", 33: "3.75", 46: "103", 63: "4",
+                   79: "-4.0", 93: "2.5", 106: "0", 107: "0", 108: "2"}
+        changes = replace(text.with_values(updates), comment="Édité")
+        encoded = record_exchange_to_dat(changes, template=dat)
+        self.assertEqual(encoded.fields[24], "   18.50")
+        self.assertEqual(encoded.fields[21], "3.75E-04")
+        self.assertEqual(encoded.fields[43], "    3.75")
+        self.assertEqual(encoded.fields[28], "  -14.00")
+        self.assertEqual(encoded.fields[110], dat.fields[110])
+        self.assertEqual(record_exchange_from_dat(encoded, template=text), changes)
+
+    def test_legacy_upgrade_reorders_old_driver_and_uses_legacy_defaults(self):
+        from hornresp_record_exchange import upgrade_legacy_record
+
+        current = load_record_exchange(FIXTURES / "native-default.txt")
+        old_order = (*range(21), 22, 24, 26, 21, 23, 25, 27, 36, 38, 40, 37, 39, 41)
+        original = "\n".join(("ID=25.00",
+                             *(f"{current.fields[i][0]}={current.fields[i][1]}" for i in old_order),
+                             "Co=Old amplified example"))
+        legacy = parse_record_exchange(original)
+        upgraded = upgrade_legacy_record(legacy, template=current)
+        self.assertEqual(upgraded.fields[:28], current.fields[:28])
+        self.assertEqual(upgraded.fields[36:42], current.fields[36:42])
+        self.assertEqual(upgraded.values[43:48], ("100", "25", "4", "100", "5"))
+        self.assertEqual(upgraded.filter_variant, "passive")
+        self.assertEqual(upgraded.comment, "Old amplified example")
+        self.assertEqual(parse_record_exchange(export_record_exchange(upgraded)), upgraded)
