@@ -86,6 +86,29 @@ class SpecialOffsetCalculatorTests(unittest.TestCase):
                 self.close(sweep.phase_degrees[333], at_f[2])
                 self.close(sweep.reference_phase_radians[333], at_f[3])
 
+    def test_seeded_zero_drive_and_native_sweep_order(self):
+        from unittest.mock import patch
+        from hornresp import SpecialOffsetOutput
+        geometry = selection((100, 2, 1, 0, 0, 30, 45, 0, 0, 80, 10, 0))
+        seed = SpecialOffsetOutput(.25,82,17,.7)
+        for selector, expected in [('front',17),('rear',17),('combined',0)]:
+            point = calculate_horn(100,geometry,DRIVER,voltage=0,radiation=selector,previous_special_offset=seed)
+            stored = point.special_offset_output
+            self.assertEqual((stored.pressure,stored.spl_db,stored.phase_degrees,stored.reference_phase_radians),
+                             (.25,-990,expected,.7))
+            self.assertTrue(stored.zero_drive)
+        calls = []
+        def record(f,*args,**kw):
+            point = calculate_horn(f,*args,**kw)
+            calls.append((f,kw['previous_special_offset'],point.special_offset_output))
+            return point
+        with patch('hornresp.calculate_horn',record):
+            sweep = calculate_sweep(geometry,DRIVER,previous_special_offset=seed)
+        self.assertIs(calls[0][1],seed)
+        self.assertEqual([round(c[0],2) for c in calls[:3]],[.8,.7,.9])
+        self.assertTrue(all(b[1] is a[2] for a,b in zip(calls,calls[1:])))
+        self.assertIs(sweep.final_special_offset,calls[-1][2])
+
     def test_closed_and_sealed_faces_and_conflicting_geometry(self):
         geometry = selection((100, 2, 1, 0, 0, 30, 45, 0, 0, 80, 10, 0))
         for frequency in (40, 173, 1200):

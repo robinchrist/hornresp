@@ -751,7 +751,8 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                    drive_mode: str = "voltage", drive_limits: DriveLimits | None = None,
                    passive_branches=None, le_cleach_components=None,
                    temperature_c: float | None = None,
-                   angle_degrees: int | None = None) -> HornResponse:
+                   angle_degrees: int | None = None,
+                   previous_special_offset: SpecialOffsetOutput | None = None) -> HornResponse:
     """Calculate supported horn loads, mouth states and electromechanics.
 
     Use a comprehension for a frequency sweep. driver.spl is the native
@@ -818,6 +819,8 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
     is_direct = isinstance(segments, DirectRadiator)
     is_enclosure = isinstance(segments, EnclosureSelection)
     is_special_offset = isinstance(segments, (SpecialOffset, SpecialOffsetCoupled))
+    if previous_special_offset is not None and not is_special_offset:
+        raise ValueError('A saved special-offset chart requires a special-offset record')
     if is_special_offset:
         if topology != 'normal' or rear_chamber is not None or front_chamber is not None or infinite or fillings is not None:
             raise ValueError('SpecialOffset supplies its line, side termination and opposite driver face')
@@ -1076,7 +1079,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
                 driver.inductance_mh, early_front, early_rear, voltage, source_resistance,
                 filter_response=filter_response).volume_velocity
         response = _enclosure_response(frequency_hz, segments, horn, main, flow, radiation,
-            spacing_cm, space_factor, sound_speed_cm_s, density_g_cm3)
+            spacing_cm, space_factor, sound_speed_cm_s, density_g_cm3,previous_special_offset)
         report = power_report(main, tuple(r.acoustic_power for r in response.radiators), radiation,
                               series_count*parallel_count, driver.effective_driver_counts)
         stations = _outlet_stations(segments,response,radiation,2*pi*frequency_hz/sound_speed_cm_s,
@@ -1159,7 +1162,7 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
 
 
 def _enclosure_response(frequency, selection, load, main, flow, radiation,
-                        spacing, space, speed, density):
+                        spacing, space, speed, density, previous=None):
     sealed_front = isinstance(selection, SpecialOffset) and selection.sealed_front_chamber is not None
     sources = tuple(EnclosureRadiatorResponse(r, flow*r.volume_velocity_ratio,
         flow*r.pressure_per_driver_volume_velocity*1e5,
@@ -1181,7 +1184,7 @@ def _enclosure_response(frequency, selection, load, main, flow, radiation,
             front.volume_velocity, rear.volume_velocity if rear else 0j, main.drive_reference,
             main.filter_phase_radians, radiation=radiation, spacing_cm=spacing,
             space_factor=space, sound_speed_cm_s=speed, density_g_cm3=density,
-            diaphragm_flow=main.volume_velocity)
+            diaphragm_flow=main.volume_velocity, previous=previous, zero_drive=main.system_current == 0)
         pressure = selected.pressure
     elif radiation == 'combined':
         phasors = [level*(s.volume_velocity/abs(s.volume_velocity))*(1 if s.radiator.side == 'front' else -1)
@@ -1224,6 +1227,7 @@ class HornSweep:
     excess_phase: ExcessPhase | None = None
     impedance_at_delay_offsets: tuple[tuple[complex, complex], ...] | None = None
     sound_speed_cm_s: float = 34400
+    final_special_offset: SpecialOffsetOutput | None = None
 
     def impulse_response(self) -> ImpulseResponse:
         """Use the current acoustic-power or angular-pressure chart and its delay guard."""
@@ -1274,8 +1278,12 @@ def calculate_sweep(segments, driver: DriverParameters,
     segments = _repeatable_geometry(segments, options)
     frequencies = frequency_grid(frequency_scale)
 
+    history = options.pop('previous_special_offset',None)
     def response_at(frequency):
-        return calculate_horn(frequency, segments, driver, rear_chamber, **options)
+        nonlocal history
+        result = calculate_horn(frequency, segments, driver, rear_chamber, previous_special_offset=history, **options)
+        history = result.special_offset_output
+        return result
 
     def phase(response):
         if response.special_offset_output is not None:
@@ -1293,15 +1301,18 @@ def calculate_sweep(segments, driver: DriverParameters,
         return phase_outputs(flow, response.main_driver.drive_reference,
             zero_phase_reference=response.main_driver.filter_phase_radians if radiation == 'combined' else None)
 
-    responses = tuple(response_at(f) for f in frequencies)
-    phases, references = zip(*(phase(response) for response in responses))
     offset_impedances = []
     def phase_at_offset(frequency):
         point = response_at(frequency)
         offset_impedances.append(point.main_driver.system_electrical_impedance)
         return phase(point)
 
-    delays, reference_delays = zip(*(group_delay(f, phase_at_offset, frequency_scale) for f in frequencies))
+    def sample(f):
+        # Native 0xc68600 mutates the output latches at center, low, then high.
+        center = response_at(f)
+        return center, *phase(center), *group_delay(f, phase_at_offset, frequency_scale)
+
+    responses, phases, references, delays, reference_delays = zip(*(sample(f) for f in frequencies))
     extrapolated = processed = None
     if phase_processing is not None:
         alternate = phase_processing == 'alternate'
@@ -1311,7 +1322,7 @@ def calculate_sweep(segments, driver: DriverParameters,
     return HornSweep(responses, phases, references, clean_group_delay(delays), reference_delays,
                      unwrap_phase(phases[:-1]), extrapolated, processed,
                      tuple(zip(offset_impedances[::2], offset_impedances[1::2])),
-                     options.get('sound_speed_cm_s', 34400))
+                     options.get('sound_speed_cm_s', 34400),history)
 
 
 def calculate_filter_impulse(segments, driver, rear_chamber=None, *, active_filter=None,
