@@ -1,0 +1,3 @@
+analysis/recovery/dat/examples/*.txt -text whitespace=cr-at-eol
+analysis/recovery/dat/native-*.txt -text whitespace=cr-at-eol
+analysis/recovery/record-exchange/native-*.txt -text whitespace=cr-at-eol
