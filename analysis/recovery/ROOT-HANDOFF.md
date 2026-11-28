@@ -1,7 +1,7 @@
 # Hornresp recovery handoff — 2026-11-28
 
-The public calculator now binds both optimum Hypex design modes, the Hypex
-Approximator, angular analysis, time-domain charts and editable filter settings.
+The public calculator includes Loudspeaker, Dual Offset TL and Multiple Entry
+design workflows, a playable Wavefront Simulator and construction geometry.
 [Worked examples and validation](calculator.md)
 
 ## Current results
@@ -20,6 +20,10 @@ Approximator, angular analysis, time-domain charts and editable filter settings.
 | Active filters and EQ | Crossover, six bands, Linkwitz circuit, closed-box natural parameters and solver enable gates | `active_filter` feeds point and sweep. `calculate_filter_chart` and Filter Wizard impulse also accept loaded passive networks |
 | Special-offset PR/vented/closed | Face loads, final source, emitted outlet states and display selectors | `SpecialOffset` in calculator and sweep. Closed mode exposes front output |
 | Coupled-front CH1 with side port | Original four-section geometry, chamber/port loading and front, rear and combined outputs | `SpecialOffsetCoupled` in calculator and sweep |
+| Loudspeaker and Dual Offset TL Wizards | Width, Save, fixed/moving centre, Auto S3 and path; two-driver voltage response for open, mass-loaded and offset-port lines | `loudspeaker_wizard_calculator_inputs`; `calculate_dual_offset_tl` and its sweep |
+| Multiple Entry Horn Wizard | Two/three-way coupling, independent amplifiers and rear loads, linked sliders, automatic junctions, chart selection, memories and export | `MultipleEntryWizard.calculate`, `.sweep`, `.chart`; `MultipleEntryMemory` |
+| Wavefront Simulator | Original iteration, source and wall editing, WFS, all 13 presets at 29 preset/resolution combinations | `wavefront_preset`, `wavefront_from_horn`, `WavefrontSimulation`, `plot_wavefront` |
+| Geometry | Throat adaptor, tube/port design, dipole and offset paths, circular/rectangular/petal profiles, Exact Le Cléac’h construction, driver front volume | `schematic_profile`, `plot_horn_schematic`, profile exports and named design tools |
 
 Usage and supported-option boundaries: [calculator.md](calculator.md).
 Enclosures explicitly reject additional counts, forced drive, limits, passive
@@ -34,15 +38,19 @@ semantics; native bare TL explicitly requires rear piston air loading.
 - Special-offset Windows control classification, chart-state history on exact
   cancellation, and application behavior with zero electrical drive. The numeric
   API accepts prepared configurations and flags the stateless cancellation result.
-- Loudspeaker Wizard (`0x854590`), its Dual Offset TL mode (`0x838E30` alias),
-  and Multiple Entry Horn Wizard (`0x83D200`) geometry/editor closure.
+- Loudspeaker Wizard mode-specific record/control edits beyond the public
+  editor. Dual Offset TL filling, optional chamber necks, filtered or limited
+  drive, and native phase and group-delay chart arrays.
+- Multiple Entry forced drive, filled ducts, form-to-record activation and
+  the remaining original controls. [Multiple Entry boundaries](multiple-entry/README.md)
+- Current Record Wavefront rasterization for special profiles, chambers,
+  compound and offset geometries. [Wavefront fixtures and limits](wavefront/HANDOFF.md)
+- Standard schematic tangent columns for profiles identified in the geometry
+  handoff, original Windows drawing panels, and export byte fidelity outside
+  the qualified layouts. [Geometry scope](geometry-tools/HANDOFF.md)
 
 ## Broader open subsystems — not started in this batch
 
-- **Wavefront simulator / wave simulation workflow.** Recovered profile
-  wavefront geometry is not the simulator.
-- Remaining geometry/path, throat-adaptor and tube-length tools, drawing and
-  profile exports; recovered segment geometry/volume helpers are only components.
 - Room-gain import/interpolation/application and remaining output interpolation,
   scaling, formatting and export behavior.
 - Remaining derived-output tools, including loudness (phon/sone) and complete
@@ -57,9 +65,9 @@ specific validated component receipts take precedence over its broad pending row
 
 ## Validation and resume
 
-The full suite passed **374 tests** with zero failures, errors or skips,
-including **71 calculator tests**. It recorded **25,595 original-x86 calls**.
-All **332 artifact hashes** matched after execution. [Gate and receipt](calculator.md#current-integration-gate)
+The full suite passed **412 tests** with zero failures, errors or skips,
+including **71 calculator tests**. It recorded **25,834 original-x86 calls**.
+All **389 artifact hashes** matched after execution. [Gate and receipt](calculator.md#current-integration-gate)
 Run `python tools/validate_native.py` to refresh the raw packets, artifact hashes
 and test report in `analysis/native-oracle/`. The November 13 checkpoint is
 `validation-checkpoint-a902e66b634a.json` with 286 tests and 24,949 native calls.
@@ -73,10 +81,15 @@ Component evidence and remaining recovery boundaries
   [lined transition](direct-radiator-lining/HANDOFF.md), [Resize](resize/README.md).
 - [Hypex Approximator](hypex-approximator/README.md), [directivity](polar/HANDOFF.md),
   [time domain](time-domain/HANDOFF.md) and [filter settings](filter-binding/README.md).
+- [Loudspeaker and Dual Offset TL Wizards](loudspeaker-wizard/HANDOFF.md),
+  [Multiple Entry](multiple-entry/README.md), [Wavefront](wavefront/HANDOFF.md),
+  [construction geometry](geometry-tools/HANDOFF.md) and [Driver Front Volume](driver-front-volume/HANDOFF.md).
 
 Preserve the original EXE and sealed `analysis/vb6-current/pass-6/Hornresp.i64`.
 
 ## Git
 
-HEAD is `42cf8ae` (initial commit). The November recovery work is in the working
-tree, including untracked Python modules, native fixture sources and tests.
+The November Hypex, enclosure, angular and time-domain checkpoint is
+`91ad5d1`. The subsequent wizard, Wavefront and geometry features each have
+their own commits on `master`. Use `git log --oneline 91ad5d1..HEAD` to
+inspect them individually.

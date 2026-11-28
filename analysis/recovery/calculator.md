@@ -623,13 +623,95 @@ for the control boundary and field-28 preparation. Neither API opens the native
 dialog or writes a DAT record. Qualification covers 9 tests / 2,211 original-x86
 calls, including original field selection and actual VB/OLE formatting.
 
+## Design Wizards, Wavefront and construction geometry
+
+A Multiple Entry system couples its drivers through common horn pressures.
+This example edits S2, plots ME1's individual contribution, and exports
+the total SPL and phase for all driven entries.
+
+```python
+from hornresp import (DriverParameters, EntryDriver, MultipleEntryWizard,
+                      NativeHornSegment, plot_curve)
+
+line = (NativeHornSegment('Con', 60, 150, 16),
+        NativeHornSegment('Exp', 150, 480, 30))
+hf = EntryDriver(DriverParameters(80, 16, .00018, 6.2, 9, 1.6, .3))
+mf = EntryDriver(DriverParameters(330, 75, .00027, 6, 16, 3, .8),
+                 voltage=2.4, delay_cm=8)
+wizard = MultipleEntryWizard(line, (hf, mf)).with_auto_junction(1)
+point = wizard.calculate(500)
+plot_curve(wizard.chart('power', entry=1))
+frd = wizard.chart().export('frd')
+```
+
+The two- and three-way methods solve all active diaphragms simultaneously.
+An individual power chart keeps the undriven diaphragms coupled to the horn.
+For impedance or displacement select a driver index. The default export
+contains 533 frequency rows. [Multiple Entry interfaces and evidence](multiple-entry/README.md)
+
+For a single-driver design, pass the result of
+`loudspeaker_wizard_calculator_inputs(editor, driver, committed=True)` as
+keyword arguments to `calculate_horn` or `calculate_sweep`. For a Dual Offset
+TL, construct `DualOffsetTLWizard` with three or four sections and use
+`calculate_dual_offset_tl(100, editor, driver, wiring='series')`.
+Supply single-driver parameters. The result gives both diaphragm excursions,
+terminal impedance and front, individual rear and combined SPL.
+[Wizard geometry and Dual Offset response](loudspeaker-wizard/HANDOFF.md)
+
+```python
+from hornresp import (WavefrontSimulation, exact_le_cleach_profile, plot_wavefront,
+                      wavefront_from_horn, wavefront_preset)
+
+grid = wavefront_from_horn(line, resolution=81)
+simulation = WavefrontSimulation(grid, frequency_hz=500)
+frame = simulation.advance(4)
+axes = plot_wavefront(simulation)
+preset = wavefront_preset('Piston in Baffle', resolution=45)
+table = exact_le_cleach_profile(50, 200, .5).export(delimiter='csv')
+```
+
+The standalone Wavefront plot provides playback, a preset picker, source
+settings, wall editing and WFS load/save. All 13 supplied presets are
+available. Current Record import accepts one to four continuous Con, Exp,
+Par or Cyl sections. [Wavefront workflow](wavefront/HANDOFF.md)
+
+`design_throat_adaptor` uses millimetres and tangent angles in degrees.
+`rectangular_port_tube` and `design_tube_length` use centimetres.
+`schematic_profile` returns construction rows for plotting and TSV or CSV
+export. The Exact Le Cléac’h table includes the terminal lip.
+`driver_front_volume` accepts six millimetre dimensions. Add its
+`volume_cm3` manually to a front chamber specified in cm³.
+[Geometry tools](geometry-tools/HANDOFF.md) · [Driver Front Volume](driver-front-volume/HANDOFF.md)
+
 ## Current integration gate
+
+The full suite passed **412 tests** in 172.940 seconds, with zero failures,
+errors or skips. The receipt records **25,834 original-x86 calls**.
+All **389 artifact hashes** matched the final workspace. The receipt SHA256
+starts with `e7bbf460c6ab` and the report with `5dc02e23159a`.
+[Integration receipt](../native-oracle/validation.json) · [Test report](../native-oracle/test-report.txt)
+
+| New component | Tests | Native calls |
+|---|---:|---:|
+| Loudspeaker and Dual Offset TL | 12 | 78 |
+| Multiple Entry Horn Wizard | 6 | 58 |
+| Wavefront iteration, editing and presets | 8 | 34 |
+| Construction geometry and profile tables | 9 | 51 |
+| Driver Front Volume | 3 | 18 |
+
+The 29 original preset rasters have full-output hashes in the combined
+receipt. The Multiple Entry comparisons cover both acoustic solvers,
+two-way source preparation, every automatic junction mask and the VB/OLE
+export field formatter. The GUI tests exercise the portable Matplotlib
+controls with the Agg backend.
+
+## Previous integration gate — Hypex, angular and time-domain checkpoint
 
 The full suite passed **374 tests** with zero failures, errors or skips,
 including **71 calculator tests**. It recorded **25,595 original-x86 calls**.
 All **332 artifact hashes** matched after execution. The run took 172.784 seconds.
 The receipt SHA256 starts with `903a85ab9ef4` and the report with `2b3eea681892`.
-See the [integration receipt](../native-oracle/validation.json) and [test report](../native-oracle/test-report.txt).
+The matching receipt and report are in commit `91ad5d1` under `analysis/native-oracle/`.
 
 The Approximator contributed all 176 focused native requests and their matching
 response packets to this combined run. Additional calculator tests exercise

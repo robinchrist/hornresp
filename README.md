@@ -35,6 +35,11 @@ one to four saved conical, exponential or parabolic sections. Sweeps provide
 impulse responses, spectrograms, delay charts and WAV export. The Filter Wizard
 binds active crossover and EQ settings, loaded passive networks and impulse synthesis.
 [Worked Hypex examples](analysis/recovery/calculator.md#hypex-design-and-approximation)
+The design tools also cover Loudspeaker Wizard geometry, series/parallel
+Dual Offset TL response, and two- and three-way Multiple Entry Horn systems.
+The Wavefront Simulator opens custom grids, current serial horns and all
+13 built-in presets. Construction tools export circular, rectangular, petal
+and Exact Le Cléac’h profiles. [Wizard, simulator and geometry examples](analysis/recovery/calculator.md#design-wizards-wavefront-and-construction-geometry)
 The [current validation gate](analysis/recovery/calculator.md#current-integration-gate)
 links the test report and original-x86 comparison packets.
 
@@ -164,6 +169,11 @@ python3 analysis/recovery/polar/build_native.py
 python3 analysis/recovery/time-domain/build_native.py
 python3 analysis/recovery/special-offset/build_native.py
 python3 analysis/recovery/special-offset/coupled/build_native.py
+python3 analysis/recovery/loudspeaker-wizard/build.py
+python3 analysis/recovery/multiple-entry/build_native.py
+python3 analysis/recovery/wavefront/build_native.py
+python3 analysis/recovery/geometry-tools/build_native.py
+python3 analysis/recovery/driver-front-volume/build_native.py
 python3 tools/validate_native.py
 ```
 

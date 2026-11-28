@@ -25,7 +25,7 @@ losses,Lining; absorbent fill; leakage QL; lossy inductance; semi-inductance,pen
 propagation_array_prefix,0xaee890 through 0xaefa66; enabled/disabled k and Z preparation; material units unresolved,native_comparison_with_documented_rounding_bound
 direct_radiators,Infinite baffle; unbaffled; flat/H/U open baffles; Ripole,pending
 enclosures,Inline and offset; bandpass orders/types; DBR; ABC; APR; transmission lines,pending
-horn_topologies,Front/back loaded; vented; mass-loaded; offset; multiple-entry; tapped; paraflex; stubbed; compound,pending
+horn_topologies,Front/back loaded; vented; mass-loaded; offset; multiple-entry; tapped; paraflex; stubbed; compound,prepared_networks_wired_see_topology_matrix_and_root_handoff_for_option_boundaries
 electromechanical,Electrical/acoustic impedance; power; displacement; pressure; velocity; acceleration,pending
 arrays,Driver counts and wiring; multiple speakers; spacing and interference,pending
 stored_biquad_response,0x1121850; six stored coefficients; native 480000 divisor,isolated_native_grid_passed_frequency_scaling_pending
@@ -34,9 +34,9 @@ derived_outputs,SPL; efficiency; loudness; driver power; maximum SPL; thermal co
 phase_time,Impulse; spectrogram; wrapped unwrapped and corrected phase; group delay and period overlays; Filter Wizard impulse; PCM and float WAV,native_arithmetic_export_and_calculator_binding_passed
 cosine_piston_directivity,0x111b4a0 and 0x111b8f0; aperture selection and angular corrections,native_kernels_and_public_outlet_binding_passed
 directionality,Ten horn profiles; angular SPL and DI; polar pattern; beam width; polar map,native_kernel_and_display_arithmetic_composed_windows_ui_open
-geometry_tools,Volume; path; throat adaptor; tube length; profile exports,pending
-design_tools,Alignments; sizing; Hypex optimum design and 1 to 4 segment approximation; further geometry wizards,hypex_complete_other_geometry_wizards_open
-sampling_exports,Frequency grid; interpolation; room gain; output scaling and rounding,pending
+geometry_tools,Driver front volume and axial section; dipole and offset path; throat adaptor; rectangular port; tube length; standard and Exact Le Cleach construction profiles,numeric_tools_and_portable_schematic_exports_wired_windows_drawing_and_some_tangents_open
+design_tools,Alignments; sizing; Hypex optimum design and 1 to 4 segment approximation; Loudspeaker and Dual Offset editing; two and three way Multiple Entry solver and chart export,prepared_wizard_editors_and_finite_voltage_responses_wired_full_record_and_option_dispatch_open
+sampling_exports,Frequency grid; Multiple Entry TXT FRD ZMA CSV; interpolation; room gain; other output scaling and rounding,frequency_grid_and_multiple_entry_chart_export_wired_general_pipeline_open
 infinite_horn_loads,0x10c6a50/0x10c6e10/0x10f58d0; cone exponential parabolic impedances,isolated_native_grid_passed_caller_modes_pending
 lossless_transfer,0x10ca1e0/0x10c9c40/0x10ca3b0/0x10f67f0; real matrices and finite load wrappers,isolated_native_grid_passed_caller_modes_pending
 complex_phase,0x10ee450; quadrant and axis handling; signed-zero branch,isolated_native_grid_passed
@@ -64,4 +64,4 @@ calculator_special_offset,Independent PR vented closed and coupled CH1 side-port
 hypex_from_specifications,Committed field values Atc shared chamber selector rounded finite sampling threshold infinite cutoff and point/sweep binding,native_field_writes_and_calculator_composition_passed
 hypex_with_driver,Fixed corner and fixed T; original count scaling; accepted fields; calculator and sweep,native_branch_and_public_composition_passed
 hypex_approximator,Con Exp Par; auto and manual junctions; original volume difference; save fields and calculator binding,native_control_writes_and_public_composition_passed
-wavefront_simulator,Wave simulation workflow,pending
+wavefront_simulator,Pressure and quadrature iteration; source editor; WFS; all 13 presets across 29 preset and resolution combinations; serial Con Exp Par Cyl Current Record import,native_iteration_and_presets_verified_portable_playback_wired_other_current_record_rasters_open
