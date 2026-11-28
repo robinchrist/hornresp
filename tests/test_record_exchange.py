@@ -177,3 +177,39 @@ class RecordTransferTest(TestCase):
         self.assertEqual(upgraded.filter_variant, "passive")
         self.assertEqual(upgraded.comment, "Old amplified example")
         self.assertEqual(parse_record_exchange(export_record_exchange(upgraded)), upgraded)
+
+
+class OriginalLabelledReaderTest(TestCase):
+    def read_original(self, text, locale):
+        import struct
+        import subprocess
+
+        native = FIXTURES / "native"
+        if not (native / "oracle").exists():
+            self.skipTest("Build the private record-exchange oracle with analysis/recovery/record-exchange/build.py")
+        packet = struct.pack("<I12d", 1, 0, 0, locale, *([0] * 9))
+        packet += text.encode("utf-16-le").ljust(8192, b"\0")
+        output = subprocess.run(
+            [native / name for name in ("oracle", "vb-image.bin", "oa2k.image.bin",
+                                       "helpers.bin", "horn-image.bin")],
+            input=packet, capture_output=True, check=True, timeout=10,
+        ).stdout
+        fields = []
+        offset = 0
+        while offset < len(output):
+            count, = struct.unpack_from("<H", output, offset)
+            offset += 2
+            fields.append(output[offset:offset + 2*count].decode("utf-16-le"))
+            offset += 2*count
+        return fields[0], tuple(zip(fields[1::2], fields[2::2]))
+
+    def test_original_native_loop_reads_full_fixture_and_defaults_early_flag(self):
+        for name in ("native-default.txt", "native-edited.txt"):
+            with self.subTest(name=name):
+                text = (FIXTURES / name).read_bytes().decode("cp1252")
+                record = parse_record_exchange(text)
+                self.assertEqual(self.read_original(text, 0x409), (record.comment, record.fields))
+        early = text.replace("ID = 55.30", "ID = 54.10").replace("End Correction Flag = 1\r\n", "")
+        record = parse_record_exchange(early)
+        localized = tuple((caption, value.replace(".", ",", 1)) for caption, value in record.fields)
+        self.assertEqual(self.read_original(early, 0x407), (record.comment, localized))

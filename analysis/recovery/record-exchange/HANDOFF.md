@@ -87,3 +87,15 @@ comment. The test compares the complete translated record to the
 native text export and the reconstructed DAT record to all 734
 original bytes. A mixed control edit exercises reordered driver,
 damping, limit, crossover, EQ, end correction and filter-index slots.
+
+## Original labelled reader execution
+
+`python analysis/recovery/record-exchange/build.py` builds an isolated x86
+oracle from the original 60.60 executable image used by the other
+recovery fixtures. It enters at `0xfd2696` after FileOpen and returns at
+the original FileClose call at `0xfd29b1`. The adapter supplies a UTF-16
+in-memory Line Input stream and scalar VB string primitives. The
+original loop selects headings, slices each pair, handles the inserted
+correction flag and normalizes its locale decimal. The test compares
+all 114 ordered pairs and Comment from both live exports, and verifies
+the missing End Correction case with decimal comma localization.
