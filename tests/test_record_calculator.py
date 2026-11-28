@@ -1,0 +1,149 @@
+"""Bind editable exchange records to the public calculator and native curves."""
+
+from cmath import phase
+from dataclasses import replace
+from math import degrees, isclose
+from pathlib import Path
+import unittest
+
+from hornresp import DirectRadiator, DistributedRearChamber, DriverParameters, FrontChamber, HornDuct
+from hornresp import HornFilling, NativeHornSegment, RearAirLoad, RearChamber
+from hornresp_dat import DatRecord
+from hornresp_record_calculator import prepare_record_calculator
+from hornresp_record_exchange import load_record_exchange, parse_record_exchange
+
+
+FIXTURES = Path(__file__).resolve().parents[1]/'analysis/recovery'
+RECORDS = FIXTURES/'record-exchange'
+
+
+def record(**updates):
+    fixture = load_record_exchange(RECORDS/'native-default.txt')
+    fields = list(fixture.fields)
+    for key, value in updates.items():
+        index = int(key[1:])
+        fields[index] = value if isinstance(value, tuple) else (fields[index][0], value)
+    return replace(fixture, fields=tuple(fields))
+
+
+class RecordCalculatorTests(unittest.TestCase):
+    def test_entire_original_default_chart(self):
+        inputs = prepare_record_calculator(record())
+        self.assertEqual(inputs.segments, (NativeHornSegment('Con',80,350,60),
+                                           NativeHornSegment('Exp',350,2400,75)))
+        self.assertEqual(inputs.driver, DriverParameters(350,20,.0004,6,18,4,1))
+        self.assertEqual(inputs.rear_chamber, RearChamber(14, depth_cm=16, lining_thickness_cm=4,
+                                                         lining_flow_resistivity_native=40000))
+        self.assertEqual(inputs.options['front_chamber'], FrontChamber(900,350))
+        self.assertEqual(inputs.options['space_factor'], .5)
+        sweep = inputs.sweep()
+        native = (FIXTURES/'dat/native-default-acoustic.txt').read_text().splitlines()[2:]
+        rows = tuple(tuple(map(float, line.split())) for line in native if line.strip())
+        self.assertEqual(len(rows), 533)
+        for i, (point, row) in enumerate(zip(sweep.responses[11:-1], rows, strict=True), 11):
+            throat = point.throat_impedance.normalized
+            electrical = point.driver.electrical_impedance
+            values = (point.frequency_hz, throat.real, throat.imag, abs(throat), point.spl, abs(electrical),
+                      point.main_driver.peak_displacement_mm, sweep.phase_degrees[i], degrees(phase(electrical)))
+            for j, (actual, expected) in enumerate(zip(values, (*row[:8], row[15]))):
+                self.assertTrue(isclose(actual, expected, rel_tol=0, abs_tol=5.0002e-7),
+                                (i,j,actual,expected))
+
+    def test_edited_dat_and_legacy_upgrade_solve(self):
+        edited = load_record_exchange(RECORDS/'native-edited.txt')
+        binary = DatRecord.from_bytes((RECORDS/'native-edited.dat').read_bytes())
+        self.assertEqual(prepare_record_calculator(binary).at(100), prepare_record_calculator(edited).at(100))
+        self.assertEqual(prepare_record_calculator(edited).options['source_resistance'], 1.25)
+
+        current = record()
+        order = (*range(21),22,24,26,21,23,25,27,36,38,40,37,39,41)
+        text = '\n'.join(('ID=25.00', *(f'{current.fields[i][0]}={current.fields[i][1]}' for i in order),
+                          'Co=Legacy lined-horn example'))
+        old = prepare_record_calculator(parse_record_exchange(text), template=current)
+        self.assertEqual(old.at(65), prepare_record_calculator(current).at(65))
+
+    def test_volume_units_driver_counts_and_maximum_spl(self):
+        units = prepare_record_calculator(record(f36='14000', f102='2'))
+        self.assertEqual(units.at(80), prepare_record_calculator(record()).at(80))
+        raw = record(f27='2s 3P', f21=('Bls','18.00'), f49='2000', f53='-35')
+        prepared = prepare_record_calculator(raw,maximum_output=True)
+        self.assertEqual(prepared.driver.area_cm2, 1050)
+        self.assertEqual(prepared.driver.effective_driver_counts, (2,1,1,3))
+        self.assertEqual(prepared.driver.force_factor, 72)
+        self.assertEqual(prepared.driver.resistance, 8)
+        self.assertEqual(prepared.options['fillings'], (HornFilling(2000,-35),None))
+        limits = prepared.options['drive_limits']
+        self.assertEqual((limits.driver_count,limits.driver_power,limits.peak_displacement_mm), (6,100,5))
+        self.assertIsNone(limits.source_current)
+        self.assertIn(prepared.at(80).main_driver.limiting_constraint, (4,5))
+
+    def test_advanced_coil_damping_and_forced_motion(self):
+        edited = record(f1=('Vel','0.035'), f28='5.3', f29='.2', f30='1.4', f31='.045', f32='24',
+                        f33='3.6',f34='.00006',f103='1',f104='1')
+        prepared = prepare_record_calculator(edited)
+        self.assertEqual(prepared.driver.loss_compliance, .00006)
+        self.assertEqual(prepared.driver.mechanical_resistance, 3.6)
+        self.assertEqual(prepared.driver.lossy_coil, (5.3,.0002,.0014,.045,24))
+        self.assertAlmostEqual(abs(prepared.at(100).main_driver.velocity), .035)
+
+    def test_vented_and_front_adaptor_captions(self):
+        vented = prepare_record_calculator(record(f3=('QL','5'),f38=('Ap','70'),f39=('Lpt','14')))
+        self.assertEqual(vented.options['radiation'], 'combined')
+        self.assertGreater(vented.rear_chamber.leakage_resistance,0)
+        self.assertGreater(vented.rear_chamber.added_port_length(.5),0)
+        self.assertIsNotNone(vented.at(100).rear_mouth_volume_velocity)
+        lossless = prepare_record_calculator(record(f3=('Lossless','20.1'),f38=('Ap','70'),
+                                                    f39=('Lpt','14'),f107='0'))
+        self.assertEqual((lossless.rear_chamber.leakage_resistance,
+                          lossless.rear_chamber.added_port_length(.5)),(0,0))
+        adaptor = prepare_record_calculator(record(f38=('Ap1','40'),f39=('Par','18')))
+        self.assertEqual(adaptor.options['front_neck'],NativeHornSegment('Par',40,80,18))
+        self.assertEqual(adaptor.at(80).station('throat_adaptor_entry').area_cm2,40)
+
+    def test_direct_offset_and_stubbed_record(self):
+        zero = {f'f{i}':'0' for i in (4,5,6,8,9,10,40,41)}
+        direct = prepare_record_calculator(record(**zero))
+        self.assertEqual(direct.segments,DirectRadiator())
+        self.assertGreater(direct.at(100).main_driver.front_acoustic_power,0)
+        offset = prepare_record_calculator(record(f27=('OD','1'), f38='0', f39='0'))
+        self.assertEqual(offset.options['topology'],'OD')
+        self.assertEqual(offset.at(100).station('throat').area_cm2,350)
+        stub = prepare_record_calculator(record(f27=('SH2','1'), f38=('Ap2','30'), f39=('Con','12'),
+                                                 f16='100', f17='120', f18=('Con','35')))
+        self.assertEqual(stub.options['stub'],NativeHornSegment('Con',100,120,35))
+        self.assertEqual(stub.options['stub_neck'],NativeHornSegment('Con',30,100,12))
+        self.assertGreater(stub.at(100).driver.front_acoustic_power,0)
+
+    def test_tapped_two_ports_retain_native_order(self):
+        tapped = prepare_record_calculator(record(
+            f27=('TH','1'), f12='2400', f13='4200', f14=('Con','30'),
+            f35=('Ap1','60'),f38=('Ap','50'),f39=('Lpt','7'),f42=('Lp','8')))
+        self.assertEqual(tapped.rear_chamber,DistributedRearChamber(14,16))
+        self.assertEqual(tapped.options['front_duct'],HornDuct(60,8))
+        self.assertEqual(tapped.options['rear_duct'],HornDuct(50,7))
+        self.assertEqual(tapped.at(100).station('throat_port_exit').area_cm2,60)
+
+    def test_ch_frame_material_uses_outward_rear_orientation(self):
+        frame = prepare_record_calculator(record(
+            f27=('CH','1'), f4='700',f5='700',f6='18', f8='0',f9='0',f10='0',
+            f16='700',f17='700',f18=('Con','34'), f36='0',f37='0',f38='0',f39='0',
+            f40='0',f41='0', f49='2000', f52='3000', f53='45', f56='-75'))
+        self.assertEqual(frame.segments,DirectRadiator('h_frame',700,18,34,
+                                                       HornFilling(2000,45),HornFilling(3000,75)))
+        self.assertEqual(frame.options['radiation'],'combined')
+        self.assertGreater(frame.at(100).spl,0)
+
+    def test_filter_selection_and_explicit_errors(self):
+        saved_filter = record(f57='68',f61='2',f72='3',f111='2')
+        prepared = prepare_record_calculator(saved_filter)
+        self.assertLess(prepared.at(40).spl,prepare_record_calculator(record()).at(40).spl)
+        with self.assertRaisesRegex(ValueError,'Unsupported record topology'):
+            prepare_record_calculator(record(f27=('ME1','1')))
+        with self.assertRaisesRegex(ValueError,'closed-mouth'):
+            prepare_record_calculator(record(f105='1'))
+        open_rear = record(f36='0')
+        with self.assertRaisesRegex(ValueError,'exposed rear'):
+            prepare_record_calculator(open_rear)
+        front = prepare_record_calculator(open_rear,radiation='front')
+        self.assertEqual(front.rear_chamber,RearAirLoad())
+        self.assertGreater(front.at(100).main_driver.front_acoustic_power,0)
