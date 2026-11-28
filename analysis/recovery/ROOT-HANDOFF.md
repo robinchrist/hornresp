@@ -42,9 +42,9 @@ limited drive are described in the [calculator guide](calculator.md).
 
 ## Validation and resume
 
-The working tree and a separately rebuilt checkout both passed **507 tests**
-with zero failures, errors or skips. All **26,579 original x86 call records**
-matched between runs. The receipt verifies **480 files** in each checkout.
+The working tree and a separately rebuilt checkout both passed **582 tests**
+with zero failures, errors or skips. All **26,604 original x86 call records**
+matched between runs. The receipt verifies **571 files** in each checkout.
 [Integration gate and reproduction notes](calculator.md#current-integration-gate)
 Run `python tools/validate_native.py` to refresh the raw packets, artifact hashes
 and test report in `analysis/native-oracle/`. The November 13 checkpoint is

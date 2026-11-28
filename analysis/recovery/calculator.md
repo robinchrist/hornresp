@@ -654,6 +654,9 @@ Use `load_record_exchange` to open a current or historic transfer file and
 `upgrade_legacy_record` to apply a historic file to a labelled design.
 Older layouts that omitted form settings can take an explicit design template.
 The data format version written by Hornresp 60.60 is 55.30.
+For a Multiple Entry design, pass the active records together using
+`MultipleEntryWizard.from_records(nd, me1, me2)`. Omit the last argument
+for two ways. The wizard reads the entry placement from the Nd record.
 
 [Storage layouts and migrations](dat/HANDOFF.md) · [Transfer grammar](record-exchange/HANDOFF.md) ·
 [Supported calculator bindings](dat/calculator.md) · [Room gain](room-gain/HANDOFF.md)
@@ -795,16 +798,20 @@ The Loudspeaker Wizard's separate F9 writer is `export_loudspeaker_wizard_chart`
 
 ## Current integration gate
 
-The full suite passed **507 tests**, with zero failures, errors or skips.
-It recorded **26,579 original x86 calls** across 33 host paths. An exported
-checkout rebuilt all 36 fixture builders and independently passed the same
-suite. The original inputs, results or output digests, and exit codes matched
-across all 26,579 recorded calls. All **480 artifact hashes** verified against
-their respective workspaces. Of those files, 479 were byte-identical across
-checkouts. The generated Resize fixture source embeds the checkout path in
-two include directives. The SHA256 of the case list serialized with Python's
-`json.dumps(cases, sort_keys=True, separators=(',', ':'))` and UTF-8 encoding is
-`37513330b8df9d6fd78cb37f7d43665288d1470073a79a9160d5d11c2f223a1a`.
+The working checkout passed **582 tests** in 205.511 seconds. A separate
+checkout rebuilt all **38 native fixture builders** and passed the same suite
+in 229.361 seconds. Both runs had zero failures, errors or skips. All **26,604
+original x86 call records** matched across 35 oracle hosts. The SHA-256 of the
+serialized case list is
+`ebbc0b253eebddfae53636dbcffae6395b9536eaf07a9c6453652de718e78cef`.
+
+The receipt verifies **571 files** in each checkout, including the saved
+native designs, migrations, profile tables and complete chart exports.
+570 files were byte-identical between checkouts. The generated Resize
+fixture source embeds its checkout path in two include directives.
+With the default design, all 533 rows, all 16 fields and all formatting
+in each original All Chart Data export match byte for byte with room gain
+excluded and included.
 
 [Integration receipt](../native-oracle/validation.json) · [Test report](../native-oracle/test-report.txt)
 
@@ -813,6 +820,11 @@ controls with Matplotlib's Agg backend. It executes the shipped x86 kernels,
 chart and record methods, field formatters, rasterizers and file writers with
 prepared form, runtime and file interfaces. Its receipt records each packet
 and its result or digest, together with the source and binary hashes.
+
+## Previous integration gate — before room gain and design libraries
+
+Commit `e779d6c` records the 507-test checkpoint. Its clean rebuild reproduced
+all 26,579 original x86 calls and verified 480 files in each checkout.
 
 ## Previous integration gate — initial wizard, simulator and geometry tools
 
