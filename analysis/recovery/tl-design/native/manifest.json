@@ -365,6 +365,12 @@
       "before": "a1788f180148",
       "after": "ff25f8124000",
       "purpose": "capture after prepared driver T/S, before UI dispatch"
+    },
+    {
+      "address": "0xa1fad1",
+      "before": "8b45088b088d",
+      "after": "ff25f8124000",
+      "purpose": "capture prepared leakage before later response scan"
     }
   ],
   "arithmetic_bytes_unchanged": true,

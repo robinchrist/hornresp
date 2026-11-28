@@ -763,7 +763,11 @@ It recorded **26,579 original x86 calls** across 33 host paths. An exported
 checkout rebuilt all 36 fixture builders and independently passed the same
 suite. The original inputs, results or output digests, and exit codes matched
 across all 26,579 recorded calls. All **480 artifact hashes** verified against
-their respective workspaces.
+their respective workspaces. Of those files, 479 were byte-identical across
+checkouts. The generated Resize fixture source embeds the checkout path in
+two include directives. The SHA256 of the case list serialized with Python's
+`json.dumps(cases, sort_keys=True, separators=(',', ':'))` and UTF-8 encoding is
+`37513330b8df9d6fd78cb37f7d43665288d1470073a79a9160d5d11c2f223a1a`.
 
 [Integration receipt](../native-oracle/validation.json) · [Test report](../native-oracle/test-report.txt)
 
