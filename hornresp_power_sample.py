@@ -223,7 +223,7 @@ def calculate_power_sample(frequency_hz, segments, driver, **options):
             subject = segments[0]
             power = point.main_driver.front_acoustic_power
         elif topology in ('CH', 'CH1') and radiation == 'rear':
-            subject = segments[3]
+            subject = segments[-1]
             power = point.main_driver.rear_acoustic_power
         else:
             subject = None

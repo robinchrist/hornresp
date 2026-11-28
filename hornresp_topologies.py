@@ -663,17 +663,20 @@ def compound_horn_load(segments, frequency_hz: float, mode: str = "CH",
                        rear_chamber_lumped: bool = False) -> CompoundHornLoad:
     """0x10c0d20 + 0x10d8070: CH independent outward branches and chambers.
 
-    CH: first three serial, fourth rear. CH1: front offset at S2, fourth rear.
+    CH: one to three front segments, then one rear. CH1: two or three front
+    segments with offset at S2, then one rear.
     CH2: first two offset at S2, last two rear serial. CH3: both pairs offset.
     Each segment keeps its own entered areas; adjacent areas need not coincide.
     """
     segments = tuple(segments)
-    if mode not in ("CH", "CH1", "CH2", "CH3") or len(segments) != 4:
-        raise ValueError("CH/CH1/CH2/CH3 require four entered segments")
+    counts = {"CH": (2, 3, 4), "CH1": (3, 4), "CH2": (4,), "CH3": (4,)}
+    if len(segments) not in counts.get(mode, ()):
+        raise ValueError("CH needs one to three front segments and CH1 needs two or three; "
+                         "both need one rear segment. CH2/CH3 need two segments per side")
     if any(s.profile not in ("Con", "Exp", "Par", "Cyl") for s in segments):
         raise ValueError("Compound native dispatch is recovered for Con/Exp/Par/Cyl")
     common = (frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3)
-    split = 3 if mode in ("CH", "CH1") else 2
+    split = len(segments)-1 if mode in ("CH", "CH1") else 2
     front = (horn_load(segments[:split], *common) if mode == "CH" else
              offset_horn_load(segments[:split], 1, *common))
     rear = (offset_horn_load(segments[split:], 1, *common) if mode == "CH3" else

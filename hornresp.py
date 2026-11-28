@@ -25,6 +25,13 @@ from hornresp_power_sample import (MaximumOutputSample, PowerSampleReport, Secon
 from hornresp_chart_export import export_chart_data, export_directivity_index, export_displacement_chart
 from hornresp_chart_sample import ChartSample, calculate_chart_sample, response_phase
 from hornresp_room_gain import RoomGainChart, RoomGainProfile, room_gain_chart
+from hornresp_dat import CURRENT_DAT_LAYOUT, DAT_LAYOUTS, DatDatabase, DatLayout, DatRecord
+from hornresp_record_exchange import (
+    HornrespRecord, LegacyHornrespRecord, default_exchange_record, export_record_exchange,
+    load_record_exchange, parse_record_exchange, record_exchange_from_dat, record_exchange_to_dat,
+    save_record_exchange, upgrade_legacy_record,
+)
+from hornresp_record_calculator import RecordCalculatorInputs, prepare_record_calculator
 from hornresp_stations import AcousticStation, DiaphragmReport, ThroatImpedance, mechanical_chart, plot_port_velocity_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, HornSchematicPanel, HornSystemVolume, HornWireframe, RectangularPortTube,
@@ -559,7 +566,7 @@ def _horn_stations(segments, horn, topology, radiation, drive_flow, chamber_rati
     fraction = chamber_ratio
     device_exit = None
     if isinstance(horn,CompoundHornLoad):
-        split = 3 if topology in ('CH','CH1') else 2
+        split = len(segments)-1 if topology in ('CH','CH1') else 2
         if radiation == 'front':
             segments,path,fraction = segments[:split],horn.front_path,horn.front_path_flow_fraction
         else:
@@ -686,7 +693,7 @@ def _angular_source(segments, driver, rear, radiation, topology, infinite, count
         if source.profile == 'Piston':
             require_single_driver()
         return source
-    if radiation == 'rear' and topology in ('CH', 'CH1') and len(segments) == 4:
+    if radiation == 'rear' and isinstance(load, CompoundHornLoad) and topology in ('CH', 'CH1'):
         segment = segments[-1]
     if radiation == 'front' and topology == 'normal':
         if isinstance(segments, _SampledHypex):
@@ -963,9 +970,11 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
             if r0 < 0:
                 raise ValueError('Prepared thermal R0 must be nonnegative')
             lossy_coil = (r0, *lossy_coil[1:])
-    if topology != 'normal' and isinstance(rear_chamber, RearChamber) and (
-            rear_chamber.lining_thickness_cm or rear_chamber.passive_radiator is not None):
-        raise ValueError("Lined rear chambers and passive radiators are integrated only for normal horns")
+    if topology != 'normal' and isinstance(rear_chamber, RearChamber):
+        if rear_chamber.passive_radiator is not None:
+            raise ValueError('A rear passive radiator requires a normal horn')
+        if rear_chamber.lining_thickness_cm and not (is_offset or is_stubbed):
+            raise ValueError('Rear lining requires a normal, offset or stubbed horn')
     if not (is_tapped or is_compound) and isinstance(rear_chamber, DistributedRearChamber):
         raise ValueError("Distributed rear chambers are integrated only for TH/CH")
     if not is_tapped and (front_duct is not None or rear_duct is not None):

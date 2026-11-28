@@ -224,7 +224,11 @@ def wavefront_from_horn(segments, *, resolution=135, driver_area_cm2=None,
             prepared_mouth = pi*computed**2
 
     entered_count = len(segments)
-    if topology in ('CH', 'CH1') or topology.startswith('SH'):
+    if topology in ('CH', 'CH1'):
+        if entered_count < (2 if topology == 'CH' else 3):
+            raise ValueError('Current Record needs both assigned compound horn paths')
+        segments = segments[:-1]
+    elif topology.startswith('SH'):
         segments = segments[:3]
     for i,(left,right) in enumerate(zip(segments,segments[1:])):
         if left.mouth_area_cm2 != right.throat_area_cm2 and not (i == 1 and topology in ('CH2','CH3')):

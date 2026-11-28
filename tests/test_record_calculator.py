@@ -8,10 +8,12 @@ import unittest
 
 from hornresp import DirectRadiator, DistributedRearChamber, DriverParameters, FrontChamber, HornDuct
 from hornresp import EnclosureSelection, HornFilling, NativeHornSegment, RearAirLoad, RearChamber
+from hornresp import calculate_power_sample
 from hornresp_dat import DatRecord
 from hornresp_record_calculator import prepare_record_calculator
 from hornresp_record_exchange import load_record_exchange, parse_record_exchange
 from hornresp_special_offset import SpecialOffset
+from hornresp_wavefront_record import wavefront_from_horn
 
 
 FIXTURES = Path(__file__).resolve().parents[1]/'analysis/recovery'
@@ -29,6 +31,20 @@ def record(**updates):
 
 
 class RecordCalculatorTests(unittest.TestCase):
+    def assert_original_chart(self, inputs, filename, phase_column):
+        sweep = inputs.sweep()
+        native = (FIXTURES/'dat'/filename).read_text().splitlines()[1:]
+        rows = tuple(tuple(map(float, line.split())) for line in native if line.strip())
+        self.assertEqual(len(rows), 533)
+        for i, (point, row) in enumerate(zip(sweep.responses[11:-1], rows, strict=True), 11):
+            throat = point.throat_impedance.normalized
+            electrical = point.driver.electrical_impedance
+            values = (point.frequency_hz, throat.real, throat.imag, abs(throat), point.spl, abs(electrical),
+                      point.main_driver.peak_displacement_mm, sweep.phase_degrees[i], degrees(phase(electrical)))
+            for j, (actual, expected) in enumerate(zip(values, (*row[:8], row[phase_column]), strict=True)):
+                self.assertTrue(isclose(actual, expected, rel_tol=0, abs_tol=5.0002e-7),
+                                (i,j,actual,expected))
+
     def test_entire_original_default_chart(self):
         inputs = prepare_record_calculator(record())
         self.assertEqual(inputs.segments, (NativeHornSegment('Con',80,350,60),
@@ -38,18 +54,28 @@ class RecordCalculatorTests(unittest.TestCase):
                                                          lining_flow_resistivity_native=40000))
         self.assertEqual(inputs.options['front_chamber'], FrontChamber(900,350))
         self.assertEqual(inputs.options['space_factor'], .5)
-        sweep = inputs.sweep()
-        native = (FIXTURES/'dat/native-default-acoustic.txt').read_text().splitlines()[2:]
-        rows = tuple(tuple(map(float, line.split())) for line in native if line.strip())
-        self.assertEqual(len(rows), 533)
-        for i, (point, row) in enumerate(zip(sweep.responses[11:-1], rows, strict=True), 11):
-            throat = point.throat_impedance.normalized
-            electrical = point.driver.electrical_impedance
-            values = (point.frequency_hz, throat.real, throat.imag, abs(throat), point.spl, abs(electrical),
-                      point.main_driver.peak_displacement_mm, sweep.phase_degrees[i], degrees(phase(electrical)))
-            for j, (actual, expected) in enumerate(zip(values, (*row[:8], row[15]))):
-                self.assertTrue(isclose(actual, expected, rel_tol=0, abs_tol=5.0002e-7),
-                                (i,j,actual,expected))
+        self.assert_original_chart(inputs, 'native-default-acoustic.txt', 15)
+
+    def test_original_wizard_design_charts(self):
+        for name, case in (('CH', 'ch'), ('OD', 'od'), ('SH1', 'sh1'), ('PH1', 'ph1'), ('TH', 'th'),
+                           ('front-loaded-bessel-horn-loudspeaker', 'bessel')):
+            with self.subTest(name=name):
+                inputs = prepare_record_calculator(load_record_exchange(EXAMPLES/f'{name}.txt'))
+                self.assert_original_chart(inputs, f'native-{case}-acoustic.tsv', 8)
+
+    def test_compact_compound_horn_selects_branch(self):
+        inputs = prepare_record_calculator(load_record_exchange(EXAMPLES/'CH.txt'), radiation='rear')
+        front, rear = inputs.segments
+        self.assertEqual((front.throat_area_cm2, rear.throat_area_cm2), (200,100))
+        on_axis = inputs.at(100)
+        self.assertEqual({s.name:s.area_cm2 for s in on_axis.acoustic_stations},
+                         {'throat':100, 'mouth':1000})
+        self.assertNotEqual(inputs.at(100, angle_degrees=45).spl, on_axis.spl)
+        sample = calculate_power_sample(100, inputs.segments, inputs.driver,
+                                        rear_chamber=inputs.rear_chamber, **inputs.options)
+        self.assertIsNotNone(sample.second_harmonic)
+        self.assertEqual(wavefront_from_horn(inputs.segments, topology='CH').walls,
+                         wavefront_from_horn((front,)).walls)
 
     def test_edited_dat_and_legacy_upgrade_solve(self):
         edited = load_record_exchange(RECORDS/'native-edited.txt')

@@ -75,6 +75,11 @@ requires separate prepared path geometry.
   `0x1148ff0` determines their junction area.
 - For a first-section Bes, Hyp, Lec, Obl, Rad or Sph profile, slot 11
   stores m, T, AT or R according to its caption. Slot 7 remains F12.
+- In CH and CH1 the rear horn always occupies section slot four. The
+  typed geometry contains the contiguous front sections followed by the
+  rear section. CH allows one to three front sections and CH1 allows two
+  or three. OD through OD2 and SH1 through SH4 accept the saved Fr/Tal
+  rear-chamber lining controls.
 
 Multiple entry requires its companion driver records. The binder also
 reports missing or unsupported geometry for closed records outside the
@@ -108,5 +113,13 @@ calculator accepts voltage drive with active filters and distributed chambers.
   All 1,066 rows match frequency, SPL and wrapped phase at the
   two-decimal export precision. The capture also checks the physical
   mass and compliance binding independently of the numeric fixture.
+- `native-{ch,od,sh1,bessel,ph1,th}-acoustic.tsv` retain the first eight
+  columns and the final electrical phase column of the original
+  unmasked All Charts exports `NativeCH.txt`, `NativeOD.txt`,
+  `NativeSH1.txt`, `NativeBessel.txt`, `NativePH1.txt` and `NativeTH.txt`.
+  The source records are the corresponding designs in `examples/`, with
+  the front-loaded Bessel design providing its first-section m value.
+  CH uses combined output. The other five use the front output. Each of
+  the six 533-row curves agrees at the six-decimal export resolution.
 
 Run `python -m unittest discover -s tests -p test_record_calculator.py`.

@@ -444,7 +444,7 @@ def _rear_chamber(fields, volume, depth, topology, lumped, leakage_q, space_fact
     resistivity, thickness = (fields.number(38), fields.number(39)) if suffix == ('Fr', 'Tal') else (0, 0)
     if min(resistivity, thickness) < 0:
         raise ValueError('Chamber lining dimensions must be nonnegative')
-    if topology != 'normal' and resistivity and thickness:
+    if topology not in ('normal', *_OFFSET, *_STUBBED) and resistivity and thickness:
         raise ValueError('Lining is unavailable for this horn topology')
     if topology in (*_TAPPED, *_COMPOUND) and not lumped:
         return DistributedRearChamber(volume, depth)
@@ -480,7 +480,7 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
     topology = 'normal' if mode == 'Nd' else mode
     if topology not in ('normal', 'OD3', *_COMPOUND, *_OFFSET, *_TAPPED, *_STUBBED, *_PARAFLEX, *_ENCLOSURES):
         raise ValueError(f'Unsupported record topology {mode!r}')
-    if fields.integer(112):
+    if fields.integer(112, 0):
         raise ValueError('Multiple-entry record requires its other driver records')
     closed_mouth = fields.flag(105)
     angle = re.fullmatch(r'([0-9]+(?:[.,][0-9]+)?)(?:\s*[x×]\s*Pi)?',
@@ -583,6 +583,11 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
                     raise ValueError('Frame filling is confined to the two face sections')
                 topology = 'normal'
             else:
+                rear_section = None
+                if topology in ('CH', 'CH1'):
+                    rear_section, raw = raw[3], raw[:3]
+                    if rear_section is None:
+                        raise ValueError('CH and CH1 require the rear horn in section four')
                 if topology in _STUBBED:
                     if raw[3] is None:
                         raise ValueError('Stubbed horns require the absorber in section four')
@@ -591,6 +596,8 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
                 segments = tuple(section for section in raw if section is not None)
                 if not segments or raw[:len(segments)] != segments:
                     raise ValueError('Retain contiguous active horn section slots')
+                if rear_section is not None:
+                    segments += (rear_section,)
                 if topology in _STUBBED and int(topology[-1])-1 > len(segments):
                     raise ValueError(f'{topology} requires a main horn at its specified junction')
                 if topology != 'normal' and any(
@@ -607,7 +614,9 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
                     segments = segments[0]
     if infinite and (topology != 'normal' or isinstance(segments, DirectRadiator)):
         raise ValueError('Infinite Ang requires an ordinary horn')
-    if topology in (*_COMPOUND, 'OD3') and len(segments) != 4:
+    if topology == 'CH1' and len(segments) < 3:
+        raise ValueError('CH1 requires two front horn sections and the rear horn')
+    if topology in ('CH2', 'CH3', 'OD3') and len(segments) != 4:
         raise ValueError(f'{topology} requires four active sections')
     if topology in _OFFSET and len(segments) <= _OFFSET.index(topology)+1:
         raise ValueError(f'{topology} requires the sections on both sides of the entry')
@@ -641,8 +650,12 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
             if fields.names[38] == 'Ap1' and front is None:
                 raise ValueError('A throat adaptor requires the saved throat chamber')
             profile = fields.names[39] if fields.names[39] != 'Lp' else 'Cyl'
-            target = options['stub'].throat_area_cm2 if fields.names[38] == 'Ap2' else (
-                segments[0].throat_area_cm2 if isinstance(segments, tuple) else segments.throat_area_cm2)
+            if fields.names[38] == 'Ap2':
+                target = options['stub'].throat_area_cm2
+            elif isinstance(segments, tuple):
+                target = segments[1 if topology == 'CH1' else 0].throat_area_cm2
+            else:
+                target = segments.throat_area_cm2
             neck = NativeHornSegment(profile, area, area if profile == 'Cyl' else target, length)
             options['stub_neck' if fields.names[38] == 'Ap2' else 'front_neck'] = neck
     if front is not None:
