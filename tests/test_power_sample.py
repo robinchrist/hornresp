@@ -1,15 +1,17 @@
 """Original Sample dialog rows and end-to-end solver wiring."""
 from dataclasses import replace
+from math import pi
 from pathlib import Path
 import struct
 import subprocess
 import unittest
 
-from hornresp import DriveLimits, DriverParameters, NativeHornSegment, calculate_horn
+from hornresp import (DirectRadiator, DriveLimits, DriverParameters, NativeHornSegment, ProfileHorn,
+                      RearChamber, calculate_horn)
 from hornresp_filter_settings import ActiveFilter, Crossover
 from hornresp_power_sample import (
     calculate_power_sample, power_sample_report, second_harmonic_distortion,
-    _distortion_volume, _thermal_compression,
+    _distortion_volume, _rounded_litres, _thermal_compression,
 )
 
 
@@ -28,6 +30,16 @@ def native(operation, flags, inputs):
                             input=packet, capture_output=True, timeout=5)
     if result.returncode:
         raise AssertionError(f'Original Sample dialog returned {result.returncode}: {result.stderr!r}')
+    return struct.unpack('<10d', result.stdout)
+
+
+def original_profile(operation, inputs):
+    path = ROOT / 'profiles/native'
+    packet = struct.pack('<I12d', operation, *inputs, *((0.,) * (12-len(inputs))))
+    result = subprocess.run([path / 'oracle', path / 'image.bin', path / 'helpers.bin'],
+                            input=packet, capture_output=True, timeout=5)
+    if result.returncode:
+        raise AssertionError(f'Original profile routine returned {result.returncode}: {result.stderr!r}')
     return struct.unpack('<10d', result.stdout)
 
 
@@ -50,11 +62,71 @@ class PowerSampleTests(unittest.TestCase):
                 segment = NativeHornSegment(profile, throat, mouth, length, parameter)
                 data = tuple(_distortion_volume(p, throat, mouth, length, t)
                              for p, t in ((profile, parameter), ('Exp', 1), ('Hyp', 10)))
-                expected = native(3, index | 8 * infinite | 16 * second_horn,
+                expected = native(3, index | 16 * infinite | 32 * second_horn,
                                   (throat, mouth, length, 200., 1., 34400., .001205, *data, parameter, mouth))
                 actual = second_harmonic_distortion(200., segment, 1., infinite=infinite, second_horn=second_horn)
                 self.assertAlmostEqual(actual.raw_percent, expected[0], places=10)
                 self.assertEqual(actual.percent, None if expected[2] else expected[1])
+
+    def test_special_profile_solver_samples_use_native_volume_and_le_cleach_cap(self):
+        for profile, kind, native_kind, parameter, cutoff, mouth, length in (
+            ('Obl', 6, 5, 5., 100., 1000., 100.),
+            ('Rad', 7, 6, 300., 100., 1000., 100.),
+            ('Sph', 8, 7, 1., 100., 1000., 100.),
+            ('Tra', 9, 8, 0., 100., 1000., 100.),
+            ('Lec', 4, 9, .6, 200., 1000., 35.28),
+            ('Lec', 4, 9, .6, 200., 5000., 46.55),
+        ):
+            with self.subTest(profile=profile, mouth=mouth):
+                throat = 100.
+                volume = original_profile(104, (native_kind, throat, mouth, length, parameter, cutoff, 34400.))[0]
+                exp_volume = original_profile(104, (1, throat, mouth, length, 1., cutoff, 34400.))[0]
+                cap = mouth
+                if profile == 'Lec':
+                    inputs = (throat, mouth, cutoff, parameter, 90., 34400.)
+                    maximum = original_profile(101, (*inputs, 1.))[5]
+                    cap = pi * original_profile(101, (*inputs, maximum))[2]**2
+                spec = ProfileHorn(profile, throat, mouth, length, parameter, cutoff)
+                point = calculate_horn(200., spec, DRIVER)
+                report = calculate_power_sample(200., spec, DRIVER)
+                expected = native(3, kind, (throat, mouth, length, 200., point.main_driver.front_acoustic_power,
+                                            34400., .001205, _rounded_litres(volume), _rounded_litres(exp_volume),
+                                            0., parameter, cap))
+                self.assertAlmostEqual(report.second_harmonic.raw_percent, expected[0], places=11)
+                self.assertEqual(report.second_harmonic.percent, expected[1])
+
+    def test_harmonic_native_gates_and_ineligible_samples(self):
+        for selected, flags, eligible in ((1, 1, True), (1, 0, False), (2, 1, False), (3, 1, False),
+                                          (2, 8, False), (2, 10, True), (2, 12, True), (3, 10, False)):
+            self.assertEqual(bool(native(4, flags, (selected,))[0]), eligible)
+        self.assertIsNone(calculate_power_sample(100., DirectRadiator(), DRIVER).second_harmonic)
+        chamber = RearChamber(30., port_area_cm2=100., port_length_cm=10.)
+        for radiation in ('rear', 'combined'):
+            self.assertIsNone(calculate_power_sample(
+                100., LINE, DRIVER, radiation=radiation, rear_chamber=chamber).second_harmonic)
+
+    def test_automatic_special_profile_mouths(self):
+        sph = ProfileHorn('Sph', 100., 0., 32., 1., 150.)
+        radius = original_profile(100, (7, 100., 1000., 32., 1., 150., 34400., 40.))[6]
+        cases = [(sph, 8, 7, round(pi * radius**2, 2), 0.)]
+        for tangent in (55., 150.):
+            inputs = 100., 0., 200., .6, tangent, 34400.
+            selected, maximum = original_profile(101, (*inputs, 1.))[4:6]
+            axial, cap_radius = original_profile(101, (*inputs, maximum))[1:3]
+            selected_x, radius = original_profile(101, (*inputs, selected))[1:3]
+            length = selected_x if selected < maximum else axial
+            lec = ProfileHorn('Lec', 100., 0., round(length, 2), .6, 200., mouth_tangent_angle=tangent)
+            cases.append((lec, 4, 9, round(pi * radius**2, 2), pi * cap_radius**2))
+        for spec, kind, native_kind, mouth, cap in cases:
+            geometry = spec.throat_area_cm2, mouth, spec.length_cm
+            volume = original_profile(104, (native_kind, *geometry, spec.parameter, spec.cutoff_hz, 34400.))[0]
+            exp_volume = original_profile(104, (1, *geometry, 1., spec.cutoff_hz, 34400.))[0]
+            point = calculate_horn(200., spec, DRIVER)
+            report = calculate_power_sample(200., spec, DRIVER)
+            expected = native(3, kind, (*geometry, 200., point.main_driver.front_acoustic_power,
+                                        34400., .001205, _rounded_litres(volume), _rounded_litres(exp_volume),
+                                        0., spec.parameter, cap))
+            self.assertAlmostEqual(report.second_harmonic.raw_percent, expected[0], places=10)
 
     def test_sample_harmonic_wiring_and_native_overflow_threshold(self):
         point = calculate_horn(80.17, LINE, DRIVER)
@@ -87,7 +159,7 @@ class PowerSampleTests(unittest.TestCase):
         compound = calculate_power_sample(99.5, segments, DRIVER, topology='CH', radiation='rear')
         geometry = (130., 630., 90.)
         volumes = tuple(_distortion_volume(p, *geometry, t) for p, t in (('Par', 1), ('Exp', 1), ('Hyp', 10)))
-        expected = native(3, 3 | 16, (*geometry, 99.5, rear.main_driver.rear_acoustic_power,
+        expected = native(3, 3 | 32, (*geometry, 99.5, rear.main_driver.rear_acoustic_power,
                                        34400., .001205, *volumes, 1., 630.))
         self.assertAlmostEqual(compound.second_harmonic.raw_percent, expected[0], places=11)
 

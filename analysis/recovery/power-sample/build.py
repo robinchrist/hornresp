@@ -18,6 +18,10 @@ for address, before, after in (
     (0xCCB370, 'ba01000000b9', 'ff25f8124000'),
     (0xCC72D4, '8b0656c745b8', 'ff25f8124000'),
     (0xCC8BEE, '8b1656c745b8', 'ff25f8124000'),
+    (0xCC5D8E, '6683bde4fcff', 'ff25f8124000'),
+    (0xCC7FBE, 'a1b490180185', 'ff25ec124000'),
+    (0xCC8F5A, '83f8020f8541', 'ff25f8124000'),
+    (0xCC92A4, 'a1dc78180150', 'ff25f8124000'),
 ):
     offset = address - 0x400000
     old, new = bytes.fromhex(before), bytes.fromhex(after)
@@ -43,6 +47,7 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
 (OUT / 'manifest.json').write_text(json.dumps({
     'base_image_sha256': hashlib.sha256(original).hexdigest(),
     'entries': {'thermal': '0xcc3a2d', 'maximum_displacement_and_label': '0xccaec8',
-                'harmonic_front': '0xcc621a', 'harmonic_rear': '0xcc8327'},
+                'harmonic_front': '0xcc621a', 'harmonic_rear': '0xcc8327',
+                'harmonic_front_gate': '0xcc5d37', 'harmonic_rear_gate': '0xcc7f9d'},
     'patches': patches,
 }, indent=2) + '\n')

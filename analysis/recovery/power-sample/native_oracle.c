@@ -25,7 +25,13 @@ static void capture(void) {
     } else if(operation==3) {
         out[0]=number((Variant *)(frame+3500-0x80));
         out[4]=number(volumes+5);
+    } else if(operation==4) {
+        out[0]=*(short *)(frame+3500-0x31c)!=0;
     }
+    finish(0);
+}
+static void capture_rear_enabled(void) {
+    out[0]=1;
     finish(0);
 }
 
@@ -39,7 +45,7 @@ static int STD main_item(void *self, unsigned i, void **result) {
 static Variant *STD main_left(Variant *result, Variant *field, int n) {
     Request *r=(Request *)0x30010000;
     if(n!=3 || field->type!=9) finish(97);
-    return put(result, r->operation&0x800?0:1);
+    return put(result, r->operation&0x1000?0:1);
 }
 
 static short STD caption_equal(Variant *right, Variant *left) {
@@ -131,6 +137,12 @@ static __attribute__((naked,noreturn)) void harmonic_rear(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea sample_view,%esi; mov 0x4010e4,%edi;"
                      "mov 0x4011f0,%ebx; mov $0xcc8327,%eax; jmp *%eax");
 }
+static __attribute__((naked,noreturn)) void harmonic_front_gate(void) {
+    __asm__ volatile("lea frame+3500,%ebp; mov $0xcc5d37,%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void harmonic_rear_gate(void) {
+    __asm__ volatile("lea frame+3500,%ebp; mov 0x1187cf4,%eax; mov $0xcc7f9d,%edx; jmp *%edx");
+}
 
 void run(void) {
     Request *r=(Request *)0x30010000;
@@ -168,8 +180,9 @@ void run(void) {
         maximum();
     }
     if(operation==3) {
-        static const u32 profiles[]={0x4522a0,0x4586ec,0x4586f8,0x458588,0x458704,0x4586e0};
-        const unsigned kind=flags&7;
+        static const u32 profiles[]={0x4522a0,0x4586ec,0x4586f8,0x458588,0x458704,0x4586e0,
+                                     0x45857c,0x458394,0x4583a0,0x4583ac};
+        const unsigned kind=flags&15;
         if(kind>=sizeof(profiles)/sizeof(profiles[0])) finish(97);
         *(void **)0x1187a8c=volumes;
         put(volumes+5,r->input[7]);
@@ -195,8 +208,19 @@ void run(void) {
         install(0x401264,compare_caption); install(0x401150,caption_equal);
         install(0x40129c,main_left); install(0x401248,sample_power);
         install(0x4012f0,volume_probe);
-        if(flags&16) harmonic_rear();
+        if(flags&32) harmonic_rear();
         harmonic_front();
+    }
+    if(operation==4) {
+        *(unsigned *)0x1187cf4=(unsigned)r->input[0];
+        *(short *)0x1188410=(flags&2)?-1:0;
+        *(short *)0x1188412=(flags&4)?-1:0;
+        install(0x4012ec,capture_rear_enabled);
+        if(flags&8) harmonic_rear_gate();
+        install(0x4012ec,release);
+        install(0x401144,profile_string_compare);
+        *(u32 *)(frame+3500-0x1f4)=flags&1?0x45d0c0:0x4522a0;
+        harmonic_front_gate();
     }
     finish(97);
 }

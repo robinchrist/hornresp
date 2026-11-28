@@ -34,12 +34,20 @@ exponential-to-entered volume ratio. Profile volumes in these ratios are
 formatted to three decimal places. The original overflow row appears only
 above 100% before formatting.
 
-`calculate_power_sample` binds the first segment for normal analytic
-front and CH/CH1 front configurations, including analytic Hypex designs
-that use the sampled transfer. It selects L45 for CH/CH1 rear. The prepared
-`second_harmonic_distortion` entry point accepts the acoustic power and
-optional stored subject volume explicitly. Special sampled-profile geometry
-and other topology mappings remain outside this binding.
+`calculate_power_sample` binds the first segment for normal front and CH/CH1
+front configurations. This includes ProfileHorn and Hypex sampled transfers.
+In the Le Cléac’h branch the original exponential flare calculation caps the
+entered mouth area at the area of the maximum axial station. Its surrogate
+volume still uses the entered area. Automatic Sph and Lec mouth inputs
+recover the stored visible area from the corresponding native profile shape.
+The prepared `second_harmonic_distortion` entry point accepts the acoustic
+power and optional stored subject volume explicitly.
+
+The native front gate at `0xCC5D37` requires the front radiation selector and
+the L23 caption. The independent second-horn gate at `0xCC7F9D` requires the
+rear radiation selector and one of the CH or CH1 topology flags. Those cases
+use the L45 fields. The combined selector omits both rows. Direct-radiator
+and other topology bindings remain outside the qualified harmonic mapping.
 
 Build with `python analysis/recovery/power-sample/build.py` and run
 `python -m unittest discover -s tests -p test_power_sample.py`. The private
@@ -49,6 +57,9 @@ captures multiplier transitions and output. The maximum-output fixture
 supplies the solved displacement, configured Xmax and constraint identifier,
 and captures the original formatter and print calls. The harmonic fixture
 enters both original numeric bodies at `0xCC621A` and `0xCC8327`. It
-supplies the prepared volume results and executes the original Hyp integral
-and report formatter. Python tests exercise ordinary, thermal, maximum
-output and compound rear solver entry points.
+supplies prepared volume results and executes the original Hyp integral
+and report formatter. ProfileHorn checks obtain the subject and surrogate
+volumes from the original profile fixture, including the Lec cap and automatic
+mouth geometry. The fixture also executes the original radiation gates.
+Python tests exercise ordinary, thermal, maximum output and compound rear
+solver entry points.

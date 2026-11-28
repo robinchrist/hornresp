@@ -4,7 +4,9 @@
     "thermal": "0xcc3a2d",
     "maximum_displacement_and_label": "0xccaec8",
     "harmonic_front": "0xcc621a",
-    "harmonic_rear": "0xcc8327"
+    "harmonic_rear": "0xcc8327",
+    "harmonic_front_gate": "0xcc5d37",
+    "harmonic_rear_gate": "0xcc7f9d"
   },
   "patches": {
     "0x116e580": [
@@ -29,6 +31,22 @@
     ],
     "0xcc8bee": [
       "8b1656c745b8",
+      "ff25f8124000"
+    ],
+    "0xcc5d8e": [
+      "6683bde4fcff",
+      "ff25f8124000"
+    ],
+    "0xcc7fbe": [
+      "a1b490180185",
+      "ff25ec124000"
+    ],
+    "0xcc8f5a": [
+      "83f8020f8541",
+      "ff25f8124000"
+    ],
+    "0xcc92a4": [
+      "a1dc78180150",
       "ff25f8124000"
     ],
     "0xcce9ab": [
