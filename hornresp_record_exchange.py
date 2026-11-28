@@ -132,23 +132,126 @@ def _current_record(lines, version):
     return HornrespRecord(tuple(fields), lines[2][10:], version)
 
 
-def parse_record_exchange(text: str) -> HornrespRecord:
-    """Read a labelled record with DOS, Unix or CR line endings."""
+@dataclass(frozen=True)
+class LegacyHornrespRecord:
+    """A positional import record before ID 54.10 or from Boxplan.
+
+    Fields are in the original legacy slot order. The parameter captions
+    supplied by the file are retained, while packed fields have no caption.
+    Missing slots contain the early reader's default or an empty string.
+    """
+
+    fields: tuple[tuple[str | None, str], ...]
+    comment: str
+    version: Decimal | Literal["BOXPLAN"]
+    meh_configuration: str | None = None
+
+    @property
+    def captions(self) -> tuple[str | None, ...]:
+        return tuple(caption for caption, _ in self.fields)
+
+    @property
+    def values(self) -> tuple[str, ...]:
+        return tuple(value for _, value in self.fields)
+
+
+# The packed trailer consumes one source line per group. The last three
+# slots start at 112; column four on the preceding line is the MEH setting.
+_LEGACY_GROUPS = (
+    (53, 12, 7), (65, 12, 7), (77, 4, 5), (81, 4, 3), (85, 4, 3),
+    (89, 4, 1), (93, 4, 1), (97, 4, 1), (101, 4, 1), (105, 4, 1),
+    (109, 3, 1), (112, 3, 1),
+)
+
+
+def _legacy_record(lines, version):
+    boxplan = version == "BOXPLAN"
+    if boxplan:
+        primary, filled = 45, False
+    elif version < Decimal("26.5"):
+        primary, filled = 34, False
+    elif version < 34:
+        primary, filled = 36, False
+    elif version < Decimal("34.1"):
+        primary, filled = 36, True
+    elif version < Decimal("39.8"):
+        primary, filled = 37, True
+    elif version < 43:
+        primary, filled = 38, True
+    else:
+        primary, filled = 53, False
+
+    fields = [(None, "0")] * 115
+    indices = (*range(primary), *range(45, 53)) if filled else tuple(range(primary))
+    comment_index = len(indices) + 1
+    if len(lines) <= comment_index:
+        raise ValueError("Truncated legacy record")
+    for index, line in zip(indices, lines[1:comment_index]):
+        caption, separator, value = line.partition("=")
+        if not separator or not caption:
+            raise ValueError(f"Invalid legacy record row {line!r}")
+        fields[index] = caption, value
+    comment = lines[comment_index]
+    if not boxplan and version < Decimal("26.5"):
+        comment = comment[3:]  # Native Co= prefix.
+        fields[34:36] = [(None, "100"), (None, "5")]
+    else:
+        comment = comment[8:]  # Native Comment= prefix.
+    if boxplan or version < 34:
+        fields[49:53] = [(None, "100")] * 4
+        fields[81:89] = [(None, "0.5")] * 8
+        fields[89:93] = [(None, "S")] * 4
+        fields[93:101] = [(None, "1")] * 8
+        fields[101:105] = [(None, "2")] * 4
+        fields[105:112] = [(None, "1")] * 7
+        if boxplan:
+            try:
+                numeric = [Decimal(value.strip().replace(",", ".") or "0")
+                           for _, value in fields[38:45]]
+            except InvalidOperation:
+                raise ValueError("Invalid Boxplan driver extension") from None
+            fields[98] = (None, "1" if all(numeric[:5]) else "0")
+            fields[101] = (None, "1" if all(numeric[5:]) else "0")
+            fields[93] = (None, "1" if fields[25][0].upper() == "LE1" and not all(numeric[:5]) else "0")
+            fields[105] = (None, "0" if fields[8][0] == "S2S" else "1")
+            fields[102] = (None, "0")
+        else:
+            fields[98], fields[101], fields[102] = [(None, "0")] * 3
+        return LegacyHornrespRecord(tuple(fields), comment, version)
+
+    packed = lines[comment_index + 3:comment_index + 15]
+    if len(packed) != len(_LEGACY_GROUPS):
+        raise ValueError("Truncated packed filter and flag rows")
+    for (start, count, width), line in zip(_LEGACY_GROUPS, packed):
+        for offset in range(count):
+            fields[start + offset] = None, line[offset * width:(offset + 1) * width]
+    if version < 43:
+        fields[98], fields[101], fields[102] = [(None, "0")] * 3
+    meh = packed[10][3] if version >= Decimal("39.8") and len(packed[10]) == 4 else None
+    return LegacyHornrespRecord(tuple(fields), comment, version, meh)
+
+
+def parse_record_exchange(text: str) -> HornrespRecord | LegacyHornrespRecord:
+    """Read a current, legacy, or Boxplan record with DOS, Unix or CR line endings."""
     lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     id_caption, separator, stamp = lines[0].partition("=")
     if not separator or id_caption.strip().upper() != "ID":
         raise ValueError("Missing Hornresp record ID")
+    if stamp.strip().upper() == "BOXPLAN":
+        return _legacy_record(lines, "BOXPLAN")
     try:
-        version = Decimal(stamp.strip())
+        version = Decimal(stamp.strip().replace(",", "."))
     except InvalidOperation:
         raise ValueError(f"Invalid Hornresp record version {stamp!r}") from None
-    if not version.is_finite() or not Decimal("54.10") <= version <= RECORD_EXCHANGE_VERSION:
+    if not version.is_finite() or not 0 < version <= RECORD_EXCHANGE_VERSION:
         raise ValueError(f"Unsupported Hornresp record version {version}")
-    return _current_record(lines, version)
+    return _current_record(lines, version) if version >= Decimal("54.10") else _legacy_record(lines, version)
 
 
 def export_record_exchange(record: HornrespRecord, *, decimal_separator: str = ".") -> str:
     """Write record rows with the Hornresp 55.30 headings and Windows line endings."""
+    if not isinstance(record, HornrespRecord):
+        raise TypeError("Export requires a labelled HornrespRecord")
     if decimal_separator not in (".", ","):
         raise ValueError("Decimal separator must be a period or comma")
     headings = _HEADINGS | ({77: "EQUALISER FILTER PARAMETER VALUES"} if record.filter_variant == "equaliser"
@@ -164,7 +267,7 @@ def export_record_exchange(record: HornrespRecord, *, decimal_separator: str = "
     return "\r\n".join(lines) + "\r\n"
 
 
-def load_record_exchange(path: str | Path, *, encoding: str = "cp1252") -> HornrespRecord:
+def load_record_exchange(path: str | Path, *, encoding: str = "cp1252") -> HornrespRecord | LegacyHornrespRecord:
     """Read one exchange file using the original Windows code page by default."""
     return parse_record_exchange(Path(path).read_bytes().decode(encoding))
 

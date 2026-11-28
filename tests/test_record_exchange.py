@@ -6,6 +6,7 @@ from unittest import TestCase
 
 from hornresp_record_exchange import (
     HornrespRecord,
+    LegacyHornrespRecord,
     export_record_exchange,
     load_record_exchange,
     parse_record_exchange,
@@ -74,3 +75,57 @@ class LabelledExchangeTest(TestCase):
             HornrespRecord(self.record.fields, "line one\nline two")
         with self.assertRaises(IndexError):
             self.record.with_values({114: "1"})
+
+class PositionalExchangeTest(TestCase):
+    def test_pre_34_imports_side_by_side_slot_layouts(self):
+        for version, count in (("23.40", 34), ("26.50", 36), ("33.90", 36)):
+            with self.subTest(version=version):
+                rows = [f"ID={version}", *(f"field{i}={i}" for i in range(count))]
+                rows.append(("Co=" if count == 34 else "Comment=") + "Saved design")
+                record = parse_record_exchange("\r".join(rows))
+                self.assertIsInstance(record, LegacyHornrespRecord)
+                self.assertEqual(record.version, Decimal(version))
+                self.assertEqual(record.fields[33], ("field33", "33"))
+                self.assertEqual(record.values[34:36], ("100", "5") if count == 34 else ("34", "35"))
+                self.assertEqual(record.values[49:53], ("100",) * 4)
+                self.assertEqual(record.values[89:93], ("S",) * 4)
+                self.assertEqual(record.comment, "Saved design")
+
+    def test_boxplan_positional_fields_and_model_flags(self):
+        rows = ["ID=BOXPLAN", *(f"field{i}={i}" for i in range(45)), "Comment=Plan"]
+        rows[9] = "S2S=34"
+        record = parse_record_exchange("\r\n".join(rows))
+        self.assertEqual(record.version, "BOXPLAN")
+        self.assertEqual(record.comment, "Plan")
+        self.assertEqual(record.fields[8], ("S2S", "34"))
+        self.assertEqual(record.values[38:45], tuple(str(n) for n in range(38, 45)))
+        self.assertEqual((record.values[98], record.values[101:103], record.values[105]), ("1", ("1", "0"), "0"))
+        with self.assertRaises(TypeError):
+            export_record_exchange(record)
+
+    def test_packed_import_each_version_boundary(self):
+        groups = (
+            *((12, 7),) * 2, (4, 5), *((4, 3),) * 2, *((4, 1),) * 5, (3, 1), (3, 1),
+        )
+        trailer = []
+        for group, (count, width) in enumerate(groups):
+            line = "".join(str((group+i) % 10).rjust(width) for i in range(count))
+            trailer.append(line + "7" if group == 10 else line)
+        for version, primary, filled, meh in (
+            ("34.00", 36, True, None), ("34.10", 37, True, None),
+            ("39.80", 38, True, "7"), ("43.00", 53, False, "7"), ("54.09", 53, False, "7"),
+        ):
+            with self.subTest(version=version):
+                indices = (*range(primary), *range(45, 53)) if filled else tuple(range(primary))
+                text = "\n".join([f"ID={version}", *(f"x{i}={i}" for i in indices),
+                                  "Comment=Packed", "", "", *trailer])
+                record = parse_record_exchange(text)
+                self.assertEqual(record.comment, "Packed")
+                self.assertEqual(record.fields[primary-1], (f"x{primary-1}", str(primary-1)))
+                self.assertEqual(record.fields[45], ("x45", "45"))
+                self.assertEqual(record.values[53:56], ("      0", "      1", "      2"))
+                self.assertEqual(record.values[109:115], ("0", "1", "2", "1", "2", "3"))
+                self.assertEqual(record.meh_configuration, meh)
+                self.assertEqual(record.values[98], "0" if filled else "8")
+                with self.assertRaisesRegex(ValueError, "Truncated packed"):
+                    parse_record_exchange(text.rsplit("\n", 1)[0])

@@ -39,3 +39,21 @@ output for the bundled default design. Run
 The test compares all bytes, including the blank lines, headings, field
 order, engineering notation and Windows CRLF. The passive variant and
 missing flag test cover the alternate branches in the C export and import.
+
+## Older text imports
+
+`parse_record_exchange` returns a `LegacyHornrespRecord` for ID values
+below 54.10 or BOXPLAN. The legacy dispatcher at `0xfbe190` reads
+34, 36 or 45 unspaced caption/value rows in the oldest and Boxplan
+layouts. Its corresponding version boundaries are 26.50, 34.00 and
+the distinct BOXPLAN identifier. Starting at 34.00 it reads separate
+absorbent filling values and 12 packed trailer lines. The primary
+row count is 36, 37, 38 or 53 across the 34.00, 34.10, 39.80 and 43.00
+boundaries. Filter components, limits, flags and indexes occupy
+grouped widths 7, 5, 3 and 1. The optional fourth character of the
+penultimate packed group stores the MEH setting starting at 39.80.
+
+The old record's positional slots are intentionally distinct from the
+labelled exchange slots. Tests cover every version boundary and Boxplan
+coil and damping flags, using records built from the original reader's
+slot and width schedule.
