@@ -1,10 +1,12 @@
 """Geometry and construction rows from the Hornresp 60.60 design tools."""
 
 from dataclasses import dataclass, replace
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from math import atan, ceil, copysign, cos, dist, exp, floor, hypot, inf, isfinite, log, pi, sin, sqrt, tan
 
 from hornresp_chambers import port_end_corrections
 from hornresp_design import ReflexPortTuning, find_reflex_port_tuning
+from hornresp_driver_conversion import _canonical_decimal
 from hornresp_geometry import degrees_to_radians
 from hornresp_profiles import le_cleach_profile, profile_radius
 from hornresp_rounding import round_r8
@@ -77,10 +79,21 @@ def _export_rows(header, rows, delimiter, decimal):
     if decimal not in ('.', ',') or delimiter not in ('csv', 'tsv'):
         raise ValueError('Select csv or tsv and a decimal point or comma')
     separator = '\t' if delimiter == 'tsv' else ';' if decimal == ',' else ','
-    lines = [separator.join(header)]
-    lines.extend(separator.join(value if isinstance(value, str) else f'{value:.6f}'.replace('.', decimal)
+    lines = [separator.join(header), '']
+    lines.extend(separator.join(value if isinstance(value, str) else _construction_decimal(value, decimal)
                                 for value in row) for row in rows)
     return '\r\n'.join(lines)+'\r\n'
+
+
+def _construction_decimal(value, decimal):
+    if value == 0:
+        return '0'+decimal+'000000'
+    canonical = _canonical_decimal(abs(value))
+    with localcontext() as context:
+        context.prec = max(32, canonical.adjusted()+9)
+        rounded = canonical.quantize(Decimal('.000001'), rounding=ROUND_HALF_UP)
+    sign = '-' if value < 0 and rounded else ''
+    return sign+format(rounded, 'f').replace('.', decimal)
 
 
 @dataclass(frozen=True)
@@ -254,6 +267,7 @@ class HornSchematic:
     profiles: tuple[tuple[HornProfileRow, ...], ...]
     height_flare: bool = False
     petals_per_segment: tuple[int, ...] = ()
+    taper_per_segment: tuple[str, ...] = ()
 
     def panels(self, *, flat=False):
         """Native sectional views and the optional flat construction panels."""
@@ -282,16 +296,17 @@ class HornSchematic:
         sections = []
         for index, profile in enumerate(self.profiles):
             if self.shape == 'rectangular':
+                taper = self.taper_per_segment[index] if self.taper_per_segment else 'Con'
                 if self.height_flare:
                     header = ('Length (cm)', 'Area (sq cm)', 'Top Len (cm)', 'Width/2 (cm)',
-                              'Side Len (cm)', 'Height/2 (cm)')
+                              'Side Len (cm)', 'Height/2 (cm)', 'Height Flare')
                     rows = ((r.x_cm, r.area_cm2, r.top_length_cm, r.half_width_cm,
-                             r.side_length_cm, r.half_height_cm) for r in profile)
+                             r.side_length_cm, r.half_height_cm, taper) for r in profile)
                 else:
                     header = ('Length (cm)', 'Area (sq cm)', 'Side Len (cm)', 'Height/2 (cm)',
-                              'Top Len (cm)', 'Width/2 (cm)')
+                              'Top Len (cm)', 'Width/2 (cm)', 'Width Flare')
                     rows = ((r.x_cm, r.area_cm2, r.side_length_cm, r.half_height_cm,
-                             r.top_length_cm, r.half_width_cm) for r in profile)
+                             r.top_length_cm, r.half_width_cm, taper) for r in profile)
             elif self.shape == 'petal':
                 header = ('Length (cm)', 'Area (sq cm)', 'Radius (cm)', 'Inradius (cm)',
                           'Side Len (cm)', 'Width/2 (cm)', 'Petals')
@@ -569,11 +584,13 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
                                        sound_speed_cm_s=sound_speed_cm_s)
     if any(before.mouth_area_cm2 != after.throat_area_cm2 for before, after in zip(segments, segments[1:])):
         raise ValueError('Horn profile export requires continuous segment junctions')
+    tapers = ()
     if shape == 'rectangular':
         dimensions = tuple(end_widths_cm) if end_widths_cm is not None else ()
+        tapers = (taper,)*len(segments) if isinstance(taper, str) else tuple(taper)
         if (len(dimensions) != len(segments)+1 or not all(isfinite(v) and v > 0 for v in dimensions)
-                or taper not in ('Con', 'Exp', 'Uni')):
-            raise ValueError('Rectangular profile needs positive junction dimensions and Con, Exp or Uni taper')
+                or len(tapers) != len(segments) or any(t not in ('Con', 'Exp', 'Uni') for t in tapers)):
+            raise ValueError('Rectangular profile needs positive junction dimensions and Con, Exp or Uni per segment')
     if shape == 'petal':
         sides = (petals,)*len(segments) if isinstance(petals, int) else tuple(petals or ())
         if len(sides) != len(segments) or any(type(n) is not int or n < 3 for n in sides):
@@ -599,9 +616,9 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
             if shape == 'rectangular':
                 first, last = dimensions[i:i+2]
                 relative = x/length
-                if taper == 'Con':
+                if tapers[i] == 'Con':
                     dimension = first+(last-first)*relative
-                elif taper == 'Exp':
+                elif tapers[i] == 'Exp':
                     dimension = first*(last/first)**relative
                 else:
                     ratio_start, ratio_end = first**2/area_in, last**2/area_out
@@ -621,7 +638,7 @@ def schematic_profile(segments, *, shape='circular', increment_cm=None,
                    else (None,)*len(rows))
             rows = [replace(row, side_length_cm=a, top_length_cm=b) for row, a, b in zip(rows, side, top)]
         profiles.append(tuple(rows))
-    return HornSchematic(shape, tuple(profiles), height_flare, sides)
+    return HornSchematic(shape, tuple(profiles), height_flare, sides, tapers)
 
 
 @dataclass(frozen=True)

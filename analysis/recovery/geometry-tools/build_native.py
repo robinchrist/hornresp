@@ -1,6 +1,7 @@
 """Build a private mapped PE fixture for the geometry numerical paths."""
 
 from pathlib import Path
+from runpy import run_path
 from shutil import copy2
 from tempfile import TemporaryDirectory
 
@@ -34,3 +35,4 @@ with TemporaryDirectory(prefix='hornresp-geometry-') as directory:
     for artifact in ('oracle', 'image.bin', 'helpers.bin'):
         copy2(native / artifact, output / artifact)
 print(output / 'oracle')
+run_path(str(HERE / 'formatting/build.py'))

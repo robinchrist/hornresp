@@ -18,9 +18,16 @@ paths = (
     'analysis/initial/extracted/Hornresp.exe', 'analysis/initial/extracted/Hornresp.hlp',
     'analysis/recovery/topologies/build_native.py', 'analysis/recovery/topologies/native_oracle.c',
     'analysis/recovery/topologies/native_oracle_host.c',
+    'analysis/recovery/runtime-formatting/build.py', 'analysis/recovery/runtime-formatting/native_oracle.c',
+    'analysis/recovery/runtime-formatting/native_host.c', 'analysis/initial/extracted/Msvbvm60.dll',
+    'analysis/runtime/kb924053/members/oa2k.dll', 'hornresp_driver_conversion.py',
     *(str((HERE / name).relative_to(ROOT)) for name in
       ('build_native.py', 'native_oracle.c', 'construction_fixture.inc',
-       'native/oracle', 'native/image.bin', 'native/helpers.bin')),
+       'native/oracle', 'native/image.bin', 'native/helpers.bin',
+       'formatting/build.py', 'formatting/print_fixture.inc',
+       'formatting/native/oracle', 'formatting/native/helpers.bin',
+       'formatting/native/horn-image.bin', 'formatting/native/vb-image.bin',
+       'formatting/native/oa2k.image.bin')),
 )
 receipt = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
     skipped=len(result.skipped), native_calls=len(test_geometry_tools.CALLS), cases=test_geometry_tools.CALLS,

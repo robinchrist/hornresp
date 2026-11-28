@@ -58,9 +58,12 @@ dimensions. The original rectangular dimensional helper is
 estimates from `0xfca120`, averaging overlapping intervals as in
 `0xfaea90`. The Python output uses chord lengths when the local
 circle is degenerate or the native expression has no real result.
-`HornSchematic.export()` emits tabular construction sections with
-six decimal places in the numeric columns and `plot_horn_schematic()`
-plots both walls in physical coordinates. The original column layouts
+`HornSchematic.export()` emits native tabular construction sections with
+six decimal places, CRLF, blank lines after headings and between sections,
+and tab/comma/semicolon delimiter selection. Rectangular rows include the
+segment's taper name. The formatter uses the OLE packed-BCD canonical
+number, then fixed-point half-up rounding and the selected decimal sign.
+`plot_horn_schematic()` plots both walls in physical coordinates. The original column layouts
 are circular at `0xfb5c11`, rectangular height and width flare at
 `0xfb7996` and `0xfb7a17`, and petal at `0xfb8b31`. The petal
 radius is the polygon circumradius and the last column is the number
@@ -97,8 +100,8 @@ scale of 400 divided by the larger full dimension. Returning Le
 Cléac’h rows use the maximum axial extent. The `0x10b0a30` projection
 consumes the two native angles, both 90 degrees on reset.
 
-System schematic topology panels, original naming and output dialogs,
-and transfer form byte parity remain open.
+System schematic topology panels and original naming and output dialogs
+remain open.
 
 ## Validation
 
@@ -126,6 +129,13 @@ and returning Lec interpolation with prepared sample geometry.
 Operation 11 captures the geometry and edge callbacks of the wireframe
 renderer for two prepared profiles. Operation 12 runs the original
 camera matrix at the reset and rotated angles.
+The formatting fixture runs original VB6 `rtcVarFromFormatVar` with
+OLEAUT's fixed-decimal formatter and the original Print File worker.
+It passes the original EXE descriptors and headings to the runtime,
+supplies an in-memory file buffer in the write path, and skips runtime
+SEH registration in the private DLL image. The tests compare complete
+tab/comma/semicolon byte strings for circular, rectangular width,
+rectangular height, petal and throat adaptor records.
 The private fixture replaces Windows SEH and the necessary VB form/API
 boundaries. It uses the original executable arithmetic directly and
 leaves the executable and IDB unchanged.

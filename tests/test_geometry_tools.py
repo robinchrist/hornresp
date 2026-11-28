@@ -18,6 +18,7 @@ from hornresp_geometry_tools import (acoustic_path_length, design_throat_adaptor
                                      _wall_arcs)
 
 NATIVE = Path(__file__).resolve().parents[1] / 'analysis/recovery/geometry-tools/native'
+FORMAT = NATIVE.parent / 'formatting/native'
 CALLS = []
 
 
@@ -30,6 +31,28 @@ def native(operation, *values):
     if result.returncode:
         raise AssertionError(f'Original geometry code failed ({result.returncode}): {result.stderr!r}')
     return unpack('<10d', result.stdout)
+
+
+def native_format(operation, shape, delimiter, decimal, row=()):
+    numeric = list(row)
+    tag = 0.
+    if numeric and isinstance(numeric[-1], str):
+        label = numeric.pop()
+        tag = ('Con', 'Exp', 'Uni').index(label) if shape != 3 else 0.
+    numeric.extend([0.]*(6-len(numeric)))
+    value, *remaining = numeric
+    values = (value, 0x27f, 0x407 if decimal == ',' else 0x409, delimiter == 'csv',
+              *remaining, tag, 0, shape)
+    packet = pack('<I12d', operation, *values)
+    result = subprocess.run([FORMAT/name for name in ('oracle', 'vb-image.bin', 'oa2k.image.bin',
+                                                       'helpers.bin', 'horn-image.bin')],
+                            input=packet, capture_output=True, timeout=10)
+    CALLS.append(dict(fixture='formatting', operation=operation, shape=shape, values=values,
+                      input_sha256=sha256(packet).hexdigest(), output_sha256=sha256(result.stdout).hexdigest(),
+                      output_hex=result.stdout.hex(), exit_code=result.returncode))
+    if result.returncode:
+        raise AssertionError(f'Original export formatting failed ({result.returncode}): {result.stderr!r}')
+    return result.stdout
 
 
 class GeometryTests(unittest.TestCase):
@@ -50,7 +73,7 @@ class GeometryTests(unittest.TestCase):
         self.assertIsNone(straight.arc_radius_mm)
         self.assertEqual(straight.profile(3)[1][-1], 20)
         self.assertTrue(straight.export(delimiter='csv', decimal=',').startswith(
-            'Length (mm);Area (sq mm);Radius (mm);Angle (deg)\r\n0,000000;'))
+            'Length (mm);Area (sq mm);Radius (mm);Angle (deg)\r\n\r\n0,000000;'))
 
     def test_original_rectangular_port_conversions(self):
         for width, area, length in ((12, 120, 9), (25, 45, 14), (7, 49, 4.5)):
@@ -201,14 +224,15 @@ class GeometryTests(unittest.TestCase):
         row = circular.profiles[0][0]
         self.assertAlmostEqual(row.angle_degrees, atan(row.radius_cm*log(4)/20)*180/pi)
         for height_flare, header in (
-            (False, 'Side Len (cm)\tHeight/2 (cm)\tTop Len (cm)\tWidth/2 (cm)'),
-            (True, 'Top Len (cm)\tWidth/2 (cm)\tSide Len (cm)\tHeight/2 (cm)'),
+            (False, 'Side Len (cm)\tHeight/2 (cm)\tTop Len (cm)\tWidth/2 (cm)\tWidth Flare'),
+            (True, 'Top Len (cm)\tWidth/2 (cm)\tSide Len (cm)\tHeight/2 (cm)\tHeight Flare'),
         ):
             rectangle = schematic_profile(segment, shape='rectangular', end_widths_cm=(4, 7),
                                           height_flare=height_flare)
             self.assertEqual(rectangle.export().splitlines()[0], 'Length (cm)\tArea (sq cm)\t'+header)
         petal = schematic_profile(segment, shape='petal', petals=5)
-        heading, first, *_ = petal.export().splitlines()
+        heading, blank, first, *_ = petal.export().splitlines()
+        self.assertFalse(blank)
         self.assertEqual(heading, 'Length (cm)\tArea (sq cm)\tRadius (cm)\tInradius (cm)\tSide Len (cm)\tWidth/2 (cm)\tPetals')
         x, area, radius, inradius, side, half_width, sides = map(float, first.split('\t'))
         self.assertEqual((x, area, side, sides), (0, 25, 0, 5))
@@ -299,3 +323,44 @@ class GeometryTests(unittest.TestCase):
             self.assertEqual(tuple(ax.lines[0].get_xdata()), tuple(x for x, _ in panel.sections[0]))
         finally:
             pyplot.close(ax.figure)
+
+    def test_original_export_bytes(self):
+        source = NativeHornSegment('Con', 25, 200, 12)
+        taper = 'Exp'
+        schematics = (
+            schematic_profile(source, increment_cm=6),
+            schematic_profile(source, shape='rectangular', end_widths_cm=(5, 16), taper=taper, increment_cm=6),
+            schematic_profile(source, shape='rectangular', end_widths_cm=(5, 16), taper=taper,
+                              height_flare=True, increment_cm=6),
+            schematic_profile(source, shape='petal', petals=5, increment_cm=6),
+        )
+        adaptor = design_throat_adaptor(40, 50, 6, 8)
+        for delimiter, decimal in (('tsv', '.'), ('csv', '.'), ('csv', ',')):
+            for shape, schematic in enumerate(schematics):
+                with self.subTest(shape=shape, delimiter=delimiter, decimal=decimal):
+                    reference = native_format(4, shape, delimiter, decimal)
+                    for r in schematic.profiles[0]:
+                        if shape == 0:
+                            values = (r.x_cm, r.area_cm2, r.radius_cm, r.angle_degrees)
+                        elif shape == 1:
+                            values = (r.x_cm, r.area_cm2, r.side_length_cm, r.half_height_cm,
+                                      r.top_length_cm, r.half_width_cm, taper)
+                        elif shape == 2:
+                            values = (r.x_cm, r.area_cm2, r.top_length_cm, r.half_width_cm,
+                                      r.side_length_cm, r.half_height_cm, taper)
+                        else:
+                            values = (r.x_cm, r.area_cm2, hypot(r.half_height_cm, r.half_width_cm),
+                                      r.half_height_cm, r.side_length_cm, r.half_width_cm, '5')
+                        reference += native_format(3, shape, delimiter, decimal, values)
+                    self.assertEqual(schematic.export(delimiter=delimiter, decimal=decimal).encode('ascii'), reference)
+
+            reference = native_format(4, 4, delimiter, decimal)
+            for row in adaptor.profile(adaptor.length_mm/3):
+                reference += native_format(3, 4, delimiter, decimal, row)
+            self.assertEqual(adaptor.export(delimiter=delimiter, decimal=decimal,
+                                            increment_mm=adaptor.length_mm/3).encode('ascii'), reference)
+
+        row = HornProfileRow(0, 1.2345675, 1.2345685, -.0000001)
+        schematic = HornSchematic('circular', ((row,),))
+        expected = native_format(4, 0, 'tsv', '.')+native_format(3, 0, 'tsv', '.', (0, 1.2345675, 1.2345685, -.0000001))
+        self.assertEqual(schematic.export().encode('ascii'), expected)
