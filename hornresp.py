@@ -19,7 +19,8 @@ from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, 
                                      plot_horn_schematic, rectangular_port_tube, schematic_profile,
                                      tube_tuning_frequency)
 from hornresp_wavefront import WavefrontDesign, WavefrontFrame, WavefrontSimulation, WavefrontSource
-from hornresp_wavefront_view import plot_wavefront, wavefront_from_horn, wavefront_piston_in_baffle
+from hornresp_wavefront_view import (WAVEFRONT_PRESET_NAMES, plot_wavefront, wavefront_from_horn,
+                                     wavefront_piston_in_baffle, wavefront_preset)
 from hornresp_charts import (plot_curve, plot_delay, plot_hypex_approximation, plot_impulse,
                              plot_pattern, plot_polar_map, plot_spectrogram)
 from hornresp_chambers import (

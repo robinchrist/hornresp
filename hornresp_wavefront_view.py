@@ -6,8 +6,10 @@ from hornresp_topologies import NativeHornSegment
 from hornresp_wavefront import (
     WAVEFRONT_RESOLUTIONS, WavefrontDesign, WavefrontSimulation, WavefrontSource, _line,
 )
+from hornresp_wavefront_preset_data import WAVEFRONT_RASTERS
 
 WAVEFRONT_FREQUENCIES = tuple(range(100,1100,100))+tuple(range(2000,21000,1000))
+WAVEFRONT_PRESET_NAMES = tuple(WAVEFRONT_RASTERS)
 
 
 def wavefront_from_horn(segments, *, resolution=135, driver_area_cm2=None, closed_mouth=False):
@@ -60,16 +62,33 @@ def wavefront_from_horn(segments, *, resolution=135, driver_area_cm2=None, close
 
 
 def wavefront_piston_in_baffle(resolution=81):
-    """The Piston in Baffle preset (100 cm field and original grid endpoints)."""
+    """The original 100 cm Piston in Baffle preset."""
+    return wavefront_preset('Piston in Baffle',resolution=resolution)
+
+
+def wavefront_preset(name, *, resolution=81):
+    """Load the original no-delay preset raster at a supported grid resolution."""
+    if name not in WAVEFRONT_RASTERS:
+        raise ValueError(f'Unknown wavefront preset {name!r}')
+    layouts = WAVEFRONT_RASTERS[name]
     try:
-        radius, baffle = {45:(2,17), 81:(4,31), 135:(7,52)}[resolution]
+        cell, rows = layouts[resolution]
     except KeyError:
-        raise ValueError('Piston in Baffle uses 45, 81 or 135 elements') from None
-    design = WavefrontDesign(resolution, 100/resolution)
-    center = resolution//2
-    design.driver_source((center,center-radius), (center,center+radius))
-    design.wall_line((center,center-baffle), (center,center-radius-1))
-    design.wall_line((center,center+radius+1), (center,center+baffle))
+        allowed = ', '.join(map(str,layouts))
+        raise ValueError(f'{name} uses these resolutions in elements: {allowed}') from None
+    design = WavefrontDesign(resolution,cell)
+    for y,runs in rows:
+        for row in {y,resolution-y-1}:
+            for first,last,flags in runs:
+                drive = (flags>>2)-1
+                for x in range(first,last+1):
+                    point = x,row
+                    if flags&1:
+                        design.walls.add(point)
+                    if flags&2:
+                        design.markers.add(point)
+                    if drive or flags&2:
+                        design.sources[point] = WavefrontSource(side=drive)
     return design
 
 
@@ -115,6 +134,7 @@ class WavefrontEditor:
         self.iterations_per_frame = iterations_per_frame
         self.level = 50
         self.source = WavefrontSource()
+        self.preset_name = None
         self.edit_mode = True
         self.running = False
         self.show_sources = True
@@ -148,16 +168,32 @@ class WavefrontEditor:
         new.walls.update(design.walls)
         new.markers.update(design.markers)
         new.sources.update(design.sources)
+        self.preset_name = None
         self._select(new)
 
     def open(self, path):
+        design = WavefrontDesign.open(path)
         self._reserve = None
-        self._select(WavefrontDesign.open(path))
+        self.preset_name = None
+        self._select(design)
 
     def save(self, path):
         self.simulation.design.save(path)
 
+    def select_preset(self, name):
+        layouts = WAVEFRONT_RASTERS.get(name)
+        if layouts is None:
+            raise ValueError(f'Unknown wavefront preset {name!r}')
+        current = self.simulation.design.resolution
+        resolution = current if current in layouts else min(layouts)
+        self.preset_name = name
+        self._reserve = None
+        self._select(wavefront_preset(name,resolution=resolution))
+
     def set_resolution(self, resolution):
+        if self.preset_name is not None:
+            self._select(wavefront_preset(self.preset_name,resolution=resolution))
+            return
         old = self.simulation.design
         new = WavefrontDesign(resolution, old.element_size_cm)
         if self._reserve is None:
@@ -220,6 +256,7 @@ class WavefrontEditor:
         self._redraw()
 
     def clear_walls(self):
+        self.preset_name = None
         self.simulation.design.walls.clear()
         self.clear_waves()
 
@@ -241,6 +278,8 @@ class WavefrontEditor:
         design = self.simulation.design
         self._image.set_data(wavefront_pixels(design, frame,level=self.level,show_sources=self.show_sources))
         title = f'{self.simulation.frequency_hz:g} Hz · {frame.time_seconds*1000:.2f} ms'
+        if self.preset_name is not None:
+            title = f'{self.preset_name} · {title}'
         if frame.aliasing:
             title += ' · Higher definition required'
         if self._message:
@@ -307,6 +346,7 @@ class WavefrontEditor:
                 self._erase(point)
             else:
                 design.set_wall(point)
+        self.preset_name = None
         self._message = ''
         self.clear_waves()
 
@@ -384,7 +424,11 @@ def _wavefront_controls(editor):
     path = field(TextBox,(.76,.18,.22,.04),'WFS file', '')
     open_file = field(Button,(.70,.10,.13,.05),'Open')
     save_file = field(Button,(.84,.10,.13,.05),'Save')
-    clear_walls = field(Button,(.70,.04,.27,.04),'Clear walls')
+    clear_walls = field(Button,(.70,.04,.13,.04),'Clear walls')
+    ordinary_controls = tuple(controls)
+    presets = field(Button,(.84,.04,.13,.04),'Presets')
+    preset_picker = field(RadioButtons,(.69,.13,.30,.80),WAVEFRONT_PRESET_NAMES)
+    preset_picker.ax.set_visible(False)
 
     def apply(action, *values):
         try:
@@ -404,19 +448,31 @@ def _wavefront_controls(editor):
 
     def change_resolution(label):
         apply(editor.set_resolution,int(label))
-        update_window()
+        sync_design_controls()
 
-    def update_window():
+    def sync_design_controls():
+        resolution.eventson = False
+        resolution.set_active(WAVEFRONT_RESOLUTIONS.index(editor.simulation.design.resolution))
+        resolution.eventson = True
         window.eventson = False
         window.set_val(f'{editor.simulation.design.window_size_cm:g}')
         window.eventson = True
 
     def open_design():
         editor.open(path.text)
-        resolution.eventson = False
-        resolution.set_active(WAVEFRONT_RESOLUTIONS.index(editor.simulation.design.resolution))
-        resolution.eventson = True
-        update_window()
+        sync_design_controls()
+
+    def toggle_presets(_):
+        visible = not preset_picker.ax.get_visible()
+        preset_picker.ax.set_visible(visible)
+        for control in ordinary_controls:
+            control.ax.set_visible(not visible)
+        editor._canvas.draw_idle()
+
+    def apply_preset(name):
+        apply(editor.select_preset,name)
+        sync_design_controls()
+        toggle_presets(None)
 
     def change_level(value):
         editor.level = value
@@ -433,6 +489,8 @@ def _wavefront_controls(editor):
     open_file.on_clicked(lambda _: apply(open_design))
     save_file.on_clicked(lambda _: apply(editor.save,path.text))
     clear_walls.on_clicked(lambda _: editor.clear_walls())
+    presets.on_clicked(toggle_presets)
+    preset_picker.on_clicked(apply_preset)
     return tuple(controls)
 
 

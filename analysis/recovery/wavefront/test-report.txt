@@ -4,8 +4,10 @@ test_public_source_layout_file_and_legacy_numeric_delay (test_wavefront.Wavefron
 test_matplotlib_edit_navigation_and_wfs_load (test_wavefront_view.WavefrontViewTests.test_matplotlib_edit_navigation_and_wfs_load) ... ok
 test_native_import_dimension_branches_and_piston_preset (test_wavefront_view.WavefrontViewTests.test_native_import_dimension_branches_and_piston_preset) ... ok
 test_render_palette_equals_original_256_rgb_entries (test_wavefront_view.WavefrontViewTests.test_render_palette_equals_original_256_rgb_entries) ... ok
+test_every_supplied_raster_and_resolution_against_x86 (test_wavefront_presets.WavefrontPresetTests.test_every_supplied_raster_and_resolution_against_x86) ... ok
+test_matplotlib_preset_picker_rebuilds_geometry (test_wavefront_presets.WavefrontPresetTests.test_matplotlib_preset_picker_rebuilds_geometry) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 7.302s
+Ran 8 tests in 8.707s
 
 OK
