@@ -21,6 +21,68 @@ _PROFILES = ('Con', 'Exp', 'Par', 'Cyl')
 
 
 @dataclass(frozen=True)
+class SpecialOffsetClassification:
+    mode_code: int
+    side_branch_flag: int
+    sealed_opposite_face: bool
+    coupled_front: bool
+
+    @property
+    def mode(self):
+        return (None, 'passive_radiator', 'vented', 'closed')[self.mode_code]
+
+
+def classify_special_offset_controls(topology: str, *, closed_mouth: bool,
+                                     l34_cm: float, l45_cm: float,
+                                     rear_volume_litres: float, rear_length_cm: float,
+                                     side_area_cm2: float, side_value: float,
+                                     side_caption: str = 'Lpt', area_caption: str = 'Ap',
+                                     secondary_area_cm2: float = 0., secondary_value: float = 0.,
+                                     l34_caption: str = 'L34') -> SpecialOffsetClassification:
+    """Classify the prepared OD, OD1 and CH1 body in 0x909df0.
+
+    side_value is numeric control 32 (Lpt, Cmp or Lp). The secondary pair
+    supplies controls 30 and 33. Caption comparisons use the exact native
+    labels after input parsing and the earlier topology validity checks.
+    """
+    dimensions = (l34_cm, l45_cm, rear_volume_litres, rear_length_cm,
+                  side_area_cm2, side_value, secondary_area_cm2, secondary_value)
+    if not all(map(isfinite, dimensions)):
+        raise ValueError('Offset control values must be finite')
+    rear_present = rear_volume_litres*rear_length_cm != 0
+    secondary_present = secondary_area_cm2*secondary_value != 0
+    primary = (closed_mouth and side_value*(side_area_cm2*l34_cm) != 0
+               and (topology == 'OD' or (topology == 'OD1' and l45_cm != 0)))
+    fallback = (closed_mouth and topology == 'OD1'
+                and side_value*(side_area_cm2*l45_cm) != 0 and not rear_present)
+
+    mode = 0
+    if primary or fallback:
+        if side_caption == 'Cmp':
+            mode = 1
+        if not secondary_present:
+            if area_caption == 'Ap':
+                mode = 2
+            if not rear_present and side_caption == 'Lp':
+                mode = 3
+
+    side_branch_flag = 0
+    coupled_gate = topology == 'CH1' and closed_mouth and area_caption == 'Ap' and l34_caption != 'L34'
+    if mode == 2 or coupled_gate:
+        side_product = side_area_cm2*side_value
+        if side_caption == 'Lpt':
+            if side_product > 0:
+                side_branch_flag = 0xffff
+        elif side_product != 0:
+            if secondary_value == 0:
+                side_branch_flag = -1
+            elif secondary_value*side_product > 0:
+                side_branch_flag = 0xffff
+    return SpecialOffsetClassification(mode, side_branch_flag, rear_present and mode in (1, 2),
+                                       topology == 'CH1' and side_branch_flag != 0)
+
+
+@dataclass(frozen=True)
 class SpecialOffsetPort:
     """Side branch geometry in cm²/cm; zero throat area selects a cylinder.
 

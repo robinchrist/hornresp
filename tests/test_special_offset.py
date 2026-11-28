@@ -9,7 +9,8 @@ import unittest
 from hornresp import PassiveRadiator
 from hornresp_drivers import DriveLimits, lossy_inductance_factor, main_driver_network
 from hornresp_special_offset import (
-    SpecialOffset, SpecialOffsetOutput, SpecialOffsetPort, special_offset_load, special_offset_output,
+    SpecialOffset, SpecialOffsetOutput, SpecialOffsetPort, classify_special_offset_controls,
+    special_offset_load, special_offset_output,
 )
 from hornresp_topologies import NativeHornSegment
 
@@ -216,6 +217,57 @@ class SpecialOffsetTests(unittest.TestCase):
                     self.assertEqual(original[6], call_site)
                     self.assertEqual(result.cancelled, bool(original[7]))
                     self.assertTrue(result.zero_drive)
+
+    def test_original_prepared_offset_control_classification(self):
+        base = dict(topology='OD', closed_mouth=True, l34_cm=30, l45_cm=0,
+                    rear_volume_litres=0, rear_length_cm=0, side_area_cm2=80,
+                    side_value=10, side_caption='Lpt', area_caption='Ap',
+                    secondary_area_cm2=0, secondary_value=0, l34_caption='L34')
+        cases = (
+            ({}, ('vented', 0xffff, False, False)),
+            (dict(rear_volume_litres=31, rear_length_cm=23), ('vented', 0xffff, True, False)),
+            (dict(topology='OD1', l34_cm=0, l45_cm=40), ('vented', 0xffff, False, False)),
+            (dict(topology='OD1', l34_cm=0, l45_cm=40, rear_volume_litres=31, rear_length_cm=23),
+             (None, 0, False, False)),
+            (dict(topology='OD1'), (None, 0, False, False)),
+            (dict(side_caption='Lp'), ('closed', 0, False, False)),
+            (dict(side_caption='Lp', rear_volume_litres=31, rear_length_cm=23),
+             ('vented', -1, True, False)),
+            (dict(side_caption='Cmp', side_value=.0003, area_caption='Sp1'),
+             ('passive_radiator', 0, False, False)),
+            (dict(side_caption='Cmp', side_value=.0003, rear_volume_litres=31, rear_length_cm=23,
+                  secondary_area_cm2=30, secondary_value=12), ('passive_radiator', 0, True, False)),
+            (dict(side_caption='Cmp', side_value=.0003), ('vented', -1, False, False)),
+            (dict(secondary_area_cm2=30, secondary_value=12), (None, 0, False, False)),
+            (dict(topology='CH1', l34_caption='Con'), (None, 0xffff, False, True)),
+            (dict(topology='CH1', l34_caption='Con', side_caption='Con'), (None, -1, False, True)),
+            (dict(topology='CH1', l34_caption='Con', side_caption='Con', secondary_value=12),
+             (None, 0xffff, False, True)),
+            (dict(topology='CH1', l34_caption='Con', side_caption='Con', secondary_value=12, side_value=-10),
+             (None, 0, False, False)),
+            (dict(topology='CH1', l34_caption='Con', side_caption='Con', side_value=0), (None, 0, False, False)),
+            (dict(topology='CH1'), (None, 0, False, False)),
+            (dict(topology='CH1', l34_caption='Con', area_caption='Ap1'), (None, 0, False, False)),
+            (dict(topology='CH1', l34_caption='Con', closed_mouth=False), (None, 0, False, False)),
+            (dict(topology='Nd'), (None, 0, False, False)),
+        )
+        for changes, known in cases:
+            with self.subTest(changes=changes):
+                prepared = base | changes
+                result = classify_special_offset_controls(**prepared)
+                flags = ((prepared['l34_caption'] == 'L34') |
+                         (2 if prepared['secondary_value'] else 0))
+                packet = (('Nd', 'OD', 'OD1', 'CH1').index(prepared['topology']),
+                          prepared['closed_mouth'], prepared['l34_cm'], prepared['l45_cm'],
+                          prepared['rear_volume_litres'], prepared['side_area_cm2'],
+                          prepared['secondary_area_cm2'], prepared['rear_length_cm'],
+                          ('Lpt', 'Cmp', 'Lp', 'Con').index(prepared['side_caption']),
+                          prepared['area_caption'] == 'Ap', flags, prepared['side_value'])
+                original = native(348, packet)
+                self.assertEqual(original[:3], (result.mode_code, result.side_branch_flag,
+                                                -int(result.sealed_opposite_face)))
+                self.assertEqual((result.mode, result.side_branch_flag, result.sealed_opposite_face,
+                                  result.coupled_front), known)
 
     def test_contract_guards(self):
         s=selection((100,2,1,0,0,0,0,0,0,80,10,0))

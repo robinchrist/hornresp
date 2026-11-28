@@ -1,5 +1,6 @@
 test_cancelled_and_zero_drive_chart_latches (test_special_offset.SpecialOffsetTests.test_cancelled_and_zero_drive_chart_latches) ... ok
 test_contract_guards (test_special_offset.SpecialOffsetTests.test_contract_guards) ... ok
+test_original_prepared_offset_control_classification (test_special_offset.SpecialOffsetTests.test_original_prepared_offset_control_classification) ... ok
 test_original_source_options_and_radiated_power (test_special_offset.SpecialOffsetTests.test_original_source_options_and_radiated_power) ... ok
 test_original_source_to_pressure_and_phase_selectors (test_special_offset.SpecialOffsetTests.test_original_source_to_pressure_and_phase_selectors) ... ok
 test_output_selector_exact_branches (test_special_offset.SpecialOffsetTests.test_output_selector_exact_branches) ... ok
@@ -8,6 +9,6 @@ test_side_tapers_and_original_cylindrical_end_correction (test_special_offset.Sp
 test_three_selectors_profiles_and_driver_entries (test_special_offset.SpecialOffsetTests.test_three_selectors_profiles_and_driver_entries) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 3.206s
+Ran 9 tests in 3.044s
 
 OK

@@ -5,6 +5,8 @@ BASE=ROOT/'analysis/recovery/topologies'
 HERE=Path(__file__).resolve().parent
 OUT=HERE/'native';OUT.mkdir(exist_ok=True)
 s=(BASE/'native_oracle.c').read_text()
+classifier=(HERE/'classifier_fixture.inc').read_text()
+s=s.replace('void run(void) {',classifier+'\nvoid run(void) {',1)
 rounding=(ROOT/'analysis/recovery/tl-design/native_oracle.c').read_text()
 rounding=rounding[rounding.index('static Variant *STD design_round'):rounding.index('static u32 form_vtable')]
 s=s.replace('static Variant *STD rounded_fixture',rounding+'static Variant *STD rounded_fixture',1)
@@ -79,7 +81,9 @@ hook='''
     }
 '''
 assert needle in s;s=s.replace(needle,needle+hook,1)
-addition='''if(request.operation==320 || request.operation==321 || request.operation==324 ||
+addition='''if(request.operation==348) {
+        run_offset_classifier(&request);
+    } else if(request.operation==320 || request.operation==321 || request.operation==324 ||
        request.operation==325 || (request.operation>=330 && request.operation<=335) ||
        (request.operation>=340 && request.operation<=347)) {
         /* f,terminationMode,driverEntry,lineProfile,portProfile,Vrc,Lrc,Rleak,extra,Ap,Lp,Atc */

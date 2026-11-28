@@ -13,7 +13,8 @@ result=unittest.TextTestRunner(stream=report,verbosity=2).run(unittest.defaultTe
 folder=Path(__file__).resolve().parent
 paths=[root/'hornresp_special_offset.py',root/'tests/test_special_offset.py',root/'analysis/initial/extracted/Hornresp.exe']
 paths += [root/f'hornresp_{name}.py' for name in ('enclosures','drivers','filters','math','phase','radiation','rounding','segments','special','topologies')]
-paths += [folder/p for p in ('HANDOFF.md','source-evidence.json','native_oracle.c','build_native.py','validate.py')]
+paths += [folder/p for p in ('HANDOFF.md','source-evidence.json','native_oracle.c',
+                            'classifier_fixture.inc','build_native.py','validate.py')]
 paths += list((folder/'native').glob('*'))
 paths += [root/'analysis/recovery/topologies'/p for p in ('build_native.py','native_oracle.c','native_oracle_host.c')]
 receipt=dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped),native_calls=len(test_special_offset.CALLS),cases=test_special_offset.CALLS,

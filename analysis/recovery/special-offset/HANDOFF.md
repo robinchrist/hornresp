@@ -18,7 +18,20 @@ The private builder copies the mapped PE, removes Windows SEH bookkeeping in sel
 
 ## Root integration contract
 
-`SpecialOffset(segments, port, entry_index=1, mode='vented', passive_radiator=None, sealed_front_chamber=None, leakage_resistance=0)` is accepted by both `calculate_horn` and `calculate_sweep`. `segments` are existing `NativeHornSegment` values. Three entered segments select S2; four support S2 or S3. Con/Exp/Par/Cyl are admitted. This is a dual-closed line with a side termination before the last segment, not an ordinary OD terminated mouth. The typed geometry is already parsed and prepared; UI caption coercion/default selection is not reproduced.
+`SpecialOffset(segments, port, entry_index=1, mode='vented', passive_radiator=None, sealed_front_chamber=None, leakage_resistance=0)` is accepted by both `calculate_horn` and `calculate_sweep`. `segments` are existing `NativeHornSegment` values. Three entered segments select S2; four support S2 or S3. Con/Exp/Par/Cyl are admitted. This is a dual-closed line with a side termination before the last segment. The typed geometry uses already parsed fields.
+
+`classify_special_offset_controls` covers the `0x909df0` prepared-control
+classifier for OD, OD1 and CH1. The source compares the closed-mouth mask,
+the L34/L45 dimensions, control 29 and control 32 (Ap/Sp1 and Lpt/Cmp/Lp),
+the rear chamber pair (28 and 31), and the secondary pair (30 and 33).
+The exact captions take part in multiple tests. The numeric mode may first
+be assigned PR according to Cmp and then overwritten by the Ap or Lp
+conditions. The OD1 alternate branch requires L45 and an absent rear
+chamber. The independent side flag allows CH1 routing without a nonzero
+numeric termination mode. The result reports both words, the mode name,
+the sealed opposite face flag, and whether to select the coupled CH1
+route. Earlier UI label parsing/topology validity checks and subsequent
+form actions remain outside this prepared-control entry.
 
 `SpecialOffsetPort(mouth_area_cm2,length_cm,throat_area_cm2=0,profile='Con',end_correction=False)` describes the side termination. A zero/equal throat area selects a cylinder. A tapered branch uses its entered length without cylinder end correction. Closed mode uses only a cylinder and bypasses end correction. PR mode bypasses the tube, requires its length/throat/correction options zero, and uses the existing prepared `PassiveRadiator` object. The opposite driver face is piston(Sd), or a sealed cylindrical chamber from `(litres,depth_cm)` when explicitly selected for vented/PR. Positive leakage shunts the line only when that opposite sealed chamber is absent; zero/negative leakage bypasses the shunt.
 
@@ -54,10 +67,11 @@ The seven tests cover all three `0x11876b8` selectors, 3/4 segments, S2/S3 entri
 ## Source landmarks / resume
 
 - Dispatcher116e580 chooses1135b80 when11876b8>0 or low11871b4 is nonzero.
-- Selection classification909df0 around saved lines11800–12320 sets11876b8=1 PR,2 vented,3 closed; checks first-end closure1187662 and OD1188418 / OD1 high1188418 plus entered side/rear geometry and captions. Complete UI guard/coercion reproduction remains open.
+- Selection classification909df0 around saved lines11800–12636 sets11876b8=1 PR,2 vented,3 closed and separately writes the side and sealed opposite face flags.
 -1135b80 calls actual1134990 source setup, then constructs opposite face, reverses upstream closed segments, constructs closed downstream tail, constructs side termination and parallels the branches. Saved source lines~2877–3520 form mechanics/count/forced/limit/filter source;~3523–4450 propagate side flows and emitted air pressures;~4450 onward outputs powers and selectors.
 - Acoustic fixture320 stops at returnPC1139ad1 before acoustic cgs→SI conversion.321 stops at first original10^-7 power call after mouth/pressure propagation.325 captures actual front and side air pressures at the same boundary.324 and330–335 continue through actual powers and stop when1187cf8 is stored, before pressure-display pointer/UI use.
 - Operations 340–345 match the prepared source packets of 330–335. Operation is `340+(entry_index-1)*3+(mode_code-1)` for PR=1, vent=2, closed=3. Add flag 512 for rear, 16384 for combined, or leave both clear for front. Add bit 20 to supply 175 cm spacing. They continue through `0x113eaf7` and capture pressure, SPL, display phase, reference phase, the two powers and both complex cgs flows.
 - Operation 346 supplies exact selector inputs at `0x113ea97` after real geometry/source execution. The request is `(selector, spacing_cm, front_Q_re, front_Q_im, side_Q_re, side_Q_im, source_re, source_im, front_W, side_W, filter_phase, previous_reference)` at 100 Hz. The capture matches 340–345. A seeded previous pressure of 0.125 Pa makes the exact-cancellation latch observable.
 - Operation 347 seeds the four chart globals and supplies true zero drive to the original source. It captures those globals, the two powers, the fault caller and the cancellation flag at the attempted zero division. The test covers PR, vented and closed calculations, including both combined spacing cases.
-- The numerical boundary ends at the completed selector before the optional impedance display or VB6 cleanup. Native UI selector coercion and latch history across sweep calls remain outside this fixture.
+- Operation 348 executes the original prepared-control classification block `0x920112–0x922170`. The fixture supplies the COM text box and caption callbacks and captures the mode, side and sealed-opposite flags immediately. Twenty cases cover OD, both OD1 branches, CH1, caption precedence and absent, signed or paired fields.
+- The numerical boundary ends at the completed selector before the optional impedance display or VB6 cleanup.
