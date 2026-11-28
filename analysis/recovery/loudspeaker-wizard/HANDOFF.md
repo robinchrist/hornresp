@@ -238,7 +238,10 @@ written to the original controls, and applies the range and formatting rules.
 The returned `BoxplanWizardImport` contains a replacement Wizard, effective
 driver, and the imported record entries with their captions. The record
 retains chamber, path and limit entries for callers with separately prepared
-settings. Here the open Wizard is an ordinary serial horn or a single-driver
+settings. Its `.calculator_inputs()` method binds Ang, Eg, Rg and the updated
+vent geometry for an existing typed port. Negative Rg remains in the imported
+record and is outside the calculator's prepared source model.
+Here the open Wizard is an ordinary serial horn or a single-driver
 offset horn. The component does not choose or open a workbook file. The
 original form has further geometry mappings for other system selectors.
 Three x86 witness calls capture saved areas, lengths, flare captions,

@@ -144,9 +144,19 @@ class BoxplanWizardTests(unittest.TestCase):
         self.assertEqual(loaded.values[34], 9999)
         self.assertEqual(loaded.values[35], 1.1)
         self.assertEqual(loaded.captions[30:32], ('Ap', 'Lpt'))
-        kw = loudspeaker_wizard_calculator_inputs(loaded.wizard, loaded.driver,
-                                                  rear_chamber=RearChamber(10))
+        kw = loaded.calculator_inputs(rear_chamber=RearChamber(10))
+        self.assertEqual((kw['space_factor'], kw['voltage'], kw['source_resistance']), (.5, 2.83, .23))
         self.assertGreater(calculate_horn(100, **kw).spl, 0)
+
+    def test_import_rebinds_a_prepared_port_when_dimensions_are_present(self):
+        previous = LoudspeakerWizard(geometry(), port_control=WizardPortControl('rear_vent', 80, 22))
+        text = boxplan_record().replace('AP=0\r\nparameter=0', 'AP=65\r\nparameter=19')
+        loaded = import_boxplan_wizard(text, previous)
+        self.assertEqual((loaded.wizard.port_control.area_cm2, loaded.wizard.port_control.length_cm), (65, 19))
+        kw = loaded.calculator_inputs(rear_chamber=RearChamber(21, 80, 22))
+        self.assertEqual((kw['rear_chamber'].volume_litres, kw['rear_chamber'].port_area_cm2,
+                          kw['rear_chamber'].port_length_cm), (35, 65, 19))
+        self.assertGreater(calculate_horn(85, **kw).spl, 0)
 
     def test_ctrl_import_and_record_gates(self):
         wizard = LoudspeakerWizard(geometry())

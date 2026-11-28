@@ -4,7 +4,7 @@ from math import isfinite
 from typing import TYPE_CHECKING
 
 from hornresp_drivers import scale_driver_parameters
-from hornresp_loudspeaker_wizard import LoudspeakerWizard
+from hornresp_loudspeaker_wizard import LoudspeakerWizard, loudspeaker_wizard_calculator_inputs
 from hornresp_resize import _format_parameter
 from hornresp_rounding import round_r8
 from hornresp_topologies import NativeHornSegment
@@ -22,6 +22,19 @@ class BoxplanWizardImport:
     values: dict[int, float]
     captions: tuple[str, ...]
     imported_driver: bool
+
+    def calculator_inputs(self, *, rear_chamber=None, front_chamber=None, radiation=None, committed=True):
+        """Use the imported drive and space settings with the prepared Wizard."""
+        if self.values[2] < 0:
+            raise ValueError('A negative imported Rg has no calculator binding')
+        inputs = loudspeaker_wizard_calculator_inputs(self.wizard, self.driver,
+            rear_chamber=rear_chamber if self.values[28] else None, front_chamber=front_chamber,
+            radiation=radiation, committed=committed)
+        angle = self.values[0]
+        inputs.update(space_factor=angle or 4, voltage=self.values[1], source_resistance=self.values[2])
+        if angle == 0:
+            inputs['infinite'] = True
+        return inputs
 
 
 _LENGTH_FIELDS = (6, 10, 14, 18)
@@ -136,9 +149,13 @@ def import_boxplan_wizard(text, wizard, driver=None, *, import_driver=True):
     fillings = (current_fillings + (None,)*len(segments))[:len(segments)]
     automatic = (wizard.automatic_junctions + (False,)*len(segments))[:len(segments)-1]
     path = values[36] if wizard.path_length_cm is not None else None
+    port = wizard.port_control
+    if port is not None and captions[30] == port.record_captions[29]:
+        port = (replace(port, area_cm2=values[30], length_cm=values[31])
+                if values[30] and values[31] else None)
     prepared = replace(wizard, geometry=segments, fillings=fillings, automatic_junctions=automatic,
                        closed_mouth=captions[3] == 'Clo', rear_volume_litres=values[28] or None,
-                       path_length_cm=path, _width_reference=None)
+                       path_length_cm=path, port_control=port, _width_reference=None)
     if import_driver:
         driver = _import_driver(values, counts_text)
     else:
