@@ -26,3 +26,25 @@ and `0xb03aeb`. The fixture supplies prepared matrix, load and source fields
 at their original local offsets and captures the final per-driver flows and
 downstream flow. Comparisons cover identity sections, mixed Con and Exp
 sections, real ducts, complex drives, and three frequencies.
+
+`MultipleEntryWizard(segments, entries, entry_indices).calculate(frequency_hz)`
+binds effective Nd/ME1/ME2 driver parameters, finite continuous horn segments,
+optional series ducts and rear loads, amplifier voltage and resistance, active
+crossover/EQ, polarity and relative delay. Indices count sections from the
+throat. A two-segment Nd uses only its first two drivers. The point exposes
+individual peak excursions and complex terminal impedances, mouth flow, power,
+SPL and phase. Select `driven_entry=0`, 1 or 2 to excite one amplifier while
+keeping the other assemblies connected. A terminal with zero current has
+undefined impedance. `sweep` accepts either a frequency list or the chart grid.
+
+Operation 374 executes original two-way driver preparation from `0xaefbbd`
+through `0xaf102f`, starting with the gain and phase from the selected filters.
+The original multiplies each force by amplifier voltage and polarity, applies
+the offset phase minus wavenumber times delay distance, and divides by Sd
+and the loaded coil impedance. Source impedance reflects mechanical impedance
+and electromagnetic damping through Sd squared. The SI to cgs factors are
+10 for pressure and 1e−5 for impedance. Tests pass those native results,
+the rear terminations, the section matrices and the radiation tail into
+operation 372 and compare against the public calculator path. This gate
+covers prepared finite voltage-driven systems. Record decoding, forced drive,
+filled ducts and the original chart/file formatting are separate boundaries.

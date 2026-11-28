@@ -43,3 +43,67 @@ class MultipleEntryTests(unittest.TestCase):
                         data = original(drives,impedances,main,ducts,tail)
                         for want, got in zip((*data[:count],data[3]), (*r.driver_flows,r.downstream_flow)):
                             self.assertTrue(cmath.isclose(got,want,rel_tol=2e-9,abs_tol=1e-10),(got,want))
+
+
+class MultipleEntryWizardTests(unittest.TestCase):
+    def test_record_binding_against_original_amplifiers_and_coupling(self):
+        from hornresp import (ActiveFilter, Crossover, DriverParameters, EntryDriver, MultipleEntryWizard,
+                              RearAirLoad, RearChamber)
+        from hornresp_topologies import horn_load
+        drivers = (DriverParameters(110, 27, .0003, 7, 13, 2.4, .35),
+                   DriverParameters(420, 95, .00022, 6.1, 18, 4.3, .8))
+        ducts = (NativeHornSegment('Cyl', 28, 28, 3),)
+        entries = (EntryDriver(drivers[0], 1.8, .3, rear_chamber=RearAirLoad()),
+                   EntryDriver(drivers[1], 3.2, .05, 8.2, -1, RearChamber(28), ducts,
+                               ActiveFilter(Crossover(1, lowpass_hz=630))))
+        line = (NativeHornSegment('Con', 52, 200, 23), NativeHornSegment('Exp', 200, 550, 32))
+        wizard = MultipleEntryWizard(line, entries)
+        for f in (50, 630, 2300):
+            point = wizard.calculate(f)
+            inputs = [f, wizard.sound_speed_cm_s, entries[1].polarity]
+            for e in entries:
+                d = e.driver
+                gain, phase = e.active_filter.response(f) if e.active_filter else (1, 0)
+                inputs.extend((d.area_cm2*1e-4,d.force_factor,d.compliance,d.mechanical_resistance,
+                               d.moving_mass_g/1000,d.inductance_mh/1000,d.resistance,
+                               e.voltage,e.source_resistance,gain,phase,e.delay_cm))
+            reply = subprocess.run([str(NATIVE/p) for p in ('oracle','image.bin','helpers.bin')],
+                                   input=struct.pack('<I32d',374,*inputs,*([0.]*(32-len(inputs)))),
+                                   capture_output=True,timeout=5,check=True)
+            raw = struct.unpack('<10d',reply.stdout)
+            sources = (complex(*raw[:2]), complex(*raw[2:4]))
+            loads = tuple(complex(*raw[4+2*i:6+2*i]) + e.rear_chamber.impedance(f, driver_area_cm2=e.driver.area_cm2)
+                          for i,e in enumerate(entries))
+            k, rho_c = 2*pi*f/wizard.sound_speed_cm_s, wizard.sound_speed_cm_s*wizard.density_g_cm3
+            tail = horn_load(line[1:],f)
+            native = original(sources,loads,[segment_transfer(line[0],k,rho_c)],
+                              [segment_transfer(ducts[0],k,rho_c)],tail.throat_impedance)
+            for i, q in enumerate(native[:2]):
+                self.assertTrue(cmath.isclose(q,point.network.driver_flows[i],rel_tol=1e-10))
+                self.assertAlmostEqual(point.peak_displacements_mm[i], abs(q)*10*2**.5/(2*pi*f*drivers[i].area_cm2))
+            self.assertTrue(cmath.isclose(native[3]*tail.volume_velocity_ratios[-1],
+                                          point.mouth_volume_velocity_cm3_s,rel_tol=1e-10))
+            for i,e in enumerate(entries):
+                gain, phase = e.active_filter.response(f) if e.active_filter else (1,0)
+                v = e.voltage*e.polarity*cmath.rect(gain,phase-k*e.delay_cm)
+                velocity = native[i]*.01/e.driver.area_cm2
+                current = (v-e.driver.force_factor*velocity)/complex(e.driver.resistance+e.source_resistance,
+                                                                     2*pi*f*e.driver.inductance_mh/1000)
+                self.assertTrue(cmath.isclose(v/current-e.source_resistance,point.electrical_impedances[i],rel_tol=1e-10))
+            self.assertTrue(cmath.isclose(sum(wizard.calculate(f,driven_entry=i).mouth_volume_velocity_cm3_s
+                                              for i in (0,1)),point.mouth_volume_velocity_cm3_s))
+            self.assertAlmostEqual(point.mouth_power_w, abs(native[3])**2*tail.throat_impedance.real*1e-7)
+        self.assertEqual(wizard.sweep((50,630)),(wizard.calculate(50),wizard.calculate(630)))
+
+    def test_three_way_and_inactive_record(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryWizard
+        driver = EntryDriver(DriverParameters(200,65,.00023,6.4,15,3,.9))
+        areas = (100,210,470,480,900)
+        line = tuple(NativeHornSegment('Par',a,b,18) for a,b in zip(areas,areas[1:]))
+        wizard = MultipleEntryWizard(line,(driver,)*3,(0,2,3))
+        self.assertEqual(len(wizard.calculate(125).electrical_impedances),3)
+        self.assertEqual(len(MultipleEntryWizard(line[:2],(driver,)*3).entries),2)
+        with self.assertRaises(ValueError):
+            MultipleEntryWizard((line[0],line[2]),(driver,)*2)
+        with self.assertRaises(ValueError):
+            MultipleEntryWizard(line,(driver,)*3,(0,2,2))
