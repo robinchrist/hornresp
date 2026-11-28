@@ -2,9 +2,10 @@
 from math import isnan
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from hornresp import (DriverParameters, FrontChamber, LoudspeakerWizard, LoudspeakerWizardSession,
-                      NativeHornSegment, RearChamber, RoomGainProfile, calculate_sweep)
+                      NativeHornSegment, RearChamber, RoomGainProfile, calculate_filter_impulse, calculate_sweep)
 
 
 class RoomGainWiringTests(unittest.TestCase):
@@ -41,6 +42,18 @@ class RoomGainWiringTests(unittest.TestCase):
         profile = self.sweep.room_gain_chart(self.profile, mode='profile')
         self.assertAlmostEqual(view.values[161], dry.values[161] + 6)
         self.assertEqual(profile.values[161], 6)
+
+    def test_filter_impulse_uses_the_corrected_level_and_retains_the_dry_phase(self):
+        options = dict(space_factor=.5, front_chamber=self.front, room_gain=self.profile)
+        with patch('hornresp.impulse_response') as synthesize:
+            calculate_filter_impulse(self.segments, self.driver, self.rear, **options)
+        arguments, named = synthesize.call_args
+        expected = [p.spl + gain for p, gain in zip(self.sweep.responses[11:-2], self.profile.gain_db)]
+        self.assertEqual(named['spl_db'], expected)
+        self.assertEqual(list(arguments[1]), [10**(level/20) for level in expected])
+        self.assertEqual(tuple(arguments[2]), self.sweep.reference_phase_radians[11:-2])
+        with self.assertRaisesRegex(ValueError, 'scale'):
+            calculate_filter_impulse(self.segments, self.driver, self.rear, frequency_scale=1, **options)
 
     def test_wizard_f7_and_f9(self):
         session = LoudspeakerWizardSession(LoudspeakerWizard(self.segments), self.driver, room_gain=self.profile)
