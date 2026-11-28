@@ -11,6 +11,7 @@ from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, c
 from hornresp_direct_radiators import DirectRadiator, baffle_spacing
 from hornresp_chart_sample import response_phase
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
+from hornresp_loudspeaker_boxplan import import_boxplan_wizard
 from hornresp_loudspeaker_wizard import (
     DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
     calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep, export_loudspeaker_wizard_chart,
@@ -83,6 +84,68 @@ class UFrameCardioidTests(unittest.TestCase):
             u_frame_cardioid(DirectRadiator(), 530)
         with self.assertRaisesRegex(ValueError, 'too shallow'):
             u_frame_cardioid(DirectRadiator('u_frame', 1000, .11, 0), 530)
+
+
+def boxplan_record(*, mode='Nd', joint='S2', mouth='Open'):
+    labels = ['parameter'] * 45
+    labels[3], labels[8], labels[27] = mouth, joint, mode
+    labels[6], labels[10], labels[14], labels[18] = 'conical', 'EXP', 'Parabolic', 'L45'
+    labels[30] = 'AP'
+    values = {
+        0: ' 5.0', 1: '2,83', 2: '.225', 4: '101', 5: '202', 6: '18',
+        8: '202', 9: '310', 10: '30', 12: '310', 13: '400', 14: '50',
+        20: '530', 21: '89', 22: '3.4014e-4', 23: '17', 24: '2.5',
+        25: '5.8', 26: '1.4', 27: '1', 28: '35', 34: '99999', 35: '1.07', 36: '23,6',
+    }
+    return 'Boxplan design\r\n' + '\r\n'.join(f'{label}={values.get(i, 0)}'
+                                                for i, label in enumerate(labels))
+
+
+class BoxplanWizardTests(unittest.TestCase):
+    def test_import_keeps_original_geometry_and_driver_order(self):
+        wizard = LoudspeakerWizard(geometry())
+        loaded = import_boxplan_wizard(boxplan_record(), wizard)
+        native_source = (101, 202, 202, 310, 310, 400, 0, 0, 18, 30, 50, 0)
+        actual = native(17, 0, native_source)
+        result = loaded.wizard.geometry
+        self.assertEqual(endpoints(result), actual[:6])
+        self.assertEqual(tuple(seg.length_cm for seg in result), actual[6:9])
+        self.assertEqual(tuple(seg.profile for seg in result), ('Con', 'Exp', 'Par'))
+        self.assertEqual(actual[9], 1)
+        main = (530, 89, .00034, 17, 2.5, 5.8, 1.4, 35, 23.6)
+        actual = native(17, 4, main)
+        self.assertEqual((loaded.driver.area_cm2, loaded.driver.moving_mass_g, loaded.driver.compliance,
+                          loaded.driver.force_factor, loaded.driver.mechanical_resistance,
+                          loaded.driver.resistance, loaded.driver.inductance_mh,
+                          loaded.wizard.rear_volume_litres, loaded.values[36]),
+                         actual[:9])
+        self.assertEqual(loaded.values[0], .5)
+        self.assertEqual(loaded.values[1], 2.83)
+        self.assertEqual(loaded.values[2], .23)
+        self.assertEqual(loaded.values[34], 9999)
+        self.assertEqual(loaded.values[35], 1.1)
+        self.assertEqual(loaded.captions[30:32], ('Ap', 'Lpt'))
+        kw = loudspeaker_wizard_calculator_inputs(loaded.wizard, loaded.driver,
+                                                  rear_chamber=RearChamber(10))
+        self.assertGreater(calculate_horn(100, **kw).spl, 0)
+
+    def test_ctrl_import_and_record_gates(self):
+        wizard = LoudspeakerWizard(geometry())
+        driver = DriverParameters(300, 49, .00045, 6, 10, 1.2, .7)
+        text = boxplan_record(mouth='Clo')
+        loaded = import_boxplan_wizard(text, wizard, driver, import_driver=False)
+        self.assertIs(loaded.driver, driver)
+        self.assertNotIn(20, loaded.values)
+        self.assertTrue(loaded.wizard.closed_mouth)
+        original = native(17, 7, (530, 89, .00034, 17, 2.5, 5.8, 1.4, 35, 23.6))
+        self.assertEqual(original[:7], tuple(range(11,18)))
+        self.assertEqual(original[7:], (35., 23.6, -1.))
+        with self.assertRaisesRegex(ValueError, 'must be Nd'):
+            import_boxplan_wizard(boxplan_record(mode='OD'), wizard)
+        with self.assertRaisesRegex(ValueError, 'same segment junction mode'):
+            import_boxplan_wizard(boxplan_record(joint='S2S'), wizard)
+        with self.assertRaisesRegex(ValueError, '45'):
+            import_boxplan_wizard(text + '\nextra\nextra', wizard)
 
 
 def native_export_row(kind, values, *, decimal='.', filled=False):

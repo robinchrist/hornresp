@@ -51,10 +51,13 @@ for address, before in ((0xE4E448, '8b0656ff90'), (0xE4EA22, '6850eae400')):
 for address, before in ((0xE10A06, 'c745fc120000'), (0xE11141, 'c745fc2f0000')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 for address, before, target in ((0xDB758C, '8b0656ff9050', 0xDB7693),
-                                (0xDB88EC, '66833de47318', 0xDB8A01)):
+                                (0xDB88EC, '66833de47318', 0xDB8A01),
+                                (0xE01C2A, '8b4dd88b516c', 0xE01D49),
+                                (0xE01EBD, 'a14c7218018b', 0xE0265B)):
     patch(address, bytes.fromhex(before), b'\xe9' + struct.pack('<i', target-address-5) + b'\x90')
 for address, before in ((0xDB7A89, '6683be200300'), (0xDB8DE2, '6683be200300'),
-                        (0xDB8507, '8d8d80fdffff'), (0xDB9855, '8d8d80fdffff')):
+                        (0xDB8507, '8d8d80fdffff'), (0xDB9855, '8d8d80fdffff'),
+                        (0xE02864, '66c786780100')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
@@ -74,6 +77,6 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
                 'cycle_flare': '0xe4e200', 'automatic_areas': '0xe4c2b0',
                 'export_spl_row': '0xe10c2c', 'export_ze_row': '0xe12086',
                 'export_displacement_txt_row': '0xe134f7', 'export_displacement_csv_row': '0xe13f8b',
-                'u_frame_cardioid': '0xdb74df'},
+                'u_frame_cardioid': '0xdb74df', 'boxplan_writeback': '0xe01b08'},
     'patches': patches,
 }, indent=2) + '\n')

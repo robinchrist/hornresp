@@ -18,6 +18,10 @@ static u32 writes;
 static double *const out=(double *)0x30010080;
 static Variant frame_fr[5], frame_tal[5];
 static unsigned frame_side;
+static double boxplan_numbers[45];
+static double *boxplan_rows[45];
+static const u16 *boxplan_labels[45] __attribute__((used));
+static const u16 *boxplan_profiles[6];
 static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}};
 static const u32 flare_buttons[]={0x4522a0,0x4586ec,0x458588,0x45cff0,
                                   0x45d0c0,0x45d230,0x45d248};
@@ -57,10 +61,27 @@ static double STD numeric(Variant *value) {return full_number(value);}
 static Variant *STD absolute_numeric(Variant *out,Variant *value) {
     double n=full_number(value); return put(out,n<0?-n:n);
 }
+static double STD boxplan_number(const double *value) {return *value;}
+static void FAST boxplan_copy(const u16 **dest,const u16 *source) {*dest=source;}
+static double boxplan_value(unsigned offset) {
+    Variant *value=field(offset);
+    return value->type==8?boxplan_number(value->value.p):number(value);
+}
 static void capture(void) {
     if(operation==16) {
         out[0]=number(field(856)); out[1]=number(field(888));
         out[2]=number(frame_fr+frame_side); out[3]=number(frame_tal+frame_side);
+    } else if(operation==17) {
+        if(drive_flags&4) {
+            const unsigned offsets[]={2744,1760,1840,2696,2264,2136,2616};
+            for(unsigned i=0;i<7;++i) out[i]=boxplan_value(offsets[i]);
+            out[7]=boxplan_value(2896); out[8]=boxplan_value(2520);
+            out[9]=*(short *)0x1187662;
+        } else {
+            for(unsigned i=0;i<6;++i) out[i]=*area(i);
+            for(unsigned i=0;i<3;++i) out[i+6]=*length(i);
+            out[9]=boxplan_profiles[2]==profiles[1];
+        }
     } else if(operation==1) {
         for(unsigned i=0;i<8;++i) out[i]=*area(i);
         out[8]=number(field(2896));
@@ -194,6 +215,11 @@ static __attribute__((naked,noreturn)) void frame_enter(void) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi;"
                      "lea 2520(%esi),%ebx; lea 1424(%esi),%edi;"
                      "mov $0xdb74df,%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void boxplan_enter(void) {
+    __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi;"
+                     "mov %esi,8(%ebp); movl $boxplan_labels,-0x28(%ebp);"
+                     "mov $0xe01b08,%eax; jmp *%eax");
 }
 static Variant *STD square_air_speed(Variant *out, Variant *exponent, Variant *base) {
     if(number(exponent)!=2) finish(97);
@@ -711,6 +737,25 @@ void run(void) {
         install(0x4010d0,square_air_speed);
         install(0x401024,release); install(0x401048,release_list);
         frame_enter();
+    } else if(operation==17) {
+        drive_flags=flags;
+        *(double ***)0x118724c=boxplan_rows;
+        *(const u16 ***)(editor+320)=boxplan_profiles;
+        *(short *)(editor+206)=flags&1?-1:0;
+        *(Variant **)(editor+1952)=frame_fr;
+        boxplan_labels[3]=(const u16 *)(flags&2?0x45D11C:0x45CF6C);
+        boxplan_labels[6]=profiles[0]; boxplan_labels[10]=profiles[1];
+        boxplan_labels[14]=boxplan_labels[18]=profiles[2];
+        boxplan_labels[30]=(const u16 *)0x455794;
+        for(unsigned i=0;i<45;++i) boxplan_rows[i]=boxplan_numbers+i;
+        const unsigned driver_rows[]={20,21,22,23,24,25,26,28,36};
+        const unsigned driver_offsets[]={2744,1760,1840,2696,2264,2136,2616};
+        const unsigned geometry_rows[]={4,5,8,9,12,13,16,17,6,10,14,18};
+        for(unsigned i=0;i<7;++i) put(field(driver_offsets[i]),i+11);
+        for(unsigned i=0;i<(flags&4?9:12);++i)
+            boxplan_numbers[(flags&4?driver_rows:geometry_rows)[i]]=r->input[i];
+        install(0x401214,boxplan_number); install(0x40122c,boxplan_copy);
+        boxplan_enter();
     }
     finish(97);
 }

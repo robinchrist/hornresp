@@ -220,5 +220,28 @@ internal Tal from both original orientation branches in both modes. Ten
 original calls cover zero material, full and partial fill, and the Fr cap.
 The direct-radiator calculator currently models dry frames.
 
+### F6 Boxplan import
+
+`import_boxplan_wizard(text, wizard, driver, import_driver=False)` applies the
+geometry and preserves the current driver, corresponding to Ctrl+F6. The
+default imports the Boxplan driver. The input is a heading and 45 positional
+key=value lines. `0xE011E0` ignores an optional final line and validates the
+current design and S2/S2S captions. The imported layout differs from the main
+record driver order. Rows20–26 are Sd, Mmd, Cms, Bl, Rms, Re and Le. The
+preparation in `0x11262B0` normalizes delimiters and flares, exports values
+written to the original controls, and applies the range and formatting rules.
+
+The returned `BoxplanWizardImport` contains a replacement Wizard, effective
+driver, and the imported record entries with their captions. The record
+retains chamber, path and limit entries for callers with separately prepared
+settings. Here the open Wizard is an ordinary serial horn or a single-driver
+offset horn. The component does not choose or open a workbook file. The
+original form has further geometry mappings for other system selectors.
+Three x86 witness calls capture saved areas, lengths, flare captions,
+driver values, volume, path and closed-mouth flag, and cover Ctrl retaining
+all seven driver sliders. The slice starts after native text validation and
+ends before UI recalculation. Text parsing and boundary behavior are tested
+by Python tests.
+
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

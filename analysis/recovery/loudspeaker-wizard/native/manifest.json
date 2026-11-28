@@ -17,7 +17,8 @@
     "export_ze_row": "0xe12086",
     "export_displacement_txt_row": "0xe134f7",
     "export_displacement_csv_row": "0xe13f8b",
-    "u_frame_cardioid": "0xdb74df"
+    "u_frame_cardioid": "0xdb74df",
+    "boxplan_writeback": "0xe01b08"
   },
   "patches": {
     "0xe4dc9b": [
@@ -708,6 +709,14 @@
       "66833de47318",
       "e91001000090"
     ],
+    "0xe01c2a": [
+      "8b4dd88b516c",
+      "e91a01000090"
+    ],
+    "0xe01ebd": [
+      "a14c7218018b",
+      "e99907000090"
+    ],
     "0xdb7a89": [
       "6683be200300",
       "ff25f8124000"
@@ -722,6 +731,10 @@
     ],
     "0xdb9855": [
       "8d8d80fdffff",
+      "ff25f8124000"
+    ],
+    "0xe02864": [
+      "66c786780100",
       "ff25f8124000"
     ]
   }
