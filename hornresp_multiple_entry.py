@@ -7,7 +7,8 @@ from typing import TYPE_CHECKING
 
 from hornresp_drivers import mechanical_impedance
 from hornresp_driver_conversion import _canonical_decimal
-from hornresp_filter_settings import ActiveFilter
+from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
+from hornresp_filters import biquad_coefficients, biquad_response
 from hornresp_losses import propagation_values
 from hornresp_math import complex_phase
 from hornresp_phase import frequency_grid, phase_outputs
@@ -26,6 +27,14 @@ _ENTRY_PLACEMENTS = {
     'Entries S2 & S4': (0,1,3),
     'Entries S3 & S4': (0,2,3),
 }
+_EQ_KINDS = {'peaking': -11, 'low_shelf': -12, 'high_shelf': -13,
+             'low_pass': -14, 'high_pass': -15}
+
+
+def _format_decimal(value, places):
+    number = _canonical_decimal(abs(value)) if value else Decimal(0)
+    rounded = float(number.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+    return -rounded if rounded and value < 0 else rounded
 
 
 @dataclass(frozen=True)
@@ -79,6 +88,96 @@ def solve_entry_network(source_pressures, source_impedances, between_entries, si
 
 
 @dataclass(frozen=True)
+class MultipleEntryFilter:
+    """One way's Butterworth/Linkwitz–Riley crossover and four editable EQ bands."""
+
+    crossover: Crossover = Crossover(1, highpass_parameter=1, lowpass_parameter=1)
+    crossover_enabled: bool = False
+    bands: tuple[EqualizerBand, ...] = (EqualizerBand(-11, 0, .01),)*4
+    bands_enabled: tuple[bool, ...] = (False,)*4
+    slope_units: tuple[str, str] = ('octave', 'octave')
+
+    def __post_init__(self):
+        if not isinstance(self.crossover, Crossover) or self.crossover.mode not in (1, 2):
+            raise ValueError('Select Butterworth or Linkwitz–Riley')
+        start = 1 if self.crossover.mode == 1 else 2
+        if any(n not in range(start, 9, start) for n in
+               (self.crossover.highpass_parameter, self.crossover.lowpass_parameter)):
+            raise ValueError('Enter a supported crossover order')
+        bands, enabled, units = tuple(self.bands), tuple(self.bands_enabled), tuple(self.slope_units)
+        if len(bands) != 4 or len(enabled) != 4 or len(units) != 2:
+            raise ValueError('Four EQ bands and two slope units are required')
+        if not all(type(v) is bool for v in (*enabled, self.crossover_enabled)):
+            raise ValueError('Filter switches require boolean values')
+        if any(unit not in ('octave', 'decade') for unit in units):
+            raise ValueError('Select dB per octave or decade')
+        for band in bands:
+            if not isinstance(band, EqualizerBand) or band.kind not in _EQ_KINDS.values():
+                raise ValueError('Select a Multiple Entry EQ band kind')
+            if not all(map(isfinite, (band.frequency_hz, band.q, band.gain_db))) or band.frequency_hz < 0 or band.q <= 0:
+                raise ValueError('Enter a nonnegative frequency, positive Q and finite gain')
+        object.__setattr__(self, 'bands', bands)
+        object.__setattr__(self, 'bands_enabled', enabled)
+        object.__setattr__(self, 'slope_units', units)
+
+    def response(self, frequency_hz):
+        if not isfinite(frequency_hz) or frequency_hz <= 0:
+            raise ValueError('Filter frequency must be positive and finite')
+        gain, phase = self.crossover.response(frequency_hz) if self.crossover_enabled else (1, 0)
+        eq = 1+0j
+        for band, enabled in zip(self.bands, self.bands_enabled):
+            if enabled and band.frequency_hz:
+                coefficients = biquad_coefficients(band.kind, band.frequency_hz, band.q, band.gain_db)
+                eq *= biquad_response(frequency_hz, *coefficients)
+        return gain*abs(eq), phase+complex_phase(eq)
+
+    def toggle_alignment(self):
+        crossover = self.crossover
+        mode = 3-crossover.mode
+        def order(n):
+            return n if mode == 1 else 2*((int(n)+1)//2)
+        return replace(self, crossover=replace(crossover, mode=mode,
+            highpass_parameter=order(crossover.highpass_parameter),
+            lowpass_parameter=order(crossover.lowpass_parameter)))
+
+    def toggle_slope_unit(self, side):
+        if side not in ('highpass', 'lowpass'):
+            raise ValueError('Select a high-pass or low-pass slope')
+        units = list(self.slope_units)
+        i = int(side == 'lowpass')
+        units[i] = 'decade' if units[i] == 'octave' else 'octave'
+        return replace(self, slope_units=tuple(units))
+
+    def slope_db(self, side):
+        if side not in ('highpass', 'lowpass'):
+            raise ValueError('Select a high-pass or low-pass slope')
+        unit = self.slope_units[side == 'lowpass']
+        return -getattr(self.crossover, side+'_parameter')*(6 if unit == 'octave' else 20)
+
+    def with_band_pass(self, *, enabled=None, **cutoffs_and_orders):
+        crossover = replace(self.crossover, **cutoffs_and_orders)
+        return replace(self, crossover=crossover,
+                       crossover_enabled=self.crossover_enabled if enabled is None else enabled)
+
+    def with_equalizer(self, slot, *, kind=None, frequency_hz=None, q=None, gain_db=None, enabled=None):
+        if type(slot) is not int or not 1 <= slot <= 4:
+            raise ValueError('Select EQ band 1 through 4')
+        bands, switches = list(self.bands), list(self.bands_enabled)
+        changes = {name: value for name, value in (('frequency_hz', frequency_hz), ('q', q), ('gain_db', gain_db))
+                   if value is not None}
+        if kind is not None:
+            if kind not in _EQ_KINDS:
+                raise ValueError('Select peaking, low_shelf, high_shelf, low_pass or high_pass')
+            changes['kind'] = _EQ_KINDS[kind]
+        if changes.get('kind', bands[slot-1].kind) in (-14, -15):
+            changes['gain_db'] = 0.
+        bands[slot-1] = replace(bands[slot-1], **changes)
+        if enabled is not None:
+            switches[slot-1] = enabled
+        return replace(self, bands=tuple(bands), bands_enabled=tuple(switches))
+
+
+@dataclass(frozen=True)
 class EntryDriver:
     """One prepared Nd, ME1 or ME2 assembly, with its native Eg setting."""
 
@@ -89,8 +188,9 @@ class EntryDriver:
     polarity: int = 1
     rear_chamber: 'RearChamber | RearAirLoad | None' = None
     duct: tuple[NativeHornSegment, ...] = ()
-    active_filter: ActiveFilter | None = None
+    active_filter: ActiveFilter | MultipleEntryFilter | None = None
     airflow_resistivity_mks: float = 0.
+    delay_unit: str = 'cm'
 
     def __post_init__(self):
         from hornresp import DriverParameters, RearChamber, RearAirLoad
@@ -102,10 +202,12 @@ class EntryDriver:
             raise ValueError('Amplifier voltage and source resistance must be finite and nonnegative')
         if self.polarity not in (-1, 1) or not isfinite(self.delay_cm):
             raise ValueError('Select positive or negative polarity and a finite delay distance')
+        if self.delay_unit not in ('cm', 'ms'):
+            raise ValueError('Select centimetres or milliseconds for delay')
         if self.rear_chamber is not None and not isinstance(self.rear_chamber, (RearChamber, RearAirLoad)):
             raise ValueError('Use a prepared rear chamber or rear air load')
-        if self.active_filter is not None and not isinstance(self.active_filter, ActiveFilter):
-            raise ValueError('Use ActiveFilter for the band crossover and EQ')
+        if self.active_filter is not None and not isinstance(self.active_filter, (ActiveFilter, MultipleEntryFilter)):
+            raise ValueError('Use a prepared filter for the band crossover and EQ')
         object.__setattr__(self, 'duct', tuple(self.duct))
         if any(not isinstance(s, NativeHornSegment) for s in self.duct):
             raise ValueError('Supply prepared acoustic sections from the diaphragm to its entry')
@@ -269,6 +371,51 @@ class MultipleEntryWizard:
         entries = list(self.entries)
         entries[index] = replace(entries[index],**changes)
         return replace(self,entries=tuple(entries))
+
+    def _offset_entry(self, index):
+        if type(index) is not int or not 0 < index < len(self.entries):
+            raise ValueError('Select an active offset driver')
+        return self.entries[index]
+
+    def delay_value(self, index):
+        """Read the delay in the current unit, with the editor's two decimals."""
+        entry = self._offset_entry(index)
+        value = entry.delay_cm
+        if entry.delay_unit == 'ms':
+            value = 1000*value/self.sound_speed_cm_s
+        return _format_decimal(value, 2)
+
+    def with_delay(self, index, value):
+        """Enter an offset delay in the current distance or time unit."""
+        entry = self._offset_entry(index)
+        if not isfinite(value):
+            raise ValueError('Enter a finite delay')
+        if entry.delay_unit == 'ms':
+            value = _format_decimal(max(-2.91, min(2.91, value)), 2)*self.sound_speed_cm_s/1000
+        return self.with_entry(index, delay_cm=_format_decimal(max(-200, min(200, value)), 2))
+
+    def toggle_delay_unit(self, index):
+        entry = self._offset_entry(index)
+        return self.with_entry(index, delay_unit='ms' if entry.delay_unit == 'cm' else 'cm',
+                               delay_cm=min(200, entry.delay_cm) if entry.delay_unit == 'ms' else entry.delay_cm)
+
+    def with_automatic_delay(self, index):
+        """Set the offset delay from prepared physical paths, in centimetres."""
+        entry = self._offset_entry(index)
+        main_length = sum(s.length_cm for s in self.segments[:self.entry_indices[index]])
+        throat_length = sum(s.length_cm for s in self.entries[0].duct)
+        offset_length = sum(s.length_cm for s in entry.duct)
+        delay = _format_decimal(max(0, min(200, main_length+throat_length-offset_length)), 2)
+        return self.with_entry(index, delay_cm=delay, delay_unit='cm')
+
+    def reset_filters(self):
+        """Apply F5 to every way's filter controls without changing the acoustic design."""
+        def enabled(settings):
+            if isinstance(settings, MultipleEntryFilter):
+                return settings.crossover_enabled
+            return bool(settings and settings.crossover and settings.enabled)
+        return replace(self, entries=tuple(replace(entry,
+            active_filter=MultipleEntryFilter(crossover_enabled=enabled(entry.active_filter))) for entry in self.entries))
 
     def calculate(self, frequency_hz, *, driven_entry=None):
         """Return the coupled terminal and mouth responses. A solo drive retains all loads."""
@@ -464,11 +611,32 @@ class MultipleEntryRecords:
 
 
 class MultipleEntryMemory:
-    """The opening baseline, four session memories and a captured power chart."""
-    def __init__(self, design: MultipleEntryWizard):
-        self.design = self.baseline = design
+    """The wizard's current design, baseline, four memories and power comparison."""
+    def __init__(self, design: MultipleEntryWizard, *, frequency_scale=10):
+        if not isinstance(design, MultipleEntryWizard):
+            raise ValueError('Open a MultipleEntryWizard')
+        if frequency_scale not in (1, 10):
+            raise ValueError('Select a 1 or 10 Hz sweep')
+        self._design = self.baseline = design
+        self.previous = None
         self._slots = {}
         self.captured = None
+        self.show_capture = False
+        self.frequency_scale = frequency_scale
+        self.upper_frequency_window = False
+        self.spl_step_db = 5
+        self.marker_frequency_hz = None
+
+    @property
+    def design(self):
+        return self._design
+
+    @design.setter
+    def design(self, design):
+        if not isinstance(design, MultipleEntryWizard):
+            raise ValueError('Use an edited MultipleEntryWizard')
+        if design != self._design:
+            self.previous, self._design = self._design, design
 
     def store(self, slot):
         if type(slot) is not int or not 1 <= slot <= 4:
@@ -488,7 +656,84 @@ class MultipleEntryMemory:
         self.design = self.baseline
         return self.design
 
-    def capture(self, *, entry=None, frequencies_hz=None, frequency_scale=10):
-        self.captured = self.design.chart('power', entry=entry, frequencies_hz=frequencies_hz,
-                                          frequency_scale=frequency_scale)
+    def reset_filters(self):
+        self.design = self.design.reset_filters()
+        self.marker_frequency_hz = None
+        return self.design
+
+    def toggle_frequency_range(self):
+        self.upper_frequency_window = not self.upper_frequency_window
+        return self.frequency_bounds_hz
+
+    @property
+    def frequency_bounds_hz(self):
+        start = self.frequency_scale * (10 if self.upper_frequency_window else 1)
+        return start, 200*start
+
+    def _display_frequencies(self, frequencies):
+        if frequencies is not None:
+            return frequencies
+        grid = frequency_grid(self.frequency_scale)
+        start = 11 + (161 if self.upper_frequency_window else 0)
+        return grid[start:start+371]
+
+    def cycle_spl_scale(self):
+        self.spl_step_db = {5: 6, 6: 3, 3: 5}[self.spl_step_db]
+        return self.spl_step_db
+
+    def chart(self, kind='power', *, entry=None, frequencies_hz=None):
+        return self.design.chart(kind, entry=entry, frequencies_hz=self._display_frequencies(frequencies_hz))
+
+    def baseline_chart(self, kind='power', *, entry=None, frequencies_hz=None):
+        return self.baseline.chart(kind, entry=None if kind == 'power' else entry,
+                                   frequencies_hz=self._display_frequencies(frequencies_hz))
+
+    def capture(self, *, entry=None, frequencies_hz=None, frequency_scale=None):
+        self.captured = (self.chart('power', entry=entry, frequencies_hz=frequencies_hz) if frequency_scale is None
+                         else self.design.chart('power', entry=entry, frequencies_hz=frequencies_hz,
+                                                frequency_scale=frequency_scale))
+        self.show_capture = False
         return self.captured
+
+    def toggle_capture(self):
+        self.show_capture = self.captured is not None and not self.show_capture
+        return self.show_capture
+
+    def edit_equalizer(self, entry, band, **changes):
+        if type(entry) is not int or not 0 <= entry < len(self.design.entries):
+            raise ValueError('Select an active driver')
+        settings = self.design.entries[entry].active_filter or MultipleEntryFilter()
+        if not isinstance(settings, MultipleEntryFilter):
+            raise ValueError('Use MultipleEntryFilter to edit the four bands')
+        settings = settings.with_equalizer(band, **changes)
+        self.design = self.design.with_entry(entry, active_filter=settings)
+        self.marker_frequency_hz = settings.bands[band-1].frequency_hz or None
+        return self.design
+
+    def restore_slider(self, control, index, *, band=None):
+        """Restore one focused control's baseline value, as the B key does."""
+        if control == 'length_cm':
+            self.design = self.design.with_length(index, self.baseline.segments[index].length_cm)
+        elif control == 'area_cm2':
+            sections = self.baseline.segments
+            area = sections[index].throat_area_cm2 if index < len(sections) else sections[-1].mouth_area_cm2
+            self.design = self.design.with_area(index, area)
+        elif control in ('voltage', 'source_resistance', 'delay_cm', 'airflow_resistivity_mks'):
+            self.design = self.design.with_entry(index, **{control: getattr(self.baseline.entries[index], control)})
+        elif control in ('frequency_hz', 'q', 'gain_db') and band is not None:
+            baseline = self.baseline.entries[index].active_filter or MultipleEntryFilter()
+            if not isinstance(baseline, MultipleEntryFilter) or type(band) is not int or not 1 <= band <= 4:
+                raise ValueError('Select a prepared Multiple Entry EQ slider')
+            self.edit_equalizer(index, band, **{control: getattr(baseline.bands[band-1], control)})
+        elif control in ('highpass_hz', 'lowpass_hz', 'highpass_parameter', 'lowpass_parameter'):
+            baseline = self.baseline.entries[index].active_filter or MultipleEntryFilter()
+            current = self.design.entries[index].active_filter or MultipleEntryFilter()
+            if not isinstance(baseline, MultipleEntryFilter) or not isinstance(current, MultipleEntryFilter):
+                raise ValueError('Select a prepared Multiple Entry crossover slider')
+            if baseline.crossover.mode != current.crossover.mode:
+                baseline = baseline.toggle_alignment()
+            crossover = replace(current.crossover, **{control: getattr(baseline.crossover, control)})
+            self.design = self.design.with_entry(index, active_filter=replace(current, crossover=crossover))
+        else:
+            raise ValueError('Select a baseline slider')
+        return self.design

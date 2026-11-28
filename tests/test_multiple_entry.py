@@ -64,11 +64,25 @@ def original_filled_duct(section, f, airflow, entry, count):
     return ((a,b),(c,d))
 
 
-def original_record_number(op, *values):
+def original_control_number(op, *values):
     packet = struct.pack('<I32d',op,*values,*([0.]*(32-len(values))))
     call = subprocess.run([NATIVE/p for p in ('oracle','image.bin','helpers.bin')],
                           input=packet,capture_output=True,timeout=5,check=True)
-    return int(struct.unpack_from('<d',call.stdout)[0])
+    return struct.unpack_from('<d',call.stdout)[0]
+
+
+def original_crossover(frequency, settings):
+    from hornresp_filters import ACTIVE_FILTER_POLYNOMIALS
+    crossover = settings.crossover
+    orders = [int(crossover.highpass_parameter), int(crossover.lowpass_parameter)]
+    used = [n//2 if crossover.mode == 2 else n for n in orders]
+    coefficients = [(*ACTIVE_FILTER_POLYNOMIALS[0][n], *[0]*(8-n)) for n in used]
+    inputs = (frequency, settings.crossover_enabled, crossover.mode, crossover.highpass_hz,
+              crossover.lowpass_hz, *orders, *orders, *used, *coefficients[0], *coefficients[1])
+    packet = struct.pack('<I32d',384,*inputs,*[0.]*(32-len(inputs)))
+    reply = subprocess.run([NATIVE/p for p in ('oracle','image.bin','helpers.bin')],input=packet,
+                           capture_output=True,timeout=5,check=True)
+    return struct.unpack_from('<2d',reply.stdout)
 
 
 class MultipleEntryTests(unittest.TestCase):
@@ -237,7 +251,7 @@ class MultipleEntryWizardTests(unittest.TestCase):
                                           (4,me2,True),(4,only_me1,True),(4,both,False)):
             with self.subTest(count=count, records=(bool(records.me1),bool(records.me2)), editable=editable):
                 lengths = [s.length_cm for s in line[:count]]
-                active = original_record_number(381,*lengths,*([0.]*(4-count)),
+                active = original_control_number(381,*lengths,*([0.]*(4-count)),
                                                 bool(records.me1),bool(records.me2),1,editable,0,1)
                 if active:
                     self.assertEqual(len(records.open(line[:count],driver).entries),active)
@@ -246,7 +260,7 @@ class MultipleEntryWizardTests(unittest.TestCase):
                         records.open(line[:count],driver,editable=editable)
         self.assertIs(both.me2,driver)
         for nd, importing, valid in ((0,0,1),(1,1,1),(1,0,0)):
-            self.assertEqual(original_record_number(381,17,19,26,41,1,2,nd,1,importing,valid),0)
+            self.assertEqual(original_control_number(381,17,19,26,41,1,2,nd,1,importing,valid),0)
         menus = ('Entry S2','Entry S3','Entry S4',
                  'Entries S2 & S3','Entries S2 & S4','Entries S3 & S4')
         for count, activated in ((2,only_me1),(3,only_me1),(4,only_me1),(3,both),(4,both)):
@@ -254,13 +268,75 @@ class MultipleEntryWizardTests(unittest.TestCase):
             for placement in wizard.available_entry_placements:
                 selected = wizard.with_entry_placement(placement)
                 menu = menus.index(placement) if len(wizard.available_entry_placements) > 1 else 6
-                expected = original_record_number(382,count,menu,wizard.native_entry_selector)
+                expected = original_control_number(382,count,menu,wizard.native_entry_selector)
                 self.assertEqual((selected.entry_placement,selected.native_entry_selector),(placement,expected))
         edited = both.open(line,driver,placement='Entries S3 & S4').with_entry(2,delay_cm=12,polarity=-1)
         self.assertEqual(edited.entry_indices,(0,2,3))
         self.assertEqual((edited.entries[2].delay_cm,edited.entries[2].polarity),(12,-1))
         self.assertEqual(both.me2.delay_cm,0)
         self.assertGreater(edited.calculate(160).mouth_power_w,0)
+
+    def test_native_automatic_delay_tracks_entry_geometry(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryWizard
+        driver = DriverParameters(110,27,.0003,7,13,2.4,.35)
+        for lengths, duct, chamber in (
+            ((15.25,22.5,33.75,48),(2,1,4),(5,1,2)),
+            ((95,110,90,20),(3,400,0),(5,4,0)),
+        ):
+            sections = tuple(NativeHornSegment('Cyl',200,200,length) for length in lengths)
+            entries = tuple(EntryDriver(driver, duct=tuple(NativeHornSegment('Cyl',50,50,part)
+                for part in (tube,volume_depth) if part), delay_unit='ms')
+                for tube,volume_depth in zip(duct,chamber))
+            wizard = MultipleEntryWizard(sections, entries)
+            for placement in wizard.available_entry_placements:
+                placed = wizard.with_entry_placement(placement)
+                for index in (1,2):
+                    automatic = placed.with_automatic_delay(index)
+                    expected = original_control_number(383,placed.native_entry_selector,index+1,
+                                                       *lengths,*duct,*chamber)
+                    self.assertAlmostEqual(automatic.entries[index].delay_cm,expected,places=11)
+                    self.assertEqual(automatic.entries[index].delay_unit,'cm')
+                    self.assertEqual(automatic.entries[3-index],placed.entries[3-index])
+        edited = wizard.with_delay(1,-1.25)
+        self.assertEqual((edited.delay_value(1),edited.entries[1].delay_cm),(-1.25,-43))
+        self.assertEqual(edited.toggle_delay_unit(1).delay_value(1),-43)
+        self.assertEqual(wizard.with_delay(1,10).entries[1].delay_cm,100.1)
+        self.assertEqual(wizard.toggle_delay_unit(1).with_delay(1,300).delay_value(1),200)
+
+    def test_native_crossover_selection_and_ways_reset(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryWizard
+        from hornresp_multiple_entry import MultipleEntryFilter
+        from hornresp_filters import biquad_coefficients, biquad_response
+        filters = MultipleEntryFilter().with_band_pass(enabled=True, highpass_hz=200,
+            lowpass_hz=580, highpass_parameter=3, lowpass_parameter=4)
+        lr = filters.toggle_alignment().toggle_slope_unit('highpass')
+        self.assertEqual((lr.crossover.mode, lr.slope_db('highpass'), lr.slope_db('lowpass')), (2,-80,-24))
+        self.assertEqual(lr.toggle_alignment().crossover.highpass_parameter,4)
+        for settings in (filters,lr,lr.with_band_pass(highpass_hz=0),filters.with_band_pass(enabled=False)):
+            for f in (170,530,2500):
+                want = cmath.rect(*original_crossover(f,settings))
+                self.assertTrue(cmath.isclose(cmath.rect(*settings.response(f)),want,rel_tol=2e-11))
+        equalized = filters
+        for slot, kind in enumerate(('peaking','low_shelf','high_shelf','high_pass'),1):
+            equalized = equalized.with_equalizer(slot,kind=kind,frequency_hz=200*slot,
+                                               q=.8,gain_db=2,enabled=True)
+        for f in (160,850,2200):
+            response = cmath.rect(*original_crossover(f,filters))
+            for b in equalized.bands:
+                response *= biquad_response(f,*biquad_coefficients(b.kind,b.frequency_hz,b.q,b.gain_db))
+            self.assertTrue(cmath.isclose(cmath.rect(*equalized.response(f)),response,rel_tol=2e-11))
+        self.assertEqual(equalized.bands[3].gain_db,0)
+        bypassed = equalized.with_equalizer(1,enabled=False)
+        self.assertEqual(bypassed.bands,equalized.bands)
+        driver = DriverParameters(110,27,.0003,7,13,2.4,.35)
+        entries = (EntryDriver(driver,active_filter=equalized),
+                   EntryDriver(driver,voltage=4,delay_cm=7,polarity=-1,active_filter=lr))
+        line = (NativeHornSegment('Con',100,200,10),NativeHornSegment('Con',200,300,15))
+        wizard = MultipleEntryWizard(line,entries)
+        reset = wizard.reset_filters()
+        self.assertEqual(reset.entries[1],EntryDriver(driver,voltage=4,delay_cm=7,polarity=-1,
+                                                      active_filter=MultipleEntryFilter(crossover_enabled=True)))
+        self.assertNotEqual(wizard.calculate(425).mouth_power_w, reset.calculate(425).mouth_power_w)
 
     def test_export_against_original_vb_field_formatter(self):
         from hornresp import MultipleEntryChart
@@ -303,6 +379,62 @@ class MultipleEntryWizardTests(unittest.TestCase):
         for scale in (1,10):
             frequencies = baseline.chart(frequency_scale=scale).frequencies_hz
             self.assertEqual((frequencies[0], frequencies[-1], len(frequencies)),(scale,2000*scale,533))
+
+    def test_portable_editor_plot_and_comparison_controls(self):
+        from hornresp import DriverParameters, EntryDriver, MultipleEntryMemory, MultipleEntryWizard
+        from hornresp_multiple_entry_view import plot_multiple_entry
+        from matplotlib import pyplot
+        from matplotlib.backend_bases import KeyEvent, MouseEvent
+
+        entry = EntryDriver(DriverParameters(200,65,.00023,6.4,15,3,.9))
+        line = (NativeHornSegment('Con',80,160,25), NativeHornSegment('Con',160,480,17))
+        session = MultipleEntryMemory(MultipleEntryWizard(line,(entry,entry)))
+        self.assertEqual((session.frequency_bounds_hz, len(session.chart().values)), ((10,2000),371))
+        self.assertEqual(session.toggle_frequency_range(), (100,20000))
+        self.assertEqual((session.chart().frequencies_hz[0], len(session.chart().values)), (100,371))
+
+        test_frequencies = (90,200,350)
+        ax = plot_multiple_entry(session, entry=1, frequencies_hz=test_frequencies)
+        self.addCleanup(pyplot.close, ax.figure)
+        canvas = ax.figure.canvas
+        def key(value, event='key_press_event'):
+            canvas.callbacks.process(event, KeyEvent(event,canvas,key=value))
+
+        opening = session.design
+        key('f1')
+        session.design = opening.with_length(0,31).with_delay(1,17)
+        session.edit_equalizer(1,2,kind='peaking',frequency_hz=200,q=.9,gain_db=3,enabled=True)
+        ax.update_multiple_entry(previous_visible=True)
+        self.assertTrue(ax.lines[2].get_visible())
+        self.assertTrue(ax.lines[4].get_visible())
+        self.assertEqual(tuple(ax.lines[1].get_ydata()),opening.chart(frequencies_hz=test_frequencies).values)
+        key('escape')
+        self.assertFalse(ax.lines[4].get_visible())
+        key('ctrl+c')
+        self.assertFalse(ax.lines[3].get_visible())
+        key('ctrl+v')
+        self.assertEqual(tuple(ax.lines[3].get_ydata()),session.captured.values)
+        self.assertTrue(ax.lines[3].get_visible())
+        key('v')
+        self.assertEqual([t.get_text() for t in ax.child_axes[0].texts],['Nd','ME1'])
+        key('v','key_release_event')
+        self.assertFalse(ax.child_axes)
+
+        renderer = canvas.get_renderer()
+        coords = ax.yaxis.label.get_window_extent(renderer)
+        canvas.callbacks.process('button_press_event', MouseEvent('button_press_event',canvas,
+            (coords.x0+coords.x1)/2,(coords.y0+coords.y1)/2,button=1,dblclick=True))
+        self.assertEqual(session.spl_step_db,6)
+        self.assertEqual(ax.get_yticks()[1]-ax.get_yticks()[0],6)
+        key('f5')
+        self.assertEqual(session.design.entries[1].active_filter.bands_enabled,(False,)*4)
+        self.assertEqual(session.design.entries[1].delay_cm,17)
+        self.assertEqual(session.restore_slider('length_cm',0).segments[0].length_cm,25)
+        key('ctrl+alt+b')
+        key('ctrl+f1')
+        self.assertEqual(session.design,opening)
+        key('alt+b')
+        self.assertEqual(session.design.entries[1].delay_cm,17)
 
     def test_automatic_junction_geometry_against_all_original_masks(self):
         from hornresp import DriverParameters, EntryDriver, MultipleEntryWizard

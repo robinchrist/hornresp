@@ -22,7 +22,7 @@ with TemporaryDirectory() as temp:
     builder = builder.replace("str(root / 'analysis/recovery/topologies/native_oracle_host.c')", repr(str(host)))
     builder = builder.replace('for start, end in [',
                               'for start, end in [(0xb0e620, 0xb10e70), (0xafd9f0, 0xafee04),'
-                              ' (0xa317c0, 0xa31ab0),', 1)
+                              ' (0xa317c0, 0xa31ab0), (0xac9dd0, 0xacacee), (0xafabc0, 0xafd470),', 1)
     builder = builder.replace("(out / 'image.bin').write_bytes(image)", '''
 duct_stop = 0xafedfe - 0x400000
 before, after = bytes.fromhex('8b4508508b10'), bytes.fromhex('ff25f8124000')

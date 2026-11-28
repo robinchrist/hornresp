@@ -44,6 +44,70 @@ static int STD compare_record_caption(const u16 *a,const u16 *b) {
 static __attribute__((naked)) int record_integer(void) {
     __asm__ volatile("sub $4,%esp; fistpl (%esp); pop %eax; ret");
 }
+static int STD read_delay_label(void *self,u16 **out) {
+    (void)self;
+    *out=(u16 *)0x457d00;
+    return 0;
+}
+static int STD get_delay_label_item(void *self,int index,void **out) {
+    (void)self;
+    if (index!=29) fail(96);
+    *out=&record_control;
+    return 0;
+}
+static Variant *FAST copy_delay_format(Variant *out,Variant *source) {
+    *out=*source;
+    return out;
+}
+static void STD finish_delay(Variant *out,Variant *value,Variant *format,int first,int week) {
+    (void)out; (void)format; (void)first; (void)week;
+    ((double *)0x30010080)[0]=number(value);
+    fail(0);
+}
+static void delay_fixture(double *input) {
+    static void *delay_vtable[320];
+    static u16 delay_units[3]={0xffff,0xffff,0xffff};
+    static Variant geometry[7][4];
+    const unsigned fields[]={360,2992,3020,2880,2964,2908,2936};
+    for(unsigned j=0;j<7;++j) {
+        *(Variant **)(form+fields[j])=geometry[j];
+        for(unsigned i=0;i<4;++i) put(&geometry[j][i],0);
+    }
+    for(unsigned i=0;i<4;++i) *(double *)(form+1524+8*i)=input[2+i];
+    /* Prepared cylindrical air lengths represent each entered duct. */
+    for(unsigned i=0;i<3;++i) {
+        double duct=input[6+i];
+        put(&geometry[1][i],input[9+i]);
+        put(&geometry[2][i],input[9+i]>0 ? 1 : 0);
+        put(&geometry[3][i],1);
+        put(&geometry[4][i],duct);
+        put(&geometry[5][i],1);
+        put(&geometry[6][i],duct);
+    }
+    put(&geometry[5][3],1);
+    *(u16 **)(form+388)=delay_units;
+    *(void **)form=delay_vtable;
+    delay_vtable[1]=ignore_ref;
+    delay_vtable[310]=get_record_control;
+    record_control_vtable[16]=get_delay_label_item;
+    record_control_vtable[20]=read_delay_label;
+    record_control_vtable[34]=get_record_visible;
+    record_valid=1;
+    dispatch_object=record_main_vtable;
+    record_main_vtable[210]=get_record_control;
+    *(void **)0x11890b4=&dispatch_object;
+    install(0x4010e4,horn_obj_set);
+    install(0x401060,release_list);
+    install(0x401144,compare_record_caption);
+    install(0x4012e8,release);
+    install(0x4012ec,release);
+    install(0x401278,copy_delay_format);
+    install(0x401090,finish_delay);
+    put((Variant *)0x11871f0,input[0]);
+    u16 index=(int)input[1];
+    ((void (STD *)(void *,u16 *))0xac9dd0)(form,&index);
+    fail(99);
+}
 static void record_fixture(int operation,double *input) {
     install(0x4010e4,horn_obj_set);
     install(0x401060,release_list);

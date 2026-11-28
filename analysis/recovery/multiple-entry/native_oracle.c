@@ -37,6 +37,40 @@ static double STD decimal_power(double base,double exponent) {
 static double local(unsigned offset) { return number((Variant *)(locals-offset)); }
 static double member(unsigned offset) { return number((Variant *)(form+offset)); }
 #include "record_fixture.inc"
+static int STD filter_control_item(void *self,int index,void **out) {
+    (void)self; (void)index;
+    *out=&record_control;
+    return 0;
+}
+static void crossover_fixture(double *input) {
+    static void *wizard_vtable[256];
+    static Variant coefficients[9][8], controls[9][2];
+    const unsigned fields[]={3892,3920,3948,4004,4060,4032,4088,3836,3864};
+    for(unsigned i=0;i<9;++i) {
+        *(Variant **)(form+3584+28*i)=coefficients[i];
+        *(Variant **)(form+fields[i])=controls[i];
+        put(&controls[i][0],i<7 ? input[i+2] : 0);
+        put(&controls[i][1],i<7 ? input[i+2] : 0);
+        put(&coefficients[i][(int)input[9]-1],input[11+i]);
+        put(&coefficients[i][(int)input[10]-1],input[20+i]);
+    }
+    *(void **)form=wizard_vtable;
+    wizard_vtable[1]=wizard_vtable[2]=ignore_ref;
+    wizard_vtable[251]=get_record_control;
+    record_control_vtable[16]=filter_control_item;
+    record_control_vtable[20]=read_record_caption;
+    bind_ascii_caption(input[1] ? " On" : " Off");
+    put((Variant *)0x1187320,input[0]);
+    install(0x4010e4,horn_obj_set);
+    install(0x401060,release_list);
+    install(0x401144,compare_record_caption);
+    install(0x4012e8,release);
+    install(0x4012ec,release);
+    ((void (STD *)(void *))0xafabc0)(form);
+    ((double *)0x30010080)[0]=number(&controls[7][0]);
+    ((double *)0x30010080)[1]=number(&controls[8][0]);
+    fail(0);
+}
 static Variant *FAST store_result(Variant *out, Variant *source) {
     copy(out,source);
     if (ways==4 && (u32)__builtin_return_address(0)==0xaf102f) {
@@ -82,6 +116,8 @@ void run(void) {
     install(0x401018,store_result);
     double *input=(double *)0x30011004;
     if (ways==11 || ways==12) record_fixture(370+ways,input);
+    if (ways==13) delay_fixture(input);
+    if (ways==14) crossover_fixture(input);
     if (ways==8) {
         int entry=input[8];
         if (input[6]<0 || input[6]>2 || (entry!=2 && entry!=3) || (entry==3 && input[9]!=3)) fail(96);

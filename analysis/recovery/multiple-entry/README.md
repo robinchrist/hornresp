@@ -112,3 +112,58 @@ layout has fixed selector 0. The three-driver, three-section layout has
 fixed selector 3. Use `with_entry(index, ...)` to change polarity, delay,
 crossover, chamber, duct or filling in an active assembly. The activation
 layer consumes prepared records.
+
+## Editor controls
+
+`with_automatic_delay(index)` uses the selected entry's horn length plus
+the throat driver's prepared duct length, less the offset driver's prepared
+duct length. For native chamber-to-duct records, the length through the
+chamber is its volume in cm³ divided by area in cm². Include that effective
+axial length in the prepared serial `EntryDriver.duct` path. Original
+`0xac9dd0` clamps the difference to 0–200 cm, formats to two decimals and
+switches back to centimetres. Operation 383 executes the caption handler
+through its clamp, before the already qualified numeric formatting path.
+`toggle_delay_unit`, `delay_value` and `with_delay` implement the prepared
+centimetre and millisecond views from `0xac9980` and `0xa6c100`. Signed
+manual delay adjusts the source phase by minus angular wavenumber times cm.
+
+`MultipleEntryFilter` gives each way an independently enabled band-pass and
+four parametric EQ bands. Butterworth and Linkwitz–Riley use the stored
+crossover polynomials. The native alignment event `0xac72e0` rounds odd
+Butterworth orders up to the next even order when switching to Linkwitz–Riley
+and carries that order back on the reverse switch. Per-side slope labels
+use the native `6*order` dB/octave or `20*order` dB/decade. Operation 384
+executes `0xafabc0` with prepared filter settings and coefficient tables.
+The EQ kinds, switches and shifts correspond to `0xacc930`, coefficient
+preparation in `0xabf0c0` and the four complex products in `0xb11e20`.
+`with_equalizer` accepts peaking, low shelf, high shelf, low pass and high
+pass. Switching an EQ band off retains its settings. Low and high pass
+zero the gain control. The active BPF switch is distinct from EQ switches.
+
+`reset_filters()` applies the F5 branch in `0xa46c20` to each way. It sets
+both cutoffs to zero, returns to first-order Butterworth and dB/octave, and
+sets all EQ bands to Off, zero frequency and gain, Q=.01 and peaking kind.
+The separate crossover On/Off switch and acoustic and amplifier settings
+remain in the edited design. This statically recovered event is exercised
+through the portable editor and Matplotlib, alongside the numerical fixture.
+
+`MultipleEntryMemory` retains the opening baseline, four working slots and
+the latest captured power curve. Solo power still uses total output for
+the baseline trace. The baseline and capture use the form paths in
+`0xa46c20`, `0xaa33f0`, `0xae8180` and `0xaea2b0`. The portable session can
+also display the previous design, independently of the captured trace.
+Its two displayed windows have 371 shared-grid bins. They span 10–2000 or
+100–20000 Hz at a 10-Hz sweep scale, with the same decade shift at a 1-Hz
+scale. The complete `wizard.chart(...).export(...)` grid is unaffected.
+Native SPL steps cycle 5 → 6 → 3 → 5 dB with 50/48/48 dB vertical spans
+(`0xa46750`, `0xaa33f0`).
+
+`plot_multiple_entry(session)` wires the power, impedance and displacement
+views. Double-click the axis labels for frequency and SPL display changes.
+F1–F4 store, Ctrl+F1–F4 recall, Ctrl+C captures power and Ctrl+V shows or
+hides it. Alt+B restores all controls and Ctrl+Alt+B saves a baseline.
+`restore_slider` provides the single-control B action programmatically.
+Escape clears the EQ frequency marker and holding V shows the axial
+schematic and entry labels. The editor accepts prepared numerical changes
+through its methods. Windows focus, scrollbars, slider keyboard repeat,
+menus, exporter dialogs and record I/O are outside this portable view.
