@@ -47,6 +47,8 @@ for address, before in ((0xCF2CA8, '66833d1084'), (0xDA8D81, '66391dd87c'),
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 for address, before in ((0xE4E448, '8b0656ff90'), (0xE4EA22, '6850eae400')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
+for address, before in ((0xE10A06, 'c745fc120000'), (0xE11141, 'c745fc2f0000')):
+    patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
 subprocess.run([
@@ -62,6 +64,8 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
                 'interpolated_area': '0xe4dc90', 'save_volume': '0xcf3af3',
                 'dual_acoustic': '0xe7bf90', 'dual_voltage': '0xe8377f',
                 'filter_enable': '0xdbbf16', 'filter_import': '0x634121',
-                'cycle_flare': '0xe4e200', 'automatic_areas': '0xe4c2b0'},
+                'cycle_flare': '0xe4e200', 'automatic_areas': '0xe4c2b0',
+                'export_spl_row': '0xe10c2c', 'export_ze_row': '0xe12086',
+                'export_displacement_txt_row': '0xe134f7', 'export_displacement_csv_row': '0xe13f8b'},
     'patches': patches,
 }, indent=2) + '\n')

@@ -12,7 +12,11 @@
     "filter_enable": "0xdbbf16",
     "filter_import": "0x634121",
     "cycle_flare": "0xe4e200",
-    "automatic_areas": "0xe4c2b0"
+    "automatic_areas": "0xe4c2b0",
+    "export_spl_row": "0xe10c2c",
+    "export_ze_row": "0xe12086",
+    "export_displacement_txt_row": "0xe134f7",
+    "export_displacement_csv_row": "0xe13f8b"
   },
   "patches": {
     "0xe4dc9b": [
@@ -685,6 +689,14 @@
     ],
     "0xe4ea22": [
       "6850eae400",
+      "ff25f8124000"
+    ],
+    "0xe10a06": [
+      "c745fc120000",
+      "ff25f8124000"
+    ],
+    "0xe11141": [
+      "c745fc2f0000",
       "ff25f8124000"
     ]
   }

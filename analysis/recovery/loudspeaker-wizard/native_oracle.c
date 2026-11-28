@@ -20,6 +20,9 @@ static const u16 profiles[3][4]={{'C','o','n',0},{'E','x','p',0},{'P','a','r',0}
 static const u32 flare_buttons[]={0x4522a0,0x4586ec,0x458588,0x45cff0,
                                   0x45d0c0,0x45d230,0x45d248};
 static u16 *flare_captions[5];
+static u16 export_decimal[2], export_separator[2];
+static short export_filled;
+static unsigned export_kind;
 typedef Variant *(STD *Format)(Variant *,Variant *,Variant *,int,int);
 
 static double *area(unsigned i) {return (double *)(editor+1424+8*i);}
@@ -76,6 +79,8 @@ static void capture(void) {
                 if(flare_captions[i]==(void *)flare_buttons[j]) out[i-1]=j;
     } else if(operation==14) {
         for(unsigned i=0;i<8;++i) out[i]=*area(i);
+    } else if(operation==15) {
+        out[2]=export_kind==4?*(int *)(frame+3500-0x28):number((Variant *)0x1187320);
     } else if(operation==12) {
         if(filter_probes!=2) finish(97);
         for(unsigned i=0;i<7;++i) out[i]=number(overlay_chart+i);
@@ -139,6 +144,46 @@ static Variant *FAST wizard_varg_move(Variant *destination, Variant *source) {
         return destination;
     }
     return full_copy(destination,source);
+}
+static Variant *STD export_find_decimal(Variant *out, int flags, Variant *what, Variant *text, int start) {
+    if(flags || start!=1 || what->type!=8 || text->type!=8) finish(97);
+    const u16 *value=text->value.p,*search=what->value.p;
+    unsigned i=0;
+    while(value[i] && value[i]!=search[0]) ++i;
+    if(!value[i]) finish(97);
+    return put(out,i+1);
+}
+static void STD export_replace_decimal(Variant *from,int count,int start,Variant *to) {
+    if(count!=0x3fffffff || start<1 || from->type!=8 || to->type!=8) finish(97);
+    ((u16 *)to->value.p)[start-1]=((u16 *)from->value.p)[0];
+}
+static short STD export_file(Variant *number) { return 1; }
+static void export_print(void *descriptor,int file,...) {
+    unsigned count=export_kind==2 || export_kind==3?3:5;
+    void **args=(void **)(&file+1);
+    unsigned bytes=0;
+    unsigned long long chunks[7]={0};
+    for(unsigned i=0;i<count;++i) {
+        u16 *part;
+        if(export_kind==4 && i%2==0) {
+            part=args[i];
+        } else {
+            Variant *field=args[i];
+            if(field->type!=8) finish(97);
+            part=field->value.p;
+        }
+        while(*part) {
+            if(bytes==42 || *part>127) finish(97);
+            chunks[bytes/6]|=(unsigned long long)*part++ << ((bytes%6)*8);
+            ++bytes;
+        }
+    }
+    out[0]=bytes;
+    for(unsigned i=0;i<7;++i) out[3+i]=(double)chunks[i];
+    if(export_kind!=4) finish(0);
+}
+static __attribute__((naked,noreturn)) void export_enter(u32 address) {
+    __asm__ volatile("lea frame+3500,%ebp; mov 4(%esp),%eax; jmp *%eax");
 }
 static u32 STD filter_probe(void *self, Variant *frequency, Variant *gain, Variant *angle) {
     Request *r=(Request *)0x30010000;
@@ -476,7 +521,7 @@ void run(void) {
     Request *r=(Request *)0x30010000;
     const unsigned flags=r->operation>>8;
     operation=r->operation&255;
-    locale_id=0x409;
+    locale_id=operation==15 && flags&8?0x407:0x409;
     u16 fpu=0x27f;
     __asm__ volatile("fninit; fldcw %0"::"m"(fpu));
 #include "oleaut_setup.inc"
@@ -609,6 +654,24 @@ void run(void) {
         editor_methods[3640/4]=0xe4dc90;
         editor_methods[1280/4]=(u32)capture;
         ((Auto)0xe4c2b0)(editor);
+    } else if(operation==15) {
+        static const u32 starts[]={0xe10c2c,0xe12086,0xe134f7,0xe13f8b,0xe1099e,0xe110c1};
+        export_kind=flags&7;
+        if(export_kind>=sizeof(starts)/sizeof(starts[0])) finish(97);
+        export_decimal[0]=flags&8?',':'.';
+        export_separator[0]=export_kind==3?(flags&8?';':','):9;
+        export_filled=flags&16?-1:0;
+        Variant separator={.type=8,.value.p=export_separator};
+        *(Variant *)(frame+3500-(export_kind==2 || export_kind==3?0x4c:0x48))=separator;
+        *(void **)0x1187284=export_decimal;
+        *(void **)0x11888b0=&export_filled;
+        put((Variant *)0x1187320,r->input[0]);
+        put((Variant *)0x11879a8,r->input[1]); put((Variant *)0x1187c00,r->input[1]);
+        put((Variant *)0x1187740,r->input[2]); put((Variant *)0x1187c10,r->input[2]);
+        put((Variant *)0x1187274,r->input[1]); put((Variant *)0x118760c,r->input[3]);
+        install(0x4011f8,export_file); install(0x4011ac,export_print);
+        install(0x4011e0,export_find_decimal); install(0x4012b8,export_replace_decimal);
+        export_enter(starts[export_kind]);
     }
     finish(97);
 }

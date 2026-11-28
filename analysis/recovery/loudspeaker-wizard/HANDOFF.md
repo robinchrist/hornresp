@@ -181,5 +181,22 @@ the selected filter's three evaluated probe responses. The Equaliser tab uses
 the same operations in its separate branch of `0x631AA0`. The underlying
 crossover and equalizer arithmetic is covered by the filter-binding fixture.
 
+### F9 chart files
+
+`export_loudspeaker_wizard_chart(wizard, driver, chart='spl', file_format='frd')`
+recalculates the selected Wizard samples. SPL supports TXT/FRD and uses
+wrapped phase. Electrical impedance supports TXT/ZMA. Displacement supports
+TXT/CSV. Use `driver_index=0` or `1` to select a Dual Offset TL diaphragm.
+TXT, FRD and ZMA have tab-separated, fixed-width fields and a decimal point.
+Displacement CSV uses the decimal choice and the corresponding delimiter.
+
+The original `0xE10590`, `0xE11A30`, `0xE12E40` and `0xE14750` writers
+evaluate 532 logarithmic rows when filling is off, followed by exactly
+2000 × frequency scale. With active filling they evaluate 371 logarithmic
+rows followed by exactly 2000 Hz. The x86 fixture checks both branch bounds,
+the original Power heading, and the original two-stage numeric and width
+formatting in SPL, Ze and displacement output. Python tests compare
+first and last rows on calculated ordinary and filled Dual Offset TL systems.
+
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

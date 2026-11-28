@@ -938,3 +938,58 @@ def calculate_dual_offset_tl_chart(wizard, driver, *, radiation='front',
     delays = clean_group_delay(delays[:-1]) + (delays[-1],)
     return DualOffsetTLChart(responses, phases, delays, radiation, options.get('sound_speed_cm_s', 34400),
                              filter_available)
+
+
+def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format='txt', decimal='.',
+                                     frequency_scale=10, radiation='front', driver_index=None,
+                                     rear_chamber=None, committed=False, **options):
+    """Return the F9 chart as ASCII with the original header, grid and formatting."""
+    from hornresp import calculate_horn
+    from hornresp_chart_export import _HEADERS, _ascii_rows, _chart_decimal, _export_settings, _ze
+    from hornresp_chart_sample import response_phase
+
+    if chart not in ('spl', 'ze', 'displacement'):
+        raise ValueError('Select spl, ze or displacement')
+    if not isfinite(frequency_scale) or frequency_scale <= 0:
+        raise ValueError('Frequency scale must be positive and finite')
+    file_format, separator = _export_settings(chart, file_format, decimal)
+    dual = isinstance(wizard, DualOffsetTLWizard)
+    if chart == 'displacement' and dual:
+        if type(driver_index) is not int or driver_index not in (0, 1):
+            raise ValueError('Choose driver 0 or 1 for Dual Offset TL displacement')
+    elif driver_index is not None:
+        raise ValueError('Driver selection applies to Dual Offset TL displacement')
+    if not dual:
+        options = {**loudspeaker_wizard_calculator_inputs(
+            wizard, driver, rear_chamber=rear_chamber, committed=committed), **options}
+    filled = wizard.filling_enabled and any(
+        value and value.tal_percent and value.airflow_resistivity_mks for value in wizard.fillings)
+    upper = 2000 if filled else 2000 * frequency_scale
+    frequencies = (frequency_scale * 10**(i/161) for i in range(371 if filled else 532))
+    digits = (2, 3) if chart == 'displacement' else (2, 2, 2)
+    width = 0 if file_format == 'csv' else 8
+    point_separator = decimal if file_format == 'csv' else '.'
+    rows = [_HEADERS[chart]]
+    for frequency in (*frequencies, upper):
+        if dual:
+            point = calculate_dual_offset_tl(frequency, wizard, driver, rear_chamber=rear_chamber,
+                                             committed=committed, **options)
+            if chart == 'spl':
+                data = point.selected_spl_db(radiation), point.phase_degrees(radiation)
+            elif chart == 'ze':
+                impedance = point.electrical_impedance
+                data = abs(impedance), complex_phase(impedance) / pi * 180
+            else:
+                data = (point.driver_peak_displacements_mm[driver_index],)
+        else:
+            point = calculate_horn(frequency, radiation=radiation, **options)
+            if chart == 'spl':
+                phase, _ = response_phase(point, radiation, wizard.topology == 'OD3')
+                data = point.spl, phase
+            elif chart == 'ze':
+                data = _ze(point)
+            else:
+                data = (point.main_driver.peak_displacement_mm,)
+        rows.append(tuple(_chart_decimal(value, point_separator, precision, width)
+                          for value, precision in zip((frequency, *data), digits)))
+    return _ascii_rows(separator, rows)

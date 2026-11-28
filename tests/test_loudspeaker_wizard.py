@@ -9,17 +9,18 @@ import unittest
 
 from hornresp import (DriverParameters, HornDuct, RearChamber, calculate_horn, calculate_sweep)
 from hornresp_direct_radiators import DirectRadiator
+from hornresp_chart_sample import response_phase
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand
 from hornresp_loudspeaker_wizard import (
     DualOffsetDriveLimits, DualOffsetTLWizard, LoudspeakerWizard, calculate_dual_offset_tl,
-    calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep,
+    calculate_dual_offset_tl_chart, calculate_dual_offset_tl_sweep, export_loudspeaker_wizard_chart,
     loudspeaker_wizard_calculator_inputs, loudspeaker_wizard_filter_overlay,
     solve_dual_offset_acoustics, wizard_filter_available, _wizard_group_delay,
 )
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_profile_losses import normal_filled_segment_transfer, tal_percent_to_native
 from hornresp_segments import cylindrical_transfer, transform_impedance
-from hornresp_topologies import NativeHornSegment
+from hornresp_topologies import HornFilling, NativeHornSegment
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / 'analysis/recovery/loudspeaker-wizard/native'
@@ -48,7 +49,55 @@ def endpoints(segments):
     return tuple(a for segment in segments for a in (segment.throat_area_cm2, segment.mouth_area_cm2))
 
 
+def native_export_row(kind, values, *, decimal='.', filled=False):
+    receipt = native(15, kind + 8*(decimal == ',') + 16*filled, values)
+    data = b''.join(int(chunk).to_bytes(6, 'little') for chunk in receipt[3:])[:int(receipt[0])]
+    return data + b'\r\n' if data else b'', receipt[2]
+
+
 class LoudspeakerWizardTests(unittest.TestCase):
+    def test_f9_exports_the_native_selected_fields_and_grid(self):
+        wizard = LoudspeakerWizard(geometry((35., 55.)))
+        driver = DriverParameters(530, 140, .00025, 6, 18, 3, 1.1)
+        expected_header, final_index = native_export_row(4, ())
+        _, last_hz = native_export_row(5, (0., 0., 0., 1.))
+        rows = []
+        for frequency in (1., last_hz):
+            point = calculate_horn(frequency, wizard.geometry, driver)
+            wrapped_phase, _ = response_phase(point, 'front', False)
+            impedance = point.main_driver.system_electrical_impedance
+            rows.append(((frequency, point.spl, wrapped_phase), (frequency, abs(impedance), degrees(phase(impedance))),
+                         (frequency, point.main_driver.peak_displacement_mm)))
+        for mode, file_format, branch, quantity in (
+                ('spl', 'frd', 0, 0), ('ze', 'zma', 1, 1),
+                ('displacement', 'txt', 2, 2), ('displacement', 'csv', 3, 2),
+        ):
+            data = export_loudspeaker_wizard_chart(
+                wizard, driver, chart=mode, file_format=file_format, decimal=',', frequency_scale=1)
+            lines = data.splitlines(keepends=True)
+            self.assertEqual(len(lines), final_index + 3)
+            if mode == 'spl':
+                self.assertEqual(lines[0], expected_header)
+            for line, values in zip((lines[1], lines[-1]), rows):
+                self.assertEqual(line, native_export_row(branch, values[quantity], decimal=',')[0])
+
+    def test_f9_filling_cap_and_second_driver(self):
+        geometry = tuple(NativeHornSegment('Con', 150, 150, length) for length in (40, 26, 32))
+        wizard = DualOffsetTLWizard(geometry, fillings=(None, HornFilling(380, 50), None))
+        driver = DriverParameters(530, 140, .00025, 6, 18, 3, 1.1)
+        data = export_loudspeaker_wizard_chart(
+            wizard, driver, chart='displacement', driver_index=1, file_format='csv', decimal=',')
+        lines = data.splitlines(keepends=True)
+        _, final_index = native_export_row(4, (), filled=True)
+        self.assertEqual(len(lines), final_index + 3)
+        _, last_hz = native_export_row(5, (0., 0., 0., 10.), filled=True)
+        for line, frequency in ((lines[1], 10.), (lines[-1], last_hz)):
+            point = calculate_dual_offset_tl(frequency, wizard, driver)
+            expected, _ = native_export_row(3, (frequency, point.driver_peak_displacements_mm[1]), decimal=',')
+            self.assertEqual(line, expected)
+        dry = export_loudspeaker_wizard_chart(wizard.set_filling_enabled(False), driver, chart='spl')
+        self.assertEqual(len(dry.splitlines()), 534)
+
     def test_original_flare_events_and_save_transaction(self):
         names = ('Con', 'Exp', 'Par', 'Cyl')
         for profile_ids, selection, stepped, closed, ctrl, automatic in (
