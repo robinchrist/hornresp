@@ -103,6 +103,44 @@ shunts that face and mutates the earlier shared flow before mouth propagation.
 calculation. Its main mechanical loads remain the separately returned final
 faces. Do not normalize its early mouth flows using the final shunted sum.
 
+## Driver source and chart power
+
+Form preparation 0x517250 stores `Mmd_kg` at +1124 and `Cms` at +1172.
+All eleven frmBandPass solvers pass these in the opposite order to 0x1134990.
+Their later impedance blocks repeat the same field order. The ordinary
+mechanical reactance is therefore `ω*Cms − 1/(ω*Mmd_kg)` before the acoustic
+load is reflected onto the diaphragm. `bandpass_driver_network` preserves
+this order for both the real mechanically damped source and complex Cms.
+This use of the fields is specific to frmBandPass.
+
+Advanced semi-inductance (118862c) and complex compliance (118862e) are
+independently selectable. The empirical simple Lossy Le flag (1187532)
+uses `Le_H/Re` in the 0x517250 multiplier, where the main form 0xa1dac0
+uses `Le_mH/Re`. The late simple Lossy Le chart substitutes unattenuated
+Bl, simple Cms and simple coil in its electrical impedance display.
+The outlet and electrical input power still use the earlier source model.
+
+Native `1187d18` is the driver's displayed input power. The solver divides
+`abs(Eg/(Ze+Rg))²*Re(Ze)` by effective Nd, then multiplies by the prepared
+filter magnitude once. Form chart paths 0x4d87e0 and 0x5c1160 save it.
+`PowerReport` exposes that value per driver and the aggregate across Nd.
+Selected acoustic watts are computed from each outlet's air resistance and
+actual outlet flow. Combined watts sum individual sources before interference
+and spacing used by the combined SPL selector.
+
+Supported counts are already absorbed into effective Sd, Mmd, Cms, Re, Bl,
+Rms and Le. Form 0x517250 prepares those fields and their Nd divisor (11887b4).
+The separate main-solver Ns/Np globals 1187970/1187714 are both reset to 1
+in frmBandPass 0x526510. The 0x584440 dispatcher and its eleven solvers call
+the voltage path 0x1134990 directly. They never consult main forced motion
+11872a8, maximum-output 1188450, thermal 1187a34/1187a6c or the loaded
+passive-network transform. The form's 0x52fe80 crossover prepares gain and
+phase from its filter orders, frequencies and coefficients before the
+voltage solve. Its filter response is distinct from a loaded passive circuit.
+The public `EnclosureSelection` still rejects those main-only extra options.
+The form does not write the main normalized throat impedance pair
+118787c/1187bd0. The typed acoustic input load remains available separately.
+
 ## Native fixture and evidence boundary
 
 Run `python analysis/recovery/enclosures/build_native.py`, then
@@ -114,24 +152,21 @@ explicit Thevenin force1 and mechanical load(.002+.003j) are injected at
 0x1134990. Original0x584440 and all selected acoustic equations, branch choices,
 leak shunts and flow projections execute unchanged. Capture occurs before the
 load's SI conversion; APR skips its earlier four mechanical conversion powers.
-`validation.json` records exact packet/output bytes and source/artifact hashes.
+The extended packet sets mode bit 0x1000 and appends the prepared driver,
+Eg/Rg, filter magnitude/phase, advanced parts, simple Lossy Le factor and
+flag, and effective Nd. It restores the original 0x1134990 prologue in the
+private image and executes the original source. BP4 runs through emitted
+watts, SPL, electrical impedance and the native per-driver input power.
+Other modes capture original mouth flows and air resistances before SI load
+conversion. The cases include a coupled BPA with leakage and an ABC port2
+selection using both advanced flags, along with BP4 at effective Nd=2.
+The fixture starts from prepared numerical fields and does not execute
+Windows form editing, the 0x517250 form preparation or record import.
 
-This validates acoustic paths and native external flow projections, not full
-driver-source workflows. These frmBandPass solvers take a prepared active
-filter magnitude/phase through0x1134990 and do not contain the main solver's
-additional series/parallel, forced drive, maximum-output or loaded passive-filter
-branches. Those complete enclosure source-option compositions need their own
-qualification. Special offset PR/vented/closed0x1135b80 is separate remaining
-work, not silently covered by the bandpass system-model tests.
-
-
-## Frozen checkpoint: 8 tests / 144 original-x86 calls
-
-`validation.json` now contains 105 dispatcher/load/flow calls and 39 independent
-selected/combined radiation-tail calls. The earlier 99-call checkpoint remains
-in `validation-prefix-99.json` and `.txt` with its original hashes. The current
-receipt hashes `hornresp.py`, the new load module, tests, saved C exports and both
-private fixture binaries. No tolerance was widened.
+`validation.json` records exact packet/output bytes and source/artifact
+hashes. The earlier 99-call checkpoint remains in `validation-prefix-99.json`
+and `.txt`. The existing injected source and radiation-tail cases retain
+their tolerance.
 
 `native_radiation.c` enters original ABC at0x59e9ba or BP6P at0x58e2ab after
 preparing their documented stack locals, actual external flows, air-resistance

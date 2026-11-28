@@ -5,10 +5,11 @@ are their cylinder/coupling calculations, before driver mechanics and plotting.
 Impedances use native cgs g/(cm^4*s); the two face loads enter mechanics once,
 as a sum. Their individual real parts can be negative in coupled systems.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite, pi
 
 from hornresp_chambers import coupled_tap_loads, sealed_chamber_load
+from hornresp_drivers import main_driver_network, lossy_inductance_factor, mechanical_impedance, voice_coil_impedance
 from hornresp_radiation import piston_radiation_impedance
 from hornresp_segments import cylindrical_transfer, transform_impedance, propagate_pair
 from hornresp_topologies import _matrix_product
@@ -91,6 +92,40 @@ class EnclosureLoad:
     @property
     def input_impedance(self):
         return self.first_face_impedance+self.second_face_impedance
+
+
+def bandpass_driver_network(frequency_hz, area_cm2, moving_mass_g, compliance,
+                            resistance, force_factor, mechanical_resistance,
+                            inductance_mh, first, second, voltage, source_resistance,
+                            *, filter_response=1+0j, **source_options):
+    """Solve the frmBandPass driver with the form's native field ordering."""
+    # 0x517250 prepares each field ordinarily, but all eleven frmBandPass
+    # solvers use Cms as mass and Mmd_kg as compliance in both source and Ze.
+    driver = main_driver_network(
+        frequency_hz, area_cm2, 1000*compliance, moving_mass_g/1000,
+        resistance, force_factor, mechanical_resistance, inductance_mh,
+        first, second, voltage, source_resistance, filter_response=filter_response,
+        **source_options)
+    # 1187d18 uses unfiltered current squared, then applies the amplitude once.
+    # The graph divides by the effective count, which PowerReport does here.
+    electrical = driver.system_electrical_impedance
+    unfiltered_current = voltage/(electrical + source_resistance)
+    return replace(driver, electrical_power=abs(unfiltered_current)**2 * electrical.real * abs(filter_response))
+
+
+def bandpass_lossy_inductance_factor(resistance, inductance_mh, enabled):
+    # frmBandPass 0x517250 uses Le in henries; frmMain first multiplies by 1000.
+    return lossy_inductance_factor(resistance, inductance_mh/1000, enabled)
+
+
+def bandpass_lossy_inductance_display(frequency_hz, load, area_cm2, moving_mass_g,
+                                       compliance, resistance, force_factor,
+                                       mechanical_resistance, inductance_mh):
+    """Simple Lossy Le replaces the chart impedance with the unattenuated model."""
+    acoustic = load.input_impedance * (area_cm2*1e-4)**2 * 1e5
+    mechanical = mechanical_impedance(frequency_hz, 1000*compliance, moving_mass_g/1000,
+                                       mechanical_resistance, acoustic)
+    return voice_coil_impedance(frequency_hz, resistance, inductance_mh) + force_factor**2/mechanical
 
 
 def _real_matrix(matrix):

@@ -55,7 +55,7 @@ from hornresp_hypex_approximator import HypexApproximation, approximate_hypex
 from hornresp_hypex_design import HypexDesign, design_hypex_from_specifications, design_hypex_with_driver
 from hornresp_enclosures import (
     EnclosureChamber, EnclosurePort, EnclosureLoad, EnclosureRadiator, enclosure_load,
-    bandpass_lossy_inductance_display, bandpass_lossy_inductance_factor, bandpass_radiation_driver_flow,
+    bandpass_driver_network, bandpass_lossy_inductance_display, bandpass_lossy_inductance_factor,
 )
 from hornresp_filter_settings import ActiveFilter, Crossover, EqualizerBand, LinkwitzTransform
 from hornresp_math import complex_phase
@@ -1083,7 +1083,8 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
             frequency_hz, space_factor, sound_speed_cm_s, density_g_cm3).real
     inductance_factor = bandpass_lossy_inductance_factor if is_enclosure else lossy_inductance_factor
     bl_multiplier = inductance_factor(driver.resistance, driver.inductance_mh, driver.lossy_inductance)
-    main = main_driver_network(frequency_hz, driver.area_cm2, driver.moving_mass_g,
+    solve_driver = bandpass_driver_network if is_enclosure else main_driver_network
+    main = solve_driver(frequency_hz, driver.area_cm2, driver.moving_mass_g,
                                 driver.compliance, resistance, driver.force_factor,
                                 driver.mechanical_resistance, driver.inductance_mh,
                                 front_load, rear, voltage, source_resistance,
@@ -1116,18 +1117,14 @@ def calculate_horn(frequency_hz: float, segments, driver: DriverParameters,
         angular_correction = index - 10 * log10(4 / space_factor)
     if is_enclosure or is_special_offset:
         flow = main.volume_velocity
-        if is_enclosure:
-            flow = bandpass_radiation_driver_flow(frequency_hz, horn, driver.area_cm2,
-                driver.moving_mass_g, driver.compliance, resistance, driver.force_factor,
-                driver.mechanical_resistance, driver.inductance_mh, voltage, source_resistance,
-                filter_response=filter_response, filter_phase_radians=filter_phase,
-                bl_multiplier=bl_multiplier, loss_compliance=driver.loss_compliance, lossy_coil=lossy_coil)
-        elif horn.radiation_face_impedances is not None:
+        if horn.radiation_face_impedances is not None:
             early_front, early_rear = horn.radiation_face_impedances
-            flow = main_driver_network(frequency_hz, driver.area_cm2, driver.moving_mass_g,
+            flow = solve_driver(frequency_hz, driver.area_cm2, driver.moving_mass_g,
                 driver.compliance, resistance, driver.force_factor, driver.mechanical_resistance,
                 driver.inductance_mh, early_front, early_rear, voltage, source_resistance,
-                filter_response=filter_response).volume_velocity
+                filter_response=filter_response, filter_phase_radians=filter_phase,
+                bl_multiplier=bl_multiplier, loss_compliance=driver.loss_compliance,
+                lossy_coil=lossy_coil).volume_velocity
         response = _enclosure_response(frequency_hz, segments, horn, main, flow, radiation,
             spacing_cm, space_factor, sound_speed_cm_s, density_g_cm3,previous_special_offset)
         report = power_report(main, tuple(r.acoustic_power for r in response.radiators), radiation,

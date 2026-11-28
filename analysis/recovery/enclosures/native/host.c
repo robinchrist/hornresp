@@ -49,6 +49,8 @@ int main(int argc, char **argv) {
     if (mmap((void *)0x30000000, 0x20000, PROT_READ | PROT_WRITE,
              MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED) return 104;
     if (fread((void *)0x30011000, 1, 260, stdin) != 260) return 96;
+    if ((*(uint32_t *)0x30011000 & 0x1000) &&
+        fread((void *)0x30011104, 1, 160, stdin) != 160) return 96;
     enter_compat();
     int status = *(volatile int *)0x300100d0;
     if (status) { fprintf(stderr, "numeric fixture status %d at helper caller %#x\n", status, *(unsigned *)0x300100d4); fprintf(stderr, "diagnostic %g %g at %#x\n", *(double *)0x30010100,*(double *)0x30010108,*(unsigned *)0x30010110); return status; }

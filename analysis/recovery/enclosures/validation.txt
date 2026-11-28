@@ -6,8 +6,13 @@ test_native_passive_substitutions (test_enclosures.EnclosureNativeTests.test_nat
 test_original_leakage_and_prepared_added_length (test_enclosures.EnclosureNativeTests.test_original_leakage_and_prepared_added_length) ... ok
 test_native_abc_selectors_and_spacing_groups (test_enclosures.EnclosureRadiationNativeTests.test_native_abc_selectors_and_spacing_groups) ... ok
 test_native_selected_and_combined_two_sources (test_enclosures.EnclosureRadiationNativeTests.test_native_selected_and_combined_two_sources) ... ok
+test_native_load_source_and_external_flow_composition (test_calculator_enclosures.CalculatorEnclosureTests.test_native_load_source_and_external_flow_composition) ... ok
+test_native_outlet_watts_with_advanced_driver_options (test_calculator_enclosures.CalculatorEnclosureTests.test_native_outlet_watts_with_advanced_driver_options) ... ok
+test_native_selected_port_watts_after_coupled_source_and_leakage (test_calculator_enclosures.CalculatorEnclosureTests.test_native_selected_port_watts_after_coupled_source_and_leakage) ... ok
+test_qualified_source_options_and_fallback_guards (test_calculator_enclosures.CalculatorEnclosureTests.test_qualified_source_options_and_fallback_guards) ... ok
+test_selectors_and_signed_combined_phase (test_calculator_enclosures.CalculatorEnclosureTests.test_selectors_and_signed_combined_phase) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.553s
+Ran 13 tests in 2.382s
 
 OK

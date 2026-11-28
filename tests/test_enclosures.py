@@ -19,8 +19,11 @@ MODES = {'BP4': (40, 2, 1), 'BP6S': (61, 2, 2), 'BP6P': (62, 2, 2),
 CALLS = []
 
 
-def native_enclosure(mode, values):
-    packet = struct.pack('<I32d', MODES[mode][0], *values)
+def native_enclosure(mode, values, drive=None):
+    if drive is None:
+        packet = struct.pack('<I32d', MODES[mode][0], *values)
+    else:
+        packet = struct.pack('<I52d', MODES[mode][0] | 0x1000, *values, *drive)
     result = subprocess.run([str(ORACLE/'oracle'), str(ORACLE/'image.bin'),
         str(ORACLE/'helpers.bin')], input=packet, capture_output=True, timeout=5, check=True)
     output = struct.unpack('<10d', result.stdout)

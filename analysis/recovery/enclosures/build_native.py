@@ -61,6 +61,9 @@ int main(int argc, char **argv) {
 ''')
 host = host.replace('fread((void *)0x30010000, 1, 100, stdin) != 100',
                     'fread((void *)0x30011000, 1, 260, stdin) != 260')
+host = host.replace('    enter_compat();', '''    if ((*(uint32_t *)0x30011000 & 0x1000) &&
+        fread((void *)0x30011104, 1, 160, stdin) != 160) return 96;
+    enter_compat();''')
 (OUT / 'host.c').write_text(host)
 subprocess.run(['gcc', '-m32', '-O1', '-fno-pie', '-no-pie', '-fno-stack-protector',
                 '-fno-builtin', '-nostdlib', '-static', '-Wl,--build-id=none',
