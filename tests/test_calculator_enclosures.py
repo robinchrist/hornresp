@@ -54,7 +54,7 @@ class CalculatorEnclosureTests(unittest.TestCase):
                 self.assertClose(response.horn.second_face_impedance,second)
                 # The existing original driver fixture may sqrt a signed face power;
                 # its electrical/flow outputs remain valid independent of that display.
-                main=native_driver(104,(frequency,500,.3,.080,6,15,2,.5,
+                main=native_driver(104,(frequency,500,80,.0003,6,15,2,.5,
                     first.real,first.imag,second.real,second.imag))
                 self.assertClose(response.driver.volume_velocity,complex(*main[8:10]))
                 self.assertClose(response.driver.electrical_impedance,complex(*main[5:7]))

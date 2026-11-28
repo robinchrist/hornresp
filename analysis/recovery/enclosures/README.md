@@ -105,13 +105,13 @@ faces. Do not normalize its early mouth flows using the final shunted sum.
 
 ## Driver source and chart power
 
-Form preparation 0x517250 stores `Mmd_kg` at +1124 and `Cms` at +1172.
-All eleven frmBandPass solvers pass these in the opposite order to 0x1134990.
-Their later impedance blocks repeat the same field order. The ordinary
-mechanical reactance is therefore `ω*Cms − 1/(ω*Mmd_kg)` before the acoustic
-load is reflected onto the diaphragm. `bandpass_driver_network` preserves
-this order for both the real mechanically damped source and complex Cms.
-This use of the fields is specific to frmBandPass.
+Form preparation 0x517250 writes the compliance from 0x11871d0 to +1124
+and the mass from 0x1187650 to +1172, converting the mass to kilograms.
+The ordinary mechanical reactance in the original source and Ze blocks
+is `ω*Mmd_kg − 1/(ω*Cms)` before acoustic loading. The earlier fixture
+seeded the two fields in the opposite order. The complete original BP4
+and BP6P design exports verify the corrected ordering against SPL and
+wrapped phase on every exported frequency.
 
 Advanced semi-inductance (118862c) and complex compliance (118862e) are
 independently selectable. The empirical simple Lossy Le flag (1187532)

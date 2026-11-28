@@ -98,11 +98,9 @@ def bandpass_driver_network(frequency_hz, area_cm2, moving_mass_g, compliance,
                             resistance, force_factor, mechanical_resistance,
                             inductance_mh, first, second, voltage, source_resistance,
                             *, filter_response=1+0j, **source_options):
-    """Solve the frmBandPass driver with the form's native field ordering."""
-    # 0x517250 prepares each field ordinarily, but all eleven frmBandPass
-    # solvers use Cms as mass and Mmd_kg as compliance in both source and Ze.
+    """Solve the frmBandPass driver and retain its input-power convention."""
     driver = main_driver_network(
-        frequency_hz, area_cm2, 1000*compliance, moving_mass_g/1000,
+        frequency_hz, area_cm2, moving_mass_g, compliance,
         resistance, force_factor, mechanical_resistance, inductance_mh,
         first, second, voltage, source_resistance, filter_response=filter_response,
         **source_options)
@@ -123,7 +121,7 @@ def bandpass_lossy_inductance_display(frequency_hz, load, area_cm2, moving_mass_
                                        mechanical_resistance, inductance_mh):
     """Simple Lossy Le replaces the chart impedance with the unattenuated model."""
     acoustic = load.input_impedance * (area_cm2*1e-4)**2 * 1e5
-    mechanical = mechanical_impedance(frequency_hz, 1000*compliance, moving_mass_g/1000,
+    mechanical = mechanical_impedance(frequency_hz, moving_mass_g, compliance,
                                        mechanical_resistance, acoustic)
     return voice_coil_impedance(frequency_hz, resistance, inductance_mh) + force_factor**2/mechanical
 

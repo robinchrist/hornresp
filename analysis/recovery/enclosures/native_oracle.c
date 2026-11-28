@@ -140,8 +140,8 @@ void run(void) {
     put((Variant *)(enclosure_object+1268),area_cm2);
     if(enclosure_full_source) {
         put((Variant *)(enclosure_object+1284),area_cm2*1e-4);
-        put((Variant *)(enclosure_object+1124),driver[1]/1000);
-        put((Variant *)(enclosure_object+1172),driver[2]);
+        put((Variant *)(enclosure_object+1124),driver[2]);
+        put((Variant *)(enclosure_object+1172),driver[1]/1000);
         put((Variant *)(enclosure_object+1220),driver[3]);
         put((Variant *)(enclosure_object+84),driver[4]*driver[17]);
         put((Variant *)(enclosure_object+1108),driver[4]);
