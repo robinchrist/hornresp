@@ -12,6 +12,7 @@ from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, Multiple
 from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetTLResponse, DualOffsetTLWizard,
                                          LoudspeakerWizard, calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)
+from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, RectangularPortTube,
                                      ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
                                      design_tube_length, dipole_path_length, exact_le_cleach_profile, offset_path_length,
