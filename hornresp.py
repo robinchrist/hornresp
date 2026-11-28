@@ -12,6 +12,7 @@ from hornresp_multiple_entry import (EntryDriver, EntryNetworkResponse, Multiple
 from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetTLChart, DualOffsetTLResponse, DualOffsetTLWizard,
                                          LoudspeakerWizard, calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          calculate_dual_offset_tl_chart, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)
+from hornresp_derived import DerivedChart, Loudness, loudness, loudness_chart, plot_derived_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, RectangularPortTube,
                                      ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
@@ -1085,6 +1086,9 @@ class HornSweep:
 
     def spectrogram(self) -> ImpulseSpectrogram:
         return impulse_spectrogram(self.impulse_response(), frequency_scale=self.responses[11].frequency_hz)
+
+    def loudness_chart(self, unit='phon'):
+        return loudness_chart(self, unit)
 
     def phase_chart(self, mode='wrapped', *, offset_delay_ms=None) -> PhaseChart:
         """Display standard wrapped, fixed unwrapped, or offset-corrected phase."""
