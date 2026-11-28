@@ -25,8 +25,6 @@ class BoxplanWizardImport:
 
     def calculator_inputs(self, *, rear_chamber=None, front_chamber=None, radiation=None, committed=True):
         """Use the imported drive and space settings with the prepared Wizard."""
-        if self.values[2] < 0:
-            raise ValueError('A negative imported Rg has no calculator binding')
         inputs = loudspeaker_wizard_calculator_inputs(self.wizard, self.driver,
             rear_chamber=rear_chamber if self.values[28] else None, front_chamber=front_chamber,
             radiation=radiation, committed=committed)

@@ -239,8 +239,13 @@ The returned `BoxplanWizardImport` contains a replacement Wizard, effective
 driver, and the imported record entries with their captions. The record
 retains chamber, path and limit entries for callers with separately prepared
 settings. Its `.calculator_inputs()` method binds Ang, Eg, Rg and the updated
-vent geometry for an existing typed port. Negative Rg remains in the imported
-record and is outside the calculator's prepared source model.
+vent geometry for an existing typed port. The import clamps Rg to
+−9999.99 through 99999.99 Ω and applies the original 0.00 format.
+Negative source resistance goes into the original voltage divider
+`I = Eg / (Ze + Rg)`. The fixture drives `0xDF4D97` through `0xDF51DF`
+with prepared electrical and motional impedance and captures current,
+diaphragm flow and displacement. The regression compares both a negative
+value rounded on entry and the native lower bound.
 Here the open Wizard is an ordinary serial horn or a single-driver
 offset horn. The component does not choose or open a workbook file. The
 original form has further geometry mappings for other system selectors.
@@ -303,7 +308,7 @@ Native tests execute the accepted Lp and Lpt portions of `0xDC3BD0`,
 including the original cylindrical correction calculation. They cover
 native `0xDC95B0` Path mode flips and `0xDA86D0` recalculation for the
 three- and four-section offset routes. Public tests exercise prepared rear
-vent, SH absorber, OD/OD1 and dual offset ports.
+vent, normal throat adaptor, SH absorber, OD/OD1 and dual offset ports.
 
 Build with `python analysis/recovery/loudspeaker-wizard/build.py`, then run
 `python analysis/recovery/loudspeaker-wizard/validate.py`.

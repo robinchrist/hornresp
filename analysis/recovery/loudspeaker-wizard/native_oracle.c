@@ -106,6 +106,11 @@ static void capture(void) {
     if(operation==16) {
         out[0]=number(field(856)); out[1]=number(field(888));
         out[2]=number(frame_fr+frame_side); out[3]=number(frame_tal+frame_side);
+    } else if(operation==20) {
+        const unsigned offsets[]={0x284,0x224,0x174,0x324,0x1f4,0x384};
+        for(unsigned i=0;i<6;++i) out[i]=number((Variant *)(frame+3500-offsets[i]));
+        out[6]=number((Variant *)0x1187274);
+        out[7]=number((Variant *)0x1187aa8);
     } else if(operation==19) {
         if(drive_flags&2) {
             out[0]=number(field(2520)); out[1]=*(short *)0x1188890!=0;
@@ -279,6 +284,11 @@ static __attribute__((naked,noreturn)) void boxplan_enter(void) {
 static __attribute__((naked,noreturn)) void prepared_label_enter(u32 address) {
     __asm__ volatile("lea frame+3500,%ebp; lea editor,%esi; mov $0x4005,%edi;"
                      "mov 4(%esp),%eax; jmp *%eax");
+}
+static __attribute__((naked,noreturn)) void ordinary_voltage_enter(void) {
+    __asm__ volatile("lea frame+3500,%ebp; movl $editor,8(%ebp);"
+                     "mov 0x401270,%ebx; mov 0x4011a0,%esi; mov 0x401018,%edi;"
+                     "mov $0xdf4d97,%eax; jmp *%eax");
 }
 static Variant *STD square_air_speed(Variant *out, Variant *exponent, Variant *base) {
     if(number(exponent)!=2) finish(97);
@@ -873,6 +883,15 @@ void run(void) {
         control_methods[84/4]=(u32)label_set;
         install(0x401024,release); install(0x401048,release_list); install(0x40122c,boxplan_copy);
         prepared_label_enter(entries[flags&3]);
+    } else if(operation==20) {
+        put((Variant *)0x1187adc,6.283185307179586*r->input[0]);
+        put(field(1888),r->input[1]);
+        put(field(2664),r->input[2]);
+        put(field(2792),r->input[3]*1e-4);
+        const unsigned offsets[]={0x274,0x294,0x344,0x1f4,0x384};
+        for(unsigned i=0;i<5;++i) put((Variant *)(frame+3500-offsets[i]),r->input[i+4]);
+        install(0x4010d0,square_air_speed); install(0x401024,release); install(0x401048,release_list);
+        ordinary_voltage_enter();
     }
     finish(97);
 }

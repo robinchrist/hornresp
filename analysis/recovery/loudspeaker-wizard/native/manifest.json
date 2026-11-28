@@ -32,7 +32,8 @@
     "lp_profile": "0xdc414d",
     "lpt_profile": "0xdc489a",
     "path_mode": "0xdc9d66",
-    "offset_auto_path": "0xdb13ab"
+    "offset_auto_path": "0xdb13ab",
+    "ordinary_voltage_source": "0xdf4d97"
   },
   "patches": {
     "0xe4dc9b": [
@@ -913,6 +914,10 @@
     ],
     "0xdc9d76": [
       "0f8418040000",
+      "ff25f8124000"
+    ],
+    "0xdf51df": [
+      "8b0db0881801",
       "ff25f8124000"
     ]
   }

@@ -67,7 +67,8 @@ for address, before in ((0xDB7A89, '6683be200300'), (0xDB8DE2, '6683be200300'),
 for address, before in ((0xDC41A8, '8b0e56ff91ec'), (0xDC4913, 'ff90f4040000'),
                         (0xDC497E, '8b0656ff90ec'), (0xDC4A35, '8b0e56ff91ec'),
                         (0xDC4AEC, '8b1656ff92ec'), (0xDC4DCE, '56ff90f40400'),
-                        (0xDB147A, '66833d1e8418'), (0xDC9D76, '0f8418040000')):
+                        (0xDB147A, '66833d1e8418'), (0xDC9D76, '0f8418040000'),
+                        (0xDF51DF, '8b0db0881801')):
     patch(address, bytes.fromhex(before), bytes.fromhex('ff25f8124000'))
 
 (OUT / 'image.bin').write_bytes(image)
@@ -92,6 +93,7 @@ subprocess.run(['objcopy', '-O', 'binary', 'helpers.elf', 'helpers.bin'], cwd=OU
                 'driver_display_label': '0xdc8980', 'passive_count_label': '0xdd0830',
                 'ql_label': '0xdcbcc0', 'passive_mass_labels': ['0xdc58e0', '0xdc8560'],
                 'lp_profile': '0xdc414d', 'lpt_profile': '0xdc489a',
-                'path_mode': '0xdc9d66', 'offset_auto_path': '0xdb13ab'},
+                'path_mode': '0xdc9d66', 'offset_auto_path': '0xdb13ab',
+                'ordinary_voltage_source': '0xdf4d97'},
     'patches': patches,
 }, indent=2) + '\n')

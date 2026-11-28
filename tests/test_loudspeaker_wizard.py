@@ -158,6 +158,27 @@ class BoxplanWizardTests(unittest.TestCase):
                           kw['rear_chamber'].port_length_cm), (35, 65, 19))
         self.assertGreater(calculate_horn(85, **kw).spl, 0)
 
+    def test_negative_imported_source_resistance_executes_the_original_voltage_branch(self):
+        wizard = LoudspeakerWizard(geometry())
+        for frequency, entered, prepared in ((85, '-1.235', -1.24), (135, '-10000', -9999.99)):
+            with self.subTest(entered=entered):
+                text = boxplan_record().replace('parameter=.225', f'parameter={entered}')
+                imported = import_boxplan_wizard(text, wizard)
+                kwargs = imported.calculator_inputs(rear_chamber=RearChamber(35))
+                self.assertEqual(kwargs['source_resistance'], prepared)
+                result = calculate_horn(frequency, **kwargs).main_driver
+                reference = calculate_horn(frequency, **dict(kwargs, source_resistance=0)).main_driver
+                driver = imported.driver
+                electrical = reference.system_electrical_impedance
+                motional = driver.force_factor**2/reference.mechanical_impedance
+                original = native(20, 0, (frequency, kwargs['voltage'], prepared, driver.area_cm2,
+                    driver.force_factor, motional.real, motional.imag, electrical.real, electrical.imag))
+                self.assertAlmostEqual(result.system_current, complex(*original[:2]), places=13)
+                self.assertAlmostEqual(result.volume_velocity, complex(*original[2:4]), places=14)
+                self.assertAlmostEqual(result.terminal_voltage_magnitude,
+                                       abs(complex(*original[:2])*complex(*original[4:6])), places=13)
+                self.assertAlmostEqual(result.peak_displacement_mm, original[6], places=12)
+
     def test_ctrl_import_and_record_gates(self):
         wizard = LoudspeakerWizard(geometry())
         driver = DriverParameters(300, 49, .00045, 6, 10, 1.2, .7)
@@ -302,6 +323,8 @@ class WizardLabelTests(unittest.TestCase):
             port_control=WizardPortControl('throat_adaptor', 60, 22, profile='Par'))
         kw = loudspeaker_wizard_calculator_inputs(serial, driver, front_chamber=front)
         self.assertEqual(kw['front_neck'], NativeHornSegment('Par', 60, serial.geometry[0].throat_area_cm2, 22))
+        self.assertNotEqual(calculate_horn(75, **kw).spl,
+                            calculate_horn(75, **dict(kw, front_neck=None)).spl)
 
         stub = NativeHornSegment('Cyl', 110, 110, 16)
         sh = LoudspeakerWizard(geometry()[:2], topology='SH2',
