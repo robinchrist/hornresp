@@ -95,3 +95,50 @@ def mechanical_chart(sweep, quantity, *, location=None, side='total'):
     else:
         raise ValueError(f'Unknown mechanical chart {quantity!r}')
     return DerivedChart(tuple(p.frequency_hz for p in points), tuple(value(p) for p in points),label)
+
+
+def plot_port_velocity_chart(sweep, *, strouhal=False, ax=None):
+    """Port outlet velocity / Strouhal tool, including the three native limit lines."""
+    from hornresp_derived import plot_derived_chart
+    points = sweep.responses[11:-2]
+    outlets = tuple(p.station('port_outlet') for p in points)
+    curves = (mechanical_chart(sweep,'particle_velocity',location='port_outlet'),mechanical_chart(sweep,'strouhal'))
+    ax = plot_derived_chart(curves[int(strouhal)],ax=ax)
+    good, = ax.plot([],[],color='green')
+    bad, = ax.plot([],[],color='red')
+    limit = 1.
+    visible = False
+
+    def draw_limit():
+        x = curves[0].frequencies_hz
+        threshold = tuple(limit if strouhal else
+                          2*pi*f*.01*sqrt(outlet.area_cm2/pi)/limit for f,outlet in zip(x,outlets))
+        for line, passes in ((good,True),(bad,False)):
+            y = [val if (st > limit) == passes else float('nan') for val,st in zip(threshold,curves[1].values)]
+            line.set_data(x,y)
+            line.set_visible(visible)
+        ax.relim(visible_only=True)
+        ax.autoscale_view()
+        ax.figure.canvas.draw_idle()
+
+    def key(event):
+        nonlocal visible, limit
+        if event.key in ('l','L'):
+            visible = not visible
+        elif event.key in ('+','=','-'):
+            limit = max(1.,min(2.,limit+(-.5 if event.key=='-' else .5)))
+        else:
+            return
+        draw_limit()
+
+    def switch(event):
+        nonlocal strouhal
+        if event.inaxes is ax and event.dblclick and event.button == 1 and event.key in ('control','ctrl'):
+            strouhal = not strouhal
+            ax.update_derived_chart(curves[int(strouhal)])
+            draw_limit()
+
+    ax.figure.canvas.mpl_connect('key_press_event',key)
+    ax.figure.canvas.mpl_connect('button_press_event',switch)
+    draw_limit()
+    return ax

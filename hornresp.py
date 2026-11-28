@@ -14,7 +14,8 @@ from hornresp_loudspeaker_wizard import (DualOffsetAcousticResponse, DualOffsetD
                                          calculate_dual_offset_tl, calculate_dual_offset_tl_sweep,
                                          calculate_dual_offset_tl_chart, loudspeaker_wizard_calculator_inputs, solve_dual_offset_acoustics)
 from hornresp_derived import DerivedChart, Loudness, PowerReport, loudness, loudness_chart, plot_derived_chart, power_chart, power_report
-from hornresp_stations import AcousticStation, DiaphragmReport, mechanical_chart
+from hornresp_power_sample import MaximumOutputSample, PowerSampleReport, calculate_power_sample, power_sample_report
+from hornresp_stations import AcousticStation, DiaphragmReport, mechanical_chart, plot_port_velocity_chart
 from hornresp_driver_front_volume import DriverFrontVolume, driver_front_volume
 from hornresp_geometry_tools import (DipolePath, HornProfileRow, HornSchematic, HornSchematicPanel, HornSystemVolume, HornWireframe, RectangularPortTube,
                                      ThroatAdaptor, acoustic_path_length, design_throat_adaptor,
@@ -62,7 +63,8 @@ from hornresp_driver_conversion import (
 from hornresp_rounding import prepare_temperature_c, round_r8
 from hornresp_resize import RESIZE_FIELDS, ResizeResult, resize_parameters, resize_parameters_numeric
 from hornresp_special_offset import (
-    SpecialOffset, SpecialOffsetLoad, SpecialOffsetOutput, SpecialOffsetPort, special_offset_load, special_offset_output,
+    SpecialOffset, SpecialOffsetClassification, SpecialOffsetLoad, SpecialOffsetOutput, SpecialOffsetPort,
+    classify_special_offset_controls, special_offset_load, special_offset_output,
 )
 from hornresp_special_offset_coupled import SpecialOffsetCoupled, special_offset_coupled_load
 from hornresp_phase_processing import ExcessPhase, excess_phase, extrapolated_phase

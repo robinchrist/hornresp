@@ -148,3 +148,23 @@ class LocalChartTests(unittest.TestCase):
             chart = sweep.mechanical_chart(name)
             self.assertEqual(len(chart.values),532)
             self.assertAlmostEqual(chart.values[0],expected)
+
+    def test_port_limit_and_strouhal_switch(self):
+        from hornresp import RearChamber, plot_port_velocity_chart
+        from matplotlib import pyplot
+        from matplotlib.backend_bases import KeyEvent, MouseEvent
+        sweep = calculate_sweep([NativeHornSegment('Con',200,440,25)],
+            DriverParameters(200,65,.00023,6.4,15,3,.9),RearChamber(12,15,12),radiation='rear')
+        ax = plot_port_velocity_chart(sweep)
+        canvas = ax.figure.canvas
+        self.assertFalse(ax.lines[-1].get_visible())
+        for key in ('l','+','+','+'):
+            canvas.callbacks.process('key_press_event',KeyEvent('key_press_event',canvas,key))
+        self.assertTrue(ax.lines[-1].get_visible())
+        x,y=ax.transAxes.transform((.5,.5))
+        canvas.callbacks.process('button_press_event',MouseEvent('button_press_event',canvas,x,y,
+                                  button=1,key='control',dblclick=True))
+        self.assertEqual(ax.get_ylabel(),'Port outlet Strouhal number')
+        limits={v for line in ax.lines[-2:] for v in line.get_ydata() if v==v}
+        self.assertEqual(limits,{2.})
+        pyplot.close(ax.figure)
