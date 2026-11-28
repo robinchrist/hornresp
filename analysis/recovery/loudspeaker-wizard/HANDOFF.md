@@ -218,7 +218,9 @@ prepared long-face Fr/Tal record. The native fixture enters the air and geometry
 calculation at `0xDB74DF`, skips slider access, then captures Ra, Rs, Fr and
 internal Tal from both original orientation branches in both modes. Ten
 original calls cover zero material, full and partial fill, and the Fr cap.
-The direct-radiator calculator currently models dry frames.
+The calculator binder supplies the prepared filling on the long face.
+Turning Filling off returns to a dry solve and retains Fr and Tal for Save.
+The F9 export uses the same prepared filling and the original 2000 Hz cap.
 
 ### F6 Boxplan import
 

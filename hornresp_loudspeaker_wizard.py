@@ -67,6 +67,10 @@ def _filling_record_values(fillings):
     return tuple(result)
 
 
+def _has_filling(values):
+    return any(value and value.tal_percent and value.airflow_resistivity_mks for value in values)
+
+
 def _cycle_segment_flare(segments, index, all_segments, stepped, automatic, closed_mouth):
     if not isinstance(index, int) or not 0 <= index < len(segments):
         raise ValueError('The flare segment index is inactive')
@@ -220,6 +224,14 @@ class LoudspeakerWizard:
             return self.geometry
         return _saved_segments(self.geometry)
 
+    def _direct_geometry(self, *, retained=False):
+        geometry = self.geometry
+        if not retained and not self.filling_enabled:
+            return replace(geometry, front_filling=None, rear_filling=None)
+        if self.cardioid is not None:
+            return replace(geometry, **{self.cardioid.face + '_filling': self.cardioid.filling})
+        return geometry
+
     @property
     def record_values(self):
         values = {} if isinstance(self.geometry, DirectRadiator) else _record_values(self.committed_geometry)
@@ -295,12 +307,12 @@ class LoudspeakerWizard:
     @property
     def filling_record_values(self):
         """The four saved Fr and Tal pairs, including the native no-fill string."""
-        if self.cardioid is not None:
-            index = 0 if self.cardioid.face == 'front' else 3
-            values = [None] * 4
-            values[index] = self.cardioid.filling if index == 0 else replace(
-                self.cardioid.filling, tal_percent=-self.cardioid.filling.tal_percent)
-            return _filling_record_values(values)
+        if isinstance(self.geometry, DirectRadiator):
+            geometry = self._direct_geometry(retained=True)
+            rear = geometry.rear_filling
+            if rear is not None:
+                rear = replace(rear, tal_percent=-rear.tal_percent)
+            return _filling_record_values((geometry.front_filling, None, None, rear))
         return _filling_record_values(self.fillings)
 
     def set_cardioid_auto(self, enabled, driver_area_cm2=None, **air):
@@ -376,10 +388,12 @@ def loudspeaker_wizard_calculator_inputs(wizard, driver, *, rear_chamber=None, c
             raise ValueError('Supply the rear chamber whose volume the Wizard edits')
         volume = wizard.record_values[28] if committed else wizard.rear_volume_litres
         rear_chamber = replace(rear_chamber, volume_litres=volume)
-    inputs = dict(segments=wizard.committed_geometry if committed else wizard.geometry,
+    segments = wizard.committed_geometry if committed else wizard.geometry
+    if isinstance(segments, DirectRadiator):
+        segments = wizard._direct_geometry()
+    inputs = dict(segments=segments,
                   driver=driver, topology=wizard.topology, rear_chamber=rear_chamber)
-    if wizard.filling_enabled and any(value and value.tal_percent and value.airflow_resistivity_mks
-                                      for value in wizard.fillings):
+    if wizard.filling_enabled and _has_filling(wizard.fillings):
         if wizard.topology != 'normal':
             raise ValueError('The ordinary filling binder requires serial geometry')
         inputs['fillings'] = tuple(value if value and value.tal_percent and value.airflow_resistivity_mks
@@ -1038,8 +1052,11 @@ def export_loudspeaker_wizard_chart(wizard, driver, *, chart='spl', file_format=
     if not dual:
         options = {**loudspeaker_wizard_calculator_inputs(
             wizard, driver, rear_chamber=rear_chamber, committed=committed), **options}
-    filled = wizard.filling_enabled and any(
-        value and value.tal_percent and value.airflow_resistivity_mks for value in wizard.fillings)
+    if not dual and isinstance(options['segments'], DirectRadiator):
+        direct = options['segments']
+        filled = _has_filling((direct.front_filling, direct.rear_filling))
+    else:
+        filled = wizard.filling_enabled and _has_filling(wizard.fillings)
     upper = 2000 if filled else 2000 * frequency_scale
     frequencies = (frequency_scale * 10**(i/161) for i in range(371 if filled else 532))
     digits = (2, 3) if chart == 'displacement' else (2, 2, 2)

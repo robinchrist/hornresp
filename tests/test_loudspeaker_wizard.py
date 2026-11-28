@@ -85,6 +85,22 @@ class UFrameCardioidTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'too shallow'):
             u_frame_cardioid(DirectRadiator('u_frame', 1000, .11, 0), 530)
 
+    def test_cardioid_binding_toggle_and_f9_grid(self):
+        driver = DriverParameters(530, 80, .0005, 6, 15, 2, .7)
+        geometry = DirectRadiator('u_frame', 1000, 0, 40)
+        wizard = LoudspeakerWizard(geometry).set_cardioid_auto(True, driver.area_cm2)
+        kwargs = loudspeaker_wizard_calculator_inputs(wizard, driver)
+        self.assertEqual(kwargs['segments'].rear_filling, wizard.cardioid.filling)
+        self.assertIsNone(kwargs['segments'].front_filling)
+        dry = wizard.set_filling_enabled(False)
+        dry_kwargs = loudspeaker_wizard_calculator_inputs(dry, driver, committed=True)
+        self.assertEqual(dry_kwargs['segments'], geometry)
+        self.assertEqual(wizard.save().fillings, dry.save().fillings)
+        for selected, endpoint, count in ((wizard, 2000, 372), (dry, 20000, 533)):
+            export = export_loudspeaker_wizard_chart(selected, driver, chart='spl')
+            self.assertEqual(len(export.splitlines()), count+1)
+            self.assertEqual(float(export.splitlines()[-1].split()[0]), endpoint)
+
 
 def boxplan_record(*, mode='Nd', joint='S2', mouth='Open'):
     labels = ['parameter'] * 45
