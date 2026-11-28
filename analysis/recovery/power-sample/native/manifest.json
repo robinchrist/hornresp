@@ -1,0 +1,21 @@
+{
+  "base_image_sha256": "9cda541325047f0b1ba51bf415d43ac24ba996e14e066463fb9f67fc04f1338c",
+  "entries": {
+    "thermal": "0xcc3a2d",
+    "maximum_displacement_and_label": "0xccaec8"
+  },
+  "patches": {
+    "0x116e580": [
+      "66833d1e8418",
+      "ff25f4124000"
+    ],
+    "0xcc3b6e": [
+      "66833df07c18",
+      "ff25f8124000"
+    ],
+    "0xccb370": [
+      "ba01000000b9",
+      "ff25f8124000"
+    ]
+  }
+}
