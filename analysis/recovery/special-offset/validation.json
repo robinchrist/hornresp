@@ -2516,7 +2516,7 @@
   ],
   "sha256": {
     "analysis/initial/extracted/Hornresp.exe": "7d0c1433bd672229b9f0c46ec110d9175afc62f2068a163a4c15ebd6ca1faee5",
-    "analysis/recovery/special-offset/HANDOFF.md": "66d7f26edb7bb2937ca790f307d7b729a63dd391efdc4484149daa41832b4aea",
+    "analysis/recovery/special-offset/HANDOFF.md": "fcd279b0016a42cb0ad9317074bceb67a2e17e9eb2da48c25871ef536af30b15",
     "analysis/recovery/special-offset/build_native.py": "7f873e6ff84dcd1460f1df77d7040a9a1666b9201fe36b6defed69e5da238a2e",
     "analysis/recovery/special-offset/classifier_fixture.inc": "6ef9d3396524db8a2e88ea583674cb1595d94b641112f638c606a5a555a63fa5",
     "analysis/recovery/special-offset/native/helpers.bin": "e7278e3d577b685568969b28a79beb06186f54d9972dd5d322cb561d7940a6d4",
@@ -2536,7 +2536,7 @@
     "analysis/recovery/topologies/native_oracle.c": "26ff4bddce0d9a591b985956470058705268751d184d6c546aa00a433336b24a",
     "analysis/recovery/topologies/native_oracle_host.c": "522f535385bd298bd15436134a82102d0bfa9860b6c13b16076e5f6c85a31a5d",
     "hornresp_drivers.py": "3a22933a8ac4db2df08cc1e3d56cdeef1bf351dde1e995dcdd646c70aefd595a",
-    "hornresp_enclosures.py": "8ca5368af80c3eddf282a024ca3af34d7a3b8c221a294e03cec7ad37fd597392",
+    "hornresp_enclosures.py": "09668ba1dfe6292b80be833617dacd7a7178946c33c7c945ea362f990d0ef992",
     "hornresp_filters.py": "c641c354bf9f4a7c2aa9fd036ce5c3fc06b51963ac686fdda9ceb74f14ef8fe3",
     "hornresp_math.py": "06b80a681e2d3f2f78294400b549f3bbc1364dddea7bed68e1ce6694e9219657",
     "hornresp_phase.py": "4df34d0a41069ebb1e0515b2d80b466fc1e230d2f5314b1ecafd03778614fd2e",
@@ -2544,8 +2544,8 @@
     "hornresp_rounding.py": "2d8c25e3bb908344bbb2dc076c138924dbf7f2c99d7fe823851c10c2e49fe319",
     "hornresp_segments.py": "bfde5cce405bd27ffcf8eb0ece44a5c6a85e92f70aca9d97cc04835992ed856d",
     "hornresp_special.py": "0c83ebeffcbeb1cc0dff7a91916193d04618aca320dd60d5979012f8bb613574",
-    "hornresp_special_offset.py": "3a9be015fa0071cfe90aaf965389b906075a7da79da5278220f840b28eeffedd",
-    "hornresp_topologies.py": "4a836b56011181f91f1f062a8198d4da675b673bb37dcdc6a137d5c5843427b0",
+    "hornresp_special_offset.py": "4a9b86b1ff69888846ae71f5633a8a58002df887528212463265894e804d600b",
+    "hornresp_topologies.py": "15764c548135974fe2cf164fc30f479e8f641dcb005e14946164fcc2c2e7910d",
     "tests/test_special_offset.py": "f7a90bc2fc6842a9310c0a41263d94123822615f3b1aac78423f81a458c9aa6f"
   }
 }

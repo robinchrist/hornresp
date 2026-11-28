@@ -13,6 +13,6 @@ test_original_special_profile_rasters (test_wavefront_record.WavefrontRecordTest
 test_original_topology_and_chamber_source_placement (test_wavefront_record.WavefrontRecordTests.test_original_topology_and_chamber_source_placement) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 9.787s
+Ran 13 tests in 5.777s
 
 OK

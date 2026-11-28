@@ -3,11 +3,11 @@
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "native_calls": 68,
+  "native_calls": 69,
   "calls_by_oracle": {
     "analysis/recovery/direct-radiators/native/oracle": 57,
     "analysis/recovery/drivers_chambers/native/oracle": 7,
-    "analysis/native-oracle/oracle": 4
+    "analysis/native-oracle/oracle": 5
   },
   "cases": [
     {
@@ -2253,6 +2253,39 @@
         0.0,
         0.0
       ]
+    },
+    {
+      "oracle": "analysis/native-oracle/oracle",
+      "operation": 36,
+      "inputs": [
+        1000.0,
+        1000.0,
+        1000.0,
+        34400.0,
+        0.0,
+        0.0,
+        90.0,
+        2.0,
+        2.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "input_hex": "240000000000000000408f400000000000408f400000000000408f400000000000cce04000000000000000000000000000000000000000000080564000000000000000400000000000000040000000000000000000000000000000000000000000000000",
+      "exit_code": 0,
+      "output_hex": "de245fe8af212440000000000000f03f000000000000f03f40007b37b0fcef3fd0c5b398197ee63f4c964133593fd23f64922f43c1a9c23f64922f43c1a9c23f0000000000408f400000000000cce040",
+      "outputs": [
+        10.065795194257984,
+        1.0,
+        1.0,
+        0.9995957454302768,
+        0.7028930647340363,
+        0.2851164818333458,
+        0.14580550938184722,
+        0.14580550938184722,
+        1000.0,
+        34400.0
+      ]
     }
   ],
   "sha256": {
@@ -2281,15 +2314,15 @@
     "analysis/recovery/topologies/build_native.py": "0e9302543da49d9c2ac7fcbef4e95680c9efdb291f9a44df95e1a977501ae70d",
     "analysis/recovery/topologies/native_oracle.c": "26ff4bddce0d9a591b985956470058705268751d184d6c546aa00a433336b24a",
     "analysis/recovery/topologies/native_oracle_host.c": "522f535385bd298bd15436134a82102d0bfa9860b6c13b16076e5f6c85a31a5d",
-    "hornresp_direct_radiators.py": "15853f40459a25db826d11b68f3d98b03e48f1170e8744c5c92058c232603038",
-    "hornresp_directivity.py": "7ed645a448937020cd73253b20763ffc531b1b8e021ed2713202f0c08850af6e",
-    "hornresp_drivers.py": "b2043f3c90a867cd0064dd76995482fe9ea566b0c885b990a27e5944d26c7b3e",
+    "hornresp_direct_radiators.py": "1edd6664be0f313e063d970f644327c08ded27c39e4d3fb2f5c38015929e2c18",
+    "hornresp_directivity.py": "ad22874e1039d6e10fa537360491ece99ab2aed6af3a3f7162dccbd8ecae9cdd",
+    "hornresp_drivers.py": "3a22933a8ac4db2df08cc1e3d56cdeef1bf351dde1e995dcdd646c70aefd595a",
     "hornresp_math.py": "06b80a681e2d3f2f78294400b549f3bbc1364dddea7bed68e1ce6694e9219657",
     "hornresp_radiation.py": "70ba840837bb97c21d0602cb3cdabf87ca66aaf77c0f8e36dfa59246f5c9daaf",
     "hornresp_rounding.py": "2d8c25e3bb908344bbb2dc076c138924dbf7f2c99d7fe823851c10c2e49fe319",
     "hornresp_segments.py": "bfde5cce405bd27ffcf8eb0ece44a5c6a85e92f70aca9d97cc04835992ed856d",
     "hornresp_special.py": "0c83ebeffcbeb1cc0dff7a91916193d04618aca320dd60d5979012f8bb613574",
-    "hornresp_topologies.py": "675d767bbb07ebd77a7fd247cfca515b9d5b00e3fe00c79234f40a00c2c94586",
-    "tests/test_direct_radiators.py": "d91bf741e59715557d6a32308aca6e7fb704665b4c369b2e4ecb53f019d2b047"
+    "hornresp_topologies.py": "15764c548135974fe2cf164fc30f479e8f641dcb005e14946164fcc2c2e7910d",
+    "tests/test_direct_radiators.py": "b5c0b28de980635716882453d233acd6be99473581212c6a6ae669b0ba453ea5"
   }
 }

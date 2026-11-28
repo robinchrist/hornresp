@@ -9,6 +9,6 @@ test_side_tapers_and_original_cylindrical_end_correction (test_special_offset.Sp
 test_three_selectors_profiles_and_driver_entries (test_special_offset.SpecialOffsetTests.test_three_selectors_profiles_and_driver_entries) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 3.044s
+Ran 9 tests in 2.351s
 
 OK

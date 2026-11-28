@@ -13,6 +13,6 @@ test_qualified_source_options_and_fallback_guards (test_calculator_enclosures.Ca
 test_selectors_and_signed_combined_phase (test_calculator_enclosures.CalculatorEnclosureTests.test_selectors_and_signed_combined_phase) ... ok
 
 ----------------------------------------------------------------------
-Ran 13 tests in 2.382s
+Ran 13 tests in 2.696s
 
 OK

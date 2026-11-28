@@ -555,6 +555,6 @@
     "tests/test_wavefront.py": "f1d83059d966d5857d212ba9e16b940133fdfb9151ba10cd23f8993bfccb6608",
     "tests/test_wavefront_presets.py": "a3e8980434880b94f2b46f427fdaa3fb8c5cbd622e781c5b25d8136835e3a707",
     "tests/test_wavefront_record.py": "9d7a978798d01db98b08dd8a61ab8b53606623c01bc18643a3c9eb2488717f54",
-    "tests/test_wavefront_view.py": "96d44d9df3a9714f7e5dc5003876ee01dc9344bea88d197bb606639e1fcd7997"
+    "tests/test_wavefront_view.py": "c6acf2f441531f20d5992b27dba88b8f90afe36d3f1f905196958afddb2739d3"
   }
 }

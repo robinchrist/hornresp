@@ -5,8 +5,8 @@
   "skipped": 0,
   "source_and_binary_hashes_match_after_test": true,
   "sha256": {
-    "hornresp.py": "8ee450ed04fb6433acf35d3be7662001d43a75067ccafd8f6d3242763e8c99a8",
-    "hornresp_loudspeaker_wizard.py": "52f4659fc98e44bac736a839c23a13b199f04da777de2f546bc9e4f8b55d23a2",
+    "hornresp.py": "f2e85cd1f7c203d884916ff1c997f5adba9027d5dcb7e400c4ec4e061cf4d140",
+    "hornresp_loudspeaker_wizard.py": "71e5d5ced34367e324cea94599d3f6dd29281680849e1b3cb11e1a1fa093f631",
     "hornresp_loudspeaker_boxplan.py": "90ee9bc5224998041fcef9505d7842b8ec6efb61ebad50d779594db99e321bdd",
     "hornresp_loudspeaker_controls.py": "58527ab5087c2fd18596db9f70b4774ca2d2da3b776136f1684fa8bd7387188d",
     "hornresp_driver_conversion.py": "11eebe8044c06ef3e174126f40d2785b019b3970e9d2bde57f2f7258b27f4311",

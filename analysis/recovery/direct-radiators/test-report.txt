@@ -6,6 +6,6 @@ test_native_supported_directivity_branches (test_direct_radiators.DirectRadiator
 test_selection_guards (test_direct_radiators.DirectRadiatorTests.test_selection_guards) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.355s
+Ran 6 tests in 0.500s
 
 OK
