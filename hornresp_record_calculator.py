@@ -1,7 +1,7 @@
 """Prepare the calculator geometry and driver from a Hornresp text record."""
 
-from dataclasses import dataclass
-from math import isfinite, prod
+from dataclasses import dataclass, replace
+from math import isfinite, pi, prod, sqrt
 import re
 from types import MappingProxyType
 from typing import Mapping, TYPE_CHECKING
@@ -14,12 +14,19 @@ if TYPE_CHECKING:
     from hornresp import DriverParameters
 
 _STANDARD_PROFILES = ('Con', 'Cyl', 'Exp', 'Par', 'Bes', 'Hyp')
-_SAMPLED_PROFILES = ('Rad', 'Tra')
+_SAMPLED_PROFILES = ('Lec', 'Obl', 'Rad', 'Sph', 'Tra')
 _COMPOUND = ('CH', 'CH1', 'CH2', 'CH3')
 _OFFSET = ('OD', 'OD1', 'OD2')
 _TAPPED = ('TH', 'TH1')
 _STUBBED = ('SH1', 'SH2', 'SH3', 'SH4')
+_PARAFLEX = ('PH1', 'PH2', 'PH3', 'PH4')
+_SERIAL_FLARES = ('Con', 'Cyl', 'Exp', 'Par')
 _NORMAL_DRIVE = {'Eg': 'voltage', 'Vel': 'velocity', 'Acc': 'acceleration'}
+_ENCLOSURES = {
+    'BP4': (2, 1), 'BP6S': (2, 2), 'BP6P': (2, 2),
+    'BP8S': (3, 3), 'BP8P': (3, 3), 'BPA': (2, 3), 'BPB': (3, 3),
+    'BPC': (3, 3), 'DBR': (2, 2), 'ABC': (2, 3), 'APR': (2, 0),
+}
 
 
 @dataclass(frozen=True)
@@ -159,34 +166,31 @@ def _sections(fields, *, infinite, curved_wavefront):
         if not (throat or mouth or length):
             segments.append(None)
             continue
-        profile, parameter_caption = fields.names[i+2:i+4]
-        if profile in ('Lec', 'Obl', 'Sph'):
-            raise ValueError(f'{profile} requires separately prepared flare and cutoff values')
+        profile = fields.names[i+2]
+        parameter_tag = {'Bes':'m', 'Hyp':'T', 'Lec':'T', 'Obl':'AT',
+                         'Rad':'R', 'Sph':'T'}.get(profile)
+        parameter = None
+        if parameter_tag:
+            if i != 4 or fields.names[11] != parameter_tag:
+                raise ValueError(f'{profile} requires its saved {parameter_tag} field')
+            parameter = fields.number(11)
         if i == 4 and (profile in _SAMPLED_PROFILES or
                        curved_wavefront and all(fields.number(j) == 0 for j in (8, 9, 10)) and
                        profile in ('Bes', 'Exp', 'Hyp') and not infinite):
             if infinite:
                 raise ValueError('The selected sampled profile needs a finite mouth')
-            parameter = fields.number(i+3) if profile not in ('Exp', 'Tra') else None
             cutoff = None
-            if profile == 'Tra':
-                if parameter_caption not in ('F12', 'Fc'):
+            if profile in ('Lec','Obl','Sph','Tra'):
+                if fields.names[7] not in ('F12','Fc'):
                     raise ValueError(f'{profile} requires a separately stored cutoff')
-                cutoff = fields.number(i+3)
-            if profile == 'Rad' and parameter_caption != 'R':
-                raise ValueError('Radius profile requires its stored R')
+                cutoff = fields.number(7)
             tangent = fields.number(3) if fields.names[3] == 'Fta' else 90.
             segments.append(ProfileHorn(profile, throat, mouth, length, parameter, cutoff,
                                         curved_wavefront, tangent))
             continue
         if profile not in _STANDARD_PROFILES:
             raise ValueError(f'Unsupported active section flare {profile!r} at slot {i+2}')
-        parameter = 1.
-        if profile in ('Bes', 'Hyp'):
-            if parameter_caption != ('m' if profile == 'Bes' else 'T'):
-                raise ValueError(f'{profile} requires its native flare parameter')
-            parameter = fields.number(i+3)
-        segments.append(NativeHornSegment(profile, throat, mouth, length, parameter))
+        segments.append(NativeHornSegment(profile, throat, mouth, length, 1. if parameter is None else parameter))
     return tuple(segments)
 
 
@@ -197,6 +201,220 @@ def _filling(fields, index, *, reverse=False):
     if fr < 0 or abs(tal) > 100:
         raise ValueError('Filling requires nonnegative Fr and signed Tal from −100 to 100')
     return HornFilling(fr, -tal if reverse else tal) if fr and tal else None
+
+
+def _paraflex_geometry(fields, infinite):
+    from hornresp import NativeHornSegment
+
+    if fields.names[36:42:2] != ('S6', 'S8', 'S9'):
+        raise ValueError('Paraflex requires the saved S6, S8 and S9 loop geometry')
+    first_profile, second_profile, last_profile = fields.names[37:42:2]
+    if first_profile != second_profile or first_profile not in _SERIAL_FLARES or last_profile not in _SERIAL_FLARES:
+        raise ValueError('Paraflex uses one shared first-loop flare and a separate final-loop flare')
+    a, b, c = (fields.number(i) for i in (36, 38, 40))
+    first, second, third = (fields.number(i) for i in (37, 39, 41))
+    if min(a, b, c, first, second, third) <= 0:
+        raise ValueError('Paraflex loop areas and lengths must be positive')
+    ratio = first/(first+second)
+    if first_profile == 'Con':
+        middle = (sqrt(a) + (sqrt(b)-sqrt(a))*ratio)**2
+    elif first_profile == 'Exp':
+        middle = a*(b/a)**ratio
+    else:
+        middle = a+(b-a)*ratio
+    loop = (
+        NativeHornSegment(first_profile, a, a if first_profile == 'Cyl' else middle, first),
+        NativeHornSegment(second_profile, b if second_profile == 'Cyl' else middle, b, second),
+        NativeHornSegment(last_profile, c if last_profile == 'Cyl' else b, c, third),
+    )
+    segments = _sections(fields, infinite=infinite, curved_wavefront=False)
+    if any(section is None or section.profile not in _SERIAL_FLARES for section in segments):
+        raise ValueError('Paraflex needs four active Con, Cyl, Exp or Par main sections')
+    return segments, loop
+
+
+def _passive_radiator(fields):
+    from hornresp import PassiveRadiator
+
+    label = re.fullmatch(r'Sp([1-9])', fields.names[38])
+    if label is None or fields.names[39:42] != ('Cmp', 'Mmp', 'Rmp') or fields.names[35] != 'Added Mass':
+        raise ValueError('A saved passive radiator requires Sp1–Sp9, Cmp, Mmp, Rmp and Added Mass')
+    return PassiveRadiator(fields.number(38), fields.number(40), fields.number(39),
+                           fields.number(41), fields.number(35), int(label[1]))
+
+
+def _saved_leakage_q(fields, fallback):
+    if fields.names[3] == 'Lossless':
+        return None
+    if fields.names[3] not in ('QL', 'Cir'):
+        return fallback
+    value = fields.number(3)
+    if fields.names[3] == 'Cir':
+        if value >= -100:
+            return fallback
+        value = (-value-100)/10
+    if value == 20.1:
+        return None
+    if not .1 <= value <= 20:
+        raise ValueError('Saved port QL must lie between 0.1 and 20')
+    return value
+
+
+def _closed_offset_geometry(fields, topology, volume, depth, lumped, radiation):
+    from hornresp_special_offset import SpecialOffset, SpecialOffsetControls, SpecialOffsetPort
+    from hornresp_special_offset import prepare_special_offset_selection
+
+    if topology not in ('OD','OD1','CH1') or fields.names[36:38] != ('Vrc','Lrc'):
+        raise ValueError('The saved closed-mouth geometry requires a qualifying offset line')
+    raw = _sections(fields, infinite=False, curved_wavefront=False)
+    sections = tuple(s for s in raw if s is not None)
+    if raw[:len(sections)] != sections or any(_filling(fields, i) for i in range(4)):
+        raise ValueError('Closed offset needs a contiguous dry horn')
+    area_caption, side_caption = fields.names[38:40]
+    area, length = fields.number(38), fields.number(39)
+    secondary_area, secondary_value = (fields.number(i) for i in (40,41))
+    controls = SpecialOffsetControls(topology,True,fields.number(14),fields.number(18),
+        area,length,volume,depth,side_caption,area_caption,secondary_area,secondary_value,fields.names[14])
+    decision = controls.classify()
+    if decision.mode is None and not decision.coupled_front:
+        raise ValueError('The closed-mouth record has no qualified side termination')
+    if lumped and not decision.coupled_front:
+        raise ValueError('Closed offset requires a distributed opposite chamber')
+    passive = _passive_radiator(fields) if decision.mode == 'passive_radiator' else None
+    port = None
+    if passive is None:
+        throat, profile, correction = 0., 'Cyl', False
+        if side_caption in ('Con','Exp','Par') and fields.names[41] == 'Apt':
+            throat, profile = secondary_value, side_caption
+        elif side_caption == 'Lpt':
+            correction = fields.flag(107)
+        elif side_caption != 'Lp':
+            raise ValueError('The offset side port needs its length or flare caption')
+        port = SpecialOffsetPort(area,length,throat,profile,correction)
+    chamber = (volume,depth) if decision.coupled_front and volume and depth else None
+    selection, _ = prepare_special_offset_selection(sections,controls,port=port,
+        passive_radiator=passive,front_chamber=chamber,front_chamber_lumped=lumped and chamber is not None)
+    if isinstance(selection,SpecialOffset) and selection.mode == 'closed':
+        choices, default = ('front',), 'front'
+    elif isinstance(selection,SpecialOffset) and selection.sealed_front_chamber is not None:
+        choices, default = ('rear',), 'rear'
+    else:
+        choices, default = ('front','rear','combined'), 'combined'
+    output = default if radiation is None else radiation
+    if output not in choices:
+        raise ValueError(f'This closed-offset record supports {choices}')
+    return selection, output
+
+
+def _enclosure_port_correction(mode, port_index, area, length, chambers, space):
+    from hornresp_chambers import chamber_compliance, port_end_corrections
+
+    if (mode, port_index) in (('DBR', 0), ('BPA', 2), ('ABC', 2)):
+        _, inner = port_end_corrections(area, 2, True)
+        added = 2*inner
+        estimate = added
+        volumes = tuple(c.volume_litres for c in chambers)
+    else:
+        unflanged = (port_index == 0 and mode in ('BP8S', 'BP8P', 'BPB', 'BPC')
+                     or port_index == 1 and mode == 'BP8P')
+        between = port_index == 1 and mode in ('BP6S', 'BP8S')
+        radiation, inner = port_end_corrections(area, 2 if unflanged or between else space, True)
+        added = radiation + inner if unflanged else 2*inner if between else inner
+        estimate = added if unflanged or between else radiation+inner
+        volumes = (chambers[port_index].volume_litres,)
+    total_length = length + estimate
+    quarter_wave = 34400/(4*total_length)
+    air_mass = .001205*total_length/area
+    return added if all(1/(2*pi*sqrt(air_mass*chamber_compliance(v))) < quarter_wave
+                        for v in volumes) else 0.
+
+
+def _enclosure_leakage(selection, driver, space_factor, leakage_q):
+    from hornresp_chambers import chamber_compliance
+    from hornresp_design import leakage_resistance_from_ql
+    from hornresp_drivers import mechanical_impedance
+    from hornresp_enclosures import enclosure_load
+
+    previous, before = 0., 0.
+    peak, dip = None, None
+    for i in range(371):
+        f = 10*10**(i/161)
+        load = enclosure_load(f, selection.mode, selection.chambers, selection.ports,
+            driver_area_cm2=driver.area_cm2, passive_radiator=selection.passive_radiator,
+            passive_port_index=selection.passive_port_index, augmented_area_cm2=selection.augmented_area_cm2,
+            space_factor=space_factor)
+        acoustic = (load.first_face_impedance+load.second_face_impedance)*(driver.area_cm2*1e-4)**2*1e5
+        mechanical = mechanical_impedance(f,driver.moving_mass_g,driver.compliance,
+            driver.mechanical_resistance, acoustic, driver.loss_compliance)
+        motional = 1/abs(mechanical)
+        if peak is None and before <= previous > motional:
+            peak = i-1
+        elif dip is None and previous > 0 and before >= previous < motional:
+            dip = i-1
+        before, previous = previous, motional
+    index = dip if dip is not None and 0 < dip < 322 else peak or 0
+    tuning = round_r8(10*10**(max(0, min(370,index))/161),1)
+    return tuple(replace(c, leakage_resistance=leakage_resistance_from_ql(
+        leakage_q,tuning,chamber_compliance(c.volume_litres))) for c in selection.chambers)
+
+
+def _enclosure_geometry(fields, mode, driver, space_factor, leakage_q, radiation):
+    from hornresp import EnclosureChamber, EnclosurePort, EnclosureSelection
+
+    chamber_count, port_count = _ENCLOSURES[mode]
+    chambers, ports = [], []
+    passive_index = None
+    for i in range(chamber_count):
+        slot = 4+4*i
+        captions = (f'Vc{i+1}', 'Sp2' if mode == 'APR' and i == 1 else f'Lc{i+1}')
+        if fields.names[slot:slot+2] != captions:
+            raise ValueError(f'{mode} requires saved {captions[0]} and {captions[1]}')
+        volume = fields.number(slot)
+        depth = 1 if mode == 'APR' and i == 1 else fields.number(slot+1)
+        if min(volume, depth) <= 0:
+            raise ValueError(f'{mode} requires positive chamber volume and depth')
+        position = .5
+        if mode in ('BP4', 'BP6S', 'BP6P'):
+            offset = fields.number(13+4*i)
+            position = offset/depth if mode == 'BP6P' and i == 1 else 1-offset/depth
+        chambers.append(EnclosureChamber(volume, depth, position))
+    for i in range(port_count):
+        slot = 6+4*i
+        if fields.names[slot] == 'PR':
+            if passive_index is not None:
+                raise ValueError('An enclosure record can select only one passive port')
+            passive_index = i+1
+            ports.append(EnclosurePort(1., 0.))
+            continue
+        if mode == 'BPB' and i == 1:
+            ports.append(EnclosurePort(0., 0.))
+            continue
+        if fields.names[slot:slot+2] != (f'Ap{i+1}', f'Lp{i+1}'):
+            raise ValueError(f'{mode} requires saved Ap{i+1} and Lp{i+1}')
+        area, length = fields.number(slot), fields.number(slot+1)
+        if area == 0 and mode in ('BP6P','BP6S') and i == 1:
+            mode = 'BP4'
+            break
+        if area <= 0 or length < 0:
+            raise ValueError('Each saved enclosure port needs positive area and nonnegative length')
+        added = (_enclosure_port_correction(mode,i,area,length,chambers,space_factor)
+                 if fields.flag(107) else 0.)
+        ports.append(EnclosurePort(area,length,added))
+    passive = _passive_radiator(fields) if passive_index or mode == 'APR' else None
+    selection = EnclosureSelection(mode,tuple(chambers),tuple(ports),passive,passive_index,
+                                   fields.number(9) if mode == 'APR' else None)
+    if leakage_q is not None:
+        selection = replace(selection,chambers=_enclosure_leakage(selection,driver,space_factor,leakage_q))
+    combined = mode in ('BP6P', 'BPA', 'BPC', 'DBR', 'ABC', 'APR')
+    output = radiation if radiation is not None else ('combined' if combined else 'front')
+    outlets = ('front','combined','port1','port2') if mode == 'ABC' else ('front','combined','rear')
+    if output not in outlets:
+        raise ValueError(f'Unsupported radiation selection {output!r} for {mode}')
+    if not combined and output != 'front':
+        raise ValueError(f'{mode} has one external output')
+    if output == 'combined' and fields.flag(101):
+        raise ValueError('The enclosure automatic path requires its prepared acoustic spacing')
+    return selection, output
 
 
 def _rear_chamber(fields, volume, depth, topology, lumped, leakage_q, space_factor):
@@ -243,7 +461,7 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
     the chart or application session. Use the corresponding keyword to select
     a saved session option separately from the text record.
     """
-    from hornresp import DirectRadiator, DriveLimits, FrontChamber, HornDuct, NativeHornSegment, RearAirLoad
+    from hornresp import DirectRadiator, DriveLimits, FrontChamber, HornDuct, NativeHornSegment, RearAirLoad, RearChamber
 
     if isinstance(record, LegacyHornrespRecord):
         from hornresp_record_exchange import upgrade_legacy_record
@@ -260,14 +478,11 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
     fields = _Fields(record)
     mode = fields.names[27]
     topology = 'normal' if mode == 'Nd' else mode
-    if topology not in ('normal', 'OD3', *_COMPOUND, *_OFFSET, *_TAPPED, *_STUBBED):
+    if topology not in ('normal', 'OD3', *_COMPOUND, *_OFFSET, *_TAPPED, *_STUBBED, *_PARAFLEX, *_ENCLOSURES):
         raise ValueError(f'Unsupported record topology {mode!r}')
     if fields.integer(112):
         raise ValueError('Multiple-entry record requires its other driver records')
-    if fields.flag(105):
-        raise ValueError('The saved closed-mouth configuration needs a separately prepared termination')
-    if fields.names[36:38] != ('Vrc', 'Lrc') or fields.names[40:42] != ('Vtc', 'Atc'):
-        raise ValueError('The saved chamber captions require separately prepared geometry')
+    closed_mouth = fields.flag(105)
     angle = re.fullmatch(r'([0-9]+(?:[.,][0-9]+)?)(?:\s*[x×]\s*Pi)?',
                         fields.values[0], flags=re.IGNORECASE)
     space = float(angle[1].replace(',', '.')) if angle else -1
@@ -285,14 +500,7 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
     options = {'space_factor': space or 4, 'drive_mode': drive, 'voltage': fields.number(1),
                'source_resistance': fields.number(2) if drive == 'voltage' else 0,
                **_filter(fields)}
-    if fields.names[3] in ('QL', 'Lossless'):
-        stored_q = fields.number(3)
-        if fields.names[3] == 'Lossless' or stored_q == 20.1:
-            leakage_q = None
-        elif .1 <= stored_q <= 20:
-            leakage_q = stored_q
-        else:
-            raise ValueError('Saved port QL must lie between 0.1 and 20')
+    leakage_q = _saved_leakage_q(fields, leakage_q)
     if maximum_output:
         mask = fields.number(48)
         mask = 3 if mask == .5 else fields.integer(48)
@@ -300,19 +508,53 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
             raise ValueError('Maximum SPL requires at least one saved limit')
         limits = [fields.number(43+i) if mask & (16 >> i) else None for i in range(5)]
         options['drive_limits'] = DriveLimits(*limits, driver_count=prod(counts))
+    if closed_mouth:
+        if infinite or curved_wavefront:
+            raise ValueError('Closed-mouth records require a finite analytic horn')
+        volume = fields.number(36)/(1000 if units & 2 else 1)
+        selection, output = _closed_offset_geometry(fields,topology,volume,fields.number(37),lumped,radiation)
+        if output == 'combined' and fields.flag(101):
+            raise ValueError('The offset automatic path requires its prepared acoustic spacing')
+        options.update(radiation=output,spacing_cm=fields.number(42) if output == 'combined' else 0.)
+        return RecordCalculatorInputs(selection, driver, None, MappingProxyType(options))
+    if topology in _PARAFLEX:
+        if radiation not in (None, 'front') or lumped or curved_wavefront or any(
+                _filling(fields, i) for i in range(4)):
+            raise ValueError('Paraflex records use the front output and a dry analytic geometry')
+        segments, loop = _paraflex_geometry(fields, infinite)
+        options.update(topology=topology, infinite=infinite, radiation='front', loop_segments=loop)
+        return RecordCalculatorInputs(segments, driver, None, MappingProxyType(options))
+    if topology in _ENCLOSURES:
+        if (infinite or lumped or curved_wavefront or maximum_output or drive != 'voltage'
+                or 'passive_branches' in options or 'le_cleach_components' in options):
+            raise ValueError('Saved enclosure supports distributed voltage drive and active filtering')
+        selection, output = _enclosure_geometry(fields,topology,driver,space,leakage_q,radiation)
+        options.update(radiation=output, spacing_cm=fields.number(42) if output == 'combined' else 0.)
+        return RecordCalculatorInputs(selection, driver, None, MappingProxyType(options))
+    is_passive = fields.names[39] == 'Cmp'
+    if fields.names[36:38] != ('Vrc', 'Lrc') or (not is_passive and fields.names[40:42] != ('Vtc', 'Atc')):
+        raise ValueError('The saved chamber captions require separately prepared geometry')
     volume = fields.number(36)/(1000 if units & 2 else 1)
     depth = fields.number(37)
-    front_values = tuple(fields.number(i) for i in (40, 41))
+    front_values = (0., 0.) if is_passive else tuple(fields.number(i) for i in (40, 41))
     if min(volume, depth, *front_values) < 0:
         raise ValueError('Chamber dimensions must be nonnegative')
-    if fields.names[39] == 'Cmp' or (topology not in _TAPPED and fields.number(35)):
-        raise ValueError('The passive radiator record requires a separately prepared diaphragm')
-    rear = _rear_chamber(fields, volume, depth, topology, lumped, leakage_q, options['space_factor'])
+    geometry_slots = tuple(fields.number(i) for i in (4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18))
+    direct = topology == 'normal' and all(value == 0 for value in geometry_slots)
+    if is_passive:
+        if topology != 'normal' or not volume or not depth:
+            raise ValueError('The saved passive diaphragm requires a normal rear chamber')
+        if _saved_leakage_q(fields, None) is not None:
+            raise ValueError('A saved passive diaphragm with QL needs prepared leakage resistance')
+        rear = RearChamber(volume, depth_cm=0 if lumped else depth, passive_radiator=_passive_radiator(fields))
+    else:
+        if topology not in _TAPPED and fields.number(35):
+            raise ValueError('Additional mass requires a passive diaphragm')
+        rear = _rear_chamber(fields, volume, depth, topology, lumped,
+                            leakage_q if direct else None, options['space_factor'])
     front = FrontChamber(*front_values, lumped) if all(front_values) else None
 
-    geometry_slots = tuple(fields.number(i) for i in (4, 5, 6, 8, 9, 10, 12, 13, 14, 16, 17, 18))
     filling = tuple(_filling(fields, i) for i in range(4))
-    direct = topology == 'normal' and all(value == 0 for value in geometry_slots)
     if direct:
         if front or infinite or any(filling):
             raise ValueError('The direct radiator record must select a finite Ang and bare front face')
@@ -352,7 +594,7 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
                 if topology in _STUBBED and int(topology[-1])-1 > len(segments):
                     raise ValueError(f'{topology} requires a main horn at its specified junction')
                 if topology != 'normal' and any(
-                        section.profile not in ('Con', 'Cyl', 'Exp', 'Par')
+                        section.profile not in _SERIAL_FLARES
                         for section in (*segments, *((options['stub'],) if 'stub' in options else ()))):
                     raise ValueError(f'{topology} requires Con, Cyl, Exp or Par sections')
                 if any(filling):
@@ -416,11 +658,12 @@ def prepare_record_calculator(record, *, template=None, radiation=None, lumped=F
 
     combined = (topology in (*_COMPOUND, 'OD3') or
                 isinstance(segments, DirectRadiator) and segments.mode != 'infinite_baffle' or
-                getattr(rear, 'port_area_cm2', None) is not None)
+                getattr(rear, 'port_area_cm2', None) is not None or is_passive)
     output = radiation if radiation is not None else ('combined' if combined else 'front')
     if output not in ('front', 'rear', 'combined') or (output != 'front' and not combined):
         raise ValueError(f'Unsupported radiation selection {output!r} for this record')
-    if output == 'combined' and not isinstance(segments, DirectRadiator) and fields.names[42] == 'Acoustic Path Length':
+    if output == 'combined' and (not isinstance(segments, DirectRadiator) or
+            segments.mode == 'infinite_baffle') and fields.names[42] == 'Acoustic Path Length':
         if fields.flag(101):
             raise ValueError('Automatic source spacing for this record requires a prepared path length')
         options['spacing_cm'] = fields.number(42)

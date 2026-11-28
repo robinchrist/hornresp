@@ -24,7 +24,7 @@ with `maximum_output=True`.
 | Sd, Bl/Bls/Blp, Cms, Rms, Mmd, Le, Re, Nd | Sd in cm², Mmd in g, Le in mH, Cms in m/N. Apply dual coils, isobaric module and multi-driver scaling before the main solve. |
 | Slots 28–34, status 102–104 | Slot 102 packs Lossy Le and the Vrc unit. Convert Leb/Le from mH to H for the semi-inductance circuit. FDD uses its separate Rms and Ams. |
 | Vrc, Lrc, Fr, Tal, Vtc, Atc | Rear volume in litres or cc according to slot 102, front volume in cc. A distributed lined rear chamber uses entered Fr and thickness. |
-| Ap/Lpt, QL | Normal rear vent plus selected inner end correction. Saved QL or Lossless selects leakage. Supply `leakage_q=` for a form with no saved QL field. |
+| Ap/Lpt, QL | Normal rear vent plus selected inner end correction. For an inline direct radiator, QL may appear as a QL row or a Cir code equal to `−100 − 10 × QL`. Supply `leakage_q=` when no value is saved. |
 | Ap1, Lp or flare caption | Chamber then throat adaptor. Ordinary offset paths select a cylindrical adaptor. |
 | Fr1–4, Tal1–4 | Preserve signed material placement. CH-derived frame section 4 reverses it for the outward rear path. |
 | Maximum SPL Setting | Bits 4 through 0 select Pamp, Vamp, Iamp, Pmax and Xmax respectively. |
@@ -49,12 +49,40 @@ for that record to calculate the front output with the rear air load.
 Automatic combined mouth spacing outside an open baffle likewise
 requires separate prepared path geometry.
 
-Some record types carry coupled bank settings or reuse form captions
-across multiple bodies. Multiple entry, enclosure, Paraflex, closed
-terminations including special offset, passive diaphragm caption sets,
-and sampled profiles requiring separate flare/cutoff values use
-their dedicated calculator preparation. Their raw records raise an
-explicit error in this binder.
+## Specialized records
+
+- The band-pass, double-bass-reflex and aperiodic bi-chamber records store
+  Vc/Lc and Ap/Lp pairs in successive four-field sections. `PR` selects
+  a diaphragm at the indicated port. APR records use Sp2 in place of Lc2;
+  their second chamber is lumped and has no physical axial depth.
+- BP4 and BP6 read Lo1 and Lo2 as offsets in centimetres. The original
+  form uses Lc1 minus Lo1 for the first near section. The second near
+  section uses Lc2 minus Lo2 for BP4/BP6S and Lo2 for BP6P.
+- At `0x517250`, enclosed ports receive the correction specific to
+  their flanged, unflanged or interchamber location when the lumped
+  resonance is below the quarter-wave limit. At `0x5c8620`, the form
+  scans 371 dry motional-impedance magnitudes from 10 Hz. The first dip
+  in its accepted index range, or its first peak otherwise, gives the
+  reference frequency rounded to 0.1 Hz. QL sets a separate leakage
+  resistance for each chamber from this frequency and its compliance.
+- Sp1–Sp9, Cmp, Mmp, Rmp and Added Mass supply the ordinary passive
+  radiator and its count. Closed offset records in the qualifying
+  OD, OD1 and CH1 configurations use the same native selector as
+  the existing side-termination calculator.
+- PH1–PH4 store S6, S8 and S9 in slots 36, 38 and 40. The intervening
+  rows store the three loop lengths and flare captions. The first
+  two sections share a flare and the native interpolation at
+  `0x1148ff0` determines their junction area.
+- For a first-section Bes, Hyp, Lec, Obl, Rad or Sph profile, slot 11
+  stores m, T, AT or R according to its caption. Slot 7 remains F12.
+
+Multiple entry requires its companion driver records. The binder also
+reports missing or unsupported geometry for closed records outside the
+recovered selectors and legacy captions whose required settings are absent.
+Automatic spacing and the nondefault ABC source grouping remain prepared
+calculator settings. A passive rear chamber with a saved nonzero QL
+requires its prepared leakage resistance. The specialised enclosure
+calculator accepts voltage drive with active filters and distributed chambers.
 
 ## Evidence
 
@@ -74,4 +102,11 @@ explicit error in this binder.
   wrapped and impedance phase agree at the six-decimal export resolution.
 - The same tests bind the native edited DAT/text pair and the upgraded
   ID 25.00 positional record, and exercise selected calculator branches.
-  Run `python -m unittest discover -s tests -p test_record_calculator.py`.
+- The ten saved enclosure designs in `examples/` bind their actual
+  original form captions. `native-bp4-power.txt` and
+  `native-bp6p-power.txt` are original Loudspeaker Wizard F9 exports.
+  All 1,066 rows match frequency, SPL and wrapped phase at the
+  two-decimal export precision. The capture also checks the physical
+  mass and compliance binding independently of the numeric fixture.
+
+Run `python -m unittest discover -s tests -p test_record_calculator.py`.

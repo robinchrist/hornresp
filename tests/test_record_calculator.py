@@ -7,14 +7,16 @@ from pathlib import Path
 import unittest
 
 from hornresp import DirectRadiator, DistributedRearChamber, DriverParameters, FrontChamber, HornDuct
-from hornresp import HornFilling, NativeHornSegment, RearAirLoad, RearChamber
+from hornresp import EnclosureSelection, HornFilling, NativeHornSegment, RearAirLoad, RearChamber
 from hornresp_dat import DatRecord
 from hornresp_record_calculator import prepare_record_calculator
 from hornresp_record_exchange import load_record_exchange, parse_record_exchange
+from hornresp_special_offset import SpecialOffset
 
 
 FIXTURES = Path(__file__).resolve().parents[1]/'analysis/recovery'
 RECORDS = FIXTURES/'record-exchange'
+EXAMPLES = FIXTURES/'dat/examples'
 
 
 def record(**updates):
@@ -89,7 +91,7 @@ class RecordCalculatorTests(unittest.TestCase):
     def test_vented_and_front_adaptor_captions(self):
         vented = prepare_record_calculator(record(f3=('QL','5'),f38=('Ap','70'),f39=('Lpt','14')))
         self.assertEqual(vented.options['radiation'], 'combined')
-        self.assertGreater(vented.rear_chamber.leakage_resistance,0)
+        self.assertEqual(vented.rear_chamber.leakage_resistance,0)
         self.assertGreater(vented.rear_chamber.added_port_length(.5),0)
         self.assertIsNotNone(vented.at(100).rear_mouth_volume_velocity)
         lossless = prepare_record_calculator(record(f3=('Lossless','20.1'),f38=('Ap','70'),
@@ -99,6 +101,19 @@ class RecordCalculatorTests(unittest.TestCase):
         adaptor = prepare_record_calculator(record(f38=('Ap1','40'),f39=('Par','18')))
         self.assertEqual(adaptor.options['front_neck'],NativeHornSegment('Par',40,80,18))
         self.assertEqual(adaptor.at(80).station('throat_adaptor_entry').area_cm2,40)
+
+    def test_original_passive_radiator_and_reflex_records(self):
+        passive = prepare_record_calculator(load_record_exchange(
+            EXAMPLES/'loudspeaker-with-passive-radiator---added-mass-500-gm.txt'))
+        pr = passive.rear_chamber.passive_radiator
+        self.assertEqual((pr.count,pr.area_cm2,pr.moving_mass_g,pr.added_mass_g),(1,200,125,500))
+        self.assertEqual(passive.options['radiation'],'combined')
+        self.assertEqual(passive.at(100,radiation='rear').station('passive_radiator').area_cm2,200)
+        record_reflex = load_record_exchange(EXAMPLES/'bass-reflex-loudspeaker.txt')
+        saved = prepare_record_calculator(record_reflex,leakage_q=None)
+        plain = prepare_record_calculator(record_reflex.with_values({3:'0'}),leakage_q=7)
+        self.assertEqual(saved.at(100),plain.at(100))
+        self.assertGreater(saved.rear_chamber.leakage_resistance,0)
 
     def test_direct_offset_and_stubbed_record(self):
         zero = {f'f{i}':'0' for i in (4,5,6,8,9,10,40,41)}
@@ -132,6 +147,69 @@ class RecordCalculatorTests(unittest.TestCase):
                                                        HornFilling(2000,45),HornFilling(3000,75)))
         self.assertEqual(frame.options['radiation'],'combined')
         self.assertGreater(frame.at(100).spl,0)
+
+    def test_paraflex_loop_layout_and_shared_flare(self):
+        geometry = dict(f12='2400',f13='3300',f14=('Con','30'),
+                        f16='3300',f17='4400',f18=('Con','30'),
+                        f36=('S6','350'),f37=('Exp','14'),f38=('S8','700'),
+                        f39=('Exp','7'),f40=('S9','1400'),f41=('Cyl','11'))
+        for mode in ('PH1','PH2','PH3','PH4'):
+            with self.subTest(mode=mode):
+                prepared = prepare_record_calculator(record(f27=(mode,'1'), **geometry))
+                first, second, last = prepared.options['loop_segments']
+                self.assertAlmostEqual(first.mouth_area_cm2,350*2**(2/3))
+                self.assertEqual(first.mouth_area_cm2,second.throat_area_cm2)
+                self.assertEqual(last,NativeHornSegment('Cyl',1400,1400,11))
+                self.assertGreater(prepared.at(100).driver.front_acoustic_power,0)
+        with self.assertRaisesRegex(ValueError,'shared first-loop flare'):
+            prepare_record_calculator(record(f27=('PH1','1'), **{**geometry,'f39':('Par','7')}))
+        native = prepare_record_calculator(load_record_exchange(EXAMPLES/'PH1.txt'))
+        self.assertEqual(native.options['loop_segments'][0].throat_area_cm2,350)
+        self.assertEqual(native.options['loop_segments'][-1].mouth_area_cm2,1400)
+
+    def test_original_bessel_record_uses_slot_11_exponent(self):
+        source = load_record_exchange(EXAMPLES/'front-loaded-bessel-horn-loudspeaker.txt')
+        prepared = prepare_record_calculator(source)
+        self.assertEqual(prepared.segments,(NativeHornSegment('Bes',200,3200,120,-2),))
+        self.assertGreater(prepared.at(100).spl,0)
+
+    def test_original_enclosure_record_modes(self):
+        for mode in ('BP4','BP6S','BP6P','BP8S','BP8P','BPA','BPB','BPC','DBR','ABC'):
+            with self.subTest(mode=mode):
+                prepared = prepare_record_calculator(load_record_exchange(EXAMPLES/f'{mode}.txt'))
+                self.assertIsInstance(prepared.segments,EnclosureSelection)
+                self.assertEqual(prepared.segments.mode,mode)
+                self.assertTrue(all(c.leakage_resistance>0 for c in prepared.segments.chambers))
+                self.assertGreater(prepared.at(100).spl,0)
+
+    def test_original_bp4_and_bp6p_wizard_power_exports(self):
+        for mode in ('BP4','BP6P'):
+            with self.subTest(mode=mode):
+                design = prepare_record_calculator(load_record_exchange(EXAMPLES/f'{mode}.txt'))
+                sweep = design.sweep()
+                self.assertEqual(design.segments.chambers[0].driver_position,1)
+                self.assertEqual(design.segments.chambers[1].driver_position,1 if mode=='BP4' else 0)
+                native = (FIXTURES/f'dat/native-{mode.lower()}-power.txt').read_text().splitlines()[1:]
+                rows = tuple(tuple(map(float,line.split())) for line in native if line.strip())
+                self.assertEqual(len(rows),533)
+                for i, (point, row) in enumerate(zip(sweep.responses[11:-1], rows,strict=True),11):
+                    self.assertAlmostEqual(point.frequency_hz,row[0],delta=.0050001)
+                    self.assertAlmostEqual(point.spl,row[1],delta=.0050001)
+                    self.assertAlmostEqual((sweep.phase_degrees[i]-row[2]+180)%360-180,0,delta=.0050001)
+
+    def test_closed_offset_uses_original_side_selection(self):
+        geometry = dict(f27=('OD','1'),f3=('Clo','1'),f105='1',
+            f12='2400',f13='3300',f14=('Con','30'),f40='0',f41='0')
+        port = prepare_record_calculator(record(**geometry,f38=('Ap','80'),f39=('Lpt','12')))
+        self.assertIsInstance(port.segments,SpecialOffset)
+        self.assertEqual(port.segments.sealed_front_chamber,(14,16))
+        self.assertEqual(port.options['radiation'],'rear')
+        self.assertGreater(port.at(100).spl,0)
+        closed = prepare_record_calculator(record(**geometry,f36='0',f37='0',
+                                                   f38=('Ap1','80'),f39=('Lp','12')))
+        self.assertEqual(closed.segments.mode,'closed')
+        self.assertEqual(closed.options['radiation'],'front')
+        self.assertGreater(closed.at(100).spl,0)
 
     def test_filter_selection_and_explicit_errors(self):
         saved_filter = record(f57='68',f61='2',f72='3',f111='2')
